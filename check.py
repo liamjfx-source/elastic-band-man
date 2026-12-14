@@ -16,7 +16,15 @@ with sync_playwright() as pw:
  page.keyboard.up('w')
  ev("""()=>{
  const check=(v,m)=>{if(!v)throw Error(m)}, move=__ebm.move;
- reset();let wood=nodes.find(n=>n.type==='wood');move(wood.x,wood.z);gather();
+ reset();move(-1,-36.65);update(.05);
+ check(Math.abs(p.z+36.77)<.001&&Math.abs(p.hp-99.05)<.001,'single current');
+ saveWorld();reset();check(loadWorld()&&dryFooting(p.x,p.z)&&p.hp===99.05,'dry reload');
+ for(const pool of pools){
+  move(pool.x,pool.z);unstick();check(dryFooting(p.x,p.z)&&!blocked(p.x,p.z,p.y),'pool recovery');
+ }
+ move(0,-19);saveWorld();reset();loadWorld();check(p.y>.17&&p.z===-19,'island');
+ move(-5,-2);dispatchEvent(new KeyboardEvent('keydown',{code:'KeyR'}));check(dryFooting(p.x,p.z),'keyboard escape');
+ reset();resetWorld();let wood=nodes.find(n=>n.type==='wood');move(wood.x,wood.z);gather();
  check(inv.wood===1&&level('wood')>1,'harvest');
  move(-13,36);claim();check(base.owned,'claim');deposit();check(store.wood===1,'storage');deposit(true);
  let q=structures[0];move(q.x,q.z);gather();check(q.n===2&&xp.demolition>0,'salvage');
@@ -49,6 +57,11 @@ with sync_playwright() as pw:
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(url)
  page.tap('#start',timeout=6000)
+ ev("__ebm.move(-5,-2)")
+ page.tap('#menu')
+ page.get_by_text('Unstick in lab / caves').tap()
+ assert ev('playing&&dryFooting(p.x,p.z)')
+ ev("reset();resetWorld()")
  shot('portrait','pitch=.13')
  page.set_viewport_size(dict(width=844,height=390))
  shot('landscape','pitch=.13')
