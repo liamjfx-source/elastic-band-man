@@ -1,10 +1,10 @@
-# Elastic Band Man — Blackwater v0.4.1
+# Elastic Band Man — Blackwater v0.4.2
 
 Pool recovery patch. Use Field Kit → Unstick in lab / caves or press R while in a pool. Hazardous saves move to nearby dry footing when loaded. Island saves keep their position. Overlapping currents now apply once per tick and check collision before pushing. Keep the same browser and origin for existing saves.
 
 Open index.html in a WebGL browser or run `python3 -m http.server 3000 --bind 127.0.0.1` from this folder and visit http://127.0.0.1:3000/. For phones use a trusted private web server reachable from the device. The game is self-contained. Choose Performance, Balanced or High before entering. Touch defaults to Performance. Local saves use the v0.3 keys and depend on browser and origin. Back up important saves before testing. No multiplayer or public deployment.
 
-Move with the left stick and drag elsewhere to look. Use the on-screen buttons to jump, stretch, grab, attack and gather. Desktop controls include WASD, drag, Space, E, F, X, Q, I and M.
+Move with the left stick and drag the scene to look. Tap Jump for a normal jump or hold and release for an elastic launch. The gold button changes with your surroundings. Escape moves you out of a pool. Attack takes priority near an active enemy. Enter and Exit handle discovered sites. Gather and Use collect resources or salvage materials. Grab pulls you toward an anchor. Open Field Kit for inventory, map, building and Show all controls. The simplified layout is the default on touch devices each time the page opens. Desktop controls include WASD, drag, Space, E, F, X, Q, I and M.
 
 ## Changes
 
@@ -17,6 +17,6 @@ Move with the left stick and drag elsewhere to look. Use the on-screen buttons t
 
 Run the local server above and `python3 check.py` with Python Playwright and Chromium installed. The script writes gameplay JPEGs in the current directory. Use an isolated test environment. The runner launches Chromium with its sandbox disabled for Cloud compatibility.
 
-Headless Linux Chromium, WebGL via SwiftShader. No page exceptions or WebGL errors observed. Desktop movement and touch jump passed. Captured 960×540 desktop and simulated touch at 390×844 and 844×390. Automated gameplay checks used controlled positions, inventory and time for harvesting, skill advancement, claiming, storage, partial demolition, floor placement, excavation, travel, lash damage, OZ-13 damage, band healing, save/load and sandbox exemptions. No full playthrough or legacy save migration test.
+Headless Linux Chromium, WebGL via SwiftShader. No page exceptions or WebGL errors observed. Desktop movement and touch jump passed. Checked pool escape, control switching, contextual actions and hold-to-launch in simulated touch mode. Captured 960×540 desktop and simulated touch at 390×844 and 844×390. Automated gameplay checks used controlled positions, inventory and time for harvesting, skill advancement, claiming, storage, partial demolition, floor placement, excavation, travel, lash damage, OZ-13 damage, band healing, save/load and sandbox exemptions. No full playthrough or legacy save migration test.
 
-A short 10-frame sample near the cabin at 960×540 on Performance measured about 3.7 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
+A short 10-frame sample near the cabin at 960×540 on Performance measured about 4.2 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
