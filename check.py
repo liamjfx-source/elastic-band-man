@@ -18,7 +18,7 @@ with sync_playwright() as pw:
  const check=(v,m)=>{if(!v)throw Error(m)}, move=__ebm.move;
  reset();
  move(2.7,20);p.vz=-80;moveBody(.05);check(p.z>18,'bunker wall');
- move(0,20);p.vz=-50;moveBody(.05);check(p.z<18,'bunker door');
+ move(0,20);p.vz=-50;moveBody(.05);check(p.z>18&&p.z<19,'closed bunker door');
  move(31.8,71);p.vz=-70;moveBody(.05);check(p.z>69,'quarry pier');
  move(-13,42);p.vz=-75;moveBody(.05);check(p.z<40,'cabin door');
  move(-13,36);p.vx=110;moveBody(.05);check(p.x<-9.4,'cabin side');
@@ -56,7 +56,7 @@ with sync_playwright() as pw:
  shot('night','worldTime=110;p.face=0')
  shot('lab','__ebm.move(3,6);yaw=-.36;pitch=.06')
  shot('cave','__ebm.move(-7,-50);yaw=.42;pitch=.12')
- shot('interior','__ebm.move(-13,36);yaw=.45;pitch=.24;worldTime=0')
+ shot('interior','__ebm.move(-13,36);yaw=.45;pitch=.38;worldTime=0')
  shot('corner','__ebm.move(-16.3,39.2);yaw=1.25')
  shot('cabin','__ebm.move(-13,44);yaw=0;pitch=.09;worldTime=0')
  ev('quality=.8')
@@ -82,16 +82,19 @@ with sync_playwright() as pw:
  ev("""()=>{
  reset();resetWorld();
  const move=__ebm.move;
- move(0,18);if(action()[0]!=='Enter')throw Error('enter');action()[1]();
+ move(0,21);render();syncAction();
+ if(action()[0]||getComputedStyle(smart).display!=='none')throw Error('enter button visible');
+ const beside=project(1.9,1.5,18);if(pick(beside.x,beside.y))throw Error('door bounds');
+ const tap=project(0,1.5,18);pick(tap.x,tap.y)();
  if(action()[0]!=='Exit')throw Error('exit');
  move(0,-19);if(action()[0]!=='Grab')throw Error('grab');
  const tree=nodes.find(n=>n.type==='wood');
  move(tree.x,tree.z);action()[1]();if(!inv.wood)throw Error('gather');
  reset();resetWorld()
  }""")
- shot('portrait','pitch=.13')
+ shot('portrait','pitch=.38')
  page.set_viewport_size(dict(width=844,height=390))
- shot('landscape','pitch=.13')
+ shot('landscape','pitch=.38')
  assert not page.is_visible('#jump')
  # Pause heavy drawing for input timing while the simulation keeps running.
  ev('window.savedRender=render;render=()=>{}')
@@ -105,7 +108,7 @@ with sync_playwright() as pw:
  page.wait_for_function('charging')
  page.mouse.up()
  assert ev('!charging&&p.vy>0')
- ev('reset();__ebm.move(0,21);render()')
+ shot('door','reset();__ebm.move(0,21)')
  pt=ev('project(0,1.5,18)')
  page.touchscreen.tap(pt['x']+30,pt['y'])
  page.wait_for_function('p.z===8')
@@ -129,15 +132,15 @@ with sync_playwright() as pw:
   for(let i=0;i<16;i++){yaw=i*Math.PI/8;cameraPose();ok(interior===b&&arm>4.8,'interior orbit')}
  }
  __ebm.move(-13,30);yaw=0;cameraPose();ok(!interior&&arm<2,'outside collision');
- yaw=Math.PI;now+=.05;cameraPose();ok(arm>2&&arm<5.15,'smooth return');
- p.face=1.3;centerView();ok(yaw===1.3&&pitch===.24,'center');
+ yaw=Math.PI;now+=.05;cameraPose();ok(arm>2&&arm<6.6,'smooth return');
+ p.face=1.3;centerView();ok(yaw===1.3&&pitch===.38,'center');
  reset();reverseLook.checked=true;speedSelect.value='.65';
  }""")
  page.mouse.move(300,155)
  page.mouse.down()
  page.mouse.move(400,160)
  page.mouse.up()
- assert ev('yaw<-.3&&yaw>-.4&&pitch>.24')
+ assert ev('yaw<-.3&&yaw>-.4&&pitch>.38')
  page.tap('#menu')
  page.tap('#centerView')
  assert ev('playing&&yaw===p.face')
