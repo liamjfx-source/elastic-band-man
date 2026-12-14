@@ -1,4 +1,8 @@
-# Elastic Band Man — Blackwater v0.4.4
+# Elastic Band Man — Blackwater v0.4.6
+
+The camera starts higher and farther back. Walk up to the illuminated bunker or quarry doors and click or tap the door itself. No Enter button is required. The keyboard shortcut Q remains available. Door picking uses the projected opening, with an adjacent-wall miss check in the browser suite.
+
+Inside claimable buildings, the camera rises and the roof and near exterior walls cut away. Low wall edges mark solid boundaries. This is visual only. Walk through openings or tap a clear entrance. Bunker and quarry entrances now have collision, and fast movement checks intermediate positions. Checked 16 angles per building, bunker and quarry barriers, a cabin doorway and ceiling, and recovery from a saved position inside a wall.
 
 Swipe right to look right. Field Kit lets you change camera speed, reverse horizontal swipes or center behind the character (also C). Speed and direction persist in local storage when available. The camera pulls in near obstacles, hides the character at extremely close range and eases back out. A drag cancels an active touch stretch to prevent accidental launches.
 
@@ -21,4 +25,4 @@ Run the local server above and `python3 check.py` with Python Playwright and Chr
 
 Headless Linux Chromium, WebGL via SwiftShader. No page exceptions or WebGL errors observed. Desktop movement and touch jump passed. Checked pool escape, control switching, double tap, door entry, camera dragging and hold-to-launch in simulated touch mode. Captured 960×540 desktop and simulated touch at 390×844 and 844×390. Automated gameplay checks used controlled positions, inventory and time for harvesting, skill advancement, claiming, storage, partial demolition, floor placement, excavation, travel, lash damage, OZ-13 damage, band healing, save/load and sandbox exemptions. Camera checks include simulated touch swipes in both orientations, delayed motion after a hold, cabin clearance, recentering and reversed input. The double-tap timing test pauses drawing briefly because the software renderer can delay consecutive taps beyond the gesture window. No full playthrough or legacy save migration test.
 
-A short 10-frame sample near the cabin at 960×540 on Performance measured about 4.2 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
+A short 10-frame sample near the cabin at 960×540 on Performance measured about 3.8 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
