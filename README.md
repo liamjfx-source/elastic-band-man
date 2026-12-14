@@ -1,10 +1,10 @@
-# Elastic Band Man — Blackwater v0.7.1
+# Elastic Band Man — Blackwater v0.8.0
 
 ### Pinch zoom
 
 Spread two fingers on the game scene to zoom in. Pinch together to zoom out. The camera remembers the zoom (0.72× to 1.85×) in this browser. Field Kit → Center camera or the C key restores 1×. Start both touches on the scene, clear of the joystick and buttons.
 
-Run `python3 pinch_test.py` against the same server as check.py to verify two-finger gestures, Stretch cancellation and zoom persistence in both orientations. The performance measurement below is from v0.7.0.
+Run `python3 pinch_test.py` against the same server as check.py to verify two-finger gestures, Stretch cancellation and zoom persistence in both orientations.
 
 ### Growth and high rewards
 
@@ -17,13 +17,17 @@ Survival uses the total bands already recorded in each local save. The counter a
 | Coiled | 8 | 27 m | +17 | 23 m tower and highest cave tier |
 | Overbound | 15 | 42 m | +30 | 36 m tower |
 
-Find bands along the ground and on low scaffolds. Open Field Kit and toggle the map to find tower markers. Follow the road away from the bunker. Look left near the cabin, right near the pump station, then left beyond the workshop. Stand on the road, face a tower and swipe upward until the underside ring appears. Red means you need more bands. Hold the gold ring until LATCH appears and release. Tower rewards include a band and ten material units. Recovered elastic also strengthens the character visually through denser wraps, wider shoulders, heavier fists and trailing strands.
+Find bands along the ground and on low scaffolds. Open Field Kit and toggle the map to find tower markers. Follow the road away from the bunker. Look left near the cabin, right near the pump station, then left beyond the workshop. Stand on the road, face a tower and swipe upward until the ledge marker appears. Red means you need more bands. Hold the gold marker until LATCH appears and release. Tower rewards include a band and ten material units. Recovered elastic also strengthens the character visually through denser wraps, wider shoulders, heavier fists and trailing strands.
 
 ### Multi-level routes
 
-In the research bunker, hold the gold band on the first suspended deck ahead and left. Follow four cyan-edged catwalks over the chemical pools. The route rises to 6.9 metres and descends toward the cave passage. Walk off the far end to return to the ground route.
+Walk through the sliding entrances of the five surface buildings. Inside, a partition separates the front room from the workshop. Tap the bench nearby to claim the building, then use it for tool upgrades. Existing player modifications can prevent the new room layout from being added.
 
-From the quarry shaft, follow seven amber-edged shelves over the river. The highest shelf is 10.35 metres above the floor. Release when the marker says LATCH on climbs or RELEASE on descents. After collecting a band, aim at the glowing ring that stays on the deck. If you cannot see the next target, tilt the camera up. The floor routes remain open.
+The research bunker has three levels with stairs, automatic doors, rooms and a connecting bridge. Follow the stairs to explore on foot or aim Stretch at a gallery edge for a shortcut. Elevated rewards still require enough elastic.
+
+In the caves, follow seven rock shelves along the walls above the river. Aim at the shelf edge even after collecting the supplies. The highest shelf is 10.35 metres above the floor.
+
+Use Grab (F) near a reachable edge to hang on with both hands. The grip stays attached when you stop pressing. Double-tap or press Space to climb up with Bounce. Use Drop (F) to let go.
 
 Each elevated pickup restores up to 22 integrity and gives three metal in the lab or three stone in the caves. Saves retain the current deck and collected rewards. The route test starts with the required stage, projects each target, uses the aiming and movement functions, checks rewards and reloads all 11 landings. It disables the cave enemy for that traversal. Combat is tested separately. A focused touch run checked the first lab and cave climbs and 90 ms swipes using explicit input timestamps after slow rendering delayed the original swipe.
 
@@ -45,7 +49,7 @@ Pool recovery patch. Use Field Kit → Unstick in lab / caves or press R while i
 
 Open index.html in a WebGL browser or run `python3 -m http.server 3000 --bind 127.0.0.1` from this folder and visit http://127.0.0.1:3000/. For phones use a trusted private web server reachable from the device. The game is self-contained. Choose Performance, Balanced or High before entering. Touch defaults to Performance. Local saves use the v0.3 keys and depend on browser and origin. Back up important saves before testing. No multiplayer or public deployment.
 
-Move with the left stick and drag the scene to look. Double-tap or double-click the scene within 450 ms to bounce. Hold for 550 ms to stretch, drag to choose a landing spot, then release. Single taps wait for the double-tap window. Tap or click nearby bunker and quarry entrances, open cabin doorways and resource nodes. Use the gold Exit action at the return point. The gold button changes with your surroundings. Escape moves you out of a pool. Attack takes priority near an active enemy. Tap the entrance itself. Gather and Use collect resources or salvage materials. Grab pulls you toward an anchor. Open Field Kit for inventory, map, building and Show all controls. The simplified layout is the default on touch devices each time the page opens. Desktop controls include WASD, drag, Space, E, F, X, Q, I and M.
+Move with the left stick and drag the scene to look. Double-tap or double-click the scene within 450 ms to bounce. Hold for 550 ms to stretch, drag to choose a landing spot, then release. Single taps wait for the double-tap window. Tap or click nearby bunker and quarry entrances, open cabin doorways and resource nodes. Use the gold Exit action at the return point. The gold button changes with your surroundings. Escape moves you out of a pool. Attack takes priority near an active enemy. Tap the entrance itself. Gather and Use collect resources or salvage materials. Grab holds a nearby ledge. Open Field Kit for inventory, map, building and Show all controls. The simplified layout is the default on touch devices each time the page opens. Desktop controls include WASD, drag, Space, E, F, X, Q, I and M.
 
 ## Changes
 
@@ -58,6 +62,6 @@ Move with the left stick and drag the scene to look. Double-tap or double-click 
 
 Run the local server above and `python3 check.py` with Python Playwright and Chromium installed. The script writes gameplay JPEGs in the current directory. Use an isolated test environment. The runner launches Chromium with its sandbox disabled for Cloud compatibility.
 
-Headless Linux Chromium, WebGL via SwiftShader. No page exceptions or WebGL errors observed. Desktop movement and touch bounce passed. Checked pool escape, control switching, double tap, door entry, camera dragging and hold-to-launch in simulated touch mode. Captured 960×540 desktop and simulated touch at 390×844 and 844×390. Automated gameplay checks used controlled positions, inventory and time for harvesting, skill advancement, claiming, storage, partial demolition, floor placement, excavation, travel, lash damage, OZ-13 damage, band healing, save/load and sandbox exemptions. Camera checks include simulated touch swipes in both orientations, aim adjustment after a hold, cabin clearance, recentering and reversed input. The double-tap timing test pauses drawing briefly because the software renderer can delay consecutive taps beyond the gesture window. Checked Bounce height, aimed rooftop and platform landings, high-save reload, and touch drag-to-latch with material collection. Growth tests check the three thresholds, locked targets, tower ascents, integrity loss and save/load. Simulated touch also reached the 36 m summit from the road at 15 bands. No full playthrough or legacy save migration test.
+Headless Linux Chromium, WebGL via SwiftShader. No page exceptions or WebGL errors observed. Desktop movement and touch bounce passed. Checked pool escape, control switching, double tap, door entry, camera dragging and hold-to-launch in simulated touch mode. Captured 960×540 desktop and simulated touch at 390×844 and 844×390. Automated gameplay checks used controlled positions, inventory and time for harvesting, skill advancement, claiming, storage, partial demolition, floor placement, excavation, travel, lash damage, OZ-13 damage, band healing, save/load and sandbox exemptions. Camera checks include simulated touch swipes in both orientations, aim adjustment after a hold, cabin clearance, recentering and reversed input. The double-tap timing test pauses drawing briefly because the software renderer can delay consecutive taps beyond the gesture window. Checked Bounce height, aimed rooftop and platform landings, high-save reload, and touch drag-to-latch with material collection. Growth tests check the three thresholds, locked targets, tower ascents, integrity loss and save/load. Simulated touch also reached the 36 m summit from the road at 15 bands. Walked the lab stairs through a door and across the bridge, tested surface interiors and checked persistent Grab, climb and touch release. The regression run used reduced rendering resolution for speed. No full playthrough or legacy save migration test.
 
-A short 10-frame sample near the cabin at 960×540 on Performance measured about 1.6 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
+A short 10-frame sample near the cabin at 960×540 on Performance measured about 2.34 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
