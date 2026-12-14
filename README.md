@@ -1,12 +1,20 @@
-# Elastic Band Man: Blackwater
+# Elastic Band Man — Blackwater v0.4
 
-Codex handoff of the existing v0.3 browser prototype. The main entry point `index.html` is an unchanged copy of the last delivered build. `assets/character-reference.png` is the original visual reference, and `archive/` holds the earlier versions. `AGENTS.md` contains the authoritative project direction and next task.
+Open index.html in a WebGL browser or run `python3 -m http.server 3000 --bind 127.0.0.1` from this folder and visit http://127.0.0.1:3000/. For phones use a trusted private web server reachable from the device. The game is self-contained. Choose Performance, Balanced or High before entering. Touch defaults to Performance. Local saves use the v0.3 keys and depend on browser and origin. Back up important saves before testing. No multiplayer or public deployment.
 
-## Run locally
-From this directory, run `python3 -m http.server 8080` and open `http://localhost:8080/`. The current HTML is standalone, with inline JavaScript/CSS and WebGL rendering. On a phone, use a reachable development server URL instead of localhost. A private test deployment may be preferable. No server or public hosting is included or configured.
+Move with the left stick and drag elsewhere to look. Use the on-screen buttons to jump, stretch, grab, attack and gather. Desktop controls include WASD, drag, Space, E, F, X, Q, I and M.
 
-## Current status
-The earlier build reported local gameplay checks for gathering, ownership/storage, demolition, construction, underground travel and persistence. WebGL rendering and mobile performance were not verified in the previous environment. Multiplayer is not implemented. This handoff is not a graphics update: the next task is v0.4 visual development.
+## Changes
 
-## Codex first task
-Read AGENTS.md and inspect the existing v0.3 game. Develop and test the v0.4 graphical upgrade in the same codebase. Preserve gameplay and mobile browser compatibility. Provide real in-game screenshots, test results, and a playable version. Work incrementally and commit changes.
+- Continuous layered rubber strips, longer arms, rounded extremities, loose ends and health-dependent density. The existing embedded title artwork supplied the visual reference. No third-party assets added.
+- Weathered roads, damp surfaces, amber utility lights, vegetation, rock formations, window trim, roof seams, rafters and bunker details. Procedural geometry remains stylized. Windows are decorative.
+- Daylight haze, night lighting, fluorescent lab fixtures, cave formations and moving emissive OZ-13 surfaces.
+- Spatial batching and culling, cached scenery, tree detail levels, packed procedural noise and selectable resolution. Existing simulation, progression and save format retained.
+
+## Verification
+
+Run the local server above and `python3 check.py` with Python Playwright and Chromium installed. The script writes gameplay JPEGs in the current directory. Use an isolated test environment. The runner launches Chromium with its sandbox disabled for Cloud compatibility.
+
+Headless Linux Chromium, WebGL via SwiftShader. No page exceptions or WebGL errors observed. Desktop movement and touch jump passed. Captured 960×540 desktop and simulated touch at 390×844 and 844×390. Automated gameplay checks used controlled positions, inventory and time for harvesting, skill advancement, claiming, storage, partial demolition, floor placement, excavation, travel, lash damage, OZ-13 damage, band healing, save/load and sandbox exemptions. No full playthrough or legacy save migration test.
+
+A short 10-frame sample near the cabin at 960×540 on Performance measured about 4.5 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
