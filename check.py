@@ -58,15 +58,38 @@ with sync_playwright() as pw:
  page.goto(url)
  page.tap('#start',timeout=6000)
  ev("__ebm.move(-5,-2)")
+ page.wait_for_function("smart.textContent==='Escape'")
+ page.tap('#smart')
+ assert ev('dryFooting(p.x,p.z)')
  page.tap('#menu')
- page.get_by_text('Unstick in lab / caves').tap()
+ assert 'Carrying' in page.inner_text('#details')
+ page.get_by_text('Show all controls').tap()
+ assert page.is_visible('#stretch')
+ page.tap('#menu')
+ page.get_by_text('Use simple controls').tap()
+ assert page.is_visible('#smart') and not page.is_visible('#stretch')
  assert ev('playing&&dryFooting(p.x,p.z)')
- ev("reset();resetWorld()")
+ ev("""()=>{
+ reset();resetWorld();
+ const move=__ebm.move;
+ move(0,18);if(action()[0]!=='Enter')throw Error('enter');action()[1]();
+ if(action()[0]!=='Exit')throw Error('exit');
+ move(0,-19);if(action()[0]!=='Grab')throw Error('grab');
+ const tree=nodes.find(n=>n.type==='wood');
+ move(tree.x,tree.z);action()[1]();if(!inv.wood)throw Error('gather');
+ reset();resetWorld()
+ }""")
  shot('portrait','pitch=.13')
  page.set_viewport_size(dict(width=844,height=390))
  shot('landscape','pitch=.13')
  page.tap('#jump',timeout=5000)
  assert ev('p.vy>0||p.y>0')
  assert not errors,errors
+ box=page.locator('#jump').bounding_box()
+ page.mouse.move(box['x']+35,box['y']+35)
+ page.mouse.down()
+ page.wait_for_function('charging')
+ page.mouse.up()
+ assert ev('!charging&&p.vy>0')
  print('touch passed')
  b.close()
