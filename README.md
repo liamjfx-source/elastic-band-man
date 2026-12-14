@@ -1,4 +1,12 @@
-# Elastic Band Man — Blackwater v0.5.0
+# Elastic Band Man — Blackwater v0.6.0
+
+### Multi-level routes
+
+In the research bunker, hold the gold band on the first suspended deck ahead and left. Follow four cyan-edged catwalks over the chemical pools. The route rises to 6.9 metres and descends toward the cave passage. Walk off the far end to return to the ground route.
+
+From the quarry shaft, follow seven amber-edged shelves over the river. The highest shelf is 10.35 metres above the floor. Release when the marker says LATCH on climbs or RELEASE on descents. After collecting a band, aim at the glowing ring that stays on the deck. If you cannot see the next target, tilt the camera up. The floor routes remain open.
+
+Each elevated pickup restores up to 22 integrity and gives three metal in the lab or three stone in the caves. Saves retain the current deck and collected rewards. The route test projects each target, uses the aiming and movement functions, checks rewards and reloads all 11 landings. It disables the cave enemy for that traversal. Combat is tested separately. A focused touch run checked the first lab and cave climbs and 90 ms swipes using explicit input timestamps after slow rendering delayed the original swipe.
 
 ### Bounce and Stretch
 
@@ -33,4 +41,4 @@ Run the local server above and `python3 check.py` with Python Playwright and Chr
 
 Headless Linux Chromium, WebGL via SwiftShader. No page exceptions or WebGL errors observed. Desktop movement and touch bounce passed. Checked pool escape, control switching, double tap, door entry, camera dragging and hold-to-launch in simulated touch mode. Captured 960×540 desktop and simulated touch at 390×844 and 844×390. Automated gameplay checks used controlled positions, inventory and time for harvesting, skill advancement, claiming, storage, partial demolition, floor placement, excavation, travel, lash damage, OZ-13 damage, band healing, save/load and sandbox exemptions. Camera checks include simulated touch swipes in both orientations, aim adjustment after a hold, cabin clearance, recentering and reversed input. The double-tap timing test pauses drawing briefly because the software renderer can delay consecutive taps beyond the gesture window. Checked Bounce height, aimed rooftop and platform landings, high-save reload, and touch drag-to-latch with material collection. No full playthrough or legacy save migration test.
 
-A short 10-frame sample near the cabin at 960×540 on Performance measured about 2.1 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
+A short 10-frame sample near the cabin at 960×540 on Performance measured about 1.7 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
