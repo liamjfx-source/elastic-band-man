@@ -1,4 +1,6 @@
-# Elastic Band Man — Blackwater v0.4
+# Elastic Band Man — Blackwater v0.4.1
+
+Pool recovery patch. Use Field Kit → Unstick in lab / caves or press R while in a pool. Hazardous saves move to nearby dry footing when loaded. Island saves keep their position. Overlapping currents now apply once per tick and check collision before pushing. Keep the same browser and origin for existing saves.
 
 Open index.html in a WebGL browser or run `python3 -m http.server 3000 --bind 127.0.0.1` from this folder and visit http://127.0.0.1:3000/. For phones use a trusted private web server reachable from the device. The game is self-contained. Choose Performance, Balanced or High before entering. Touch defaults to Performance. Local saves use the v0.3 keys and depend on browser and origin. Back up important saves before testing. No multiplayer or public deployment.
 
@@ -17,4 +19,4 @@ Run the local server above and `python3 check.py` with Python Playwright and Chr
 
 Headless Linux Chromium, WebGL via SwiftShader. No page exceptions or WebGL errors observed. Desktop movement and touch jump passed. Captured 960×540 desktop and simulated touch at 390×844 and 844×390. Automated gameplay checks used controlled positions, inventory and time for harvesting, skill advancement, claiming, storage, partial demolition, floor placement, excavation, travel, lash damage, OZ-13 damage, band healing, save/load and sandbox exemptions. No full playthrough or legacy save migration test.
 
-A short 10-frame sample near the cabin at 960×540 on Performance measured about 4.5 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
+A short 10-frame sample near the cabin at 960×540 on Performance measured about 3.7 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
