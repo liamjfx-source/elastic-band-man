@@ -1,0 +1,59 @@
+from playwright.sync_api import sync_playwright
+import os, shutil
+url=os.environ.get("GAME_URL","http://127.0.0.1:3000/")+"?test"
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+ page=b.new_page(viewport=dict(width=960,height=540),has_touch=False)
+ errors=[]
+ page.on('pageerror',lambda e:errors.append(str(e)))
+ page.on("console",lambda m:print(m.text[:180]) if m.type in ['error','warning'] else None)
+ ev=page.evaluate
+ page.goto(url)
+ page.set_default_timeout(20000)
+ page.click('#start')
+ page.keyboard.down('w')
+ page.wait_for_function('p.z<29.98')
+ page.keyboard.up('w')
+ ev("""()=>{
+ const check=(v,m)=>{if(!v)throw Error(m)}, move=__ebm.move;
+ reset();let wood=nodes.find(n=>n.type==='wood');move(wood.x,wood.z);gather();
+ check(inv.wood===1&&level('wood')>1,'harvest');
+ move(-13,36);claim();check(base.owned,'claim');deposit();check(store.wood===1,'storage');deposit(true);
+ let q=structures[0];move(q.x,q.z);gather();check(q.n===2&&xp.demolition>0,'salvage');
+ move(-13,36);inv.wood=20;inv.stone=20;placeBuild('floor');check(furniture.length===1,'build');
+ dig();enterDungeon();check(underground,'dig');enterDungeon();
+ saveWorld();rooms=0;check(loadWorld()&&rooms===1&&base.owned&&structures[0].n===2,'load');
+ move(0,18);gather();check(p.z===8,'travel');move(-5,-2);update(.05);check(p.hp<100,'OZ');move(0,8);update(.01);check(p.hp===100&&p.bands>0,'heal');
+ gather();check(p.z>14,'exit');move(30,69);gather();check(checkpoint,'quarry');
+ move(enemy.x-1,enemy.z);lash();check(enemyHP<100,'lash');
+ sandbox=true;damage(99);check(p.hp===100&&level('wood')===99&&pay({wood:999}),'sandbox');
+ sandbox=false;resetWorld();reset();attackAt=-99;flash=0;noteUntil=0;
+ }""")
+ print('gameplay passed')
+ def shot(name,script):
+  ev(script+';noteUntil=0;update(0);render()')
+  page.screenshot(path=name+'.jpg',quality=92)
+  assert ev('gl.getError()')==0
+  print(name)
+ shot('surface','yaw=-.22')
+ shot('character','p.face=Math.PI;yaw=0;pitch=.04')
+ shot('night','worldTime=110;p.face=0')
+ shot('lab','__ebm.move(3,6);yaw=-.36;pitch=.06')
+ shot('cave','__ebm.move(-7,-50);yaw=.42;pitch=.12')
+ shot('cabin','__ebm.move(-13,44);yaw=0;pitch=.09;worldTime=0')
+ ev('quality=.8')
+ print('fps',ev('''async()=>{let a=performance.now();for(let i=0;i<10;i++)await new Promise(requestAnimationFrame);return 10000/(performance.now()-a)}'''))
+ page.close()
+ page=b.new_page(viewport=dict(width=390,height=844),has_touch=True,is_mobile=True)
+ ev=page.evaluate
+ page.on('pageerror',lambda e:errors.append(str(e)))
+ page.goto(url)
+ page.tap('#start',timeout=6000)
+ shot('portrait','pitch=.13')
+ page.set_viewport_size(dict(width=844,height=390))
+ shot('landscape','pitch=.13')
+ page.tap('#jump',timeout=5000)
+ assert ev('p.vy>0||p.y>0')
+ assert not errors,errors
+ print('touch passed')
+ b.close()
