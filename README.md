@@ -1,4 +1,17 @@
-# Elastic Band Man — Blackwater v0.6.0
+# Elastic Band Man — Blackwater v0.7.0
+
+### Growth and high rewards
+
+Survival uses the total bands already recorded in each local save. The counter and growth stage persist after damage and respawn. Your current reach and next band threshold appear under the integrity bar. Damage shortens reach until healed. Sandbox starts at Overbound.
+
+| Stage | Total bands | Full reach | Lash bonus | New targets |
+|---|---:|---:|---:|---|
+| Loose | 0 | 10 m | 0 | Scaffolds, cabin roofs and first underground tiers |
+| Woven | 3 | 17 m | +8 | 14 m tower, upper catwalks and middle cave tier |
+| Coiled | 8 | 27 m | +17 | 23 m tower and highest cave tier |
+| Overbound | 15 | 42 m | +30 | 36 m tower |
+
+Find bands along the ground and on low scaffolds. Open Field Kit and toggle the map to find tower markers. Follow the road away from the bunker. Look left near the cabin, right near the pump station, then left beyond the workshop. Stand on the road, face a tower and swipe upward until the underside ring appears. Red means you need more bands. Hold the gold ring until LATCH appears and release. Tower rewards include a band and ten material units. Recovered elastic also strengthens the character visually through denser wraps, wider shoulders, heavier fists and trailing strands.
 
 ### Multi-level routes
 
@@ -6,7 +19,7 @@ In the research bunker, hold the gold band on the first suspended deck ahead and
 
 From the quarry shaft, follow seven amber-edged shelves over the river. The highest shelf is 10.35 metres above the floor. Release when the marker says LATCH on climbs or RELEASE on descents. After collecting a band, aim at the glowing ring that stays on the deck. If you cannot see the next target, tilt the camera up. The floor routes remain open.
 
-Each elevated pickup restores up to 22 integrity and gives three metal in the lab or three stone in the caves. Saves retain the current deck and collected rewards. The route test projects each target, uses the aiming and movement functions, checks rewards and reloads all 11 landings. It disables the cave enemy for that traversal. Combat is tested separately. A focused touch run checked the first lab and cave climbs and 90 ms swipes using explicit input timestamps after slow rendering delayed the original swipe.
+Each elevated pickup restores up to 22 integrity and gives three metal in the lab or three stone in the caves. Saves retain the current deck and collected rewards. The route test starts with the required stage, projects each target, uses the aiming and movement functions, checks rewards and reloads all 11 landings. It disables the cave enemy for that traversal. Combat is tested separately. A focused touch run checked the first lab and cave climbs and 90 ms swipes using explicit input timestamps after slow rendering delayed the original swipe.
 
 ### Bounce and Stretch
 
@@ -39,6 +52,6 @@ Move with the left stick and drag the scene to look. Double-tap or double-click 
 
 Run the local server above and `python3 check.py` with Python Playwright and Chromium installed. The script writes gameplay JPEGs in the current directory. Use an isolated test environment. The runner launches Chromium with its sandbox disabled for Cloud compatibility.
 
-Headless Linux Chromium, WebGL via SwiftShader. No page exceptions or WebGL errors observed. Desktop movement and touch bounce passed. Checked pool escape, control switching, double tap, door entry, camera dragging and hold-to-launch in simulated touch mode. Captured 960×540 desktop and simulated touch at 390×844 and 844×390. Automated gameplay checks used controlled positions, inventory and time for harvesting, skill advancement, claiming, storage, partial demolition, floor placement, excavation, travel, lash damage, OZ-13 damage, band healing, save/load and sandbox exemptions. Camera checks include simulated touch swipes in both orientations, aim adjustment after a hold, cabin clearance, recentering and reversed input. The double-tap timing test pauses drawing briefly because the software renderer can delay consecutive taps beyond the gesture window. Checked Bounce height, aimed rooftop and platform landings, high-save reload, and touch drag-to-latch with material collection. No full playthrough or legacy save migration test.
+Headless Linux Chromium, WebGL via SwiftShader. No page exceptions or WebGL errors observed. Desktop movement and touch bounce passed. Checked pool escape, control switching, double tap, door entry, camera dragging and hold-to-launch in simulated touch mode. Captured 960×540 desktop and simulated touch at 390×844 and 844×390. Automated gameplay checks used controlled positions, inventory and time for harvesting, skill advancement, claiming, storage, partial demolition, floor placement, excavation, travel, lash damage, OZ-13 damage, band healing, save/load and sandbox exemptions. Camera checks include simulated touch swipes in both orientations, aim adjustment after a hold, cabin clearance, recentering and reversed input. The double-tap timing test pauses drawing briefly because the software renderer can delay consecutive taps beyond the gesture window. Checked Bounce height, aimed rooftop and platform landings, high-save reload, and touch drag-to-latch with material collection. Growth tests check the three thresholds, locked targets, tower ascents, integrity loss and save/load. Simulated touch also reached the 36 m summit from the road at 15 bands. No full playthrough or legacy save migration test.
 
-A short 10-frame sample near the cabin at 960×540 on Performance measured about 1.7 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
+A short 10-frame sample near the cabin at 960×540 on Performance measured about 1.6 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
