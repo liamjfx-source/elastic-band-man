@@ -47,6 +47,52 @@ with sync_playwright() as pw:
  }""")
  print('gameplay passed')
  ev("""()=>{
+ const check=(v,m)=>{if(!v)throw Error(m+JSON.stringify(p))};
+ for(const [x,z] of [[-3,7],[5,-33]]){
+  reset();resetWorld();__ebm.move(x,z);enemyHP=0;
+  grapple();check(grip,'no grip');
+  for(let i=0;i<180;i++)update(.04);
+  check(grip?.ready&&action()[0]==='Drop'&&p.vy===0,'hold');
+  const held=[p.x,p.y,p.z];
+  keys.KeyW=true;for(let i=0;i<30;i++)update(.04);keys={};
+  check(held.every((v,i)=>v===[p.x,p.y,p.z][i]),'drift');
+  grapple();update(.04);check(!grip&&p.vy<0,'drop');
+  grapple();for(let i=0;i<30;i++)update(.04);
+  bounce();for(let i=0;i<30;i++)update(.04);
+  check(!grip&&onTier(),'climb');
+ }
+ reset();resetWorld();__ebm.move(-7,10);
+ const walk=(dir,stop)=>{
+  keys={[dir]:true};
+  for(let i=0;i<360&&!stop();i++)update(.02);
+  keys={};p.vx=p.vz=0;check(stop(),dir);
+ };
+ walk('KeyW',()=>p.z<=0);
+ check(Math.abs(p.y-3.45)<.05,'first floor');
+ walk('KeyA',()=>p.x<-11);walk('KeyD',()=>p.x>=-7);
+ walk('KeyW',()=>p.z<=-12.25);
+ check(Math.abs(p.y-6.9)<.05,'upper floor');
+ walk('KeyD',()=>p.x>=7);
+ check(Math.abs(p.y-6.9)<.05,'bridge');
+ walk('KeyW',()=>p.z<=-21);
+ check(Math.abs(p.y-3.45)<.05,'return stairs');
+ reset();resetWorld()
+ }""")
+ print('grab and building traversal passed')
+ ev("""()=>{
+ reset();resetWorld();
+ for(const b of plots){
+  __ebm.move(b.x,b.z+2);keys.KeyW=true;
+  for(let i=0;i<42;i++)update(.02);
+  if(p.z>=b.z-1.6||blocked(b.x,b.z-1.25,0)||!blocked(b.x+2,b.z-1.25,0))throw Error('partition '+b.name);
+  keys={};__ebm.move(b.x+2,b.z-2);cameraPose();
+  if(!benchNearby())throw Error('bench '+b.name);
+  useBench();if(base?.name!==b.name)throw Error('claim');
+ }
+ reset();resetWorld()
+ }""")
+ print('building interiors passed')
+ ev("""()=>{
  const ok=(v,m)=>{if(!v)throw Error(m)};
  for(const b of [...towers,...tiers.filter(t=>t.need)]){
   reset();resetWorld();p.bands=b.need-1;
@@ -93,10 +139,10 @@ with sync_playwright() as pw:
    const path=route();
    ok(!path.bad&&path.end===h,'path '+id+' '+JSON.stringify(path));
    release();for(let j=0;j<60;j++)update(.02);
-   ok(onTier()===deck&&p.hp===100,'arrival '+id);
+   ok(onTier()?.id===deck.id&&p.hp===100,'arrival '+id);
    const count=p.bands;
    saveWorld();reset();loadWorld();update(.01);
-   ok(onTier()===deck&&p.bands===count,'reload '+id);
+   ok(onTier()?.id===deck.id&&p.bands===count,'reload '+id);
   }
   ok(start?inv.stone===21:inv.metal===12,'reward');
   keys.KeyW=true;for(let j=0;j<110;j++)update(.02);
@@ -139,10 +185,14 @@ with sync_playwright() as pw:
  shot('character','p.face=Math.PI;yaw=0;pitch=.04')
  shot('night','worldTime=110;p.face=0')
  shot('lab','__ebm.move(3,6);yaw=-.36;pitch=.06')
+ shot('stairs','__ebm.move(-6,11);yaw=-.08;pitch=.23')
+ shot('holding','__ebm.move(-3,7);grapple();holdGrip(1);pitch=.18')
+ ev('grip=null')
  shot('catwalk','p.bands=3;__ebm.move(-3,0);p.y=3.45;yaw=.32;pitch=.31')
  shot('vault','p.bands=8;__ebm.move(1,-47);p.y=6.9;yaw=-.32;pitch=.31')
  shot('cave','__ebm.move(-7,-50);yaw=.42;pitch=.12')
  shot('interior','__ebm.move(-13,36);yaw=.45;pitch=.38;worldTime=0')
+ shot('workshop','__ebm.move(-13,35);pitch=.34;yaw=.28')
  shot('corner','__ebm.move(-16.3,39.2);yaw=1.25')
  shot('cabin','__ebm.move(-13,44);yaw=0;pitch=.09;worldTime=0')
  ev('quality=.8')
@@ -271,4 +321,12 @@ with sync_playwright() as pw:
  assert ev('p.bands===16&&stage()===3')
  shot('summit','pitch=1.14')
  print('touch tower passed')
+ ev('reset();resetWorld();__ebm.move(-3,5);render()')
+ page.wait_for_function("smart.textContent==='Grab'")
+ page.tap('#smart')
+ page.wait_for_function('grip?.ready')
+ assert ev("smart.textContent==='Drop'")
+ page.tap('#smart')
+ assert ev('!grip')
+ print('touch hold and release passed')
  b.close()
