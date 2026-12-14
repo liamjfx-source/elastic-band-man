@@ -1,4 +1,10 @@
-# Elastic Band Man — Blackwater v0.7.0
+# Elastic Band Man — Blackwater v0.7.1
+
+### Pinch zoom
+
+Spread two fingers on the game scene to zoom in. Pinch together to zoom out. The camera remembers the zoom (0.72× to 1.85×) in this browser. Field Kit → Center camera or the C key restores 1×. Start both touches on the scene, clear of the joystick and buttons.
+
+Run `python3 pinch_test.py` against the same server as check.py to verify two-finger gestures, Stretch cancellation and zoom persistence in both orientations. The performance measurement below is from v0.7.0.
 
 ### Growth and high rewards
 
