@@ -1,4 +1,10 @@
-# Elastic Band Man — Blackwater v0.8.0
+# Elastic Band Man — Blackwater v0.8.1
+
+## 0.8.1 changes
+
+Lab support posts and control desks now stop movement. Highlighted footings and instrument panels make their edges easier to see. The camera checks the entire sightline against slabs, doors, posts and desks to hide obstructions at shallow angles. This is a visual cutaway only.
+
+Set FAST_RENDER=1 for the reduced-resolution browser regression run.
 
 ### Pinch zoom
 
@@ -64,4 +70,4 @@ Run the local server above and `python3 check.py` with Python Playwright and Chr
 
 Headless Linux Chromium, WebGL via SwiftShader. No page exceptions or WebGL errors observed. Desktop movement and touch bounce passed. Checked pool escape, control switching, double tap, door entry, camera dragging and hold-to-launch in simulated touch mode. Captured 960×540 desktop and simulated touch at 390×844 and 844×390. Automated gameplay checks used controlled positions, inventory and time for harvesting, skill advancement, claiming, storage, partial demolition, floor placement, excavation, travel, lash damage, OZ-13 damage, band healing, save/load and sandbox exemptions. Camera checks include simulated touch swipes in both orientations, aim adjustment after a hold, cabin clearance, recentering and reversed input. The double-tap timing test pauses drawing briefly because the software renderer can delay consecutive taps beyond the gesture window. Checked Bounce height, aimed rooftop and platform landings, high-save reload, and touch drag-to-latch with material collection. Growth tests check the three thresholds, locked targets, tower ascents, integrity loss and save/load. Simulated touch also reached the 36 m summit from the road at 15 bands. Walked the lab stairs through a door and across the bridge, tested surface interiors and checked persistent Grab, climb and touch release. The regression run used reduced rendering resolution for speed. No full playthrough or legacy save migration test.
 
-A short 10-frame sample near the cabin at 960×540 on Performance measured about 2.34 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
+A short 10-frame sample near the cabin at 960×540 on Performance measured about 2.54 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
