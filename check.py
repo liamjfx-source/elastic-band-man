@@ -9,6 +9,7 @@ with sync_playwright() as pw:
  page.on("console",lambda m:print(m.text[:180]) if m.type in ['error','warning'] else None)
  ev=page.evaluate
  page.goto(url)
+ if os.getenv("FAST_RENDER"): ev("quality=.42")
  page.set_default_timeout(20000)
  page.click('#start')
  page.keyboard.down('w')
@@ -90,6 +91,11 @@ with sync_playwright() as pw:
   useBench();if(base?.name!==b.name)throw Error('claim');
  }
  reset();resetWorld()
+ }""")
+ ev("""()=>{
+ for(const b of labProps)if(!roomBlocked(b.x,b.z,b.y))throw Error('lab prop');
+ for(const r of roomsAbove)if(roomBlocked(r.x,r.z,r.h))throw Error('door clearance');
+ if(!obscures([4,2,0],[0,2,0],2,2,0,.1,3,5)||obscures([4,6,0],[0,6,0],2,2,0,.1,3,5))throw Error('camera cut');
  }""")
  print('building interiors passed')
  ev("""()=>{
@@ -202,6 +208,7 @@ with sync_playwright() as pw:
  ev=page.evaluate
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(url)
+ if os.getenv("FAST_RENDER"): ev("quality=.42")
  page.tap('#start',timeout=6000)
  ev("__ebm.move(-5,-2)")
  page.wait_for_function("smart.textContent==='Escape'")
