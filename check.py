@@ -46,11 +46,32 @@ with sync_playwright() as pw:
  sandbox=false;resetWorld();reset();attackAt=-99;flash=0;noteUntil=0;
  }""")
  print('gameplay passed')
+ ev("""()=>{
+ const ok=(v,m)=>{if(!v)throw Error(m)};
+ reset();resetWorld();render();
+ bounce();let apex=0;
+ for(let i=0;i<50;i++){update(.02);apex=Math.max(apex,p.y)}
+ ok(apex<1.6&&apex>1,'bounce');
+ const a=caches[0],pt=project(a.x,a.h+.7,a.z);
+ begin(pt.x,pt.y);charge=1;
+ ok(route().high&&!route().bad,'target '+JSON.stringify(route()));
+ release();for(let i=0;i<75;i++)update(.02);
+ ok(Math.abs(p.y-a.h)<.03&&inv.metal===3&&p.bands===1,'high cache '+JSON.stringify(p));
+ saveWorld();reset();loadWorld();ok(p.y===a.h&&inv.metal===3,'high save');
+ reset();resetWorld();__ebm.move(-12,44);render();
+ const b=caches[5],roof=project(b.x,b.h+.65,b.z);
+ begin(roof.x,roof.y);charge=1;ok(!route().bad&&route().high,'roof '+JSON.stringify(route()));
+ release();for(let i=0;i<75;i++)update(.02);
+ ok(Math.abs(p.y-b.h)<.03&&inv.metal===3,'roof landing');
+ reset();resetWorld();render();
+ }""")
  def shot(name,script):
   ev(script+';noteUntil=0;update(0);render()')
   page.screenshot(path=name+'.jpg',quality=92)
   assert ev('gl.getError()')==0
   print(name)
+ shot('aim','begin();aimPoint=[-3.15,22,3.7];charge=1')
+ ev('reset();resetWorld()')
  shot('surface','yaw=-.22')
  shot('character','p.face=Math.PI;yaw=0;pitch=.04')
  shot('night','worldTime=110;p.face=0')
@@ -95,7 +116,7 @@ with sync_playwright() as pw:
  shot('portrait','pitch=.38')
  page.set_viewport_size(dict(width=844,height=390))
  shot('landscape','pitch=.38')
- assert not page.is_visible('#jump')
+ assert not page.is_visible('#bounce')
  # Pause heavy drawing for input timing while the simulation keeps running.
  ev('window.savedRender=render;render=()=>{}')
  page.wait_for_timeout(600)
@@ -150,10 +171,19 @@ with sync_playwright() as pw:
   page.set_viewport_size(dict(width=width,height=height))
   ev('reset();render()')
   c.send('Input.dispatchTouchEvent',dict(type='touchStart',touchPoints=[dict(x=180,y=180)]))
-  page.wait_for_timeout(420)
   c.send('Input.dispatchTouchEvent',dict(type='touchMove',touchPoints=[dict(x=260,y=180)]))
   c.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
   assert ev('yaw>.4&&yaw<.45&&!charging&&p.vy===0')
  assert not errors,errors
+ ev('reset();resetWorld();render()')
+ pt=ev('project(-3.15,4.35,22)')
+ c.send('Input.dispatchTouchEvent',dict(type='touchStart',touchPoints=[dict(x=390,y=160)]))
+ page.wait_for_function('charging')
+ c.send('Input.dispatchTouchEvent',dict(type='touchMove',touchPoints=[dict(x=pt["x"],y=pt["y"])]))
+ page.wait_for_function('route().high && !route().bad')
+ c.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
+ page.wait_for_function('!flight && inv.metal===3')
+ assert ev('p.y===3.7&&yaw===0')
+ shot('platform','pitch=.52')
  print('gestures and camera passed')
  b.close()
