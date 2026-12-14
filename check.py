@@ -1,5 +1,5 @@
 from playwright.sync_api import sync_playwright
-import os, shutil
+import os, shutil, time
 url=os.environ.get("GAME_URL","http://127.0.0.1:3000/")+"?test"
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
@@ -48,6 +48,33 @@ with sync_playwright() as pw:
  print('gameplay passed')
  ev("""()=>{
  const ok=(v,m)=>{if(!v)throw Error(m)};
+ for(const start of [0,4]){
+  reset();resetWorld();zoneEntry=start?'cave':'lab';__ebm.move(...sites[start?1:0].to);
+  checkpoint=!!start;enemyHP=0;
+  for(const deck of tiers.slice(start,start?11:4)){
+   const {x,z,h,id}=deck;
+   const pose=cameraPose();
+   cameraMatrix=matmul(perspective(960/540),look(pose.eye,pose.target));
+   const pt=project(x,h+.6,z);
+   ok(pt&&pt.x>0&&pt.x<960&&pt.y>0&&pt.y<540,'offscreen '+id+JSON.stringify(pt));
+   begin(pt.x,pt.y);charge=1;
+   const path=route();
+   ok(!path.bad&&path.end===h,'path '+id+' '+JSON.stringify(path));
+   release();for(let j=0;j<60;j++)update(.02);
+   ok(onTier()===deck&&p.hp===100,'arrival '+id);
+   const count=p.bands;
+   saveWorld();reset();loadWorld();update(.01);
+   ok(onTier()===deck&&p.bands===count,'reload '+id);
+  }
+  ok(start?inv.stone===21:inv.metal===12,'reward');
+  keys.KeyW=true;for(let j=0;j<110;j++)update(.02);
+  ok(p.y<.1,'descent '+start+' '+JSON.stringify(p));
+ }
+ reset();resetWorld();
+ }""")
+ print('11 tier links and reloads passed')
+ ev("""()=>{
+ const ok=(v,m)=>{if(!v)throw Error(m)};
  reset();resetWorld();render();
  bounce();let apex=0;
  for(let i=0;i<50;i++){update(.02);apex=Math.max(apex,p.y)}
@@ -76,6 +103,8 @@ with sync_playwright() as pw:
  shot('character','p.face=Math.PI;yaw=0;pitch=.04')
  shot('night','worldTime=110;p.face=0')
  shot('lab','__ebm.move(3,6);yaw=-.36;pitch=.06')
+ shot('catwalk','__ebm.move(-3,0);p.y=3.45;yaw=.32;pitch=.31')
+ shot('vault','__ebm.move(1,-47);p.y=6.9;yaw=-.32;pitch=.31')
  shot('cave','__ebm.move(-7,-50);yaw=.42;pitch=.12')
  shot('interior','__ebm.move(-13,36);yaw=.45;pitch=.38;worldTime=0')
  shot('corner','__ebm.move(-16.3,39.2);yaw=1.25')
@@ -170,9 +199,11 @@ with sync_playwright() as pw:
  for width,height in [(390,844),(844,390)]:
   page.set_viewport_size(dict(width=width,height=height))
   ev('reset();render()')
-  c.send('Input.dispatchTouchEvent',dict(type='touchStart',touchPoints=[dict(x=180,y=180)]))
-  c.send('Input.dispatchTouchEvent',dict(type='touchMove',touchPoints=[dict(x=260,y=180)]))
-  c.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
+  # Explicit input times distinguish a 90 ms swipe from a hold on slow software GL.
+  ts=time.time()
+  c.send('Input.dispatchTouchEvent',dict(timestamp=ts,type='touchStart',touchPoints=[dict(x=180,y=180)]))
+  c.send('Input.dispatchTouchEvent',dict(timestamp=ts+.09,type='touchMove',touchPoints=[dict(x=260,y=180)]))
+  c.send('Input.dispatchTouchEvent',dict(timestamp=ts+.12,type='touchEnd',touchPoints=[]))
   assert ev('yaw>.4&&yaw<.45&&!charging&&p.vy===0')
  assert not errors,errors
  ev('reset();resetWorld();render()')
@@ -185,5 +216,14 @@ with sync_playwright() as pw:
  page.wait_for_function('!flight && inv.metal===3')
  assert ev('p.y===3.7&&yaw===0')
  shot('platform','pitch=.52')
+ for i in [0,4]:
+  ev('reset();resetWorld();__ebm.move(...sites['+str(int(i>0))+'].to);enemyHP=0;render()')
+  pt=ev('()=>{let b=tiers['+str(i)+'];return project(b.x,b.h+.6,b.z)}')
+  c.send('Input.dispatchTouchEvent',dict(type='touchStart',touchPoints=[dict(x=pt["x"],y=pt["y"])]))
+  page.wait_for_function('charging && route().high && !route().bad')
+  c.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
+  page.wait_for_function('onTier()?.id==='+str(i))
+  print('touch landing',i)
+ assert not errors,errors
  print('gestures and camera passed')
  b.close()
