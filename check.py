@@ -16,6 +16,14 @@ with sync_playwright() as pw:
  page.keyboard.up('w')
  ev("""()=>{
  const check=(v,m)=>{if(!v)throw Error(m)}, move=__ebm.move;
+ reset();
+ move(2.7,20);p.vz=-80;moveBody(.05);check(p.z>18,'bunker wall');
+ move(0,20);p.vz=-50;moveBody(.05);check(p.z<18,'bunker door');
+ move(31.8,71);p.vz=-70;moveBody(.05);check(p.z>69,'quarry pier');
+ move(-13,42);p.vz=-75;moveBody(.05);check(p.z<40,'cabin door');
+ move(-13,36);p.vx=110;moveBody(.05);check(p.x<-9.4,'cabin side');
+ move(-13,36);p.vy=20;moveBody(.05);check(p.y<.91&&!blocked(p.x,p.z,p.y),'ceiling');
+ move(2.7,17);saveWorld();reset();loadWorld();check(!blocked(p.x,p.z,0),'legacy position');
  reset();move(-1,-36.65);update(.05);
  check(Math.abs(p.z+36.77)<.001&&Math.abs(p.hp-99.05)<.001,'single current');
  saveWorld();reset();check(loadWorld()&&dryFooting(p.x,p.z)&&p.hp===99.05,'dry reload');
@@ -48,6 +56,8 @@ with sync_playwright() as pw:
  shot('night','worldTime=110;p.face=0')
  shot('lab','__ebm.move(3,6);yaw=-.36;pitch=.06')
  shot('cave','__ebm.move(-7,-50);yaw=.42;pitch=.12')
+ shot('interior','__ebm.move(-13,36);yaw=.45;pitch=.24;worldTime=0')
+ shot('corner','__ebm.move(-16.3,39.2);yaw=1.25')
  shot('cabin','__ebm.move(-13,44);yaw=0;pitch=.09;worldTime=0')
  ev('quality=.8')
  print('fps',ev('''async()=>{let a=performance.now();for(let i=0;i<10;i++)await new Promise(requestAnimationFrame);return 10000/(performance.now()-a)}'''))
@@ -113,8 +123,13 @@ with sync_playwright() as pw:
  ev("""()=>{
  const ok=(v,m)=>{if(!v)throw Error(m)};
  reset();__ebm.move(-13,36);pitch=.12;cameraPose();ok(arm>4.8,'door clearance');
- yaw=Math.PI;cameraPose();ok(arm>3&&arm<4,'rear wall');
- yaw=0;now+=.05;cameraPose();ok(arm>4&&arm<5.15,'smooth return');
+ yaw=Math.PI;cameraPose();ok(arm>4.8&&cutZ===-1,'rear wall cutaway');
+ for(let b of plots){
+  __ebm.move(b.x-3.3,b.z+3.25);
+  for(let i=0;i<16;i++){yaw=i*Math.PI/8;cameraPose();ok(interior===b&&arm>4.8,'interior orbit')}
+ }
+ __ebm.move(-13,30);yaw=0;cameraPose();ok(!interior&&arm<2,'outside collision');
+ yaw=Math.PI;now+=.05;cameraPose();ok(arm>2&&arm<5.15,'smooth return');
  p.face=1.3;centerView();ok(yaw===1.3&&pitch===.24,'center');
  reset();reverseLook.checked=true;speedSelect.value='.65';
  }""")
