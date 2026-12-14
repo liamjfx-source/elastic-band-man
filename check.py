@@ -83,8 +83,12 @@ with sync_playwright() as pw:
  page.set_viewport_size(dict(width=844,height=390))
  shot('landscape','pitch=.13')
  assert not page.is_visible('#jump')
+ # Pause heavy drawing for input timing while the simulation keeps running.
+ ev('window.savedRender=render;render=()=>{}')
+ page.wait_for_timeout(600)
  page.touchscreen.tap(325,175)
  page.touchscreen.tap(325,175)
+ ev('render=window.savedRender')
  assert ev('p.vy>0||p.y>0'),'double tap'
  page.mouse.move(310,180)
  page.mouse.down()
@@ -104,7 +108,34 @@ with sync_playwright() as pw:
  page.mouse.move(380,170)
  page.wait_for_timeout(480)
  page.mouse.up()
- assert ev('yaw<-.5&&!charging&&p.vy===0')
+ assert ev('yaw>.5&&!charging&&p.vy===0')
  assert not errors,errors
- print('gestures passed')
+ ev("""()=>{
+ const ok=(v,m)=>{if(!v)throw Error(m)};
+ reset();__ebm.move(-13,36);pitch=.12;cameraPose();ok(arm>4.8,'door clearance');
+ yaw=Math.PI;cameraPose();ok(arm>3&&arm<4,'rear wall');
+ yaw=0;now+=.05;cameraPose();ok(arm>4&&arm<5.15,'smooth return');
+ p.face=1.3;centerView();ok(yaw===1.3&&pitch===.24,'center');
+ reset();reverseLook.checked=true;speedSelect.value='.65';
+ }""")
+ page.mouse.move(300,155)
+ page.mouse.down()
+ page.mouse.move(400,160)
+ page.mouse.up()
+ assert ev('yaw<-.3&&yaw>-.4&&pitch>.24')
+ page.tap('#menu')
+ page.tap('#centerView')
+ assert ev('playing&&yaw===p.face')
+ ev('reverseLook.checked=false;speedSelect.value="1"')
+ c=page.context.new_cdp_session(page)
+ for width,height in [(390,844),(844,390)]:
+  page.set_viewport_size(dict(width=width,height=height))
+  ev('reset();render()')
+  c.send('Input.dispatchTouchEvent',dict(type='touchStart',touchPoints=[dict(x=180,y=180)]))
+  page.wait_for_timeout(420)
+  c.send('Input.dispatchTouchEvent',dict(type='touchMove',touchPoints=[dict(x=260,y=180)]))
+  c.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
+  assert ev('yaw>.4&&yaw<.45&&!charging&&p.vy===0')
+ assert not errors,errors
+ print('gestures and camera passed')
  b.close()
