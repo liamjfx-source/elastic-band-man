@@ -48,9 +48,41 @@ with sync_playwright() as pw:
  print('gameplay passed')
  ev("""()=>{
  const ok=(v,m)=>{if(!v)throw Error(m)};
+ for(const b of [...towers,...tiers.filter(t=>t.need)]){
+  reset();resetWorld();p.bands=b.need-1;
+  __ebm.move(b.x,b.z+6);
+  pitch=-Math.atan2(b.h-.99,6);
+  const pose=cameraPose();cameraMatrix=matmul(perspective(960/540),look(pose.eye,pose.target));
+  const pt=project(b.x,b.h+.6,b.z);
+  ok(pt&&pt.x>0&&pt.x<960&&pt.y>0&&pt.y<540,'view '+b.h);
+  begin(pt.x,pt.y);charge=1;
+  ok(route().bad.includes('NEED'),'early '+b.h+' '+JSON.stringify(route()));
+  release();ok(!flight,'locked');
+  if(!b.tower)continue;
+  p.bands++;begin(pt.x,pt.y);charge=1;
+  ok(!route().bad,'tower '+JSON.stringify(route()));
+  release();for(let i=0;i<135;i++)update(.02);
+  ok(p.y===b.h&&p.bands===b.need+1,'landing '+JSON.stringify(p));
+  const rank=stage(),full=maxReach();damage(40);
+  ok(maxReach()<full&&stage()===rank,'damage');
+  saveWorld();reset();loadWorld();ok(stage()===rank&&p.y===b.h,'persistence');
+ }
+ reset();resetWorld();
+ for(const n of [3,8,15]){
+  while(p.bands<n){
+   const b=pickups.find(b=>!b.taken&&b.cache==null);
+   __ebm.move(b.x,b.z);update(.01);
+  }
+  ok(form().need===n,'growth '+n);
+ }
+ reset();resetWorld()
+ }""")
+ print('growth passed')
+ ev("""()=>{
+ const ok=(v,m)=>{if(!v)throw Error(m)};
  for(const start of [0,4]){
   reset();resetWorld();zoneEntry=start?'cave':'lab';__ebm.move(...sites[start?1:0].to);
-  checkpoint=!!start;enemyHP=0;
+  checkpoint=!!start;enemyHP=0;p.bands=start?8:3;
   for(const deck of tiers.slice(start,start?11:4)){
    const {x,z,h,id}=deck;
    const pose=cameraPose();
@@ -97,14 +129,18 @@ with sync_playwright() as pw:
   page.screenshot(path=name+'.jpg',quality=92)
   assert ev('gl.getError()')==0
   print(name)
+ for i,n in enumerate([0,3,8,15]):
+  shot('stage'+str(i+1),'reset();resetWorld();p.bands='+str(n)+';p.face=Math.PI;pitch=.04')
+ shot('tower','reset();p.bands=15;__ebm.move(0,69);yaw=-Math.PI/2;pitch=-1.31;render();begin();aimPoint=[-8,69,36,15];charge=1')
+ ev('reset();resetWorld()')
  shot('aim','begin();aimPoint=[-3.15,22,3.7];charge=1')
  ev('reset();resetWorld()')
  shot('surface','yaw=-.22')
  shot('character','p.face=Math.PI;yaw=0;pitch=.04')
  shot('night','worldTime=110;p.face=0')
  shot('lab','__ebm.move(3,6);yaw=-.36;pitch=.06')
- shot('catwalk','__ebm.move(-3,0);p.y=3.45;yaw=.32;pitch=.31')
- shot('vault','__ebm.move(1,-47);p.y=6.9;yaw=-.32;pitch=.31')
+ shot('catwalk','p.bands=3;__ebm.move(-3,0);p.y=3.45;yaw=.32;pitch=.31')
+ shot('vault','p.bands=8;__ebm.move(1,-47);p.y=6.9;yaw=-.32;pitch=.31')
  shot('cave','__ebm.move(-7,-50);yaw=.42;pitch=.12')
  shot('interior','__ebm.move(-13,36);yaw=.45;pitch=.38;worldTime=0')
  shot('corner','__ebm.move(-16.3,39.2);yaw=1.25')
@@ -226,4 +262,13 @@ with sync_playwright() as pw:
   print('touch landing',i)
  assert not errors,errors
  print('gestures and camera passed')
+ ev('reset();resetWorld();p.bands=15;__ebm.move(0,69);yaw=-Math.PI/2;pitch=-1.31;render()')
+ pt=ev('project(-8,35.68,69)')
+ c.send('Input.dispatchTouchEvent',dict(type='touchStart',touchPoints=[dict(x=pt["x"],y=pt["y"])]))
+ page.wait_for_function('charging&&route().end===36&&!route().bad')
+ c.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
+ page.wait_for_function('p.y===36&&!flight',timeout=60000)
+ assert ev('p.bands===16&&stage()===3')
+ shot('summit','pitch=1.14')
+ print('touch tower passed')
  b.close()
