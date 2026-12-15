@@ -1,4 +1,10 @@
-# Elastic Band Man — Blackwater v0.8.1
+# Elastic Band Man — Blackwater v0.9.0
+
+## Navigation in 0.9.0
+
+Tap the round minimap, press M or choose Open area map in Field Kit. Gameplay pauses while the map is open. North stays up and the cyan arrow shows your position and camera direction. Close with ×, Escape or M.
+
+Tap the map to place a waypoint. Follow the orange line and distance on the minimap. This is straight-line guidance and does not route around hazards or walls. Clear removes the pin. Each area keeps its own pin for this session. The lab and caves share an overhead view with stacked levels projected together. Entrances appear nearby or once discovered.
 
 ## 0.8.1 changes
 
@@ -23,7 +29,7 @@ Survival uses the total bands already recorded in each local save. The counter a
 | Coiled | 8 | 27 m | +17 | 23 m tower and highest cave tier |
 | Overbound | 15 | 42 m | +30 | 36 m tower |
 
-Find bands along the ground and on low scaffolds. Open Field Kit and toggle the map to find tower markers. Follow the road away from the bunker. Look left near the cabin, right near the pump station, then left beyond the workshop. Stand on the road, face a tower and swipe upward until the ledge marker appears. Red means you need more bands. Hold the gold marker until LATCH appears and release. Tower rewards include a band and ten material units. Recovered elastic also strengthens the character visually through denser wraps, wider shoulders, heavier fists and trailing strands.
+Find bands along the ground and on low scaffolds. Tap the minimap to find tower markers. Follow the road away from the bunker. Look left near the cabin, right near the pump station, then left beyond the workshop. Stand on the road, face a tower and swipe upward until the ledge marker appears. Red means you need more bands. Hold the gold marker until LATCH appears and release. Tower rewards include a band and ten material units. Recovered elastic also strengthens the character visually through denser wraps, wider shoulders, heavier fists and trailing strands.
 
 ### Multi-level routes
 
@@ -70,4 +76,4 @@ Run the local server above and `python3 check.py` with Python Playwright and Chr
 
 Headless Linux Chromium, WebGL via SwiftShader. No page exceptions or WebGL errors observed. Desktop movement and touch bounce passed. Checked pool escape, control switching, double tap, door entry, camera dragging and hold-to-launch in simulated touch mode. Captured 960×540 desktop and simulated touch at 390×844 and 844×390. Automated gameplay checks used controlled positions, inventory and time for harvesting, skill advancement, claiming, storage, partial demolition, floor placement, excavation, travel, lash damage, OZ-13 damage, band healing, save/load and sandbox exemptions. Camera checks include simulated touch swipes in both orientations, aim adjustment after a hold, cabin clearance, recentering and reversed input. The double-tap timing test pauses drawing briefly because the software renderer can delay consecutive taps beyond the gesture window. Checked Bounce height, aimed rooftop and platform landings, high-save reload, and touch drag-to-latch with material collection. Growth tests check the three thresholds, locked targets, tower ascents, integrity loss and save/load. Simulated touch also reached the 36 m summit from the road at 15 bands. Walked the lab stairs through a door and across the bridge, tested surface interiors and checked persistent Grab, climb and touch release. The regression run used reduced rendering resolution for speed. No full playthrough or legacy save migration test.
 
-A short 10-frame sample near the cabin at 960×540 on Performance measured about 2.54 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
+A short 10-frame sample near the cabin at 960×540 on Performance measured about 2.36 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
