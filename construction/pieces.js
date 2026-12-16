@@ -12,6 +12,6 @@ let blueprint=null;
 for(const [kind,[title,,,,,icon]] of Object.entries(partsForBuild)){
  const b=document.createElement('button');b.dataset.piece=kind;
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="'+icon+'"/></svg>'+title;
- b.onclick=()=>{blueprint.kind=kind;syncPlanner()};
+ b.onclick=()=>{if(!blueprint||blueprint.moving)return;blueprint.kind=kind;syncPlanner()};
  $('planItems').append(b);
 }

@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.13.1 Build & Inventory</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.13.2 Drag & Snap</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#e8e7d6;font:14px system-ui,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;top:14px;left:16px;right:16px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;text-shadow:0 2px 4px black}#health{width:min(260px,48vw)}.bar{height:12px;background:#291c1b;border:1px solid #827a61;margin:5px 0}.fill{height:100%;background:#d8b36a;transition:width .15s}#zone{text-align:right;max-width:45vw}small{color:#aab1a4}#notice{position:absolute;top:20%;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none;color:#d8eaaa}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d1cfad;opacity:.5;pointer-events:none}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 4px #000;pointer-events:none;color:#bfc6b6;font-size:12px}#overlay{position:absolute;inset:0;background:radial-gradient(ellipse,#0a1111d9,#030505f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:4}h1{font-size:clamp(28px,7vw,68px);letter-spacing:.12em;margin:0;color:#dfd0a5;text-shadow:2px 4px #3d3325}h2{font-size:13px;letter-spacing:.3em;color:#97be62;margin:10px 0 22px}p{max-width:530px;line-height:1.5;color:#b8bdb4;margin:8px 0}button{font:inherit;color:#e9e7d4;background:#26322a;border:1px solid #788568;border-radius:7px;padding:12px 20px;font-weight:700;touch-action:none}#start{margin-top:20px;letter-spacing:.15em}#mobile{display:none;position:absolute;inset:0;pointer-events:none}#stick{position:absolute;bottom:22px;left:22px;width:110px;height:110px;border:1px solid #b9c4a555;background:#0005;border-radius:50%;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#c5c6ad88;border:1px solid #ddd}#actions{position:absolute;bottom:20px;right:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#actions button{padding:14px 12px;background:#111b19bb}#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px 20px #9bdf00;opacity:0}#error{display:none;color:#f9b3a4} @media(pointer:coarse){#mobile{display:block}#hint{bottom:6px;font-size:10px}#cross{display:none}}@media(max-height:440px){#overlay h2{margin:4px 0 8px}#overlay p{font-size:12px;margin:3px}#start{margin-top:8px}}
 #survival{position:absolute;left:16px;top:85px;max-width:65vw;pointer-events:none;text-shadow:0 2px 5px #000;font-size:12px;color:#e5e3cd}#survivalActions{position:absolute;right:12px;top:83px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:42vw}#survivalActions button{padding:7px 9px;font-size:11px;background:#111b19dd}#panel{position:absolute;inset:0;background:#080d0ded;z-index:3;display:none;align-items:center;justify-content:center}#panel article{max-width:550px;width:92%;max-height:90%;overflow:auto;padding:15px;border:1px solid #6c7765;background:#151d1a}#panel button{padding:9px;margin:3px}#panel p{font-size:12px} @media(max-height:440px){#survival{top:61px;font-size:10px}#survivalActions{top:59px}#actions button{padding:9px}#stick{width:90px;height:90px}#knob{top:25px;left:25px}}
 @@ASSET_0@@
@@ -3659,6 +3659,7 @@ function clearTap(){
 function cancelScene(){
  clearTap();
  if(drag?.stretch){charging=false;charge=0}
+ if(drag?.build)endBuildDrag(drag.build,true);
  clearTimeout(drag?.timer);drag=null;
 }
 // Only touches beginning on the scene participate. Leave the joystick independent.
@@ -3694,7 +3695,7 @@ canvas.onpointerdown=e=>{
  if(flight||drag||pinch)return;
  const g=drag={started:e.timeStamp,id:e.pointerId,x:e.clientX,y:e.clientY,run:blueprint?null:pick(e.clientX,e.clientY)};
  canvas.setPointerCapture(g.id);
- if(blueprint)return;
+ if(blueprint){g.build=beginBuildDrag(g.x,g.y);return}
  if(pendingTap){
   const double=e.timeStamp-pendingTap.time<=450&&Math.hypot(g.x-pendingTap.x,g.y-pendingTap.y)<44;
   clearTap();
@@ -3724,6 +3725,7 @@ canvas.onpointermove=e=>{
   aimAt(e.clientX,e.clientY);g.x=e.clientX;g.y=e.clientY;g.moved=true;return;
  }
  g.moved=true;clearTimeout(g.timer);
+ if(blueprint&&g.build){updateBuildDrag(g.build,e.clientX,e.clientY);g.x=e.clientX;g.y=e.clientY;return}
  // Use the shorter viewport dimension so rotating a phone preserves sensitivity.
  const scale=Number(speedSelect.value)*2.1/clamp(Math.min(canvas.clientWidth,canvas.clientHeight),340,620);
  yaw+=dx*scale*(reverseLook.checked?-1:1);
@@ -3736,6 +3738,7 @@ canvas.onpointerup=e=>{
  if(!g||g.id!==e.pointerId)return;
  clearTimeout(g.timer);drag=null;
  if(g.stretch){release();return}
+ if(g.build?.active){endBuildDrag(g.build,!playing);return}
  if(!playing||g.moved)return;
  if(blueprint){planAt(g.x,g.y);return}
  if(g.bounced){bounce();return}

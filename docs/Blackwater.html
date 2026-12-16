@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blackwater 0.13.1 · Build &amp; Inventory</title><link rel="icon" href="data:,">
+<title>Blackwater 0.13.2 · Drag &amp; Snap</title><link rel="icon" href="data:,">
 <style>body{margin:0;display:grid;min-height:100svh;place-items:center;background:#080e0c;color:#efdbaf;font:16px system-ui;text-align:center}main{padding:20px}a{color:#b7e2c9}</style></head>
 <body><main><h1>BLACKWATER</h1><p>Developed by Frankie Little and his Dad</p><p id="status">Loading game and models…</p><a href="./Blackwater-v0.12.7.html">Previous version</a></main>
-<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.13.1 Build & Inventory</title><style>
+<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.13.2 Drag & Snap</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#e8e7d6;font:14px system-ui,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;top:14px;left:16px;right:16px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;text-shadow:0 2px 4px black}#health{width:min(260px,48vw)}.bar{height:12px;background:#291c1b;border:1px solid #827a61;margin:5px 0}.fill{height:100%;background:#d8b36a;transition:width .15s}#zone{text-align:right;max-width:45vw}small{color:#aab1a4}#notice{position:absolute;top:20%;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none;color:#d8eaaa}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d1cfad;opacity:.5;pointer-events:none}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 4px #000;pointer-events:none;color:#bfc6b6;font-size:12px}#overlay{position:absolute;inset:0;background:radial-gradient(ellipse,#0a1111d9,#030505f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:4}h1{font-size:clamp(28px,7vw,68px);letter-spacing:.12em;margin:0;color:#dfd0a5;text-shadow:2px 4px #3d3325}h2{font-size:13px;letter-spacing:.3em;color:#97be62;margin:10px 0 22px}p{max-width:530px;line-height:1.5;color:#b8bdb4;margin:8px 0}button{font:inherit;color:#e9e7d4;background:#26322a;border:1px solid #788568;border-radius:7px;padding:12px 20px;font-weight:700;touch-action:none}#start{margin-top:20px;letter-spacing:.15em}#mobile{display:none;position:absolute;inset:0;pointer-events:none}#stick{position:absolute;bottom:22px;left:22px;width:110px;height:110px;border:1px solid #b9c4a555;background:#0005;border-radius:50%;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#c5c6ad88;border:1px solid #ddd}#actions{position:absolute;bottom:20px;right:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#actions button{padding:14px 12px;background:#111b19bb}#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px 20px #9bdf00;opacity:0}#error{display:none;color:#f9b3a4} @media(pointer:coarse){#mobile{display:block}#hint{bottom:6px;font-size:10px}#cross{display:none}}@media(max-height:440px){#overlay h2{margin:4px 0 8px}#overlay p{font-size:12px;margin:3px}#start{margin-top:8px}}
 #survival{position:absolute;left:16px;top:85px;max-width:65vw;pointer-events:none;text-shadow:0 2px 5px #000;font-size:12px;color:#e5e3cd}#survivalActions{position:absolute;right:12px;top:83px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:42vw}#survivalActions button{padding:7px 9px;font-size:11px;background:#111b19dd}#panel{position:absolute;inset:0;background:#080d0ded;z-index:3;display:none;align-items:center;justify-content:center}#panel article{max-width:550px;width:92%;max-height:90%;overflow:auto;padding:15px;border:1px solid #6c7765;background:#151d1a}#panel button{padding:9px;margin:3px}#panel p{font-size:12px} @media(max-height:440px){#survival{top:61px;font-size:10px}#survivalActions{top:59px}#actions button{padding:9px}#stick{width:90px;height:90px}#knob{top:25px;left:25px}}
 @@ASSET_0@@
@@ -2981,27 +2981,49 @@ let blueprint=null;
 for(const [kind,[title,,,,,icon]] of Object.entries(partsForBuild)){
  const b=document.createElement('button');b.dataset.piece=kind;
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="'+icon+'"/></svg>'+title;
- b.onclick=()=>{blueprint.kind=kind;syncPlanner()};
+ b.onclick=()=>{if(!blueprint||blueprint.moving)return;blueprint.kind=kind;syncPlanner()};
  $('planItems').append(b);
 }
 
 // Snap the requested position just once. The preview and saved collider use
 // the same centre, rotation and dimensions, even against a room boundary.
-function buildingSpot(kind, point, turn=0){
+function buildingSpot(kind, point, turn=0, moving=null){
  const [,width,depth,h]=partsForBuild[kind], swap=turn%2;
  const snap=v=>Math.round(v*2)/2;
  const indoors=!underground && plots.some(a=>Math.abs(p.x-a.x)<3.5 && Math.abs(p.z-a.z)<3.5);
  const range=underground?2:indoors?1.5:2.5;
- return {
+ const b={
   x:snap(point?.x??(p.x+Math.sin(yaw)*range)),
   z:snap(point?.z??(p.z-Math.cos(yaw)*range)),
   w:swap?depth:width,d:swap?width:depth,h,kind,dungeon:underground,turn
  };
+ return point&&kind!=='dig'?snapMatchingPiece(b,point,moving):b;
+}
+// Only player-built objects, not the original building shells.
+function movableBuildPieces(){
+ return [...furniture,...structures].filter(q=>q.kind!=='dig'&&Object.prototype.hasOwnProperty.call(partsForBuild,q.kind)&&
+  !!q.dungeon===underground&&(q.n==null||q.n>0)&&Math.hypot(q.x-p.x,q.z-p.z)<=7);
+}
+function snapMatchingPiece(b,point,moving){
+ let best=null,dist=b.kind==='light'?.33:b.kind==='crate'?.65:.85;
+ for(const q of movableBuildPieces()){
+  if(q===moving||q.kind!==b.kind)continue;
+  const long=b.kind==='wall'||b.kind==='barricade';
+  if(long&&(q.turn||0)%2!==b.turn%2)continue;
+  const offsets=[];
+  if(!long||b.turn%2===0)for(const sign of [-1,1])offsets.push([sign*(q.w+b.w)/2,0]);
+  if(!long||b.turn%2===1)for(const sign of [-1,1])offsets.push([0,sign*(q.d+b.d)/2]);
+  for(const [dx,dz] of offsets){
+   const x=q.x+dx,z=q.z+dz,d=Math.hypot(point.x-x,point.z-z);
+   if(d<dist){best={x,z};dist=d}
+  }
+ }
+ return best?{...b,...best}:b;
 }
 function needsClaim(kind){
  return !atBase() && !(sandbox && !underground && p.z>14 && kind!=='dig');
 }
-function buildIssue(b){
+function buildIssue(b,moving=null){
  const {x,z,w,d,h,kind}=b, floor=kind==='floor';
  if(!underground && p.z<=14)return 'Return to the surface';
  if(needsClaim(kind))return 'Move near a building';
@@ -3016,7 +3038,7 @@ function buildIssue(b){
   const overlaps=q=>Math.abs(x-q.x)<(w+q.w)/2-.001 && Math.abs(z-q.z)<(d+q.d)/2-.001;
   if(!floor && inside(b,p.x,p.z,.4))return 'Too close to you';
   if(!floor && (underground?inside(b,0,221,.6):inside(b,0,30,.7)))return 'Keep spawn clear';
-  if(furniture.some(q=>!!q.dungeon===underground && floor===(q.kind==='floor') && overlaps(q)))return 'Space occupied';
+  if(furniture.some(q=>q!==moving && !!q.dungeon===underground && floor===(q.kind==='floor') && overlaps(q)))return 'Space occupied';
   if(!underground){
    if(!floor){
     // Include the actual arrival positions used by leaveSite, enterDungeon,
@@ -3032,7 +3054,7 @@ function buildIssue(b){
    }
    if(blocks.some(overlaps))return 'Space occupied';
    for(const q of structures){
-    if(q.n<=0 || (floor && (q.kind==='wall'||q.kind==='barricade')))continue;
+    if(q===moving || q.n<=0 || (floor && (q.kind==='wall'||q.kind==='barricade')))continue;
     const part=cabinCollider(q);
     if(!overlaps(part))continue;
     if(q.kind!=='roof')return 'Space occupied';
@@ -3046,7 +3068,7 @@ function buildIssue(b){
    if(thickets.some(n=>inside(b,n.x,n.z,.24)))return 'Tree in the way';
   }
  }
- if(!sandbox){
+ if(!sandbox&&!moving){
   const useStorage=atBase();
   for(const [key,count] of Object.entries(partsForBuild[kind][4])){
    const need=count-(inv[key]||0)-(useStorage?store[key]||0:0);
@@ -3142,7 +3164,7 @@ function closePlanner(){
  blueprint=null;keys={};joy=[0,0];sid=null;knob.style.transform='';
  document.body.classList.remove('planning');$('planner').hidden=$('planStock').hidden=true;
 }
-function planAt(cx,cy){
+function buildGroundAt(cx,cy){
  // Invert the actual camera's projection onto the plane of the ground.
  const m=cameraMatrix;if(!m)return;
  const u=cx*2/canvas.clientWidth-1,v=1-cy*2/canvas.clientHeight;
@@ -3151,8 +3173,56 @@ function planAt(cx,cy){
  if(Math.abs(det)<1e-5)return;
  const x=(c*e-b*f)/det,z=(a*f-c*d)/det;
  if(!project(x,0,z))return;
- const snapped=buildingSpot(blueprint.kind,{x,z},blueprint.turn);
- blueprint.point={x:snapped.x,z:snapped.z};syncPlanner();
+ return {x,z};
+}
+function planAt(cx,cy,offset=null){
+ const point=buildGroundAt(cx,cy);if(!point)return;
+ if(offset){point.x+=offset.x;point.z+=offset.z}
+ const b=buildingSpot(blueprint.kind,point,blueprint.turn,blueprint.moving);
+ blueprint.point={x:b.x,z:b.z};syncPlanner();
+}
+// Project each piece's actual bounds so its face can be grabbed.
+function hitBuildPiece(b,x,y){
+ const pts=[];
+ for(const dx of [-b.w/2,b.w/2])for(const dz of [-b.d/2,b.d/2])
+ for(const h of [0,Math.max(.12,b.h)]){const q=project(b.x+dx,h,b.z+dz);if(q)pts.push(q)}
+ if(!pts.length)return false;
+ return x>=Math.min(...pts.map(q=>q.x))-6&&x<=Math.max(...pts.map(q=>q.x))+6&&
+ y>=Math.min(...pts.map(q=>q.y))-6&&y<=Math.max(...pts.map(q=>q.y))+6;
+}
+function beginBuildDrag(x,y){
+ if(!blueprint||needsClaim(blueprint.kind))return null;
+ const ground=buildGroundAt(x,y);if(!ground)return null;
+ const candidates=movableBuildPieces().filter(b=>hitBuildPiece(b,x,y));
+ candidates.sort((a,b)=>(project(b.x,b.h/2,b.z)?.unit||0)-(project(a.x,a.h/2,a.z)?.unit||0));
+ const moving=candidates[0]||null,ghost=buildingSpot(blueprint.kind,blueprint.point,blueprint.turn),b=moving||ghost;
+ if(!moving&&(ghost.kind==='dig'||!hitBuildPiece(ghost,x,y)))return null;
+ return {moving,offset:{x:b.x-ground.x,z:b.z-ground.z},
+ previous:{kind:blueprint.kind,point:blueprint.point,turn:blueprint.turn},active:false};
+}
+function updateBuildDrag(d,x,y){
+ if(!blueprint||!d)return;
+ if(!d.active){
+  d.active=true;
+  if(d.moving){blueprint.moving=d.moving;blueprint.kind=d.moving.kind;blueprint.turn=d.moving.turn||0;
+   blueprint.point={x:d.moving.x,z:d.moving.z}}
+ }
+ planAt(x,y,d.offset);
+}
+function endBuildDrag(d,cancel=false){
+ if(!blueprint||!d?.active)return;
+ if(d.moving&&!cancel){
+  const {b,error}=syncPlanner();
+  if(!error){
+   const old={x:d.moving.x,z:d.moving.z,w:d.moving.w,d:d.moving.d,h:d.moving.h,turn:d.moving.turn};
+   if(b.x!==old.x||b.z!==old.z){
+    Object.assign(d.moving,b);blueprint.undo.push({moved:d.moving,old});
+    sceneryKey=null;saveWorld();tone(270,.12);
+   }
+  }else note(error);
+ }
+ if(d.moving||cancel)Object.assign(blueprint,d.previous);
+ delete blueprint.moving;syncPlanner();
 }
 function buildDestination(){
  return base||nearest(plots,Infinity);
@@ -3160,30 +3230,31 @@ function buildDestination(){
 function syncPlanner(){
  stockBar();
  const {kind,point,turn,undo}=blueprint;
- const b=buildingSpot(kind,point,turn),digging=kind==='dig';
+ const moving=blueprint.moving;
+ const b=buildingSpot(kind,point,turn,moving),digging=kind==='dig';
  const anchor=project(b.x,.15,b.z);
  // The centre must be visible above the toolbar before committing a placement.
  const hudTop=$('planner').getBoundingClientRect().top;
  const visible=anchor&&anchor.x>=0&&anchor.x<=innerWidth&&anchor.y>0&&anchor.y<hudTop;
- const error=buildIssue(b)||(!digging&&cameraMatrix&&!visible?'Tap ground to move':'');
+ const error=buildIssue(b,moving)||(!digging&&cameraMatrix&&!visible?'Tap ground to move':'');
  const claimFirst=needsClaim(kind);
  const claimable=claimFirst&&!underground&&nearest(plots,8);
  const dest=claimFirst&&(claimable||buildDestination());
- const cost=sandbox?'Free':Object.entries(partsForBuild[kind][4]).map(([k,n])=>n+' '+k).join(' · ');
+ const cost=moving?'Free move':sandbox?'Free':Object.entries(partsForBuild[kind][4]).map(([k,n])=>n+' '+k).join(' · ');
  const hint=claimFirst?(claimable?'Claim '+titleCase(dest.name):titleCase(dest.name)+' · '+Math.round(Math.hypot(dest.x-p.x,dest.z-p.z))+' m'):
-  error||(digging?'Excavate room '+(rooms+1):'Ready to place');
+  error||(digging?'Excavate room '+(rooms+1):moving?'Release to move':'Ready to place');
  const set=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v};
  set('planGuide',claimFirst?(claimable?'Claim this building to start':'Build near a claimed building'):
-   digging?'Adds a room below your base':'Tap to move piece  ·  Drag to look');
+   digging?'Adds a room below your base':moving?'Release to move · snap matching edges':'Drag pieces · drag empty ground to look');
  set('planInfo',hint);set('planCost',cost);
  set('planRotate','Rotate 90°');
  const direction='Facing '+turn*90+'°';
  if($('planRotate').title!==direction)$('planRotate').title=direction;
  set('planPlace',claimFirst?(claimable?'Claim':'Mark base'):digging?'Dig':'Place');
  const disable=(id,v)=>{if($(id).disabled!==v)$(id).disabled=v};
- disable('planPlace',!!error&&!claimFirst);
- disable('planUndo',!undo.length);
- disable('planRotate',digging);
+ disable('planPlace',!!moving||!!error&&!claimFirst);
+ disable('planUndo',!!moving||!undo.length);
+ disable('planRotate',!!moving||digging);
  $('planner').classList.toggle('invalid',!!error&&!claimFirst);
  $('planner').classList.toggle('unclaimed',claimFirst);
  for(const elem of $('planItems').children){
@@ -3213,7 +3284,9 @@ $('planCancel').onclick=closePlanner;
 $('planRotate').onclick=()=>{blueprint.turn=(blueprint.turn+1)%4;syncPlanner()};
 $('planUndo').onclick=()=>{
  if(!blueprint?.undo.length)return;
- if(blueprint.undo[blueprint.undo.length-1].b.kind==='dig'&&underground&&p.z<219-(rooms-1)*6){
+ const last=blueprint.undo[blueprint.undo.length-1];
+ if(last.moved){blueprint.undo.pop();Object.assign(last.moved,last.old);sceneryKey=null;saveWorld();syncPlanner();return}
+ if(last.b.kind==='dig'&&underground&&p.z<219-(rooms-1)*6){
   note('STEP OUT OF THE NEW ROOM TO UNDO',2);return;
  }
  const {b,list,used}=blueprint.undo.pop();
@@ -3229,7 +3302,7 @@ $('planUndo').onclick=()=>{
  saveWorld();syncPlanner();
 };
 $('planPlace').onclick=()=>{
- if(!blueprint)return;
+ if(!blueprint||blueprint.moving)return;
  if(needsClaim(blueprint.kind)){
   if(!nearest(plots,8)){
    const dest=buildDestination();
@@ -3249,7 +3322,7 @@ $('planPlace').onclick=()=>{
  if(syncPlanner().error||!placeBuild(kind,point,turn))return;
  const b=blueprint.undo[blueprint.undo.length-1].b;
  // Suggest an adjacent piece, staying on the same half-metre grid.
- const dx=turn%2?0:Math.ceil(b.w*2)/2,dz=turn%2?Math.ceil(b.d*2)/2:0;
+ const dx=turn%2?0:b.w,dz=turn%2?b.d:0;
  for(const step of [turn>=2?-1:1,turn>=2?1:-1]){
   const next={x:b.x+step*dx,z:b.z+step*dz};
   if(!buildIssue(buildingSpot(kind,next,turn))){blueprint.point=next;break}
@@ -4223,6 +4296,7 @@ function clearTap(){
 function cancelScene(){
  clearTap();
  if(drag?.stretch){charging=false;charge=0}
+ if(drag?.build)endBuildDrag(drag.build,true);
  clearTimeout(drag?.timer);drag=null;
 }
 // Only touches beginning on the scene participate. Leave the joystick independent.
@@ -4258,7 +4332,7 @@ canvas.onpointerdown=e=>{
  if(flight||drag||pinch)return;
  const g=drag={started:e.timeStamp,id:e.pointerId,x:e.clientX,y:e.clientY,run:blueprint?null:pick(e.clientX,e.clientY)};
  canvas.setPointerCapture(g.id);
- if(blueprint)return;
+ if(blueprint){g.build=beginBuildDrag(g.x,g.y);return}
  if(pendingTap){
   const double=e.timeStamp-pendingTap.time<=450&&Math.hypot(g.x-pendingTap.x,g.y-pendingTap.y)<44;
   clearTap();
@@ -4288,6 +4362,7 @@ canvas.onpointermove=e=>{
   aimAt(e.clientX,e.clientY);g.x=e.clientX;g.y=e.clientY;g.moved=true;return;
  }
  g.moved=true;clearTimeout(g.timer);
+ if(blueprint&&g.build){updateBuildDrag(g.build,e.clientX,e.clientY);g.x=e.clientX;g.y=e.clientY;return}
  // Use the shorter viewport dimension so rotating a phone preserves sensitivity.
  const scale=Number(speedSelect.value)*2.1/clamp(Math.min(canvas.clientWidth,canvas.clientHeight),340,620);
  yaw+=dx*scale*(reverseLook.checked?-1:1);
@@ -4300,6 +4375,7 @@ canvas.onpointerup=e=>{
  if(!g||g.id!==e.pointerId)return;
  clearTimeout(g.timer);drag=null;
  if(g.stretch){release();return}
+ if(g.build?.active){endBuildDrag(g.build,!playing);return}
  if(!playing||g.moved)return;
  if(blueprint){planAt(g.x,g.y);return}
  if(g.bounced){bounce();return}
@@ -4337,7 +4413,7 @@ $('grapple').onpointerdown=e=>{e.preventDefault();e.stopPropagation();if(!playin
 <script>
 (async()=>{
  try{
-  const r=await fetch('./Blackwater-v0.12.7.html');
+  const r=await fetch('./@@BASE@@');
   if(!r.ok)throw Error('Game assets missing');
   const raw=await r.arrayBuffer();
   if(crypto.subtle){

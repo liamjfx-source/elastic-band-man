@@ -1,4 +1,4 @@
-# Elastic Band Man • Blackwater 0.13.1
+# Elastic Band Man • Blackwater 0.13.2
 
 [Play on GitHub Pages](https://liamjfx-source.github.io/elastic-band-man/Blackwater.html)
 
@@ -6,9 +6,9 @@
 
 Tap **Build**. In Survival, use **Mark base** to find a nearby building on your minimap. Approach it, open Build and tap **Claim**. You can build within 12 metres of your base or in your excavated rooms. Sandbox lets you build on open surface ground for free. Digging still needs a base.
 
-1. Pick a wall, floor, crate, lamp or barricade. Tap the ground to move the preview. Drag to turn the camera or pinch to zoom.
+1. Pick a wall, floor, crate, lamp or barricade. Tap or drag the preview. Drag a placed player-built piece to move it for free; release to save its new position. Matching pieces snap edge-to-edge when close. Invalid moves return to the original position. Drag empty ground to look or pinch to zoom.
 2. Tap **Rotate 90°** to turn the piece. Green means ready. Red shows the reason a piece cannot go there. Nothing is spent until you tap **Place**.
-3. Tap **Place** again to continue a row if the next space is clear. **Undo** refunds the last action while Build stays open. **Done** closes the planner.
+3. Tap **Place** again to continue a row if the next space is clear. **Undo** refunds the last placement or restores the last move while Build stays open. **Done** closes the planner.
 
 **Dig room** extends your underground space. Tap **Dig** to confirm, then use **Kit → Base → Enter / exit dungeon**. Leave a newly dug room before undoing it.
 

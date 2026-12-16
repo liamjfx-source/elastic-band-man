@@ -1,20 +1,42 @@
 // Snap the requested position just once. The preview and saved collider use
 // the same centre, rotation and dimensions, even against a room boundary.
-function buildingSpot(kind, point, turn=0){
+function buildingSpot(kind, point, turn=0, moving=null){
  const [,width,depth,h]=partsForBuild[kind], swap=turn%2;
  const snap=v=>Math.round(v*2)/2;
  const indoors=!underground && plots.some(a=>Math.abs(p.x-a.x)<3.5 && Math.abs(p.z-a.z)<3.5);
  const range=underground?2:indoors?1.5:2.5;
- return {
+ const b={
   x:snap(point?.x??(p.x+Math.sin(yaw)*range)),
   z:snap(point?.z??(p.z-Math.cos(yaw)*range)),
   w:swap?depth:width,d:swap?width:depth,h,kind,dungeon:underground,turn
  };
+ return point&&kind!=='dig'?snapMatchingPiece(b,point,moving):b;
+}
+// Only player-built objects, not the original building shells.
+function movableBuildPieces(){
+ return [...furniture,...structures].filter(q=>q.kind!=='dig'&&Object.prototype.hasOwnProperty.call(partsForBuild,q.kind)&&
+  !!q.dungeon===underground&&(q.n==null||q.n>0)&&Math.hypot(q.x-p.x,q.z-p.z)<=7);
+}
+function snapMatchingPiece(b,point,moving){
+ let best=null,dist=b.kind==='light'?.33:b.kind==='crate'?.65:.85;
+ for(const q of movableBuildPieces()){
+  if(q===moving||q.kind!==b.kind)continue;
+  const long=b.kind==='wall'||b.kind==='barricade';
+  if(long&&(q.turn||0)%2!==b.turn%2)continue;
+  const offsets=[];
+  if(!long||b.turn%2===0)for(const sign of [-1,1])offsets.push([sign*(q.w+b.w)/2,0]);
+  if(!long||b.turn%2===1)for(const sign of [-1,1])offsets.push([0,sign*(q.d+b.d)/2]);
+  for(const [dx,dz] of offsets){
+   const x=q.x+dx,z=q.z+dz,d=Math.hypot(point.x-x,point.z-z);
+   if(d<dist){best={x,z};dist=d}
+  }
+ }
+ return best?{...b,...best}:b;
 }
 function needsClaim(kind){
  return !atBase() && !(sandbox && !underground && p.z>14 && kind!=='dig');
 }
-function buildIssue(b){
+function buildIssue(b,moving=null){
  const {x,z,w,d,h,kind}=b, floor=kind==='floor';
  if(!underground && p.z<=14)return 'Return to the surface';
  if(needsClaim(kind))return 'Move near a building';
@@ -29,7 +51,7 @@ function buildIssue(b){
   const overlaps=q=>Math.abs(x-q.x)<(w+q.w)/2-.001 && Math.abs(z-q.z)<(d+q.d)/2-.001;
   if(!floor && inside(b,p.x,p.z,.4))return 'Too close to you';
   if(!floor && (underground?inside(b,0,221,.6):inside(b,0,30,.7)))return 'Keep spawn clear';
-  if(furniture.some(q=>!!q.dungeon===underground && floor===(q.kind==='floor') && overlaps(q)))return 'Space occupied';
+  if(furniture.some(q=>q!==moving && !!q.dungeon===underground && floor===(q.kind==='floor') && overlaps(q)))return 'Space occupied';
   if(!underground){
    if(!floor){
     // Include the actual arrival positions used by leaveSite, enterDungeon,
@@ -45,7 +67,7 @@ function buildIssue(b){
    }
    if(blocks.some(overlaps))return 'Space occupied';
    for(const q of structures){
-    if(q.n<=0 || (floor && (q.kind==='wall'||q.kind==='barricade')))continue;
+    if(q===moving || q.n<=0 || (floor && (q.kind==='wall'||q.kind==='barricade')))continue;
     const part=cabinCollider(q);
     if(!overlaps(part))continue;
     if(q.kind!=='roof')return 'Space occupied';
@@ -59,7 +81,7 @@ function buildIssue(b){
    if(thickets.some(n=>inside(b,n.x,n.z,.24)))return 'Tree in the way';
   }
  }
- if(!sandbox){
+ if(!sandbox&&!moving){
   const useStorage=atBase();
   for(const [key,count] of Object.entries(partsForBuild[kind][4])){
    const need=count-(inv[key]||0)-(useStorage?store[key]||0:0);
