@@ -1,12 +1,13 @@
 # Elastic Band Man: Blackwater
 
-Codex handoff of the existing v0.3 browser prototype. The main entry point `index.html` is an unchanged copy of the last delivered build. `assets/character-reference.png` is the original visual reference, and `archive/` holds the earlier versions. `AGENTS.md` contains the authoritative project direction and next task.
+Atmospheric 3D browser survival game. Current source baseline is v0.14.0 Resistance & Progression per [CHANGELOG.md](CHANGELOG.md); verify current deployment and test status there.
 
-## Run locally
-From this directory, run `python3 -m http.server 8080` and open `http://localhost:8080/`. The current HTML is standalone, with inline JavaScript/CSS and WebGL rendering. On a phone, use a reachable development server URL instead of localhost. A private test deployment may be preferable. No server or public hosting is included or configured.
+**[Play Blackwater](https://liamjfx-source.github.io/elastic-band-man/Blackwater.html)** · **[AI development hub](AI-HUB.md)** · [Task board](TASKS.md) · [Agent instructions](AGENTS.md) · [Handover](HANDOVER.md) · [Roadmap](ROADMAP.md)
 
-## Current status
-The earlier build reported local gameplay checks for gathering, ownership/storage, demolition, construction, underground travel and persistence. WebGL rendering and mobile performance were not verified in the previous environment. Multiplayer is not implemented. This handoff is not a graphics update: the next task is v0.4 visual development.
+## Development
+Canonical game source: source.html, construction/, progression/ and assemble.py. Preserve the original asset donor and character reference. Rebuild with `python3 assemble.py` after source changes and follow current changelog/build instructions. Serve locally with `python3 -m http.server 8080` and open http://localhost:8080/docs/Blackwater.html (verify generated output). The original index.html is a historical baseline, not the current game.
 
-## Codex first task
-Read AGENTS.md and inspect the existing v0.3 game. Develop and test the v0.4 graphical upgrade in the same codebase. Preserve gameplay and mobile browser compatibility. Provide real in-game screenshots, test results, and a playable version. Work incrementally and commit changes.
+Work on scoped branches, test browser and mobile controls, preserve saves and existing gameplay, and review changes before publishing to existing GitHub Pages. Multiplayer remains planned, not implemented. See CHANGELOG.md for detailed verified and unverified features.
+
+## Collaboration
+ChatGPT, Codex and Grok share this repository as project memory. The hub provides prompts and a manual patch workflow for Grok without cloud agents. Keep credentials outside this public repo.
