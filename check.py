@@ -254,11 +254,11 @@ with sync_playwright() as pw:
  assert ev('dryFooting(p.x,p.z)')
  page.tap('#menu')
  assert 'Carrying' in page.inner_text('#details')
- page.locator('[data-tab="controls"]').tap()
+ page.locator('#kitTabs [data-tab="controls"]').tap()
  page.get_by_text('Show all controls').tap()
  assert page.is_visible('#stretch')
  page.tap('#menu')
- page.locator('[data-tab="controls"]').tap()
+ page.locator('#kitTabs [data-tab="controls"]').tap()
  page.get_by_text('Use simple controls').tap()
  assert page.is_visible('#smart') and not page.is_visible('#stretch')
  assert ev('playing&&dryFooting(p.x,p.z)')
@@ -266,7 +266,9 @@ with sync_playwright() as pw:
  reset();resetWorld();
  const move=__ebm.move;
  move(0,21);render();syncAction();
- if(action()[0]||getComputedStyle(smart).display!=='none')throw Error('enter button visible');
+ if(lashTarget()){
+  if(action()[0]!=='Attack')throw Error('attack unavailable at door');
+ }else if(action()[0]||getComputedStyle(smart).display!=='none')throw Error('enter button visible');
  const beside=project(1.9,1.5,18);if(pick(beside.x,beside.y))throw Error('door bounds');
  const tap=project(0,1.5,18);pick(tap.x,tap.y)();
  if(action()[0]!=='Exit')throw Error('exit');
@@ -328,6 +330,7 @@ with sync_playwright() as pw:
  page.mouse.up()
  assert ev('yaw<-.3&&yaw>-.4&&pitch>.38')
  page.tap('#menu')
+ page.locator('#kitTabs [data-tab="controls"]').tap()
  page.tap('#centerView')
  assert ev('playing&&yaw===p.face')
  ev('reverseLook.checked=false;speedSelect.value="1"')
