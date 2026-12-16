@@ -1,4 +1,10 @@
-# Elastic Band Man — Blackwater v0.10.0
+# Elastic Band Man — Blackwater v0.10.1
+
+## 0.10.1 wall checks
+
+Walking, Stretch, climbing and chemical currents now use the same area limits. Added collision at the upper lab divider, door headers, support ribs and ceilings. The deep cave stops at the exit pad. Both ends of excavated rooms have visible walls.
+
+Run python3 boundary_test.py against the server below. The automated sweep samples the perimeters at three heights, checks both directions of building impacts with and without Bounce, and checks doors, Stretch, demolished openings and constructed walls. It covers all eleven plots, six site entrances and dungeon lengths from one to twelve rooms. This samples routes and collision geometry, without testing every possible player-built layout.
 
 ## Blackwater expansion
 
@@ -86,4 +92,4 @@ Run the local server above and `python3 check.py` with Python Playwright and Chr
 
 Headless Linux Chromium, WebGL via SwiftShader. No page exceptions or WebGL errors observed. Desktop movement and touch bounce passed. Checked pool escape, control switching, double tap, door entry, camera dragging and hold-to-launch in simulated touch mode. Captured 960×540 desktop and simulated touch at 390×844 and 844×390. Automated gameplay checks used controlled positions, inventory and time for harvesting, skill advancement, claiming, storage, partial demolition, floor placement, excavation, travel, lash damage, OZ-13 damage, band healing, save/load and sandbox exemptions. Camera checks include simulated touch swipes in both orientations, aim adjustment after a hold, cabin clearance, recentering and reversed input. The double-tap timing test pauses drawing briefly because the software renderer can delay consecutive taps beyond the gesture window. Checked Bounce height, aimed rooftop and platform landings, high-save reload, and touch drag-to-latch with material collection. Growth tests check the three thresholds, locked targets, tower ascents, integrity loss and save/load. Simulated touch also reached the 36 m summit from the road at 15 bands. Walked the lab stairs through a door and across the bridge, tested surface interiors and checked persistent Grab, climb and touch release. The regression run used reduced rendering resolution for speed. Tested migration with a simulated previous save containing a demolished part. No full playthrough or test of a real device save.
 
-A short 10-frame sample near the cabin at 960×540 on Performance measured about 2.99 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
+A short 10-frame sample near the cabin at 960×540 on Performance measured about 2.85 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
