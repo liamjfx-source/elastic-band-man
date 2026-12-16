@@ -1,4 +1,4 @@
-# Elastic Band Man • Blackwater 0.14.0
+# Elastic Band Man • Blackwater 0.14.1
 
 [Play on GitHub Pages](https://liamjfx-source.github.io/elastic-band-man/Blackwater.html)
 
@@ -45,3 +45,5 @@ Use `SCREENSHOT_DIR` for optional gameplay captures. Tests use Chromium WebGL wi
 
 ## Resistance progression
 Kit → Missions (J) and Kit → Crafting. Follow Mara, Arthur and Ellis. Craft starter equipment, place the workbench and furnace, refine steel and make steel tools. Legacy saves retain prior tool tiers. The first five missions are implemented; later chapters are planned. Run `node tests/progression_logic.js` for focused logic tests.
+
+NPC navigation: blue person markers identify contacts; the gold diamond marks the current mission destination. Tap any NPC on the full map to track them. The minimap shows a direction arrow when the active contact is out of range. Clear a manual waypoint to follow the automatic mission destination. Run `node tests/npc_map_logic.js` for map logic checks.

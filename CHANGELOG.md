@@ -4,10 +4,14 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.14.0 Resistance & Progression (verify deployment)
+**Current source release:** 0.14.1 Mission Navigation (verify deployment)
 
 ## Read this first
 Continue the existing real-time 3D WebGL game. Do not restart, replace the renderer, revert to a flat demo, or overwrite the current Pages build with archived versions. The user has approved development and publishing of this browser game to its existing GitHub Pages address. Read AGENTS.md for enduring requirements; this brief supersedes its old v0.4 immediate-task priority. The next development priority is narrative progression and crafting, not another standalone graphical demo. Inspect the latest main and any unsaved Codex workspace changes before editing; reconcile conflicts instead of force-pushing.
+
+## v0.14.1 — Mission Navigation
+- Blue person markers and names for all NPCs; gold diamond and ! for current mission contact; automatic dashed guidance and a clamped off-screen minimap arrow. Shows destination name and distance; tap any NPC marker to track them. Completing a mission clears its contact waypoint so the next objective is highlighted automatically.
+- Added progression/map.js, tests/npc_map_logic.js, regenerated Pages launcher, bumped version. Generated JS syntax and eight focused geometry/hit checks passed; no physical device/browser test. No mission or crafting changes other than clearing completed NPC waypoint.
 
 ## v0.14.0 — Resistance & Progression
 - Five scripted contacts, six protest placards, temporary human meshes, dialogue, map markers, journal and first five missions. Nia and Vale provide lore only.

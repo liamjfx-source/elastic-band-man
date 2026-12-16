@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blackwater 0.14.0 · Resistance &amp; Progression</title><link rel="icon" href="data:,">
+<title>Blackwater 0.14.1 · Mission Navigation</title><link rel="icon" href="data:,">
 <style>body{margin:0;display:grid;min-height:100svh;place-items:center;background:#080e0c;color:#efdbaf;font:16px system-ui;text-align:center}main{padding:20px}a{color:#b7e2c9}</style></head>
 <body><main><h1>BLACKWATER</h1><p>Developed by Frankie Little and his Dad</p><p id="status">Loading game and models…</p><a href="./Blackwater-v0.12.7.html">Previous version</a></main>
-<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.14.0 Resistance & Progression</title><style>
+<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.14.1 Mission Navigation</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#e8e7d6;font:14px system-ui,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;top:14px;left:16px;right:16px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;text-shadow:0 2px 4px black}#health{width:min(260px,48vw)}.bar{height:12px;background:#291c1b;border:1px solid #827a61;margin:5px 0}.fill{height:100%;background:#d8b36a;transition:width .15s}#zone{text-align:right;max-width:45vw}small{color:#aab1a4}#notice{position:absolute;top:20%;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none;color:#d8eaaa}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d1cfad;opacity:.5;pointer-events:none}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 4px #000;pointer-events:none;color:#bfc6b6;font-size:12px}#overlay{position:absolute;inset:0;background:radial-gradient(ellipse,#0a1111d9,#030505f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:4}h1{font-size:clamp(28px,7vw,68px);letter-spacing:.12em;margin:0;color:#dfd0a5;text-shadow:2px 4px #3d3325}h2{font-size:13px;letter-spacing:.3em;color:#97be62;margin:10px 0 22px}p{max-width:530px;line-height:1.5;color:#b8bdb4;margin:8px 0}button{font:inherit;color:#e9e7d4;background:#26322a;border:1px solid #788568;border-radius:7px;padding:12px 20px;font-weight:700;touch-action:none}#start{margin-top:20px;letter-spacing:.15em}#mobile{display:none;position:absolute;inset:0;pointer-events:none}#stick{position:absolute;bottom:22px;left:22px;width:110px;height:110px;border:1px solid #b9c4a555;background:#0005;border-radius:50%;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#c5c6ad88;border:1px solid #ddd}#actions{position:absolute;bottom:20px;right:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#actions button{padding:14px 12px;background:#111b19bb}#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px 20px #9bdf00;opacity:0}#error{display:none;color:#f9b3a4} @media(pointer:coarse){#mobile{display:block}#hint{bottom:6px;font-size:10px}#cross{display:none}}@media(max-height:440px){#overlay h2{margin:4px 0 8px}#overlay p{font-size:12px;margin:3px}#start{margin-top:8px}}
 #survival{position:absolute;left:16px;top:85px;max-width:65vw;pointer-events:none;text-shadow:0 2px 5px #000;font-size:12px;color:#e5e3cd}#survivalActions{position:absolute;right:12px;top:83px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:42vw}#survivalActions button{padding:7px 9px;font-size:11px;background:#111b19dd}#panel{position:absolute;inset:0;background:#080d0ded;z-index:3;display:none;align-items:center;justify-content:center}#panel article{max-width:550px;width:92%;max-height:90%;overflow:auto;padding:15px;border:1px solid #6c7765;background:#151d1a}#panel button{padding:9px;margin:3px}#panel p{font-size:12px} @media(max-height:440px){#survival{top:61px;font-size:10px}#survivalActions{top:59px}#actions button{padding:9px}#stick{width:90px;height:90px}#knob{top:25px;left:25px}}
 @@ASSET_0@@
@@ -247,7 +247,7 @@ body.planning #encounter{bottom:auto;top:58px}
 
 <div id="storySigns" aria-hidden="true" hidden></div><dialog id="storyDialog" aria-labelledby="storyTitle"><header><h2 id="storyTitle">Mission journal</h2><button id="storyClose">Close</button></header><nav><button id="storyJournalTab">Missions</button><button id="storyCraftTab">Crafting</button></nav><div id="storyBody"></div></dialog>
 
-<div id="panel"><article><div id="kitHead"><div><b>Field kit</b><p id="details"></p></div><button id="closePanel">Resume</button></div><div id="kitTabs"><button data-tab="quick">Quick</button><button data-tab="build">Build</button><button data-tab="base">Base</button><button data-tab="controls">Controls</button></div><div id="kitBody"><p id="stock"></p><p id="stats"></p><p id="guide">Drag to look. Pinch to zoom. Tap doors and supplies. Tap Bounce to spring up or climb. Hold the scene, aim and release to Stretch. Tap Grab to hang, then Drop to let go.&#10;Red dots mark enemies. Hold Attack or X within 3.5 m to lash. Interrupt attacks or dodge the glowing circles. Claim a base for shelter.&#10;Keyboard · WASD move · Space bounce · E stretch · F grab · X attack · Q use · M map · B build · I inventory · K kit</p><div id="viewOptions"><label>Camera speed <select id="speed"><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label> <label><input type="checkbox" id="reverse"> Reverse left/right</label> <button id="centerView">Center camera</button></div><div id="panelButtons"></div></div></article></div><div id="overlay"><h1 id="heading">ELASTIC BAND MAN</h1><h2 id="sub">BLACKWATER · 0.14.0</h2><div id="developerCredit"><span>DEVELOPED BY</span><strong>Frankie Little and his Dad</strong></div><p id="intro">You escaped containment. Recover your bands, find the Resistance, and learn why Blackwater is hunting you. Speak to Mara near the starting road.</p><p id="controls">Drag to look. Pinch to zoom. Tap doors and supplies. Hold Attack or X to fight. Double-tap to bounce. Hold the scene to stretch. Tap Build to plan or Inventory to see supplies.</p><label style="padding:8px"><input id="sandbox" type="checkbox"> Sandbox (unlimited materials and health)</label><label>Graphics <select id="quality"><option value="0.65">Mobile adaptive</option><option value="0.8">Performance</option><option value="1.2">Balanced</option><option value="1.5">High</option></select></label><button id="start">PLAY</button><button id="newWorld" style="margin-top:7px;padding:7px 12px;font-size:11px">CLEAR SELECTED MODE SAVE</button><p id="error"></p></div>
+<div id="panel"><article><div id="kitHead"><div><b>Field kit</b><p id="details"></p></div><button id="closePanel">Resume</button></div><div id="kitTabs"><button data-tab="quick">Quick</button><button data-tab="build">Build</button><button data-tab="base">Base</button><button data-tab="controls">Controls</button></div><div id="kitBody"><p id="stock"></p><p id="stats"></p><p id="guide">Drag to look. Pinch to zoom. Tap doors and supplies. Tap Bounce to spring up or climb. Hold the scene, aim and release to Stretch. Tap Grab to hang, then Drop to let go.&#10;Red dots mark enemies. Hold Attack or X within 3.5 m to lash. Interrupt attacks or dodge the glowing circles. Claim a base for shelter.&#10;Keyboard · WASD move · Space bounce · E stretch · F grab · X attack · Q use · M map · B build · I inventory · K kit</p><div id="viewOptions"><label>Camera speed <select id="speed"><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label> <label><input type="checkbox" id="reverse"> Reverse left/right</label> <button id="centerView">Center camera</button></div><div id="panelButtons"></div></div></article></div><div id="overlay"><h1 id="heading">ELASTIC BAND MAN</h1><h2 id="sub">BLACKWATER · 0.14.1</h2><div id="developerCredit"><span>DEVELOPED BY</span><strong>Frankie Little and his Dad</strong></div><p id="intro">You escaped containment. Recover your bands, find the Resistance, and learn why Blackwater is hunting you. Speak to Mara near the starting road.</p><p id="controls">Drag to look. Pinch to zoom. Tap doors and supplies. Hold Attack or X to fight. Double-tap to bounce. Hold the scene to stretch. Tap Build to plan or Inventory to see supplies.</p><label style="padding:8px"><input id="sandbox" type="checkbox"> Sandbox (unlimited materials and health)</label><label>Graphics <select id="quality"><option value="0.65">Mobile adaptive</option><option value="0.8">Performance</option><option value="1.2">Balanced</option><option value="1.5">High</option></select></label><button id="start">PLAY</button><button id="newWorld" style="margin-top:7px;padding:7px 12px;font-size:11px">CLEAR SELECTED MODE SAVE</button><p id="error"></p></div>
 <script>
 'use strict';const canvas=document.getElementById('game'),gl=canvas.getContext('webgl',{antialias:false,alpha:false});const $=id=>document.getElementById(id);if(!gl){$('error').style.display='block';$('error').textContent='This device or preview does not support WebGL. Open this file in a WebGL-enabled browser.';throw Error('WebGL unavailable')}
 // Material codes travel in the upper bits of the blue channel so the static
@@ -3530,10 +3530,13 @@ function storyQuestAction(id){
  const m=storyMissions[story.step];if(!m||m.npc!==id)return false;
  if(!story.accepted){story.accepted=true;saveWorld();note('MISSION ACCEPTED: '+m.name);return true}
  if(!m.need())return false;
- story.step++;story.accepted=false;story.rep+=10;saveWorld();note('MISSION COMPLETE: '+m.name,3);return true;
+ story.step++;story.accepted=false;story.rep+=10;
+ // Clear a waypoint to the completed contact; leave unrelated exploration pins alone.
+ if(typeof pins!=='undefined'&&pins.Blackwater?.npc===id){delete pins.Blackwater;lastMini=-1}
+ saveWorld();note('MISSION COMPLETE: '+m.name,3);return true;
 }
 function storyTarget(){const m=storyMissions[story.step];return storyContacts.find(n=>n.id===(m?.npc||'nia'))}
-function storyTrack(){const n=storyTarget();if(n){pins.Blackwater={x:n.x,z:n.z};lastMini=-1}}
+function storyTrack(){const n=storyTarget();if(n){pins.Blackwater={x:n.x,z:n.z,npc:n.id};lastMini=-1}}
 function storyNearby(){return !underground&&p.z>14&&p.y<1.8?nearest(storyContacts,3.5):null}
 function storySafe(x,z){return z>14&&storyContacts.some(n=>Math.hypot(x-n.x,z-n.z)<5.2)}
 function storyHud(){if(!story||sandbox||grip||underground||p.z<=14)return;const m=storyMissions[story.step];if(m)$('objective').textContent=m.name+' · '+(story.accepted?m.objective:'Speak to '+storyTarget().name)}
@@ -3607,6 +3610,56 @@ function storyPlacards(){
  }
 }
 for(const n of storyProtesters)storyElement('span',n.sign,$('storySigns')).hidden=true;
+
+// Mission contact navigation. Marker coordinates use the same transform as the map.
+function storyMapPoint(x,y,w,h,full){
+ const dx=x-w/2,dy=y-h/2;
+ const radius=Math.max(1,Math.min(w,h)/2-13);
+ const distance=Math.hypot(dx,dy);
+ if(full||distance<=radius)return {x,y,off:false,angle:Math.atan2(dy,dx)};
+ return {x:w/2+dx*radius/distance,y:h/2+dy*radius/distance,off:true,angle:Math.atan2(dy,dx)};
+}
+function storyMapHit(contacts,X,Y,x,y,radius=20){
+ let nearest=null,best=radius;
+ for(const n of contacts){const d=Math.hypot(X(n.x)-x,Y(n.z)-y);if(d<=best){nearest=n;best=d}}
+ return nearest;
+}
+function storyMapIcon(g,pt,active,full){
+ const {x,y,off,angle}=pt,r=active?(full?10:8):(full?8:5);
+ g.save();g.translate(x,y);
+ if(off){
+  g.rotate(angle);g.fillStyle='#ffdb65';g.strokeStyle='#241b10';g.lineWidth=2;
+  g.beginPath();g.moveTo(10,0);g.lineTo(-5,-7);g.lineTo(-2,0);g.lineTo(-5,7);g.closePath();g.fill();g.stroke();
+ }else if(active){
+  g.fillStyle='#ffda62';g.strokeStyle='#241b10';g.lineWidth=2.5;
+  g.beginPath();g.moveTo(0,-r);g.lineTo(r,0);g.lineTo(0,r);g.lineTo(-r,0);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#201a12';g.font='bold '+(full?14:11)+'px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('!',0,.5);
+ }else{
+  g.fillStyle='#6cbdff';g.strokeStyle='#09253e';g.lineWidth=2;
+  g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();g.stroke();
+  g.fillStyle='#102c44';g.beginPath();g.arc(0,-r*.28,r*.27,0,Math.PI*2);g.fill();
+  g.beginPath();g.ellipse(0,r*.36,r*.45,r*.27,0,0,Math.PI*2);g.fill();
+ }
+ g.restore();
+}
+function storyMapContacts(g,X,Y,w,h,full,player,contacts,target,manual,label){
+ // Draw contact icons after resources and waypoint; mission icon remains topmost.
+ for(const n of contacts){
+  if(n.id===target?.id)continue;
+  const pt=storyMapPoint(X(n.x),Y(n.z),w,h,full);
+  if(pt.off)continue;
+  storyMapIcon(g,pt,false,full);
+  if(full)label(n.name,pt.x,pt.y-12,'#a9ddff');
+ }
+ if(!target)return;
+ const pt=storyMapPoint(X(target.x),Y(target.z),w,h,full);
+ if(!manual){
+  g.save();g.strokeStyle='#ffda6299';g.lineWidth=full?2:1.5;g.setLineDash([4,4]);
+  g.beginPath();g.moveTo(X(player.x),Y(player.z));g.lineTo(pt.x,pt.y);g.stroke();g.restore();
+ }
+ storyMapIcon(g,pt,true,full);
+ if(full)label('! '+target.name,pt.x,pt.y-15,'#ffde70');
+}
 
 // Encounters share the world's collision and height rules. Timers use simulation
 // time, so opening the map or Field Kit never advances a pending strike.
@@ -4235,6 +4288,8 @@ let chart=null,lastMini=-1;
 function region(){return underground?'Dungeon':p.z>14?'Blackwater':annex()?.name||'Lab & caves'}
 function plotMap(full){
  const area=region(),surface=area==='Blackwater',pin=pins[area];
+ const missionContact=surface&&!sandbox&&story.step<storyMissions.length?storyTarget():null;
+ const missionDistance=missionContact?Math.round(Math.hypot(missionContact.x-p.x,missionContact.z-p.z)):0;
  const c=$(full?'chart':'radar'),g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight;
  if(!w||!h)return;
  const dpi=Math.min(devicePixelRatio,!full&&bwFast()?1:2);
@@ -4283,7 +4338,6 @@ function plotMap(full){
    rect(t.x,t.z,2,2,col);
    if(full&&scale>3)label(t.h+'m',X(t.x),Y(t.z)-7,col);
   }
-  for(const n of storyContacts){dot(n.x,n.z,4,'#b7e4a3');if(full)label(n.name,X(n.x),Y(n.z)-9,'#b7e4a3')}
   for(const s of sites)if(discoveries.has(s.kind)||Math.hypot(p.x-s.x,p.z-s.z)<(s.to[0]>100?8:14)){
    dot(s.x,s.z,4,'#63f3e4');
    if(full)label(s.name,X(s.x),Y(s.z)-8,'#63f3e4');
@@ -4322,16 +4376,18 @@ function plotMap(full){
  g.fillStyle='#70ffff44';g.beginPath();g.moveTo(0,0);g.arc(0,0,full?32:22,-2.09,-1.05);g.fill();
  g.beginPath();g.moveTo(0,-11);g.lineTo(8,8);g.lineTo(0,5);g.lineTo(-8,8);g.closePath();
  g.strokeStyle='#031e25';g.lineWidth=3;g.stroke();g.fillStyle='#77ffff';g.fill();g.restore();
+ if(surface)storyMapContacts(g,X,Y,w,h,full,p,storyContacts,missionContact,pin,label);
  label('N',w/2,13);
  if(full){
   const align=X(p.x)>w/2?'right':'left';
   label('YOU',X(p.x)+(align==='right'?-14:14),Y(p.z)+4,'#77ffff',align);
   $('legend').textContent=surface?'Gold dots · Bands    /    Cyan dots · Entrances    /    Green · Base':underground?'Brown · Furniture    /    Use Field Kit to leave':annex()?'Green · OZ-13    /    Gold · Supplies    /    Cyan · Exit':'Green · OZ-13    /    Blue · Galleries    /    Tan · Rock ledges';
-  if(!underground)$('legend').textContent+='   /   Red · Nearby enemies';
+  if(surface)$('legend').textContent='Blue person · NPC    /    Gold ! · Current mission    /    Orange · Your waypoint    /    Gold dots · Bands    /    Red · Enemies';
+  else if(!underground)$('legend').textContent+='   /   Red · Nearby enemies';
   $('mapArea').textContent=area+' · '+['N','NE','E','SE','S','SW','W','NW'][(Math.round(yaw*4/Math.PI)%8+8)%8];
-  $('pinText').textContent=pin?'Waypoint · '+Math.round(distance)+' m':'Tap map to set waypoint';
+  $('pinText').textContent=missionContact?'MISSION: '+missionContact.name+' · '+missionDistance+' m'+(pin?' | '+(storyContacts.find(n=>n.id===pin.npc)?.name||'Waypoint')+' '+Math.round(distance)+' m':' · Tap NPC to track'):pin?'Waypoint · '+Math.round(distance)+' m':'Tap map to set waypoint';
   $('clearPin').hidden=!pin;
- }else $('distance').textContent=pin?Math.round(distance)+' m':'MAP';
+ }else $('distance').textContent=pin?(storyContacts.find(n=>n.id===pin.npc)?.name||'')+' '+Math.round(distance)+'m':missionContact?missionContact.name+' '+missionDistance+'m':'MAP';
 }
 function toggleAtlas(){
  if(blueprint||$('inventory').open)return;
@@ -4346,7 +4402,10 @@ atlas.oncancel=e=>{e.preventDefault();toggleAtlas()};
 $('clearPin').onclick=()=>{delete pins[region()];plotMap(true)};
 $('chart').onclick=e=>{
  const {cx,cz,scale,w,h,left,right,top,bottom,area}=chart;
- const x=cx+(e.offsetX-w/2)/scale,z=cz+(e.offsetY-h/2)/scale;
+ const r=$('chart').getBoundingClientRect(),sx=(e.clientX-r.left)*w/(r.width||w),sy=(e.clientY-r.top)*h/(r.height||h);
+ const contact=area==='Blackwater'?storyMapHit(storyContacts,x=>w/2+(x-cx)*scale,z=>h/2+(z-cz)*scale,sx,sy):null;
+ if(contact){pins[area]={x:contact.x,z:contact.z,npc:contact.id};plotMap(true);return}
+ const x=cx+(sx-w/2)/scale,z=cz+(sy-h/2)/scale;
  if(x>=left&&x<=right&&z>=top&&z<=bottom){pins[area]={x,z};plotMap(true)}
 };
 window.addEventListener('resize',()=>{if(mapOn)plotMap(true);lastMini=-1});

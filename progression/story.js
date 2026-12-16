@@ -74,10 +74,13 @@ function storyQuestAction(id){
  const m=storyMissions[story.step];if(!m||m.npc!==id)return false;
  if(!story.accepted){story.accepted=true;saveWorld();note('MISSION ACCEPTED: '+m.name);return true}
  if(!m.need())return false;
- story.step++;story.accepted=false;story.rep+=10;saveWorld();note('MISSION COMPLETE: '+m.name,3);return true;
+ story.step++;story.accepted=false;story.rep+=10;
+ // Clear a waypoint to the completed contact; leave unrelated exploration pins alone.
+ if(typeof pins!=='undefined'&&pins.Blackwater?.npc===id){delete pins.Blackwater;lastMini=-1}
+ saveWorld();note('MISSION COMPLETE: '+m.name,3);return true;
 }
 function storyTarget(){const m=storyMissions[story.step];return storyContacts.find(n=>n.id===(m?.npc||'nia'))}
-function storyTrack(){const n=storyTarget();if(n){pins.Blackwater={x:n.x,z:n.z};lastMini=-1}}
+function storyTrack(){const n=storyTarget();if(n){pins.Blackwater={x:n.x,z:n.z,npc:n.id};lastMini=-1}}
 function storyNearby(){return !underground&&p.z>14&&p.y<1.8?nearest(storyContacts,3.5):null}
 function storySafe(x,z){return z>14&&storyContacts.some(n=>Math.hypot(x-n.x,z-n.z)<5.2)}
 function storyHud(){if(!story||sandbox||grip||underground||p.z<=14)return;const m=storyMissions[story.step];if(m)$('objective').textContent=m.name+' · '+(story.accepted?m.objective:'Speak to '+storyTarget().name)}
