@@ -36,10 +36,32 @@ with sync_playwright() as pw:
  reset();move(-1,-36.65);update(.05);
  check(Math.abs(p.z+36.77)<.001&&Math.abs(p.hp-99.05)<.001,'single current');
  saveWorld();reset();check(loadWorld()&&dryFooting(p.x,p.z)&&p.hp===99.05,'dry reload');
+ for(const s of annexes){
+  move(s.x,s.z+3);check(interactSite()&&annex()===s,'entry '+s.name);
+  const [x,z]=s.to;
+  const before=p.bands;
+  move(x,-22);update(.01);check(p.bands===before+1,'reward');
+  for(const z0 of [-2,-10,-18]){
+   const pool=chemicalAt(x,z0);
+   check(pool&&pool.w>=10,'spill');
+  }
+  saveWorld();reset();check(loadWorld()&&annex()===s&&p.x===x&&p.z===-22,'reload');
+  move(x,z);check(interactSite()&&p.x===s.x&&p.z===s.z+3,'return');
+ }
+ move(66,137);p.vx=p.vz=50;moveBody(.05);check(p.x===67&&p.z===138,'expanded edge');
+ saveWorld();reset();check(loadWorld()&&p.z===138,'expanded save');
+ const key='ebm-blackwater-03-survival',old=JSON.parse(localStorage.getItem(key));
+ delete old.expanded;
+ old.structures=old.structures.filter(q=>!additions.some(b=>b.name===q.plot));
+ old.structures[0].n=0;
+ old.pickups=old.pickups.filter(b=>b.x<100&&!additions.some(q=>q.x===b.x&&q.z===b.z));
+ localStorage.setItem(key,JSON.stringify(old));
+ check(loadWorld()&&!structures[0].n&&structures.length===initialStructures.length,'migration');
  for(const pool of pools){
+  zoneEntry=annexes.find(s=>Math.abs(s.to[0]-pool.x)<11)?.kind||'lab';
   move(pool.x,pool.z);unstick();check(dryFooting(p.x,p.z)&&!blocked(p.x,p.z,p.y),'pool recovery');
  }
- move(0,-19);saveWorld();reset();loadWorld();check(p.y>.17&&p.z===-19,'island');
+ zoneEntry='lab';move(0,-19);saveWorld();reset();loadWorld();check(p.y>.17&&p.z===-19,'island');
  move(-5,-2);dispatchEvent(new KeyboardEvent('keydown',{code:'KeyR'}));check(dryFooting(p.x,p.z),'keyboard escape');
  reset();resetWorld();let wood=nodes.find(n=>n.type==='wood');move(wood.x,wood.z);gather();
  check(inv.wood===1&&level('wood')>1,'harvest');
@@ -194,6 +216,10 @@ with sync_playwright() as pw:
  shot('tower','reset();p.bands=15;__ebm.move(0,69);yaw=-Math.PI/2;pitch=-1.31;render();begin();aimPoint=[-8,69,36,15];charge=1')
  ev('reset();resetWorld()')
  shot('aim','begin();aimPoint=[-3.15,22,3.7];charge=1')
+ ev('reset();resetWorld()')
+ shot('relay','__ebm.move(27,104);yaw=-.21;pitch=.12')
+ for i,name in enumerate(['frost','echo','salt','signal']):
+  shot(name,f"reset();resetWorld();const a{ i }=annexes[{i}];__ebm.move(a{i}.x,a{i}.z+3);interactSite();pitch=.18")
  ev('reset();resetWorld()')
  shot('surface','yaw=-.22')
  shot('character','p.face=Math.PI;yaw=0;pitch=.04')
