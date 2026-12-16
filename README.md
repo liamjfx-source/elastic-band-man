@@ -1,4 +1,22 @@
-# Elastic Band Man — Blackwater v0.10.1
+# Elastic Band Man — Blackwater v0.11.0
+
+## Play
+
+Open `index.html` in a WebGL browser and tap **Play**. On phones, start with **Performance**. The game is self-contained. For a local server, run `python3 -m http.server 3000 --bind 127.0.0.1` in this folder and open http://127.0.0.1:3000/. Continue saves in the same browser on the same origin. A downloaded file and a hosted preview have separate storage.
+
+- Move with the left stick. Drag the scene to turn and pinch to zoom.
+- Tap **Bounce** or double-tap the scene. Hold the scene, drag to aim and release to **Stretch**. After **Grab**, tap **Climb** or **Drop**.
+- Tap doors and resources directly. The gold button changes as you approach a ledge, materials or an enemy.
+- Tap the minimap to mark a destination. **Build** opens construction. **Kit → Quick** includes Save, Center camera and Unstick. See **Base** for storage and **Controls** for camera options and extra buttons.
+- On desktop use WASD, mouse drag, Space for Bounce, E for Stretch, F for Grab, X to attack and Q to interact. M opens the map, B opens construction and I opens the kit.
+
+## 0.11.0 changes
+
+All eleven building plots have new exterior details and interior props, with equipment, signs and roof details suited to each location. New foliage, mist, brighter daylight, underground fixtures and luminous chemical surfaces make paths and hazards easier to see. Scenery uses procedural geometry and distance culling. No new third-party assets or save keys are required.
+
+The touch layout now keeps Bounce and one changing action within thumb reach. The Field kit groups actions into Quick, Build, Base and Controls. The previous double-tap and hold gestures still work.
+
+With the local server running, use `python3 controls_test.py` for portrait and landscape touch checks and `python3 visuals_test.py` for WebGL screenshots in `views/`. Both use Python Playwright and Chromium. The screenshots use scripted camera positions and controlled game time. The gameplay suite below also covers the simulation independently of the new button layout.
 
 ## 0.10.1 wall checks
 
@@ -92,4 +110,4 @@ Run the local server above and `python3 check.py` with Python Playwright and Chr
 
 Headless Linux Chromium, WebGL via SwiftShader. No page exceptions or WebGL errors observed. Desktop movement and touch bounce passed. Checked pool escape, control switching, double tap, door entry, camera dragging and hold-to-launch in simulated touch mode. Captured 960×540 desktop and simulated touch at 390×844 and 844×390. Automated gameplay checks used controlled positions, inventory and time for harvesting, skill advancement, claiming, storage, partial demolition, floor placement, excavation, travel, lash damage, OZ-13 damage, band healing, save/load and sandbox exemptions. Camera checks include simulated touch swipes in both orientations, aim adjustment after a hold, cabin clearance, recentering and reversed input. The double-tap timing test pauses drawing briefly because the software renderer can delay consecutive taps beyond the gesture window. Checked Bounce height, aimed rooftop and platform landings, high-save reload, and touch drag-to-latch with material collection. Growth tests check the three thresholds, locked targets, tower ascents, integrity loss and save/load. Simulated touch also reached the 36 m summit from the road at 15 bands. Walked the lab stairs through a door and across the bridge, tested surface interiors and checked persistent Grab, climb and touch release. The regression run used reduced rendering resolution for speed. Tested migration with a simulated previous save containing a demolished part. No full playthrough or test of a real device save.
 
-A short 10-frame sample near the cabin at 960×540 on Performance measured about 2.85 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
+During 0.11.0 graphics development, a short 10-frame sample near the cabin at 960×540 on Performance measured about 1.3 FPS with CPU-only SwiftShader, down from 2.85 FPS in the previous build. The sample predates the last foliage optimisations. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
