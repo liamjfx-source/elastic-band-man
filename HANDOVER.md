@@ -28,3 +28,9 @@ If a patch fails to apply, regenerate against latest main or reconcile deliberat
 - Scope: map rendering, marker selection and mission target guidance; no mission, crafting or renderer redesign. Other agent tasks remain untouched.
 
 - BW-07 implementation: source.html, progression/map.js and story.js, assemble.py, loader, generated Pages HTML, tests and release docs. Gold mission marker and blue NPC icons, edge indicator, distance and touch selection. Eight map geometry checks and generated JS parse passed; browser/physical phone testing remains outstanding. User requested release; main update only if original base is unchanged.
+
+## BW-02 — Chapter II specification
+- ChatGPT, 16 December 2026; base dd4abc9ad0a2d346af0bd0bf21787b5b85f2631c; branch ai/chatgpt/bw-02-story.
+- Added design/CHAPTER-II.md with missions 6–10, NPC dialogue, quest flags, recipes, power and processing contracts, migration and tests. Documentation only; no runtime tests or gameplay changes.
+- BW-01 audit delivered by Grok against same base. Supplied diff is malformed and duplicates game-loop logic; do not apply unchanged. Separate corrected candidate required; claimed FPS uplift unmeasured.
+- Next: Codex validates BW-03 and then implements BW-04 in slices from Chapter II spec. No evidence Codex is running yet.
