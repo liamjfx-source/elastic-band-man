@@ -1,0 +1,40 @@
+"""Build offline and GitHub Pages versions from the same game and original assets."""
+from hashlib import sha256
+from pathlib import Path
+import argparse
+
+ROOT=Path(__file__).resolve().parent
+DOCS=ROOT/'docs'
+SRC=ROOT/'construction'
+ASSET_FILE='Blackwater-v0.12.7.html'
+DIGEST='9e12d9a71078d78a3244f501f8e437534f972deaf40136e9753b5a3848dd929e'
+
+def read(path):
+    return path.read_text(encoding='utf-8')
+
+def build(standalone):
+    raw=(DOCS/ASSET_FILE).read_bytes()
+    if sha256(raw).hexdigest()!=DIGEST:
+        raise ValueError('Expected unchanged original v0.12.7 model data')
+    # Preserve the original packed model and cover data without a second Pages copy.
+    assets=[line for line in raw.decode().split('\n') if len(line)>20000]
+    assert len(assets)==4
+    js='\n'.join(read(SRC/file) for file in ['pieces.js','placement.js','stock.js','controls.js','render.js'])
+    game=read(ROOT/'source.html').replace('@@BUILD@@',js)
+    game=game.replace('@@CSS@@',read(SRC/'build.css')).replace('@@UI@@',read(SRC/'interface.html'))
+    offline=game
+    for i,data in enumerate(assets):
+        key=f'@@ASSET_{i}@@'
+        assert game.count(key)==1
+        offline=offline.replace(key,data)
+    standalone.parent.mkdir(parents=True,exist_ok=True)
+    standalone.write_text(offline,encoding='utf-8')
+    assert game.count('</script>')==1
+    loader=read(SRC/'loader.html').replace('@@BASE@@',ASSET_FILE).replace('@@SHA@@',DIGEST)
+    loader=loader.replace('@@GAME@@',game.replace('</script>','@@ENDSCRIPT@@'))
+    (DOCS/'Blackwater.html').write_text(loader,encoding='utf-8')
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--standalone',type=Path,default=ROOT/'dist'/'Blackwater.html')
+    build(parser.parse_args().standalone)

@@ -1,0 +1,16 @@
+<button id="planStock" hidden aria-label="Open inventory"></button>
+<section id="planner" hidden aria-label="Construction">
+ <div id="planGuide"></div>
+ <header><strong role="status" id="planInfo"></strong><span id="planCost"></span></header>
+ <div id="planItems" aria-label="Pieces"></div>
+ <div id="planTools"><button id="planCancel">Done</button><button id="planUndo">Undo</button><button id="planRotate">Rotate</button><button id="planPlace">Place</button></div>
+</section>
+<dialog id="inventory" aria-labelledby="invTitle">
+ <header><div><span id="bagTitle">FIELD SUPPLIES</span><h2 id="invTitle">Inventory</h2></div><button id="invClose" aria-label="Close inventory">Close</button></header>
+ <div id="invBody">
+  <table><thead><tr><th>Supply</th><th>Carried</th><th>Stored</th><th>Usable</th></tr></thead><tbody id="invRows"></tbody></table>
+  <div id="invGear"></div>
+  <p id="storageInfo" role="status"></p>
+ </div>
+ <footer><button id="storeAll">Store all</button><button id="takeAll">Take all</button><button id="invBuild">Build</button></footer>
+</dialog>

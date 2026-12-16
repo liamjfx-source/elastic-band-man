@@ -1,0 +1,147 @@
+
+body.planning :is(#actions,#survivalActions,#hint,#context,#cross,#time,#survival,#objective,#growth,#bands,#zone,#health .bar:last-child){display:none!important}
+body.planning #notice{top:16%;font-size:12px;pointer-events:none}
+body.planning #hud{top:6px;left:8px;font-size:11px}
+body.planning #health{max-width:164px}
+#planner{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(484px,96vw);z-index:2;padding:9px;box-sizing:border-box;background:#081517ee;color:#f3efdc;border:1px solid #809790a8;box-shadow:0 8px 35px #0008;border-radius:15px;user-select:none;-webkit-user-select:none}
+#planner header{padding:0 3px 7px;display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12px}
+#planInfo{font-size:12px;color:#8cf4c1;font-weight:650}
+#planner.invalid #planInfo{color:#ffad94}
+#planCost{color:#edcf98;white-space:nowrap}
+#planItems,#planTools{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+#planTools{margin-top:6px;grid-template-columns:1fr .8fr 1.22fr 1.45fr}
+#planner button{padding:5px 0;min-height:43px;min-width:0;border-radius:8px;color:#e8efed;background:#193031;border-color:#375454;font:600 13px system-ui;letter-spacing:0}
+#planItems button{font-size:11px}
+#planItems button svg{display:block;margin:auto auto 2px;width:22px;height:22px}
+#planItems button[aria-pressed=true]{border-color:#efcc88;background:#4b4130;color:#ffda98}
+#planner #planPlace{background:#f4cd88;color:#1b2523;border-color:#ffe1a8}
+#planner button:disabled{opacity:.52}
+#planner button:active:not(:disabled){transform:translateY(1px);filter:brightness(1.2)}
+#planGuide{position:absolute;top:max(8px,env(safe-area-inset-top));right:9px;font-size:11px;background:#0e1b1dda;color:#e0ede8;padding:7px 9px;border-radius:6px;pointer-events:none}
+@media(pointer:coarse) and (min-width:700px){#planner{left:calc(50% + 54px)}}
+@media(pointer:coarse) and (max-width:699px){body.planning #stick{bottom:calc(186px + env(safe-area-inset-bottom));left:6px}}
+@media(max-width:370px){#planner{padding:7px}#planner header,#planInfo,#planItems button{font-size:10px}#planGuide{max-width:40vw}#planner button{font-size:12px}}
+@media(max-height:495px){#planner{width:min(471px,calc(100vw - 152px));bottom:max(4px,env(safe-area-inset-bottom));left:calc(50% + 56px);padding:6px 8px}#planner header{padding-bottom:4px}#planItems button svg{height:17px}#planItems button{padding:3px 0}#planTools{margin-top:4px}body.planning #stick{left:8px;bottom:10px}#planner button{min-height:39px}}
+/* Keep the active task and supplies accessible at thumb size. */
+#meshImport{display:none}
+#survivalActions :is(#buildQuick,#inventoryQuick),#planStock:not([hidden]),#planStock span{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px
+}
+.stockIcon{width:19px;height:19px;flex:none;vertical-align:middle}
+.stockIcon.wood{color:#e5af6a}.stockIcon.stone{color:#c1c9cc}.stockIcon.metal{color:#82c6e0}
+#survivalActions #buildQuick{border-color:#c7a775;color:#ffe0aa}
+#survivalActions #inventoryQuick{color:#c1ece1;border-color:#78aaa1}
+#survivalActions{max-width:62vw;align-items:center}
+#survivalActions #menu{min-width:44px}
+#planStock[hidden],#planner[hidden]{display:none!important}
+body.planning :is(#time,#notice:empty,#zone,#survivalActions,#worldPrompts,#meshImport,#actions){display:none!important}
+body.planning #health{max-width:160px;font-size:11px;white-space:nowrap}
+body.planning #health .bar{height:7px}
+body.planning #encounter{bottom:auto;top:58px}
+#planStock{
+ position:absolute;top:max(9px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:3;
+ padding:0 12px;min-height:44px;background:#0a181bed;color:#e6ede7;border:1px solid #67827e;
+ font-size:13px;font-variant-numeric:tabular-nums;box-shadow:0 3px 15px #0005;border-radius:12px
+}
+#planStock span+span{padding-left:10px;border-left:1px solid #465956}
+#planStock small{font-size:12px;font-weight:500;color:#d0dcd6}
+#planStock b{font-size:15px}
+#planner{width:min(514px,97vw);z-index:3;background:#0a171af5;border:1px solid #516664;box-shadow:0 12px 40px #000a}
+#planner #planGuide{top:auto;right:auto;left:50%;transform:translateX(-50%);bottom:calc(100% + 5px);white-space:nowrap;max-width:95vw;font-size:12px;color:#e5ede6;padding:5px 13px;border-radius:8px}
+#planner #planInfo{color:#94e5bd;min-width:0}
+#planner.invalid #planInfo{color:#ffab91}
+#planner.unclaimed #planInfo{color:#f3d08e}
+#planner header{gap:4px;min-height:23px}
+#planner button{min-height:44px;cursor:pointer;font-weight:600}
+#planItems button{font-size:clamp(10px,2.9vw,12px)}
+#planItems button[data-piece=barricade]{letter-spacing:-.25px}
+#planner #planRotate{color:#ffdc9f}
+#planner #planCancel{background:transparent}
+#planner #planPlace{font-weight:800}
+#planner button:disabled{opacity:.5;cursor:default}
+#inventory{width:min(94vw,464px);max-width:none;max-height:94vh;max-height:94dvh;border:1px solid #607771;
+ border-radius:18px;padding:18px;background:linear-gradient(145deg,#162727,#0c191a 78%);color:#f5f3e8;
+ box-shadow:0 24px 70px #000b;font:14px system-ui,sans-serif;overflow:hidden}
+#inventory[open]{display:flex;flex-direction:column;gap:14px}
+#inventory::backdrop{background:#020809b8}
+#inventory header{display:flex;justify-content:space-between;align-items:center}
+#inventory h2{margin:1px 0 0;font-size:24px;letter-spacing:-.02em}
+#bagTitle{font-size:10px;color:#a8cfc2;font-weight:700;letter-spacing:.17em}
+#invBody{overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+#inventory table{width:100%;border-collapse:collapse;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+#inventory td,#inventory th{padding:13px 6px;border-bottom:1px solid #354744}
+#inventory thead th{font-size:11px;font-weight:600;letter-spacing:.03em;color:#b4c7c2;padding-block:7px;background:#102021;position:sticky;top:0}
+#inventory th:first-child{text-align:left}
+#inventory tbody td:last-child{color:#f2cd88;font-weight:800}
+#inventory td{font-size:16px}
+#inventory .stockIcon{margin-right:8px;width:23px;height:23px}
+#invGear{font-size:12px;color:#e8e4cf;padding:13px 6px}
+#storageInfo{font-size:13px;white-space:pre-line;line-height:1.6;color:#b3cbc4;margin:0;background:#07121388;border-radius:8px;padding:10px}
+#inventory button{min-height:44px;border-radius:9px;font-size:13px;cursor:pointer;letter-spacing:0;
+ border:1px solid #496360;background:#1e3435;color:#f2f2e8;padding:6px 11px}
+#inventory footer{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:6px}
+#inventory #invBuild{background:#f4cd88;color:#182321;border-color:#eed29e}
+#inventory button:disabled{opacity:.48;cursor:default}
+#inventory button:active:not(:disabled),#planStock:active{filter:brightness(1.34)}
+@media(max-width:610px){
+ #survivalActions{max-width:calc(100vw - 10px);right:6px}
+ #survivalActions button:not(#mini){font-size:12px;padding:6px 9px}
+ #survivalActions .stockIcon{width:16px;height:16px}
+ #planStock{right:6px;padding:0 8px;font-size:12px}
+ #planStock small{display:none}
+ #planStock span+span{padding-left:5px;gap:3px}
+ #planStock b{font-size:13px}
+ body.planning #health{max-width:80px;white-space:normal;line-height:1.25}
+ body.planning #health b{font-size:0}
+ body.planning #hp{font-size:12px}
+ body.planning #hp:after{content:'% HP'}
+ #planner{padding:7px}
+ #planItems{grid-template-columns:1fr 1fr 1fr 1fr 1.35fr 1.1fr}
+ #planTools{grid-template-columns:.88fr .8fr 1.18fr 1.22fr}
+ #planner button{font-size:12px}
+ #planItems button{font-size:clamp(9px,2.8vw,11px)}
+ #inventory{padding:14px}
+ #inventory td,#inventory th{padding-inline:4px}
+}
+@media(max-width:380px){
+ #planStock{gap:4px;padding:0 6px}
+ #planStock span:first-child svg{display:none}
+ #inventory button{padding-inline:4px}
+ #inventory .stockIcon{width:17px;margin-right:4px}
+ #inventory thead th{font-size:10px}
+ #planInfo,#planCost{font-size:11px}
+}
+@media(max-height:495px){
+ #inventory[open]{width:min(94vw,560px);padding:11px 14px;gap:7px}
+ #inventory h2{font-size:20px}#inventory #bagTitle{display:none}
+ #inventory td,#inventory th{padding:6px 8px}
+ #inventory table,#inventory td{font-size:13px}
+ #inventory .stockIcon{width:17px;height:17px}
+ #invGear{padding:6px 8px}#storageInfo{font-size:12px;padding:5px 8px}
+ #planner{width:min(490px,calc(100vw - 137px));left:calc(50% + 56px);padding:6px}
+ #planner button{min-height:40px}
+ #planner #planGuide{font-size:11px;padding:3px 8px;bottom:calc(100% + 3px)}
+ #planner header{min-height:19px}
+ #planStock{top:5px;min-height:40px}
+ body.planning #encounter{top:46px;left:8px;transform:none}
+}
+@media(max-height:495px) and (pointer:fine){#planner{left:50%;width:min(490px,96vw)}}
+@media(max-height:495px) and (max-width:525px){
+ body.planning #stick{width:76px;height:76px;left:4px}
+ #planner{width:calc(100vw - 92px);left:calc(50% + 42px)}
+}
+#inventory h2{color:#f2e9d4}
+@media(pointer:fine) and (max-height:680px){
+ body:not(.planning) #notice{top:30%;width:min(54vw,440px)}
+}
+@media(pointer:coarse) and (max-width:370px){
+ body.planning #health{max-width:65px;padding:4px;left:2px}
+}
+@media(pointer:coarse) and (max-height:370px){
+ body.simple #survivalActions{top:50px}
+ body.planning #encounter{width:174px;font-size:10px}
+}
+@media(pointer:coarse) and (max-width:610px) and (min-height:496px){
+ body.simple #survivalActions{top:94px}
+ #encounter{top:143px;max-width:calc(100vw - 150px)}
+}

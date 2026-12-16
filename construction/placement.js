@@ -1,0 +1,70 @@
+// Snap the requested position just once. The preview and saved collider use
+// the same centre, rotation and dimensions, even against a room boundary.
+function buildingSpot(kind, point, turn=0){
+ const [,width,depth,h]=partsForBuild[kind], swap=turn%2;
+ const snap=v=>Math.round(v*2)/2;
+ const indoors=!underground && plots.some(a=>Math.abs(p.x-a.x)<3.5 && Math.abs(p.z-a.z)<3.5);
+ const range=underground?2:indoors?1.5:2.5;
+ return {
+  x:snap(point?.x??(p.x+Math.sin(yaw)*range)),
+  z:snap(point?.z??(p.z-Math.cos(yaw)*range)),
+  w:swap?depth:width,d:swap?width:depth,h,kind,dungeon:underground,turn
+ };
+}
+function needsClaim(kind){
+ return !atBase() && !(sandbox && !underground && p.z>14 && kind!=='dig');
+}
+function buildIssue(b){
+ const {x,z,w,d,h,kind}=b, floor=kind==='floor';
+ if(!underground && p.z<=14)return 'Return to the surface';
+ if(needsClaim(kind))return 'Move near a building';
+ if(kind==='dig'){
+  if(rooms>=12)return 'All 12 rooms dug';
+ }else{
+  if(!Number.isFinite(x)||!Number.isFinite(z))return 'Tap the ground';
+  if(Math.hypot(x-p.x,z-p.z)>7)return 'Move closer';
+  if(!sandbox && !underground && Math.hypot(x-base.x,z-base.z)>12)return 'Outside base';
+  if(outside(x-w/2,z-d/2)||outside(x+w/2,z+d/2))return 'Outside boundary';
+  // Flush edges are legal. A floor and the objects above it occupy different layers.
+  const overlaps=q=>Math.abs(x-q.x)<(w+q.w)/2-.001 && Math.abs(z-q.z)<(d+q.d)/2-.001;
+  if(!floor && inside(b,p.x,p.z,.4))return 'Too close to you';
+  if(!floor && (underground?inside(b,0,221,.6):inside(b,0,30,.7)))return 'Keep spawn clear';
+  if(furniture.some(q=>!!q.dungeon===underground && floor===(q.kind==='floor') && overlaps(q)))return 'Space occupied';
+  if(!underground){
+   if(!floor){
+    // Include the actual arrival positions used by leaveSite, enterDungeon,
+    // death, respawn and the two doorway crossing animations.
+    if(sites.some(s=>Math.abs(x-s.x)<w/2+1.65 && Math.abs(z-s.z-1.5)<d/2+2))return 'Keep entrance clear';
+    for(const a of plots){
+     const door=a===cabinPlot && cabinActive()?cabinDoor():{x:a.x,z:a.z+4};
+     if(Math.abs(x-door.x)<w/2+.8 && Math.abs(z-door.z)<d/2+1.9)return 'Keep doorway clear';
+     if(inside(b,a.x,a.z,.46)||inside(b,a.x,a.z+2,.46))return 'Keep spawn clear';
+     if(a.owned && overlaps({x:a.x-2,z:a.z,w:1.2,d:.65}))return 'Keep storage clear';
+    }
+    if(pickups.some(r=>!r.taken && r.y<h+.6 && inside(b,r.x,r.z,.28)))return 'Collect supplies first';
+   }
+   if(blocks.some(overlaps))return 'Space occupied';
+   for(const q of structures){
+    if(q.n<=0 || (floor && (q.kind==='wall'||q.kind==='barricade')))continue;
+    const part=cabinCollider(q);
+    if(!overlaps(part))continue;
+    if(q.kind!=='roof')return 'Space occupied';
+    // At a sloping eave the lower end of a wall can clip even if the centre fits.
+    if(q.plot===cabinPlot.name && cabinActive()){
+     const left=Math.max(x-w/2,q.x-q.w/2), right=Math.min(x+w/2,q.x+q.w/2);
+     if(h>Math.min(cabinCollider(q,left).y,cabinCollider(q,right).y))return 'Roof too low';
+    }else if(h>part.y)return 'Roof too low';
+   }
+   if(nodes.some(n=>n.n>0 && inside(b,n.x,n.z,n.type==='wood' && !cutLogs.has(n) ? .22 : .54)))return 'Gather resource first';
+   if(thickets.some(n=>inside(b,n.x,n.z,.24)))return 'Tree in the way';
+  }
+ }
+ if(!sandbox){
+  const useStorage=atBase();
+  for(const [key,count] of Object.entries(partsForBuild[kind][4])){
+   const need=count-(inv[key]||0)-(useStorage?store[key]||0:0);
+   if(need>0)return 'Need '+need+' more '+key;
+  }
+ }
+ return '';
+}
