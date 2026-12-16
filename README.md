@@ -1,4 +1,4 @@
-# Elastic Band Man — Blackwater v0.11.0
+# Elastic Band Man — Blackwater v0.12.0
 
 ## Play
 
@@ -6,9 +6,27 @@ Open `index.html` in a WebGL browser and tap **Play**. On phones, start with **P
 
 - Move with the left stick. Drag the scene to turn and pinch to zoom.
 - Tap **Bounce** or double-tap the scene. Hold the scene, drag to aim and release to **Stretch**. After **Grab**, tap **Climb** or **Drop**.
+- Hold **Attack** or **X** to lash the closest reachable enemy within 3.5 m. Move or Bounce out of a glowing circle before the countdown fills.
 - Tap doors and resources directly. The gold button changes as you approach a ledge, materials or an enemy.
 - Tap the minimap to mark a destination. **Build** opens construction. **Kit → Quick** includes Save, Center camera and Unstick. See **Base** for storage and **Controls** for camera options and extra buttons.
 - On desktop use WASD, mouse drag, Space for Bounce, E for Stretch, F for Grab, X to attack and Q to interact. M opens the map, B opens construction and I opens the kit.
+
+## 0.12.0 encounters
+
+The two original Watchers now share combat and wall checks with 44 new enemies. Of the new patrols, 28 are on the surface, eight are in the bunker and cave network and two guard each of the four hidden sites. Eight surface patrols appear only at night. The new characters and animations use procedural geometry with distance-based detail. No external assets are required.
+
+Try the road towards the bunker for a Spine crawler, or the south side of the Pump Station for a mad scientist. Look for red dots within 17 m on the map. An arrow beside the enemy name points relative to the camera. Attacks have visible windups and sound cues.
+
+| Enemy | What to watch for |
+|---|---|
+| Spine crawler | It crouches and pounces at your last position. Sidestep or Bounce. |
+| Hollow wraith | Leave the red circle around the wraith before its arms sweep out. |
+| Mad scientist | The orange circle marks where the OZ-13 flask will land. Rush in and interrupt the throw with a lash or move out of the splash. |
+| Director Voss | Search the Relay Lab in the southeast. Below half health he throws faster and keeps throwing through a lash. |
+
+Defeats give metal. Scientists and Watchers also leave a band. Night patrols return on the next day cycle. Other defeats and remaining health persist, with surviving patrols returning to their posts on load. Old worlds get the new roster automatically. The starting spot, claimed base and private dungeon are protected. Sandbox keeps its damage immunity.
+
+Run `python3 combat_test.py` to check spawn placement, damage and dodging, wall cover, the boss fight, safe zones, held attacks, respawn and save migration. The test uses the same HTTP server, Python Playwright and Chromium as the other checks. `python3 visuals_test.py scientist wraith crawler director labfight` captures in-game encounters in `views/`.
 
 ## 0.11.0 changes
 
@@ -110,4 +128,4 @@ Run the local server above and `python3 check.py` with Python Playwright and Chr
 
 Headless Linux Chromium, WebGL via SwiftShader. No page exceptions or WebGL errors observed. Desktop movement and touch bounce passed. Checked pool escape, control switching, double tap, door entry, camera dragging and hold-to-launch in simulated touch mode. Captured 960×540 desktop and simulated touch at 390×844 and 844×390. Automated gameplay checks used controlled positions, inventory and time for harvesting, skill advancement, claiming, storage, partial demolition, floor placement, excavation, travel, lash damage, OZ-13 damage, band healing, save/load and sandbox exemptions. Camera checks include simulated touch swipes in both orientations, aim adjustment after a hold, cabin clearance, recentering and reversed input. The double-tap timing test pauses drawing briefly because the software renderer can delay consecutive taps beyond the gesture window. Checked Bounce height, aimed rooftop and platform landings, high-save reload, and touch drag-to-latch with material collection. Growth tests check the three thresholds, locked targets, tower ascents, integrity loss and save/load. Simulated touch also reached the 36 m summit from the road at 15 bands. Walked the lab stairs through a door and across the bridge, tested surface interiors and checked persistent Grab, climb and touch release. The regression run used reduced rendering resolution for speed. Tested migration with a simulated previous save containing a demolished part. No full playthrough or test of a real device save.
 
-During 0.11.0 graphics development, a short 10-frame sample near the cabin at 960×540 on Performance measured about 1.3 FPS with CPU-only SwiftShader, down from 2.85 FPS in the previous build. The sample predates the last foliage optimisations. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
+In 0.12.0, Chromium passed the combat checks for all 44 new spawn locations, damage, timed Bounce, ranged dodges, interruptions, cover, the director's second phase, rewards, respawn and save migration. Held touch attacks passed at 390×844 and 844×390. Keyboard attacks passed at 960×540. Boundary checks sampled 66,108 points and 176 impacts. Entrance, Stretch, controls and pinch tests also passed. A 10-frame sample near the cabin at 960×540 on Performance ran slowly at about 1.1 FPS using CPU-only SwiftShader while other tests were running. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
