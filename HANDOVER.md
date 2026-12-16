@@ -21,3 +21,8 @@ If a patch fails to apply, regenerate against latest main or reconcile deliberat
 - Change: shared task board, handover, roadmap and Grok bridge instructions.
 - Tests: documentation only; game source unchanged.
 - Next: Liam starts Grok BW-01 and Codex BW-03 separately. Actual task execution not yet confirmed.
+
+## BW-07 — NPC map navigation
+- Author: ChatGPT; 16 December 2026; owner requested improved NPC map markers.
+- Base: 40975b26a6dc232474523f12fc1555f3f1a69bc3; branch ai/chatgpt/bw-07-npc-map.
+- Scope: map rendering, marker selection and mission target guidance; no mission, crafting or renderer redesign. Other agent tasks remain untouched.
