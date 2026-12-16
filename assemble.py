@@ -20,7 +20,8 @@ def build(standalone):
     assets=[line for line in raw.decode().split('\n') if len(line)>20000]
     assert len(assets)==4
     js='\n'.join(read(SRC/file) for file in ['pieces.js','placement.js','stock.js','controls.js','render.js'])
-    game=read(ROOT/'source.html').replace('@@BUILD@@',js)
+    story='\n'.join(read(ROOT/'progression'/file) for file in ['story.js','interface.js'])
+    game=read(ROOT/'source.html').replace('@@BUILD@@',js).replace('@@PROGRESSION@@',story)
     game=game.replace('@@CSS@@',read(SRC/'build.css')).replace('@@UI@@',read(SRC/'interface.html'))
     offline=game
     for i,data in enumerate(assets):

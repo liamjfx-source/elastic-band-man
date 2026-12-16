@@ -4,10 +4,15 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current deployed gameplay build:** 0.13.2 Drag & Snap
+**Current source release:** 0.14.0 Resistance & Progression (verify deployment)
 
 ## Read this first
 Continue the existing real-time 3D WebGL game. Do not restart, replace the renderer, revert to a flat demo, or overwrite the current Pages build with archived versions. The user has approved development and publishing of this browser game to its existing GitHub Pages address. Read AGENTS.md for enduring requirements; this brief supersedes its old v0.4 immediate-task priority. The next development priority is narrative progression and crafting, not another standalone graphical demo. Inspect the latest main and any unsaved Codex workspace changes before editing; reconcile conflicts instead of force-pushing.
+
+## v0.14.0 — Resistance & Progression
+- Five scripted contacts, six protest placards, temporary human meshes, dialogue, map markers, journal and first five missions. Nia and Vale provide lore only.
+- Four starter tools, placeable workbench/furnace, manual steel refining and steel axe/pickaxe. Blueprint, materials and station gates; individual gathering rates, legacy tool migration, sandbox bypass and shovel gate for new saves. Original basic construction remains available.
+- Added progression/story.js, interface.js and tests/progression_logic.js. Generated JS syntax and focused logic checks passed. Actual browser/device regression not performed. Verify all contact locations, touch interactions and machine placement. Future city, faction reactions, industrial automation and ten further missions remain planned.
 
 ## Verified changes and deployment
 ### v0.13.1 — Build & Inventory
@@ -28,7 +33,7 @@ Commit: 7ae60d92943c12155bee68e25c8290076ac09dd2.
 - IMPORTANT: the start overlay's displayed version may still say 0.13.1 (document title/launcher updated). Fix on next build. Verify drag hit selection, exact-edge preservation, undo and old save behaviour in a real browser before claiming complete validation.
 
 ## Current state of progression work
-**Planning and source audit only. No NPC, mission, machinery or story progression code has been committed yet.** The user asked to start implementation, then requested this handover for when Codex usage restores. Do not claim these proposed features are already in the live game.
+**First playable slice implemented in 0.14.0.** Remaining roadmap is planned.
 
 Source audit:
 - source.html is canonical game template with @@BUILD@@, @@CSS@@, @@UI@@ and four @@ASSET_n@@ placeholders. assemble.py injects modular construction code and writes docs/Blackwater.html plus dist/Blackwater.html (standalone). Keep the original docs/Blackwater-v0.12.7.html asset donor intact; the loader validates its SHA-256. Do not edit only generated HTML.

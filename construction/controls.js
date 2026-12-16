@@ -95,7 +95,7 @@ function syncPlanner(){
  const dest=claimFirst&&(claimable||buildDestination());
  const cost=moving?'Free move':sandbox?'Free':Object.entries(partsForBuild[kind][4]).map(([k,n])=>n+' '+k).join(' · ');
  const hint=claimFirst?(claimable?'Claim '+titleCase(dest.name):titleCase(dest.name)+' · '+Math.round(Math.hypot(dest.x-p.x,dest.z-p.z))+' m'):
-  error||(digging?'Excavate room '+(rooms+1):moving?'Release to move':'Ready to place');
+  error||(digging?'Excavate room '+(rooms+1):moving?'Release to move':'Ready to place '+partsForBuild[kind][0]);
  const set=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v};
  set('planGuide',claimFirst?(claimable?'Claim this building to start':'Build near a claimed building'):
    digging?'Adds a room below your base':moving?'Release to move · snap matching edges':'Drag pieces · drag empty ground to look');

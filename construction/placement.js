@@ -40,6 +40,7 @@ function buildIssue(b,moving=null){
  const {x,z,w,d,h,kind}=b, floor=kind==='floor';
  if(!underground && p.z<=14)return 'Return to the surface';
  if(needsClaim(kind))return 'Move near a building';
+ const storyError=storyBuildIssue(kind,moving);if(storyError)return storyError;
  if(kind==='dig'){
   if(rooms>=12)return 'All 12 rooms dug';
  }else{
@@ -49,6 +50,7 @@ function buildIssue(b,moving=null){
   if(outside(x-w/2,z-d/2)||outside(x+w/2,z+d/2))return 'Outside boundary';
   // Flush edges are legal. A floor and the objects above it occupy different layers.
   const overlaps=q=>Math.abs(x-q.x)<(w+q.w)/2-.001 && Math.abs(z-q.z)<(d+q.d)/2-.001;
+  if(!floor&&!underground&&[...storyContacts,...storyProtesters].some(n=>inside(b,n.x,n.z,.7)))return 'Keep people clear';
   if(!floor && inside(b,p.x,p.z,.4))return 'Too close to you';
   if(!floor && (underground?inside(b,0,221,.6):inside(b,0,30,.7)))return 'Keep spawn clear';
   if(furniture.some(q=>q!==moving && !!q.dungeon===underground && floor===(q.kind==='floor') && overlaps(q)))return 'Space occupied';

@@ -8,8 +8,11 @@ const partsForBuild={
  barricade:['Barricade',2,.5,1.2,{wood:2,metal:2},'M2 6h20v7H2z M5 13v7m14-7v7M8 6l-4 7m10-7-4 7m10-7-4 7'],
  dig:['Dig room',0,0,0,{wood:2,stone:3},'M2 21h5V10a5 5 0 0 1 10 0v11h5 M12 9v11m-4-4 4 4 4-4']
 };
+partsForBuild.workbench=['Workbench',1.6,.85,1.05,{wood:4,stone:2},'M3 7h18v4H3z M5 11v9m14-9v9'];
+partsForBuild.furnace=['Furnace',1.15,1.15,1.45,{stone:6,metal:2},'M5 3h14v18H5z M8 10h8v7H8z'];
 let blueprint=null;
 for(const [kind,[title,,,,,icon]] of Object.entries(partsForBuild)){
+ if(kind==='workbench'||kind==='furnace')continue;
  const b=document.createElement('button');b.dataset.piece=kind;
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="'+icon+'"/></svg>'+title;
  b.onclick=()=>{if(!blueprint||blueprint.moving)return;blueprint.kind=kind;syncPlanner()};

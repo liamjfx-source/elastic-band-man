@@ -1,5 +1,5 @@
 // Read the original save's live counters. Costs and transfers use the same storage rules.
-const resourceNames={wood:'Wood',stone:'Stone',metal:'Metal',rope:'Rope',cloth:'Cloth',fuel:'Fuel',chemical:'Chemical',parts:'Parts',seeds:'Seeds'};
+const resourceNames={wood:'Wood',stone:'Stone',metal:'Metal',rope:'Rope',cloth:'Cloth',fuel:'Fuel',chemical:'Chemical',parts:'Parts',seeds:'Seeds',steel:'Steel'};
 const materialPaths={
  wood:'M4 11l11-8a4 4 0 0 1 5 6L10 19 M10 19a4.9 4.9 0 1 1-6-8 4.9 4.9 0 0 1 6 8 M8 15a1.3 1.3 0 1 0-2 1 M12 10l5-4',
  stone:'M2 16l4-9 8-4 6 6 2 8-8 4-10-1z M6 7l5 4 9-2 M11 11l3 10 M2 16l9-5',
@@ -22,7 +22,7 @@ function stockBar(){
 }
 function showInventory(){
  const at=atBase();
- const keys=[...buildKeys,...bwLootKeys.filter(k=>inv[k]||store[k])];
+ const keys=[...buildKeys,...bwLootKeys.filter(k=>inv[k]||store[k]),...((inv.steel||store.steel)?['steel']:[])];
  const rows=$('invRows');rows.replaceChildren();
  for(const key of keys){
   const row=rows.insertRow();row.dataset.material=key;

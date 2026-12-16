@@ -11,7 +11,12 @@ function drawConstruction(b,h=b.h){
  const at=(u,y,v)=>[x+c*u-s*v,y,z+s*u+c*v];
  const boxAt=(u,y,v,w,H,d,color)=>box(...at(u,y,v),s?d:w,H,s?w:d,color);
  const planks=[.44,.303,.17],trim=[.27,.17,.096],top=[.59,.411,.22];
- if(kind==='light'){
+ if(kind==='workbench'){
+  boxAt(0,.94,0,1.6,.18,.85,top);for(const x of [-.65,.65])for(const z of [-.29,.29])boxAt(x,.44,z,.15,.88,.15,trim);
+  boxAt(0,.32,0,1.38,.10,.68,planks);boxAt(.45,1.08,0,.28,.15,.3,metal);
+ }else if(kind==='furnace'){
+  boxAt(0,.7,0,1.15,1.4,1.15,[.32,.31,.28]);boxAt(0,.65,.59,.58,.48,.04,[.14,.12,.10]);boxAt(0,.58,.62,.39,.18,.04,[1.7,.57,.14]);boxAt(.3,1.3,-.25,.26,.3,.27,metal);
+ }else if(kind==='light'){
   boxAt(0,.08,0,.38,.16,.38,metal);
   rod(at(0,0,0),at(0,h-.28,0),.057,metal);
   boxAt(0,h-.19,0,.43,.31,.27,trim);
