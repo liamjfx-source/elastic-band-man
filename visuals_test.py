@@ -15,6 +15,11 @@ views={
  'vault':'p.bands=8;__ebm.move(1,-47);p.y=6.9;yaw=-.32;pitch=.31',
  'spill':'__ebm.move(-7,-50);yaw=.42;pitch=.2',
  'relay':'__ebm.move(27,103);yaw=-.21;pitch=.09',
+ 'scientist':'__ebm.move(10.7,57.8);yaw=.02;pitch=.04;zoom=1.5;advance(21)',
+ 'crawler':'__ebm.move(1,24);yaw=-.1;pitch=.18;zoom=1.32;advance(9)',
+ 'wraith':'__ebm.move(-16.6,48.8);worldTime=110;yaw=-.16;pitch=.05;zoom=1.45;advance(14)',
+ 'director':"zoneEntry='annex3';__ebm.move(295.5,-20.7);yaw=.45;pitch=.11;zoom=1.25;advance(15)",
+ 'labfight':'__ebm.move(2.7,1.5);yaw=.23;pitch=.18;zoom=1.46;advance(17)',
  'dungeon':'rooms=3;underground=true;__ebm.move(0,221);pitch=.08'
 }
 for i,name in enumerate(['frost','echo','salt','signal']):
@@ -36,7 +41,9 @@ with sync_playwright() as pw:
  ev=page.evaluate
  ev("quality=1;$('start').click()")
  for name in sys.argv[1:] or views:
-  stats=ev("()=>{reset();resetWorld();now=12;lastMini=-1;zoom=1;"+views[name]+""";update(0);noteUntil=0;$('notice').textContent='';render();
+  stats=ev("""()=>{reset();resetWorld();now=12;lastMini=-1;zoom=1;
+  const advance=n=>{for(let i=0;i<n;i++){now+=.05;update(.05)}};
+  """+views[name]+""";update(0);noteUntil=0;$('notice').textContent='';render();
   return [gl.getError(),Math.round(sceneryCount/18),Math.round(mesh.length/18)]}""")
   page.screenshot(path=str(out/(name+'.jpg')),quality=94)
   print(name,stats,flush=True)
