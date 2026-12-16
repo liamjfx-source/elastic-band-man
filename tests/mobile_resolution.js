@@ -1,0 +1,21 @@
+// Focused BW-01 checks (node tests/mobile_resolution.js); no GPU measurement.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const s=fs.readFileSync(path.join(__dirname,'../source.html'),'utf8');
+const start=s.indexOf('if(bwFast()&&playing&&elapsed>=0&&elapsed<250)');
+const end=s.indexOf('let dt=',start);
+assert(start>=0&&end>start);
+const block=s.slice(start,end);
+const sim=new Function('frames','fast','playing','initial','let bwScale=initial,bwFrameMs=33.3,bwTuneAt=0,t=0;const bwFast=()=>fast;let out=[];for(const elapsed of frames){t+=elapsed;'+block+'out.push(bwScale)}return out');
+const check=(v,m)=>{if(!v)throw Error(m)};
+let down=sim(Array(200).fill(60),true,true,.65);
+check(down.at(-1)===.45,'slow frames reach floor');
+check(down.every(v=>v>=.45&&v<=.65),'scale bounded');
+check(down.slice(0,9).every(v=>v===.65),'no resize before 600ms');
+let up=sim(Array(300).fill(33),true,true,.45);
+check(up.at(-1)===.65,'fast frames restore ceiling');
+check(sim([400,500,600],true,true,.65).every(v=>v===.65),'long stalls ignored');
+check(sim(Array(100).fill(60),false,true,.65).every(v=>v===.65),'high quality unaffected');
+check(sim(Array(100).fill(60),true,false,.65).every(v=>v===.65),'paused unaffected');
+check((s.match(/function tick\(t\)/g)||[]).length===1,'single game loop');
+check(s.includes('depth>(bwFast()&&zone===1?40:bwFast()?45:quality<1?58:68)'),'surface only distance');
+console.log('9 mobile resolution checks passed');
