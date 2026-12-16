@@ -1,0 +1,106 @@
+# BLACKWATER — Changelog & Codex continuation brief
+**Updated:** 16 December 2026 (UK)  
+**Owner:** Liam; game created by Frankie Little and his Dad  
+**Repository:** liamjfx-source/elastic-band-man  
+**Canonical branch:** main  
+**Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
+**Current deployed gameplay build:** 0.13.2 Drag & Snap
+
+## Read this first
+Continue the existing real-time 3D WebGL game. Do not restart, replace the renderer, revert to a flat demo, or overwrite the current Pages build with archived versions. The user has approved development and publishing of this browser game to its existing GitHub Pages address. Read AGENTS.md for enduring requirements; this brief supersedes its old v0.4 immediate-task priority. The next development priority is narrative progression and crafting, not another standalone graphical demo. Inspect the latest main and any unsaved Codex workspace changes before editing; reconcile conflicts instead of force-pushing.
+
+## Verified changes and deployment
+### v0.13.1 — Build & Inventory
+Commit: 6ec5a33992b43e996d0d4bef9e67fb12f55d0389 (22:48 GMT).
+- Construction planner with roof cutaway, elevated view, footprint validation, green/red live preview, 90-degree rotation, place, undo, adjacent placement and resource costs.
+- One-tap inventory; carried and stored supplies; storage transfers; legacy save compatibility.
+- Modular construction sources in construction/ and generated GitHub Pages launcher.
+- Pages run 49924790926 succeeded. Codex's interrupted local workspace is not visible to ChatGPT; do not assume any unpushed edits were recovered.
+
+### v0.13.2 — Drag & Snap (implemented by ChatGPT)
+Commit: 7ae60d92943c12155bee68e25c8290076ac09dd2.
+- Drag previews or previously placed player-built objects in Build mode using mouse or touch; empty ground drags rotate the camera; pinch zoom remains.
+- Snap matching pieces edge-to-edge, including 1.2m crates; walls/barricades join end-to-end with matching orientation. Joining is adjacency, not a permanent fused object; items remain independently movable.
+- Existing items move without material charge, invalid moves revert, Undo restores original positions, saves persist, scenery cache invalidated.
+- Updated source.html, construction/{controls.js,placement.js,pieces.js,loader.html,README.md}, docs/Blackwater.html. Existing original assets preserved.
+- Full generated JS parsed after replacing asset placeholders for syntax checking; four focused mocked geometry/collision checks passed (wall, crate, floor and self-collision exclusion). No full Playwright or physical phone regression was run by ChatGPT.
+- GitHub Pages run 49928769708 confirmed completed successfully. https://github.com/liamjfx-source/elastic-band-man/actions/runs/49928769708
+- IMPORTANT: the start overlay's displayed version may still say 0.13.1 (document title/launcher updated). Fix on next build. Verify drag hit selection, exact-edge preservation, undo and old save behaviour in a real browser before claiming complete validation.
+
+## Current state of progression work
+**Planning and source audit only. No NPC, mission, machinery or story progression code has been committed yet.** The user asked to start implementation, then requested this handover for when Codex usage restores. Do not claim these proposed features are already in the live game.
+
+Source audit:
+- source.html is canonical game template with @@BUILD@@, @@CSS@@, @@UI@@ and four @@ASSET_n@@ placeholders. assemble.py injects modular construction code and writes docs/Blackwater.html plus dist/Blackwater.html (standalone). Keep the original docs/Blackwater-v0.12.7.html asset donor intact; the loader validates its SHA-256. Do not edit only generated HTML.
+- Existing world: research bunker (0,18), quarry shaft (30,69), Forester Cabin (-13,36), Pump Station (15,47), Workshop (-17,65), Ranger Outpost (24,30), Farm (10,76), Sawmill (-50,58), Depot (52,32), River Post (-33,90), Radio (21,90), Lodge (-18,117), Substation (32,117), annex labs/caves. A dense city is not yet built.
+- Existing forms: Loose, Woven, Coiled, Overbound, unlocked at 0/3/8/15 recovered bands. Existing combat, chemical damage, gathering, claim, dungeon, inventory, tools T1–8, save/load and sandbox.
+- Relevant integration points: saveWorld/loadWorld/resetWorld, update/updateExtra, drawEncounters/renderSurvival/render, bwPrompts/bwInteract/action/gather, plotMap/pins, menu/kitButton, pay/atBase/upgrade/dig, buildingSpot/buildIssue/placeBuild. Source already uses localStorage keys ebm-blackwater-03-survival and ebm-blackwater-03-sandbox. Preserve these.
+- Existing assets and materials: wood, stone, metal, rope, cloth, fuel, chemical, parts, seeds. Extend inv/store initialization and inventory names/UI for refined materials if added. Existing generic upgrade() increments tool tier directly; replace this bypass with gated blueprint crafting.
+
+## User-approved direction
+Elastic Band Man is a hunted escaped experiment, not automatically a villain. Blackwater Security conceals the truth; civilians are divided; peaceful protesters defend him. NPC conversations reveal lore and give main/side missions. Machinery and tools must be individually unlocked and manufactured through progression, not handed out freely or unlocked solely by levels. Allow choice of base and optional exploration/construction. Sandbox remains unrestricted. Realistic atmospheric horror, no Minecraft/Roblox visual style. Mobile first, no expensive always-on AI or paid dependencies. Keep Frankie Little and his Dad credit.
+
+## Narrative and mission sequence (proposed names; tune pacing, not direction)
+| # | Mission | NPC / location | Objective and progression reward |
+|---|---|---|---|
+| 1 | Escape Containment | Bunker / resistance contact | Recover bands; escape or reach surface; basic movement and survival tutorial |
+| 2 | A Friendly Face | Mara, resistance organiser | Speak to Mara near protest; learn why hunted; map and contacts |
+| 3 | Somewhere Safe | Arthur, mechanic | Claim ANY suitable base; collect wood/stone; basic construction blueprints |
+| 4 | Tools of Survival | Arthur / workshop | Craft primitive tools and workbench; unlock gathering/repair recipes |
+| 5 | Strength in Steel | Ellis, former engineer | Gather ore/scrap; craft furnace and anvil; smelt iron/steel; metal tools |
+| 6 | Buried Evidence | Nia, journalist | Find redacted records in depot; return evidence; resistance network |
+| 7 | The Missing Scientist | Dr Vale | Find former researcher; recover lab notes; craft research station |
+| 8 | Beneath the Streets | Engineer / quarry | Build excavation tools or machine; excavate a dungeon; discover deeper passage |
+| 9 | Powering Up | Substation technician | Recover components; craft generator, battery, cable and lights |
+| 10 | Industrial Revolution | Sawmill engineer | Craft powered sawmill/crusher and advanced processing; demonstrate outputs |
+| 11 | Toxic Truth | Dr Vale | Research fictional OZ-13; craft protective treatment; reduce chemical damage |
+| 12 | The Other Experiments | Escaped experiment / scientist | Discover annex subjects; optional rescue; craft experimental equipment |
+| 13 | The Uprising | Mara / resistance | Help civilians; provide supplies/evidence; unlock resistance headquarters |
+| 14 | Project Blackwater | Scientist / relay lab | Restore access; build advanced fabricator; unlock final confrontation |
+| 15 | The Final Experiment | Director Voss | Confront existing boss after prerequisites; decide destroy, expose or control research; unlock endgame evolution |
+Proposed timings: first useful upgrades within minutes; basic base ~30 min; intermediate tools 1–2 h; main story eventually 20–30 h, subject to playtesting. Do not make RuneScape-style levels a slow grind. Keep optional side quests, exploration, building and skill training viable. Early missions should be realistically completable using nearby existing resource nodes.
+
+## NPCs, dialogue, protests and reputation
+- Implement named NPC entities with world coordinates, dialogue trees, mission states, replay-safe choices and map markers. NPCs remember completed missions and vary greetings accordingly. Talk via in-world tap/click prompts or nearby interaction; mobile-friendly modal pauses play, prevents input bleed and closes with Escape/back.
+- Mara example: “You're the one they're looking for, aren't you? Not everyone in this city wants you dead.” Choices: “Why are they hunting me?”, “What happened at Blackwater?”, “I need somewhere safe.” Offer Nia, Dr Vale and Arthur contacts; branching lore without breaking prerequisites.
+- Peaceful protest groups at surface hubs initially, later urban streets/plazas. Signs: STOP HUNTING ELASTIC BAND MAN; HE IS NOT THE MONSTER; SHUT DOWN BLACKWATER; EXPERIMENTS HAVE RIGHTS; WHO IS THE REAL MONSTER?; FREE THE EXPERIMENTS. Visible placards and occasional proximity chants/subtitles; do not use externally generated concept pictures as gameplay. Begin with lightweight original NPC meshes and signs, upgrade later.
+- Factions: Elastic Resistance, civilians, Blackwater Security, independent traders, escaped experiments. Helping and rescuing raises reputation; civilian harm decreases it; reveal safe houses/traders/dialogue according to reputation. Do not require harm to protesters or civilians. Keep mission-givers safe/recoverable to prevent softlocks.
+- Persist journal, active/completed quests, one-time reward IDs, dialogue flags, blueprint unlocks, crafted equipment, reputation and collected evidence. Show active objective, requirements, destination, mission status, locked blueprint reasons and map tracking.
+
+## Crafting / technology plan
+Recipes are gated by mission/blueprint, skill level where useful, prerequisite machine, materials and base access. Learning a blueprint is NOT receiving a tool. Crafting deducts supplies atomically using carried first, then storage at base; no duplicate rewards, negative inventories or free upgrades in survival. Starter gathering by hand or an explicitly defined crude starting tool must avoid circular dependencies. Existing players retain legitimately acquired equipment and bases; define migration carefully rather than deleting saves.
+| Tech tier | Items to unlock then craft |
+|---|---|
+| 1 Primitive | Stone axe, stone pickaxe, hammer, shovel |
+| 2 Workshop | Workbench, vice, hand saw, storage racks |
+| 3 Metalworking | Furnace, anvil, forge, metal tools |
+| 4 Mechanical | Sawmill, crusher, manual drill |
+| 5 Electrical | Generator, battery, cables, lighting |
+| 6 Industrial | Powered drills, conveyors, automated furnaces |
+| 7 Advanced | CNC machine, 3D printer, excavator |
+| 8 Experimental | Chemical reactor, elastic synthesiser, research lab |
+| 9 Blackwater | Advanced fabrication, mutation chamber, energy equipment |
+Individual tool material tiers may span improvised, stone, scrap metal, iron, steel, titanium, composite, experimental, energy-infused, Blackwater technology. Do not confuse machine tech tier with existing generic tool integer. Prefer individual tool records and derived harvesting efficiency with a compatibility shim.
+- Example provisional sawmill recipe: blueprint, construction 15, crafting 12, 30 timber, 15 steel, 6 components, 2 belts. Add ways to obtain every ingredient before enforcing this recipe. Powered upgrade must consume or connect power and increase throughput.
+- Physical machinery should be placeable/movable using existing Build planner, snap where appropriate, with consistent collider/rendering and persistence. Unlocking recipe must not magically create a machine. Include working processing inputs/outputs, inventory transfers, fuel/power, and eventual automation/conveyors; start with functional manual processing.
+- Skill roadmap: woodcutting, mining, construction, combat, crafting, excavation, demolition, science, elastic mastery, exploration. Preserve original XP, add new keys safely, award XP for real actions.
+- Character evolution: Prototype/Recovered/Reinforced/Enhanced/Mutated/Energised/Neon/Apex are intended narrative stages; preserve original 4 functional band-count forms and abilities until a tested migration extends them. Chemical resistance and enhanced powers must genuinely change mechanics. Neon retains established eye-less black-mouth elastic-band character.
+- Later: recruit workers, assign jobs, underground industrial factories, extend bases, optional co-op with a real backend. None of these are currently implemented.
+
+## Recommended implementation order
+1. Pull main. Audit any pending workspace changes; reproduce 0.13.2 and fix displayed version. Add modular progression/ data and logic (quests, NPCs, recipes, persistence, UI). Update assemble.py so reproducible generation includes modules; retain original asset donor.
+2. Add first playable vertical slice: Mara and a small protest near a clear surface hub, Arthur by Workshop/accessible hub, journal, map markers, talk interactions, first 4 missions and actual craftable starter tools/workbench. Use existing world, protect quest NPCs. Provide sensible legacy migration and sandbox bypass. Avoid starting all players in an untested bunker spawn; use a new-game prologue only after testing exit route.
+3. Add furnace/anvil and refined materials, blueprint prerequisites, crafting skill; replace direct upgrade() bypass (including bench and kit), gate build/dig consistently, and verify no circular dependencies.
+4. Add Nia/Dr Vale and evidence retrieval, more NPCs/protests; expand mission chain using existing depot, quarry, lab and substation.
+5. Add functional machinery, power, excavation, chemical treatment, advanced recipes, then remaining story and final choice. Grow the urban environment gradually, with performance budgets.
+6. Add reputation, optional quests, dynamic dialogue, endgame stages and automation; finish city art and NPC visuals in parallel only when playable systems stable.
+
+## Acceptance and release checklist
+- Real Playwright Chromium WebGL with mobile portrait/landscape and desktop; check JS console, saves and no keyboard/touch leakage in dialogues; real iOS Safari/Android Chrome when available.
+- Tests: new survival start, NPC distance/talk/choices, journal tracking, one-time mission rewards, mission prerequisites and out-of-order discovery; locked recipes; materials deducted once and storage rules; machine processing; free sandbox recipes; existing-save migration and reload; no inaccessible quest giver; death/respawn; valid/invalid drag and snap; undo, build, harvest, demolition, storage, combat, cave/dungeon transitions, chemical damage, map and inventory.
+- Run python3 assemble.py; serve HTTP locally. Run tests/build_inventory.py, tests/build_edges.py and tests/regression.py (see construction/README.md). Add progression regression tests; update legacy test setup deliberately when new gates require pre-unlocked fixtures. Do not silently remove regression coverage.
+- Bump version in title, loader AND start overlay, update this changelog, commit source plus rebuilt docs/Blackwater.html together, push main without force, verify Pages build and deployment, test actual live URL. Preserve previous build in history. Do not report publication until GitHub confirms; distinguish tested, implemented, and planned.
+- Suggested next release label: 0.14.0 — Resistance & Progression (first vertical slice). Do not advertise the entire roadmap as finished.
+
+## Resume instruction for Codex
+Read AGENTS.md and CHANGELOG.md, compare current local worktree with origin/main, and continue from the latest published version. Implement the first playable progression slice above, add genuine automated tests, keep browser/mobile compatibility, and publish only a verified build to the existing Pages address. Update this changelog after each meaningful release so the next assistant can resume without guessing.
