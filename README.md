@@ -1,4 +1,14 @@
-# Elastic Band Man — Blackwater v0.9.0
+# Elastic Band Man — Blackwater v0.10.0
+
+## Blackwater expansion
+
+Open index.html in a WebGL browser. For local HTTP use python3 -m http.server 3000 --bind 127.0.0.1 and visit http://127.0.0.1:3000/. Reuse the same browser and origin to continue an existing save.
+
+The surface spans 134 × 123 metres, up from 82 × 67. Follow the main road south to the logging loop. Look for the red relay lights after dark. Six new buildings have workbenches, claimable interiors, salvage and rooftop supplies. The minimap and area map include the new roads.
+
+Two new labs and two caverns appear on the map within eight metres and stay marked after entry. Tap the doorway from close by. Stretch across the spills, search for bands and materials and return to the green light to exit. Each is a separate single-level chamber. The original multi-level bunker and cave network remain.
+
+Run python3 check.py and python3 expansion_test.py with the local server running. The latter checks projected door picks and twelve simulated Stretch trajectories in Chromium. Screenshots named frost, echo, signal, salt and discoveries reveal the hidden sites.
 
 ## Navigation in 0.9.0
 
@@ -33,7 +43,7 @@ Find bands along the ground and on low scaffolds. Tap the minimap to find tower 
 
 ### Multi-level routes
 
-Walk through the sliding entrances of the five surface buildings. Inside, a partition separates the front room from the workshop. Tap the bench nearby to claim the building, then use it for tool upgrades. Existing player modifications can prevent the new room layout from being added.
+Walk through the sliding entrances of the eleven surface buildings. Inside, a partition separates the front room from the workshop. Tap the bench nearby to claim the building, then use it for tool upgrades. Existing player modifications can prevent the new room layout from being added.
 
 The research bunker has three levels with stairs, automatic doors, rooms and a connecting bridge. Follow the stairs to explore on foot or aim Stretch at a gallery edge for a shortcut. Elevated rewards still require enough elastic.
 
@@ -47,7 +57,7 @@ Each elevated pickup restores up to 22 integrity and gives three metal in the la
 
 Double-tap or press Space for a short Bounce. For Stretch, hold on the scene or hold E and move the mouse. Drag to choose a destination. The dotted arc previews the route. Red means blocked or out of reach, orange warns of chemicals. Aim at your feet to cancel. Wait for LATCH on a raised target, then release. Damage reduces maximum reach.
 
-Try the gold band on the scaffold left of the bunker from the starting road. Five raised platforms and five building roofs have a band and three units of metal or wood each. Landing collects them automatically. A dismantled roof drops its reward. Save data uses the previous keys.
+Try the gold band on the scaffold left of the bunker from the starting road. Five raised platforms and eleven building roofs have a band and three units of metal or wood each. Landing collects them automatically. A dismantled roof drops its reward. Save data uses the previous keys.
 
 New graphics include projected shadows, wet road reflections, cable runs, pipework and brighter elevated bands.
 
@@ -74,6 +84,6 @@ Move with the left stick and drag the scene to look. Double-tap or double-click 
 
 Run the local server above and `python3 check.py` with Python Playwright and Chromium installed. The script writes gameplay JPEGs in the current directory. Use an isolated test environment. The runner launches Chromium with its sandbox disabled for Cloud compatibility.
 
-Headless Linux Chromium, WebGL via SwiftShader. No page exceptions or WebGL errors observed. Desktop movement and touch bounce passed. Checked pool escape, control switching, double tap, door entry, camera dragging and hold-to-launch in simulated touch mode. Captured 960×540 desktop and simulated touch at 390×844 and 844×390. Automated gameplay checks used controlled positions, inventory and time for harvesting, skill advancement, claiming, storage, partial demolition, floor placement, excavation, travel, lash damage, OZ-13 damage, band healing, save/load and sandbox exemptions. Camera checks include simulated touch swipes in both orientations, aim adjustment after a hold, cabin clearance, recentering and reversed input. The double-tap timing test pauses drawing briefly because the software renderer can delay consecutive taps beyond the gesture window. Checked Bounce height, aimed rooftop and platform landings, high-save reload, and touch drag-to-latch with material collection. Growth tests check the three thresholds, locked targets, tower ascents, integrity loss and save/load. Simulated touch also reached the 36 m summit from the road at 15 bands. Walked the lab stairs through a door and across the bridge, tested surface interiors and checked persistent Grab, climb and touch release. The regression run used reduced rendering resolution for speed. No full playthrough or legacy save migration test.
+Headless Linux Chromium, WebGL via SwiftShader. No page exceptions or WebGL errors observed. Desktop movement and touch bounce passed. Checked pool escape, control switching, double tap, door entry, camera dragging and hold-to-launch in simulated touch mode. Captured 960×540 desktop and simulated touch at 390×844 and 844×390. Automated gameplay checks used controlled positions, inventory and time for harvesting, skill advancement, claiming, storage, partial demolition, floor placement, excavation, travel, lash damage, OZ-13 damage, band healing, save/load and sandbox exemptions. Camera checks include simulated touch swipes in both orientations, aim adjustment after a hold, cabin clearance, recentering and reversed input. The double-tap timing test pauses drawing briefly because the software renderer can delay consecutive taps beyond the gesture window. Checked Bounce height, aimed rooftop and platform landings, high-save reload, and touch drag-to-latch with material collection. Growth tests check the three thresholds, locked targets, tower ascents, integrity loss and save/load. Simulated touch also reached the 36 m summit from the road at 15 bands. Walked the lab stairs through a door and across the bridge, tested surface interiors and checked persistent Grab, climb and touch release. The regression run used reduced rendering resolution for speed. Tested migration with a simulated previous save containing a demolished part. No full playthrough or test of a real device save.
 
-A short 10-frame sample near the cabin at 960×540 on Performance measured about 2.36 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
+A short 10-frame sample near the cabin at 960×540 on Performance measured about 2.99 FPS in software. This is slow. Physical Android Chrome, iOS Safari, GPU performance, thermal behavior and sustained play remain untested.
