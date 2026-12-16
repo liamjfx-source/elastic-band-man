@@ -1,0 +1,23 @@
+# Blackwater — shared AI handover
+## Current known baseline
+2026-12-16: CHANGELOG.md identifies v0.14.0 Resistance & Progression as current source. Five scripted contacts and first five missions, blueprint tools/workbench/furnace, steel processing. Browser/device regression still outstanding. Check main and any unpushed workspace before edits. No direct Grok connection has been established.
+
+## Handover protocol
+Use GitHub as the source of truth. Read AGENTS.md, CHANGELOG.md, TASKS.md and ROADMAP.md. Log a claim in a task issue or handover entry; confirm no other developer is editing the same files. Read current source at an exact commit, not stale chat attachments. Keep all credentials and private information outside this public repository.
+
+For each handover supply:
+- Task ID, AI/author, date, exact base commit SHA and proposed branch.
+- Files inspected and files changed; concise change summary.
+- Unified diff or PR URL (never only a generated HTML replacement).
+- Tests actually run, results, device limitations and reproduction steps.
+- Known risks, dependencies, next action and any conflict with another task.
+
+Use git apply --check on incoming diffs against their stated base; review manually and test before applying. Never force-push, execute unreviewed scripts or accept hidden network calls. Preserve existing assets, saves, credits, mechanics, mobile controls and deployment.
+If a patch fails to apply, regenerate against latest main or reconcile deliberately. If Grok cannot access source, request exact files or a ZIP from Liam and report unavailable context rather than inventing code.
+
+## Initial entry
+- Author: ChatGPT
+- Task: collaboration setup
+- Change: shared task board, handover, roadmap and Grok bridge instructions.
+- Tests: documentation only; game source unchanged.
+- Next: Liam starts Grok BW-01 and Codex BW-03 separately. Actual task execution not yet confirmed.
