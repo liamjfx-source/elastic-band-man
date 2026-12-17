@@ -4,7 +4,12 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.14.7 Field Supplies
+**Current source release:** 0.15.0 Powering Up
+
+## 0.15.0 · Powering Up
+- Rowan waits outside the substation. Recover a schematic, make cable and fuel at a workbench and build a generator, battery and grid lamp. Tap the battery and connect both pieces of equipment. Add fuel, then close menus for 10 seconds of live lighting.
+- Each generator supplies 4 power. Each fuel lasts 60 running seconds. Lamps draw 1 each. Batteries store up to 120 units. Links cost a cable and reach up to 10 m on one level. The nearest three live grid lamps cast light onto scenery and characters. The original decorative lamp is unchanged.
+- Open Power in the mission journal or tap a machine to approach and use it. Fuel, links, charge, machine IDs and mission progress survive reloads. Menus pause production. Sandbox construction and wiring are free.
 
 ## 0.14.7 · Field Supplies
 - Restored all six field supplies when optional pickup meshes are unavailable. A workbench can turn 1 metal into 3 parts from Mission 5, so the research station can be made more than once.

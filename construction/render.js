@@ -73,6 +73,7 @@ async function bwInitModules(){
  finally{for(const img of images)img.close();}
 }
 function drawConstruction(b,h=b.h,preview=false){
+ if(gridDevice(b))return drawPlantModel(b);
  if(!preview&&bwModuleWall(b,h))return;
  if(b.kind==='doorway'){for(const a of bwDoorSegments(b,h))box(a.x,a.y+a.h/2,a.z,a.w,a.h,a.d,[.49,.32,.25]);return;}
  if(b.kind==='brick_wall'){box(b.x,h/2,b.z,b.w,h,b.d,[.49,.32,.25]);return;}

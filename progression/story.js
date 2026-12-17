@@ -4,7 +4,11 @@ const storyContacts=[
  {id:'arthur',name:'Arthur',role:'Mechanic',x:-12.4,z:69.8,coat:[.32,.28,.18],lines:[['Can you help me survive?','Choose any abandoned building. Start with timber and stone. You can make a hammer without a workbench.'],['What happened here?','I repaired Blackwater machinery. One night they locked the doors and ordered us never to speak of the experiments.'],['How do I craft?','Open Kit, then Crafting. Learn the plans, make tools and place a workbench at your base.']]},
  {id:'ellis',name:'Ellis',role:'Former engineer',x:11.2,z:52.1,coat:[.3,.33,.38],lines:[['What can you teach me?','Build a furnace at your base. Refine salvaged metal with wood fuel. Steel tools gather faster.'],['What is OZ-13?','A compound that breaks down elastic tissue. We need a scientist to find protection.']]},
  {id:'nia',name:'Nia',role:'Investigative journalist',x:46.6,z:36.5,coat:[.32,.22,.27],lines:[['What are you investigating?','Missing workers, falsified test results, a sealed laboratory. We need the original records.'],['Are you on my side?','I am on the side of the truth. You deserve to be heard.']]},
- {id:'vale',name:'Dr Vale',role:'Former researcher',x:-54.2,z:42.1,coat:[.46,.46,.39],lines:[['Who am I?','You were one of the subjects. I helped design the first containment chamber.'],['Can you stop the chemical damage?','Not without research equipment and samples. We must rebuild that technology.']]}
+ {id:'vale',name:'Dr Vale',role:'Former researcher',x:-54.2,z:42.1,coat:[.46,.46,.39],lines:[['Who am I?','You were one of the subjects. I helped design the first containment chamber.'],['Can you stop the chemical damage?','Not without research equipment and samples. We must rebuild that technology.']]},
+ {id:'rowan',name:'Rowan',role:'Electrical technician',x:28,z:123,coat:[.63,.39,.12],lines:[
+  ['I need power.','Make your own grid. Connect a generator and a grid lamp to the same battery. Then fuel the generator.'],
+  ['Where are the parts?','The service cabinet outside the substation has the schematic. Check the Workshop for parts, or strip metal at your workbench.']
+ ]}
 ];
 function storyPlacardLines(){return [['STOP HUNTING','ELASTIC BAND','MAN'],['HE IS NOT','THE MONSTER'],['SHUT DOWN','BLACKWATER'],['EXPERIMENTS','HAVE RIGHTS'],['FREE THE','EXPERIMENTS'],['WHO IS THE','REAL MONSTER?']]}
 const protestSigns=storyPlacardLines().map(lines=>lines.join(' '));
@@ -17,7 +21,11 @@ const storyMissions=[
  {name:'Strength in Steel',npc:'ellis',intro:'Learn furnace and steel-tool plans. Build a furnace, refine steel and craft a steel axe and pickaxe.',objective:'Place a furnace and craft steel axe and pickaxe.',need:()=>storyMachineExists('furnace')&&story.gear.axe>=3&&story.gear.pickaxe>=3,reply:'You have the tools to build a future. Nia is searching for evidence. Find her near the depot.'},
  {name:'Buried Evidence',npc:'nia',intro:"They say you escaped because the doors failed. That's a lie. Someone opened them deliberately.",objective:'Recover the archive report at the depot, then return to Nia.',need:()=>!!story.flags.bw2Report,reply:'This signature belongs to Dr Vale. Find him. Remember he helped build that place.',lines:[['Who let me out?','The name was redacted. The original report is in the depot.'],['Why are they hunting me?',"You're living evidence. If people learn the truth, Blackwater loses everything."],["I'll find it.",'Look for the white-striped archive case outside the depot. Bring the report back.']]},
  {name:'The Missing Scientist',npc:'vale',intro:"I did open the door. I thought you would die before reaching the surface. I was wrong.",objective:'Recover Vale’s notebook in the bunker. Build a research station, analyse the notebook, then return to Vale.',need:()=>!!story.flags.bw2Notebook&&!!story.flags.bw2Analysed&&storyMachineExists('research_station'),reply:"The annex isn't on the official plans. Ellis knows the quarry tunnels.",lines:[['Why did you make me?','We wanted material that could repair itself. Then it began to think. The directors refused to stop.'],['Are there others?','They said you were the only survivor. I no longer trust their records.'],['Can you stop the chemicals?','Find my notebook near the bunker entrance. We need a research station to study OZ-13.']]},
- {name:'Beneath the Streets',npc:'ellis',intro:'When people started asking questions, Blackwater moved underground.',objective:'Recover the quarry survey, craft a steel shovel, excavate a room at your base, then return to Ellis.',need:()=>!!story.flags.bw2Survey&&story.gear.shovel>=3&&storyExcavationDone(),reply:"You've found the tunnels. Next we need a power grid. I'll contact Rowan when the equipment plans are ready.",lines:[['How do I get in?','Find the survey plate near the quarry shaft entrance. It shows where the old tunnels begin.'],['Can I build underground?','Make a steel shovel. Excavate a room under your own base.']]}
+ {name:'Beneath the Streets',npc:'ellis',intro:'When people started asking questions, Blackwater moved underground.',objective:'Recover the quarry survey, craft a steel shovel, excavate a room at your base, then return to Ellis.',need:()=>!!story.flags.bw2Survey&&story.gear.shovel>=3&&storyExcavationDone(),reply:"You've found the tunnels. Next we need a power grid. Look for Rowan outside the substation.",lines:[['How do I get in?','Find the survey plate near the quarry shaft entrance. It shows where the old tunnels begin.'],['Can I build underground?','Make a steel shovel. Excavate a room under your own base.']]},
+ {name:'Powering Up',npc:'rowan',intro:"Blackwater cut power to the villages but kept its labs running. I'm not switching them back on.",
+  objective:'Recover the schematic. At a workbench make cable and fuel. Build a generator, battery and grid lamp. Tap the battery. Connect the generator and lamp to it. Add fuel at the generator and close the panel for 10 seconds.',
+  need:()=>!!story.flags.bw2Regulator&&story.flags.bw2LampProof>=10,
+  reply:'Now your lights answer to you, not Blackwater. Go to the sawmill.'}
 ];
 const storyRecipes=[
  {id:'stone_axe',name:'Stone axe',step:3,gear:'axe',tier:2,cost:{wood:1,stone:2},desc:'Harvest wood twice as quickly.'},
@@ -31,12 +39,18 @@ const storyRecipes=[
  {id:'steel_pickaxe',name:'Steel pickaxe',step:4,gear:'pickaxe',tier:3,station:'workbench',cost:{steel:2,wood:1},desc:'Mine three stone per action.'},
  {id:'parts',name:'Salvage parts × 3',step:4,station:'workbench',output:{parts:3},cost:{metal:1},desc:'Strip scrap metal for machine components. Spare parts also lie outside the Workshop.'},
  {id:'research_station',name:'Research station',step:6,machine:'research_station',station:'workbench',cost:{wood:4,steel:2,parts:1},desc:'A placeable station for analysing recovered Blackwater records.'},
- {id:'steel_shovel',name:'Steel shovel',step:7,gear:'shovel',tier:3,station:'workbench',cost:{steel:2,wood:1},desc:'Reinforced excavation tool required for Beneath the Streets.'}
+ {id:'steel_shovel',name:'Steel shovel',step:7,gear:'shovel',tier:3,station:'workbench',cost:{steel:2,wood:1},desc:'Reinforced excavation tool required for Beneath the Streets.'},
+ {id:'rope',name:'Braid rope × 2',step:8,station:'workbench',output:{rope:2},cost:{wood:1},desc:'Twist strips of bark into cable insulation.'},
+ {id:'fuel',name:'Press fuel × 2',step:8,station:'workbench',output:{fuel:2},cost:{wood:2},desc:'Each fuel brick runs a generator for 60 active seconds.'},
+ {id:'cable',name:'Electrical cable × 2',step:8,station:'workbench',output:{cable:2},cost:{metal:1,rope:1},desc:'Connect equipment up to 10 m apart. Each connection uses one cable.'},
+ {id:'generator',name:'Generator',step:8,machine:'generator',station:'workbench',cost:{steel:4,parts:3},desc:'Add fuel to supply 4 power. Idles when there is no demand.'},
+ {id:'battery',name:'Battery',step:8,machine:'battery',station:'workbench',cost:{metal:3,parts:2},desc:'Stores surplus power. A full battery can run one grid lamp for 120 seconds.'},
+ {id:'grid_light',name:'Grid lamp',step:8,machine:'grid_light',station:'workbench',cost:{metal:2,parts:1},desc:'Draws 1 power. Use this lamp for Rowan’s lighting test.'}
 ];
-const storyFuture=['Powering Up','Industrial Revolution','Toxic Truth','The Other Experiments','The Uprising','Project Blackwater','The Final Experiment'];
+const storyFuture=['Industrial Revolution','Toxic Truth','The Other Experiments','The Uprising','Project Blackwater','The Final Experiment'];
 function storyFresh(){return {version:1,step:0,accepted:true,gear:{},flags:{},rep:0,legacyTier:1,legacyBuild:false}}
 let story=storyFresh();
-function storyResources(){inv.steel??=0;store.steel??=0;xp.crafting??=0}
+function storyResources(){for(const k of ['steel','parts','rope','fuel','cable','planks','aggregate']){inv[k]??=0;store[k]??=0}xp.crafting??=0}
 function storyReset(){story=storyFresh();storyResources()}
 function storyLoad(saved){
  story=storyFresh();
@@ -48,12 +62,17 @@ function storyLoad(saved){
  storyResources();storyUpdateTool();
 }
 function storyOwned(k){return (inv[k]||0)+(store[k]||0)}
-function storyKnown(r){return sandbox||story.step>r.step||story.step===r.step&&story.accepted}
+function storyKnown(r){
+ if(sandbox)return true;
+ if(r.step===8&&!story.flags.bw2Regulator)return false;
+ return story.step>r.step||story.step===r.step&&story.accepted;
+}
 function storyMachineExists(kind){return furniture.some(b=>b.kind===kind)}
 function storyStation(kind){return atBase()&&furniture.some(b=>b.kind===kind&&!!b.dungeon===underground&&Math.hypot(p.x-b.x,p.z-b.z)<=5)}
 function storyGear(k){return sandbox?8:Math.max(story.legacyTier,story.gear[k]||1)}
 function storyUpdateTool(){tool=sandbox?8:Math.max(story.legacyTier,1,...Object.values(story.gear))}
 function storyRecipeIssue(r,forPlacement=false){
+ if(!sandbox&&r.step===8&&story.step===8&&story.accepted&&!story.flags.bw2Regulator)return 'Recover the schematic at the substation';
  if(!storyKnown(r))return 'Blueprint locked: '+storyMissions[r.step].name;
  if(!sandbox&&!atBase())return 'Return to your claimed base';
  if(r.gear&&!sandbox&&(story.gear[r.gear]||0)>=r.tier)return 'Already crafted';
@@ -90,7 +109,8 @@ function storyQuestAction(id){
 const storyEvidence=[
  {step:5,id:'bw2Report',name:'Archive report',x:52,z:38,zone:'surface',record:'Manual containment override. Subject E-01: recover alive. Civilian disclosure prohibited. Further records transferred to Research Annex.'},
  {step:6,id:'bw2Notebook',name:'Vale’s notebook',x:0,z:8,zone:'lab',entrance:'lab',record:'Self-repairing elastic tissue became conscious. OZ-13 damages its structure. Research Annex holds further records.'},
- {step:7,id:'bw2Survey',name:'Quarry survey',x:9,z:-32,zone:'cave',entrance:'cave',record:'Unofficial tunnels run below the quarry. Independent excavation and electrical supply required.'}
+ {step:7,id:'bw2Survey',name:'Quarry survey',x:9,z:-32,zone:'cave',entrance:'cave',record:'Unofficial tunnels run below the quarry. Independent excavation and electrical supply required.'},
+ {step:8,id:'bw2Regulator',name:'Regulator schematic',x:32,z:123,zone:'surface',record:'Connect the generator to a battery and the battery to a grid lamp. Each link uses one cable. A charged battery works even if the generator stops.'}
 ];
 function storyActiveEvidence(){return !sandbox&&story.accepted?storyEvidence.find(e=>e.step===story.step&&!story.flags[e.id]):null}
 function storyEvidenceHere(e){return !!e&&!underground&&(e.zone==='surface'?p.z>14:p.z<=14&&zoneEntry===e.zone)}
@@ -111,7 +131,7 @@ function storyTarget(area='Blackwater'){
   if(!underground&&p.z<=14){const [x,z]=exitPoint();return {id:'quest-exit',name:story.step===0?'Exit to Mara (surface)':'Exit to surface',x,z,quest:true}}
   return null;
  }
- if(story.accepted&&base&&((story.step===6&&(!story.flags.bw2Analysed||!storyMachineExists('research_station')))||(story.step===7&&(!(story.gear.shovel>=3)||!storyExcavationDone()))))return {id:'quest-base',name:'Base · '+base.name,x:base.x,z:base.z,quest:true};
+ if(story.accepted&&base&&((story.step>=8&&storyMissions[story.step]&&!storyMissions[story.step].need())||(story.step===6&&(!story.flags.bw2Analysed||!storyMachineExists('research_station')))||(story.step===7&&(!(story.gear.shovel>=3)||!storyExcavationDone()))))return {id:'quest-base',name:'Base · '+base.name,x:base.x,z:base.z,quest:true};
  return storyContact();
 }
 function storyTrack(){const area=typeof region==='function'?region():'Blackwater';const local=storyTarget(area);const n=local||storyTarget();if(n){const key=local?area:'Blackwater';pins[key]={x:n.x,z:n.z,...(n.quest?{quest:true}:{npc:n.id})};lastMini=-1}}
@@ -130,6 +150,12 @@ function storyGoalRows(){
  case 2:rows=[[!!base,'Claim a building'],[storyOwned('wood')>=4,'Wood · '+Math.min(storyOwned('wood'),4)+'/4'],[storyOwned('stone')>=3,'Stone · '+Math.min(storyOwned('stone'),3)+'/3']];break;
  case 3:rows=[...['axe','pickaxe','hammer','shovel'].map(k=>[!!story.gear[k],'Craft '+k]),[storyMachineExists('workbench'),'Place workbench']];break;
  case 4:rows=[[storyMachineExists('furnace'),'Place furnace'],[story.gear.axe>=3,'Craft steel axe'],[story.gear.pickaxe>=3,'Craft steel pickaxe']];break;
+ case 8:{
+  const g=gridProgress(),seconds=Math.floor((story.flags.bw2LampProof||0)+1e-8),done=seconds>=10;
+  rows=[[!!story.flags.bw2Regulator,'Recover schematic'],[done||!!(g.generator&&g.battery&&g.grid_light),'Generator, battery & grid lamp'],
+   [done||g.links>=2,'Wire both to battery · '+Math.min(2,g.links)+'/2'],[done,'Fuel & run lamp · '+seconds+'/10 s']];
+  break;
+ }
  default:rows=storyEvidenceChecklist();
  }
  rows.push([false,(m.need()?'Complete mission with ':'Speak to ')+contact.name]);

@@ -30,13 +30,20 @@ function bwDoorBlocked(q,x,z,y,pad=.31){
  return bwDoorSegments(q).some(b=>inside(b,x,z,pad)&&y<b.y+b.h-.05&&y+2.1>b.y);
 }
 let blueprint=null;
-const buildMachineKinds=['workbench','furnace','research_station'];
+partsForBuild.generator=['Generator',1.6,1,1.25,{steel:4,parts:3},'M2 6h20v13H2z M5 6V3h9v3 M7 10v5m3-5v5m7-6-3 4h4l-3 4'];
+partsForBuild.battery=['Battery',.9,.75,1,{metal:3,parts:2},'M3 6h18v14H3z M5 6V3h4v3m6 0V3h4v3 M5 13h5m-2.5-2.5v5m6-2.5h5'];
+partsForBuild.grid_light=['Grid lamp',.55,.55,2.35,{metal:2,parts:1},'M6 8a6 6 0 1 1 12 0l-3 6H9z M9 17h6m-5 3h4 M2 8h2m16 0h2'];
+const buildMachineKinds=['workbench','furnace','research_station','generator','battery','grid_light'];
 function buildGroup(kind){return buildMachineKinds.includes(kind)?'machines':'structures'}
 function buildLocked(kind){if(sandbox)return false;const r=storyRecipes.find(r=>r.machine===kind);return r?!storyKnown(r):kind==='dig'&&!story.legacyBuild&&storyGear('shovel')<2}
 function buildGroupKinds(group){return Object.keys(partsForBuild).filter(k=>buildGroup(k)===group)}
 function buildSelectKind(kind){if(!blueprint||blueprint.moving||!partsForBuild[kind])return false;blueprint.kind=kind;blueprint.point=null;syncPlanner();return true}
 function buildSelectGroup(group){if(!blueprint||blueprint.moving||buildGroup(blueprint.kind)===group)return;const kinds=buildGroupKinds(group);if(kinds.length)buildSelectKind(kinds[0])}
-function syncBuildPalette(){const group=buildGroup(blueprint.kind);for(const tab of $('planCategories').children){const selected=tab.dataset.group===group;tab.setAttribute('aria-pressed',String(selected));tab.disabled=!!blueprint.moving}for(const elem of $('planItems').children){const kind=elem.dataset.piece,hidden=buildGroup(kind)!==group,locked=buildLocked(kind),on=String(kind===blueprint.kind);if(elem.hidden!==hidden)elem.hidden=hidden;if(elem.getAttribute('aria-pressed')!==on)elem.setAttribute('aria-pressed',on);if(elem.dataset.locked!==String(locked)){elem.dataset.locked=String(locked);elem.title=locked?'Blueprint locked — select to see requirements':partsForBuild[kind][0];elem.setAttribute('aria-label',partsForBuild[kind][0]+(locked?' (locked)':''))}}}
+function syncBuildPalette(){
+ const group=buildGroup(blueprint.kind),machines=group==='machines',page=machines?Math.floor(buildMachineKinds.indexOf(blueprint.kind)/4):0;
+ const more=$('planMore');more.hidden=!machines;more.disabled=!!blueprint.moving;
+ more.textContent=page?'‹ Stations':'Power ›';
+ for(const tab of $('planCategories').children){const selected=tab.dataset.group===group;tab.setAttribute('aria-pressed',String(selected));tab.disabled=!!blueprint.moving}for(const elem of $('planItems').children){const kind=elem.dataset.piece,hidden=buildGroup(kind)!==group||machines&&Math.floor(buildMachineKinds.indexOf(kind)/4)!==page,locked=buildLocked(kind),on=String(kind===blueprint.kind);if(elem.hidden!==hidden)elem.hidden=hidden;if(elem.getAttribute('aria-pressed')!==on)elem.setAttribute('aria-pressed',on);if(elem.dataset.locked!==String(locked)){elem.dataset.locked=String(locked);elem.title=locked?'Blueprint locked — select to see requirements':partsForBuild[kind][0];elem.setAttribute('aria-label',partsForBuild[kind][0]+(locked?' (locked)':''))}}}
 for(const [kind,[title,,,,,icon]] of Object.entries(partsForBuild)){
  const b=document.createElement('button');b.dataset.piece=kind;
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="'+icon+'"/></svg>'+title;
@@ -45,3 +52,5 @@ for(const [kind,[title,,,,,icon]] of Object.entries(partsForBuild)){
 }
 
 for(const tab of $('planCategories').children)tab.onclick=()=>buildSelectGroup(tab.dataset.group);
+
+$('planMore').onclick=()=>buildSelectKind(buildMachineKinds[buildMachineKinds.indexOf(blueprint.kind)<4?4:0]);

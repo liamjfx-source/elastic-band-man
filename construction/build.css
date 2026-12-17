@@ -196,7 +196,10 @@ body.planning #missionTracker{top:83px;max-width:35vw}
 #planItems button[data-locked=true]{position:relative;color:#c3b9a4;background:#26312e;border-color:#5e5c50}
 #planItems button[data-locked=true]::after{content:'Locked';display:block;font-size:9px;color:#ffc79a;line-height:1.1}
 #planItems button[data-locked=true][aria-pressed=true]{border-color:#efcc88}
-#planItems:has(button[data-piece=workbench]:not([hidden])){grid-template-columns:repeat(3,1fr)}
+#planItems:has(button[data-piece=workbench]:not([hidden])),#planItems:has(button[data-piece=battery]:not([hidden])){grid-template-columns:repeat(4,1fr)}
+.buildTabs{display:flex;gap:4px;align-items:stretch;margin-bottom:5px}
+#planner .buildTabs #planCategories{flex:1;margin:0}
+#planner #planMore{width:30%;min-height:27px;padding:3px;font-size:12px;background:#344943}
 #planner header{flex-wrap:wrap}
 #planInfo{flex:1 1 120px;overflow-wrap:anywhere}
 #planCost{white-space:normal;font-size:11px;text-align:right}
@@ -319,3 +322,13 @@ body.planning #missionTracker :is(#missionTrackerToggle,#missionTrackerGoals,#mi
 body.planning #missionTrackerTitle{pointer-events:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:4px 0}
 @media(max-height:495px){body.planning #missionTracker{max-width:38vw}}
 body.planning #missionTrackerNext{display:none}
+
+#storyBody .gridPick{display:flex;gap:5px;flex-wrap:wrap}
+#storyBody .gridPick button{flex:1 1 100px;text-align:center;font-size:12px;padding:6px}
+#storyBody .gridPick button[aria-pressed=true]{color:#ffdc92;border-color:#e9bc70;background:#493d2b}
+#storyBody .gridLinked{border-color:#7bb594;color:#c1ebc6;background:#224238}
+#storyBody button[data-grid-action]{background:#edc883;color:#17211e;font-weight:bold}
+#storyTabs button{min-width:0;padding:9px 4px}
+
+#storyBody progress{width:100%;height:12px;accent-color:#e8c26e}
+#storyBody .gridPick{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr))}

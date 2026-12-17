@@ -128,7 +128,7 @@ function placeBuild(kind,point=null,turn=0){
  if(solid)Object.assign(b,{mat:masonry?'stone':'wood',n:3,plot:base?.name||null});
  else if(masonry)b.mat='stone';
  const list=solid?structures:furniture;
- list.push(b);xp.build+=40;
+ list.push(b);if(gridDevice(b))gridInit();xp.build+=40;
  if(blueprint)blueprint.undo.push({b,list,used});
  saveWorld();tone(270,.12);
  return true;
@@ -138,6 +138,8 @@ $('planRotate').onclick=()=>{blueprint.turn=(blueprint.turn+1)%4;syncPlanner()};
 $('planUndo').onclick=()=>{
  if(!blueprint?.undo.length)return;
  const last=blueprint.undo[blueprint.undo.length-1];
+ if(last.b?.batch)return note('Collect the batch before removing this machine');
+ if(last.moved&&!gridCanMove(last.moved,last.old.x,last.old.z))return note('Disconnect the cable first');
  if(last.moved){blueprint.undo.pop();Object.assign(last.moved,last.old);sceneryKey=null;saveWorld();syncPlanner();return}
  if(last.b.kind==='dig'&&underground&&p.z<219-(rooms-1)*6){
   note('STEP OUT OF THE NEW ROOM TO UNDO',2);return;
@@ -146,6 +148,7 @@ $('planUndo').onclick=()=>{
  if(b.kind==='dig'){rooms--;xp.build-=50}
  else {
   const idx=list.indexOf(b);if(idx<0)return;
+  if(gridDevice(b))gridUnlinkAll(b);
   list.splice(idx,1);xp.build-=40;
  }
  if(!sandbox)for(const [k,n] of Object.entries(partsForBuild[b.kind][4])){

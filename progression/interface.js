@@ -4,7 +4,7 @@ let storyTrackerCollapsed=true;try{const saved=localStorage.getItem('ebm-mission
 function storySetTrackerCollapsed(value){storyTrackerCollapsed=!!value;const b=$('missionTrackerToggle');$('missionTrackerGoals').hidden=storyTrackerCollapsed;$('missionTrackerNext').hidden=!storyTrackerCollapsed;b.textContent=storyTrackerCollapsed?'+':'−';b.setAttribute('aria-expanded',String(!storyTrackerCollapsed));b.setAttribute('aria-label',storyTrackerCollapsed?'Expand mission objectives':'Minimise mission objectives');try{localStorage.setItem('ebm-mission-tracker-simple',storyTrackerCollapsed?'1':'0')}catch(e){}}
 function storyOpen(view='journal',npc=null){
  if(!playing||mapOn||blueprint||$('inventory').open||flight||grip)return;
- stopInput();playing=false;$('worldPrompts').hidden=true;storyView=view;storySpeaker=npc;storyDialogue=[];if(view==='talk'&&npc){const m=storyMissions[story.step];storyDialogue=[{speaker:'npc',text:m?.npc===npc.id?m.intro:story.flags[npc.id]?'Good to see you again.':'You are not alone in Blackwater.'}];}storyPaint();$('storyDialog').showModal();
+ stopInput();playing=false;$('worldPrompts').hidden=true;storyView=view;storySpeaker=npc;storyDialogue=[];if(view==='talk'&&npc){const m=storyMissions[story.step];storyDialogue=[{speaker:'npc',text:m?.npc===npc.id?m.intro:story.flags[npc.id]?'Good to see you again.':'You are not alone in Blackwater.'}];}storyPaint();$('storyDialog').showModal();$('storyDialog').scrollTop=0;
 }
 function storyClose(){if(!$('storyDialog').open)return;$('storyDialog').close();storyDialogue=[];playing=true;lastMini=-1;storyHud()}
 function storyElement(tag,value,parent,cls=''){const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=value;parent.append(el);return el}
@@ -46,9 +46,10 @@ function storyPaintTalk(root,m){
 function storyPaint(){
  const root=$('storyBody'),dialog=$('storyDialog');root.replaceChildren();const m=storyMissions[story.step];
  dialog.classList.toggle('talkMode',storyView==='talk');$('storyTabs').hidden=storyView==='talk';
- $('storyTitle').textContent=storyView==='talk'?'Talking to '+storySpeaker.name:storyView==='craft'?'Make things':'Missions';
+ $('storyTitle').textContent=storyView==='talk'?'Talking to '+storySpeaker.name:storyView==='craft'?'Make things':storyView==='grid'?'Power & machines':'Missions';
  $('storyClose').textContent=storyView==='talk'?'Leave':'Close';
  if(storyView==='talk'){storyPaintTalk(root,m);return}
+ if(storyView==='grid'){gridPaint(root);return}
  if(storyView==='journal'){
   storyElement('p',sandbox?'Explore and build freely.':'Follow the steps below.',root,'storySpeech');
   if(m){
@@ -57,18 +58,21 @@ function storyPaint(){
    if(story.step===6&&story.accepted&&story.flags.bw2Notebook&&!story.flags.bw2Analysed)storyButton('Analyse notebook at research station',()=>{storyAnalyse();storyPaint()},root,!storyStation('research_station'));
    for(const e of storyEvidence)if(story.flags[e.id])storyElement('p',e.name+' · '+e.record,root,'storySpeech');
    const target=storyTarget(region())||storyTarget();storyButton('Track '+target.name+' on map',()=>{storyTrack();storyClose();note('MISSION TARGET MARKED')},root);
-  }else storyElement('p','The excavation chapter is complete. Powering Up is the next planned mission.',root);
+  }else storyElement('p','The lights are on. Your workshop is ready to expand.',root);
   storyButton('Crafting & blueprints',()=>{storyView='craft';storyPaint()},root);
   const history=storyElement('details','',root);storyElement('summary','Completed missions ('+story.step+')',history);for(const q of storyMissions.slice(0,story.step))storyElement('p','✓ '+q.name,history);if(!story.step)storyElement('p','None yet',history);return;
  }
  storyElement('p','Make tools at your base. Choose an item below.',root,'storySpeech');
  storyButton('Back to journal',()=>{storyView='journal';storyPaint()},root);
- const known=storyRecipes.filter(storyKnown);if(!known.length)storyElement('p','Follow your missions to learn how to make tools.',root,'storySpeech');
+ const known=storyRecipes.filter(storyKnown);
+ // Keep new blueprints close to the top without hiding earlier tools and repairs.
+ if(!sandbox&&story.step>=8)known.sort((a,b)=>Number(b.step===story.step)-Number(a.step===story.step));
+ if(!known.length)storyElement('p','Follow your missions to learn how to make tools.',root,'storySpeech');
  for(const r of known){
   const row=storyElement('section','',root,'storyRecipe');storyElement('h3',r.name,row);storyElement('p',r.desc,row);
   storyElement('p',Object.entries(r.cost).map(([k,n])=>n+' '+k+' ('+(sandbox?'∞':available(k))+' available)').join(' · '),row,'storyCost');
   const issue=storyRecipeIssue(r);if(issue)storyElement('p',issue,row,'storyLocked');
-  storyButton(r.machine?'Build':r.output?'Make':'Make',()=>{if(r.machine){storyClose();openPlanner(r.machine)}else{storyCraft(r.id);storyPaint()}},row,!!issue);
+  storyButton(r.machine?'Build':'Make',()=>{if(r.machine){storyClose();openPlanner(r.machine)}else{storyCraft(r.id);storyPaint()}},row,!!issue);
  }
  const locked=storyRecipes.filter(r=>!storyKnown(r));if(locked.length){const later=storyElement('details','',root);storyElement('summary','Locked recipes ('+locked.length+')',later);for(const r of locked)storyElement('p',r.name+' — '+storyRecipeIssue(r),later,'storyLocked')}
 }

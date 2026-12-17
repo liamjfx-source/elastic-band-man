@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blackwater 0.14.7 · Field Supplies</title><link rel="icon" href="data:,">
+<title>Blackwater 0.15.0 · Powering Up</title><link rel="icon" href="data:,">
 <style>body{margin:0;display:grid;min-height:100svh;place-items:center;background:#080e0c;color:#efdbaf;font:16px system-ui;text-align:center}main{padding:20px}a{color:#b7e2c9}</style></head>
 <body><main><h1>BLACKWATER</h1><p>Developed by Frankie Little and his Dad</p><p id="status">Loading game and models…</p><button type="button" onclick="location.reload()">Retry loading</button></main>
-<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.14.7 Field Supplies</title><style>
+<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.15.0 Powering Up</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#e8e7d6;font:14px system-ui,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;top:14px;left:16px;right:16px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;text-shadow:0 2px 4px black}#health{width:min(260px,48vw)}.bar{height:12px;background:#291c1b;border:1px solid #827a61;margin:5px 0}.fill{height:100%;background:#d8b36a;transition:width .15s}#zone{text-align:right;max-width:45vw}small{color:#aab1a4}#notice{position:absolute;top:20%;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none;color:#d8eaaa}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d1cfad;opacity:.5;pointer-events:none}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 4px #000;pointer-events:none;color:#bfc6b6;font-size:12px}#overlay{position:absolute;inset:0;background:radial-gradient(ellipse,#0a1111d9,#030505f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:4}h1{font-size:clamp(28px,7vw,68px);letter-spacing:.12em;margin:0;color:#dfd0a5;text-shadow:2px 4px #3d3325}h2{font-size:13px;letter-spacing:.3em;color:#97be62;margin:10px 0 22px}p{max-width:530px;line-height:1.5;color:#b8bdb4;margin:8px 0}button{font:inherit;color:#e9e7d4;background:#26322a;border:1px solid #788568;border-radius:7px;padding:12px 20px;font-weight:700;touch-action:none}#start{margin-top:20px;letter-spacing:.15em}#mobile{display:none;position:absolute;inset:0;pointer-events:none}#stick{position:absolute;bottom:22px;left:22px;width:110px;height:110px;border:1px solid #b9c4a555;background:#0005;border-radius:50%;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#c5c6ad88;border:1px solid #ddd}#actions{position:absolute;bottom:20px;right:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#actions button{padding:14px 12px;background:#111b19bb}#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px 20px #9bdf00;opacity:0}#error{display:none;color:#f9b3a4} @media(pointer:coarse){#mobile{display:block}#hint{bottom:6px;font-size:10px}#cross{display:none}}@media(max-height:440px){#overlay h2{margin:4px 0 8px}#overlay p{font-size:12px;margin:3px}#start{margin-top:8px}}
 #survival{position:absolute;left:16px;top:85px;max-width:65vw;pointer-events:none;text-shadow:0 2px 5px #000;font-size:12px;color:#e5e3cd}#survivalActions{position:absolute;right:12px;top:83px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:42vw}#survivalActions button{padding:7px 9px;font-size:11px;background:#111b19dd}#panel{position:absolute;inset:0;background:#080d0ded;z-index:3;display:none;align-items:center;justify-content:center}#panel article{max-width:550px;width:92%;max-height:90%;overflow:auto;padding:15px;border:1px solid #6c7765;background:#151d1a}#panel button{padding:9px;margin:3px}#panel p{font-size:12px} @media(max-height:440px){#survival{top:61px;font-size:10px}#survivalActions{top:59px}#actions button{padding:9px}#stick{width:90px;height:90px}#knob{top:25px;left:25px}}
 @@ASSET_0@@
@@ -275,7 +275,10 @@ body.planning #missionTracker{top:83px;max-width:35vw}
 #planItems button[data-locked=true]{position:relative;color:#c3b9a4;background:#26312e;border-color:#5e5c50}
 #planItems button[data-locked=true]::after{content:'Locked';display:block;font-size:9px;color:#ffc79a;line-height:1.1}
 #planItems button[data-locked=true][aria-pressed=true]{border-color:#efcc88}
-#planItems:has(button[data-piece=workbench]:not([hidden])){grid-template-columns:repeat(3,1fr)}
+#planItems:has(button[data-piece=workbench]:not([hidden])),#planItems:has(button[data-piece=battery]:not([hidden])){grid-template-columns:repeat(4,1fr)}
+.buildTabs{display:flex;gap:4px;align-items:stretch;margin-bottom:5px}
+#planner .buildTabs #planCategories{flex:1;margin:0}
+#planner #planMore{width:30%;min-height:27px;padding:3px;font-size:12px;background:#344943}
 #planner header{flex-wrap:wrap}
 #planInfo{flex:1 1 120px;overflow-wrap:anywhere}
 #planCost{white-space:normal;font-size:11px;text-align:right}
@@ -399,12 +402,23 @@ body.planning #missionTrackerTitle{pointer-events:none;overflow:hidden;white-spa
 @media(max-height:495px){body.planning #missionTracker{max-width:38vw}}
 body.planning #missionTrackerNext{display:none}
 
+#storyBody .gridPick{display:flex;gap:5px;flex-wrap:wrap}
+#storyBody .gridPick button{flex:1 1 100px;text-align:center;font-size:12px;padding:6px}
+#storyBody .gridPick button[aria-pressed=true]{color:#ffdc92;border-color:#e9bc70;background:#493d2b}
+#storyBody .gridLinked{border-color:#7bb594;color:#c1ebc6;background:#224238}
+#storyBody button[data-grid-action]{background:#edc883;color:#17211e;font-weight:bold}
+#storyTabs button{min-width:0;padding:9px 4px}
+
+#storyBody progress{width:100%;height:12px;accent-color:#e8c26e}
+#storyBody .gridPick{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr))}
+
 </style></head><body><canvas id="game"></canvas><div id="hurt"></div><div id="hud"><div id="health"><b>ELASTIC INTEGRITY <span id="hp">100</span>%</b><div class="bar"><div class="fill" id="fill" style="width:100%"></div></div><div id="growth"></div><small id="bands">Bands recovered: 0 · Stretch: 100%</small><div class="bar" style="height:5px"><div class="fill" id="charge" style="width:0%;background:#a4c9c2"></div></div></div><div id="zone"><b id="area">LABORATORY A</b><br><small id="objective">Find the exit into the caves</small></div></div><aside hidden id="encounter"><div><span id="foeName"></span><span id="foeTell"></span></div><div id="foeRail"><div id="foeLife"></div></div></aside><div id="notice"></div><div id="cross">+</div><div id="enemyBars" aria-hidden="true" hidden></div><div id="worldPrompts" aria-label="Nearby world interactions" hidden></div><div id="hint">WASD move · Drag to look · Space bounce · E stretch · I inventory · B build · K kit</div><div id="mobile"><div id="stick"><div id="knob"></div></div><div id="actions"><button id="bounce">BOUNCE</button><button id="smart">Attack</button><button id="grapple">GRAB</button><button id="attack" style="grid-column:span 2">LASH ATTACK</button><button id="stretch" style="grid-column:span 2">HOLD / RELEASE STRETCH</button></div></div><div id="survival"></div><div id="context"></div><dialog id="atlas" aria-label="Area map"><header><strong id="mapArea"></strong><button id="closeMap">CLOSE ×</button></header><canvas id="chart"></canvas><div id="legend">▲ You · Gold dots are bands · Orange pin is your waypoint</div><footer><span id="pinText"></span><button id="clearPin">CLEAR</button></footer></dialog><div id="time"></div><div id="survivalActions"><button id="use">USE / GATHER</button><button id="buildQuick">Build</button><button id="inventoryQuick">Inventory</button><button id="menu">Menu</button><button id="mapToggle">MAP</button><button id="mini" aria-label="Open area map"><canvas id="radar"></canvas><span id="distance">MAP</span></button></div>
 <button id="planStock" hidden aria-label="Open inventory"></button>
 <section id="planner" hidden aria-label="Construction">
  <div id="planGuide"></div>
  <header><strong role="status" id="planInfo"></strong><span id="planCost"></span></header>
- <div id="planCategories" aria-label="Construction categories"><button type="button" data-group="structures" aria-pressed="true">Structures</button><button type="button" data-group="machines" aria-pressed="false">Machines</button></div>
+ <div class="buildTabs"><div id="planCategories" aria-label="Construction categories"><button type="button" data-group="structures" aria-pressed="true">Structures</button><button type="button" data-group="machines" aria-pressed="false">Machines</button></div>
+ <button id="planMore" type="button" hidden>Power ›</button></div>
  <div id="planItems" aria-label="Pieces"></div>
  <div id="planTools"><button id="planCancel">Done</button><button id="planUndo">Undo</button><button id="planRotate">Rotate</button><button id="planPlace">Place</button></div>
 </section>
@@ -420,9 +434,9 @@ body.planning #missionTrackerNext{display:none}
 </dialog>
 
 <section id="missionTracker" aria-label="Current mission objectives" hidden><div id="missionTrackerHeader"><button type="button" id="missionTrackerTitle" title="Open mission journal"></button><button type="button" id="missionTrackerToggle" aria-expanded="true" aria-controls="missionTrackerGoals" aria-label="Minimise mission objectives">−</button></div><p id="missionTrackerNext" hidden></p><ul id="missionTrackerGoals"></ul><div id="missionTrackerRoute"></div></section>
-<div id="storySigns" aria-hidden="true" hidden></div><dialog id="storyDialog" aria-labelledby="storyTitle"><header><h2 id="storyTitle">Mission journal</h2><button id="storyClose">Close</button></header><nav id="storyTabs"><button id="storyJournalTab">Missions</button><button id="storyCraftTab">Crafting</button></nav><div id="storyBody"></div></dialog>
+<div id="storySigns" aria-hidden="true" hidden></div><dialog id="storyDialog" aria-labelledby="storyTitle"><header><h2 id="storyTitle">Mission journal</h2><button id="storyClose">Close</button></header><nav id="storyTabs"><button id="storyJournalTab">Missions</button><button id="storyCraftTab">Crafting</button><button id="storyGridTab">Power</button></nav><div id="storyBody"></div></dialog>
 
-<div id="panel"><article><div id="kitHead"><div><b>Game menu</b><p id="details"></p></div><button id="closePanel">Play</button></div><div id="kitTabs"><button data-tab="quick">Play</button><button data-tab="base">My base</button><button data-tab="controls">Settings</button></div><div id="kitBody"><p id="stock"></p><p id="stats"></p><p id="guide">Drag to look. Pinch to zoom. Tap doors and supplies. Tap Bounce to spring up or climb. Hold the scene, aim and release to Stretch. Tap Grab to hang, then Drop to let go.&#10;Tap an enemy to engage it; attacks repeat within 3.5 m. Move to disengage. X also attacks. Interrupt attacks or dodge the glowing circles. Claim a base for shelter.&#10;Keyboard · WASD move · Space bounce · E stretch · F grab · X attack · Q use · M map · B build · I inventory · K kit</p><div id="viewOptions"><label>Camera speed <select id="speed"><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label> <label><input type="checkbox" id="reverse"> Reverse left/right</label> <button id="centerView">Center camera</button></div><div id="panelButtons"></div></div></article></div><div id="overlay"><h1 id="heading">ELASTIC BAND MAN</h1><h2 id="sub">BLACKWATER · 0.14.7</h2><div id="developerCredit"><span>DEVELOPED BY</span><strong>Frankie Little and his Dad</strong></div><p id="intro">You escaped containment. Recover your bands, find the Resistance, and learn why Blackwater is hunting you. Speak to Mara near the starting road.</p><p id="controls">Drag to look. Pinch to zoom. Tap doors and supplies. Tap enemies to fight. Double-tap to bounce. Hold the scene to stretch. Tap Build to plan or Inventory to see supplies.</p><label style="padding:8px"><input id="sandbox" type="checkbox"> Sandbox (unlimited materials and health)</label><label>Graphics <select id="quality"><option value="0.65">Mobile adaptive</option><option value="0.8">Performance</option><option value="1.2">Balanced</option><option value="1.5">High</option></select></label><button id="start">PLAY</button><button id="newWorld" style="margin-top:7px;padding:7px 12px;font-size:11px">CLEAR SELECTED MODE SAVE</button><p id="error"></p></div>
+<div id="panel"><article><div id="kitHead"><div><b>Game menu</b><p id="details"></p></div><button id="closePanel">Play</button></div><div id="kitTabs"><button data-tab="quick">Play</button><button data-tab="base">My base</button><button data-tab="controls">Settings</button></div><div id="kitBody"><p id="stock"></p><p id="stats"></p><p id="guide">Drag to look. Pinch to zoom. Tap doors and supplies. Tap Bounce to spring up or climb. Hold the scene, aim and release to Stretch. Tap Grab to hang, then Drop to let go.&#10;Tap an enemy to engage it; attacks repeat within 3.5 m. Move to disengage. X also attacks. Interrupt attacks or dodge the glowing circles. Claim a base for shelter.&#10;Keyboard · WASD move · Space bounce · E stretch · F grab · X attack · Q use · M map · B build · I inventory · K kit</p><div id="viewOptions"><label>Camera speed <select id="speed"><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label> <label><input type="checkbox" id="reverse"> Reverse left/right</label> <button id="centerView">Center camera</button></div><div id="panelButtons"></div></div></article></div><div id="overlay"><h1 id="heading">ELASTIC BAND MAN</h1><h2 id="sub">BLACKWATER · 0.15.0</h2><div id="developerCredit"><span>DEVELOPED BY</span><strong>Frankie Little and his Dad</strong></div><p id="intro">You escaped containment. Recover your bands, find the Resistance, and learn why Blackwater is hunting you. Speak to Mara near the starting road.</p><p id="controls">Drag to look. Pinch to zoom. Tap doors and supplies. Tap enemies to fight. Double-tap to bounce. Hold the scene to stretch. Tap Build to plan or Inventory to see supplies.</p><label style="padding:8px"><input id="sandbox" type="checkbox"> Sandbox (unlimited materials and health)</label><label>Graphics <select id="quality"><option value="0.65">Mobile adaptive</option><option value="0.8">Performance</option><option value="1.2">Balanced</option><option value="1.5">High</option></select></label><button id="start">PLAY</button><button id="newWorld" style="margin-top:7px;padding:7px 12px;font-size:11px">CLEAR SELECTED MODE SAVE</button><p id="error"></p></div>
 <script>
 'use strict';const canvas=document.getElementById('game'),gl=canvas.getContext('webgl',{antialias:false,alpha:false});const $=id=>document.getElementById(id);if(!gl){$('error').style.display='block';$('error').textContent='This device or preview does not support WebGL. Open this file in a WebGL-enabled browser.';throw Error('WebGL unavailable')}
 // Material codes travel in the upper bits of the blue channel so the static
@@ -456,6 +470,7 @@ varying vec3 vPos;
 varying mediump float vMat;
 uniform vec3 uEye,uPlayer;
 uniform vec4 uPlot,uWet,uEnemyFeet;
+uniform vec4 uGridLights[3];
 uniform float uDay,uSurface,uClock;
 uniform sampler2D grain,shadowMap,signs,soil,modularArt;
 float field(vec2 p){return texture2D(grain,p).r;}
@@ -525,6 +540,15 @@ void main(){
  vec3 light=bounce+day*vec3(1.,.846,.63)*key*(.27+cloud);
  light*=1.-vec3(.65,.51,.39)*shadow*(.24+.76*day);
  light+=vec3(.99,.843,.61)*(.32+.68*facing)/(1.+.245*distP*distP);
+ if(uGridLights[0].w>0.){
+  for(int i=0;i<3;i++){
+   vec3 toLamp=uGridLights[i].xyz-P;
+   float rr=dot(toLamp,toLamp);
+   float diffuse=.25+.75*max(0.,dot(N,toLamp)*inversesqrt(.001+rr));
+   float falloff=(1.-smoothstep(4.,36.,rr))/(1.+rr);
+   light+=vec3(1.,.73,.36)*uGridLights[i].w*diffuse*9.*falloff;
+  }
+ }
  vec3 shine=vec3(0.);
  float wet=0.;
  if(uSurface>.5){
@@ -628,7 +652,7 @@ void main(){
  gl_FragColor=vec4(pow(max(graded,vec3(0.)),vec3(1.054)),1.);
 }`;
 
-function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}let pr=gl.createProgram();gl.attachShader(pr,shader(gl.VERTEX_SHADER,vs));gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);let apos=gl.getAttribLocation(pr,'aPos'),acol=gl.getAttribLocation(pr,'aCol'),uvp=gl.getUniformLocation(pr,'uVP'),ueye=gl.getUniformLocation(pr,'uEye'),upl=gl.getUniformLocation(pr,'uPlayer'),uday=gl.getUniformLocation(pr,'uDay'),usurface=gl.getUniformLocation(pr,'uSurface'),uclock=gl.getUniformLocation(pr,'uClock');gl.enable(gl.DEPTH_TEST);gl.clearColor(.027,.038,.04,1);let sb=gl.createBuffer(),db=gl.createBuffer(),mesh=[];
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}let pr=gl.createProgram();gl.attachShader(pr,shader(gl.VERTEX_SHADER,vs));gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);let apos=gl.getAttribLocation(pr,'aPos'),acol=gl.getAttribLocation(pr,'aCol'),uvp=gl.getUniformLocation(pr,'uVP'),ueye=gl.getUniformLocation(pr,'uEye'),upl=gl.getUniformLocation(pr,'uPlayer'),uGrid=gl.getUniformLocation(pr,'uGridLights[0]'),uday=gl.getUniformLocation(pr,'uDay'),usurface=gl.getUniformLocation(pr,'uSurface'),uclock=gl.getUniformLocation(pr,'uClock');gl.enable(gl.DEPTH_TEST);gl.clearColor(.027,.038,.04,1);let sb=gl.createBuffer(),db=gl.createBuffer(),mesh=[];
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/(Math.hypot(...a)||1)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function matmul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o}function look(e,t){let z=norm(sub(e,t)),x=norm(cross([0,1,0],z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]}function perspective(a){let f=zoom/Math.tan(Math.PI/6),n=.09,far=125;return [f/a,0,0,0,0,f,0,0,0,blueprint?(innerHeight<500?-.18:-.12):0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]}
 function tri(a,b,c,col){let [r,g,bv]=col;mesh.push(a[0],a[1],a[2],r,g,bv,b[0],b[1],b[2],r,g,bv,c[0],c[1],c[2],r,g,bv)}function quad(a,b,c,d,col){tri(a,b,c,col);tri(a,c,d,col)}function oriented(c,u,v,w,col){let p=[];for(let j=0;j<8;j++)p.push(add(c,add(mul(u,j&1?1:-1),add(mul(v,j&2?1:-1),mul(w,j&4?1:-1)))));for(let [a,b,c,d,s] of [[0,1,3,2,.66],[4,6,7,5,.79],[0,4,5,1,.52],[2,3,7,6,1.05],[0,2,6,4,.73],[1,5,7,3,.88]])quad(p[a],p[b],p[c],p[d],mul(col,s))}function box(x,y,z,w,h,d,col){oriented([x,y,z],[w/2,0,0],[0,h/2,0],[0,0,d/2],col)}function rod(a,b,r,col){let axis=sub(b,a),n=norm(axis),u=norm(cross(n,Math.abs(n[1])>.9?[1,0,0]:[0,1,0])),v=cross(n,u);oriented(mul(add(a,b),.5),mul(u,r),mul(axis,.5),mul(v,r),col)}function ring(c,r1,r2,rot,col,th=.035,segments=16){
  const axis=mul(norm(cross(rot[0],rot[1])),th);
@@ -2287,7 +2311,7 @@ function bwCollect(b){if(b.taken)return false;b.taken=true;if(b.assetLoot){bwSto
  else tone(660,.2);
  saveWorld();return true;}
 function bwTapCollect(b){if(b.taken)return;if(!sandbox&&caches[b.cache]?.need>p.bands)return note('RECOVER MORE BANDS FIRST');if(Math.hypot(p.x-b.x,p.z-b.z)>2||Math.abs(p.y+.7-b.y)>.95)return note('MOVE CLOSER TO COLLECT');for(let i=1;i<8;i++){const t=i/8;if(blocked(p.x+(b.x-p.x)*t,p.z+(b.z-p.z)*t,p.y))return note('ITEM BLOCKED');}bwCollect(b);}
-function update(dt){if(!playing)return;let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy[1],side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy[0],mag=Math.hypot(forward,side);if(mag>1){forward/=mag;side/=mag}let dx=Math.sin(yaw)*forward+Math.cos(yaw)*side,dz=-Math.cos(yaw)*forward+Math.sin(yaw)*side;const manual=mag>.1,walk=bwWalkStep(manual);if(!playing)return;const approach=walk||selectedApproach(manual);if(approach){dx=approach.dx;dz=approach.dz;mag=1}let speed=charging?2.0:(keys.ShiftLeft?8.3:5.8);worldTime+=dt;let vx=dx*speed,vz=dz*speed;if(mag>.1)p.face=Math.atan2(dx,-dz);let damp=Math.exp(-dt*(p.y>walkHeight(p.x,p.z,p.y)+.1?1.6:6));p.vx=p.vx*damp+vx*(1-damp);p.vz=p.vz*damp+vz*(1-damp);if(grip)holdGrip(dt);else if(flight)advanceFlight(dt);else moveBody(dt);if(charging)charge=Math.min(1,Math.max(charge+dt*.8,(performance.now()-chargeStart)/1250));let danger=false;let liquid=p.y<.17&&chemicalAt(p.x,p.z);
+function update(dt){if(!playing)return;let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy[1],side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy[0],mag=Math.hypot(forward,side);if(mag>1){forward/=mag;side/=mag}let dx=Math.sin(yaw)*forward+Math.cos(yaw)*side,dz=-Math.cos(yaw)*forward+Math.sin(yaw)*side;const manual=mag>.1,walk=bwWalkStep(manual);if(!playing)return;const approach=walk||selectedApproach(manual);if(approach){dx=approach.dx;dz=approach.dz;mag=1}let speed=charging?2.0:(keys.ShiftLeft?8.3:5.8);worldTime+=dt;gridTick(dt);let vx=dx*speed,vz=dz*speed;if(mag>.1)p.face=Math.atan2(dx,-dz);let damp=Math.exp(-dt*(p.y>walkHeight(p.x,p.z,p.y)+.1?1.6:6));p.vx=p.vx*damp+vx*(1-damp);p.vz=p.vz*damp+vz*(1-damp);if(grip)holdGrip(dt);else if(flight)advanceFlight(dt);else moveBody(dt);if(charging)charge=Math.min(1,Math.max(charge+dt*.8,(performance.now()-chargeStart)/1250));let danger=false;let liquid=p.y<.17&&chemicalAt(p.x,p.z);
 if(liquid){
  danger=true;damage(dt*(liquid.flow?19:15));
  if(!playing)return;
@@ -2744,8 +2768,8 @@ function createMeshyRenderer(data,rigged){
   function decode(s,Type){let a=atob(s), bytes=new Uint8Array(a.length);for(let i=0;i<a.length;i++)bytes[i]=a.charCodeAt(i);return new Type(bytes.buffer);}
   function buffer(data,target){let b=gl.createBuffer();gl.bindBuffer(target,b);gl.bufferData(target,data,gl.STATIC_DRAW);return b;}
   function loadTexture(url){return new Promise((resolve,reject)=>{let image=new Image();image.onload=()=>{try{let t=gl.createTexture();let active=gl.getParameter(gl.ACTIVE_TEXTURE);gl.activeTexture(gl.TEXTURE0);let old=gl.getParameter(gl.TEXTURE_BINDING_2D),flip=gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.generateMipmap(gl.TEXTURE_2D);gl.bindTexture(gl.TEXTURE_2D,old);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,flip);gl.activeTexture(active);resolve(t);}catch(e){reject(e);}};image.onerror=()=>reject(Error('Texture decoding failed'));image.src=url;});}
-  async function init(){try{status('Loading Meshy character…');let pos=decode(data.positions,Float32Array),norm=decode(data.normals,Float32Array),uv=decode(data.uvs,Float32Array),idx=decode(data.indices,Uint16Array);if(pos.length!==norm.length||uv.length*3!==pos.length*2||idx.length%3)throw Error('Invalid mesh arrays');program=gl.createProgram();const a=makeShader(gl.VERTEX_SHADER,vs),b=makeShader(gl.FRAGMENT_SHADER,meshFragment);gl.attachShader(program,a);gl.attachShader(program,b);gl.linkProgram(program);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));locations={};for(let n of (rigged?['aPosition','aNormal','aUV','aJoints','aWeights']:['aPosition','aNormal','aUV']))locations[n]=gl.getAttribLocation(program,n);for(let n of ['uVP','uOrigin','uFacing','uTime','uSpeed','uHealth','uAttack','uCharge','uSize','uBase','uNormal','uRough','uEye','uDay','uSurface','uPlayer','uClock','uPlot','uWet','uEnemyFeet','grain','shadowMap','signs','soil'])locations[n]=gl.getUniformLocation(program,n);if(rigged)locations.uBones=gl.getUniformLocation(program,'uBones[0]');const oldAB=gl.getParameter(gl.ARRAY_BUFFER_BINDING),oldEB=gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING);buffers=[buffer(pos,gl.ARRAY_BUFFER),buffer(norm,gl.ARRAY_BUFFER),buffer(uv,gl.ARRAY_BUFFER),buffer(idx,gl.ELEMENT_ARRAY_BUFFER)];if(rigged){buffers.push(buffer(decode(data.joints,Float32Array),gl.ARRAY_BUFFER),buffer(decode(data.weights,Float32Array),gl.ARRAY_BUFFER));for(let [name,c] of Object.entries(data.clips))clips[name]={...c,data:decode(c.matrices,Float32Array)};}gl.bindBuffer(gl.ARRAY_BUFFER,oldAB);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,oldEB);count=idx.length;textures=await Promise.all(data.textures.map(loadTexture));ready=true;status('Meshy character · ready');}catch(e){failed=true;console.warn('Meshy fallback:',e);status('Procedural character · fallback');}}
-  function draw(vp,eye,origin,face,time,speed,health,attack,charge,day,surface,size,ranges=null){if(!ready)return;const prev=gl.getParameter(gl.CURRENT_PROGRAM),oldArray=gl.getParameter(gl.ARRAY_BUFFER_BINDING),oldElement=gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING),oldActive=gl.getParameter(gl.ACTIVE_TEXTURE);const priorTextures=[];for(let i=0;i<3;i++){gl.activeTexture(gl.TEXTURE0+5+i);priorTextures.push(gl.getParameter(gl.TEXTURE_BINDING_2D));}const priorAttrs=(rigged?['aPosition','aNormal','aUV','aJoints','aWeights']:['aPosition','aNormal','aUV']).map(n=>{const a=locations[n];return {a,enabled:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_ENABLED),buffer:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING),size:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_SIZE),type:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_TYPE),normalized:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_NORMALIZED),stride:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_STRIDE),offset:gl.getVertexAttribOffset(a,gl.VERTEX_ATTRIB_ARRAY_POINTER)}});try{gl.useProgram(program);let attrs=[['aPosition',3],['aNormal',3],['aUV',2]];attrs.forEach(([name,size],i)=>{let a=locations[name];gl.bindBuffer(gl.ARRAY_BUFFER,buffers[i]);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,size,gl.FLOAT,false,0,0);});if(rigged){for(const [name,idx] of [['aJoints',4],['aWeights',5]]){let a=locations[name];gl.bindBuffer(gl.ARRAY_BUFFER,buffers[idx]);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,4,gl.FLOAT,false,0,0);}animate(time,speed);}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffers[3]);gl.uniformMatrix4fv(locations.uVP,false,vp);gl.uniform3fv(locations.uEye,eye);gl.uniform3fv(locations.uOrigin,origin);gl.uniform2f(locations.uFacing,Math.sin(face),Math.cos(face));for(let [k,v] of Object.entries({uTime:time,uSpeed:speed,uHealth:health,uAttack:attack,uCharge:charge,uDay:day,uSurface:surface,uSize:size,uClock:time}))gl.uniform1f(locations[k],v);for(const name of ['uPlayer','uPlot','uWet','uEnemyFeet']){const v=gl.getUniform(pr,gl.getUniformLocation(pr,name));if(name==='uPlayer')gl.uniform3fv(locations[name],v);else gl.uniform4fv(locations[name],v);}for(const name of ['grain','shadowMap','signs','soil'])gl.uniform1i(locations[name],gl.getUniform(pr,gl.getUniformLocation(pr,name)));for(let i=0;i<3;i++){gl.activeTexture(gl.TEXTURE0+5+i);gl.bindTexture(gl.TEXTURE_2D,textures[i]);gl.uniform1i(locations[['uBase','uNormal','uRough'][i]],5+i);}if(ranges){for(const [start,length] of ranges)gl.drawElements(gl.TRIANGLES,length,gl.UNSIGNED_SHORT,start*2);}else gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);}finally{for(const a of priorAttrs){if(a.buffer){gl.bindBuffer(gl.ARRAY_BUFFER,a.buffer);gl.vertexAttribPointer(a.a,a.size,a.type,a.normalized,a.stride,a.offset);}if(a.enabled)gl.enableVertexAttribArray(a.a);else gl.disableVertexAttribArray(a.a);}gl.bindBuffer(gl.ARRAY_BUFFER,oldArray);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,oldElement);for(let i=0;i<3;i++){gl.activeTexture(gl.TEXTURE0+5+i);gl.bindTexture(gl.TEXTURE_2D,priorTextures[i]);}gl.activeTexture(oldActive);gl.useProgram(prev);}}
+  async function init(){try{status('Loading Meshy character…');let pos=decode(data.positions,Float32Array),norm=decode(data.normals,Float32Array),uv=decode(data.uvs,Float32Array),idx=decode(data.indices,Uint16Array);if(pos.length!==norm.length||uv.length*3!==pos.length*2||idx.length%3)throw Error('Invalid mesh arrays');program=gl.createProgram();const a=makeShader(gl.VERTEX_SHADER,vs),b=makeShader(gl.FRAGMENT_SHADER,meshFragment);gl.attachShader(program,a);gl.attachShader(program,b);gl.linkProgram(program);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));locations={};for(let n of (rigged?['aPosition','aNormal','aUV','aJoints','aWeights']:['aPosition','aNormal','aUV']))locations[n]=gl.getAttribLocation(program,n);for(let n of ['uVP','uOrigin','uFacing','uTime','uSpeed','uHealth','uAttack','uCharge','uSize','uBase','uNormal','uRough','uGridLights[0]','uEye','uDay','uSurface','uPlayer','uClock','uPlot','uWet','uEnemyFeet','grain','shadowMap','signs','soil'])locations[n]=gl.getUniformLocation(program,n);if(rigged)locations.uBones=gl.getUniformLocation(program,'uBones[0]');const oldAB=gl.getParameter(gl.ARRAY_BUFFER_BINDING),oldEB=gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING);buffers=[buffer(pos,gl.ARRAY_BUFFER),buffer(norm,gl.ARRAY_BUFFER),buffer(uv,gl.ARRAY_BUFFER),buffer(idx,gl.ELEMENT_ARRAY_BUFFER)];if(rigged){buffers.push(buffer(decode(data.joints,Float32Array),gl.ARRAY_BUFFER),buffer(decode(data.weights,Float32Array),gl.ARRAY_BUFFER));for(let [name,c] of Object.entries(data.clips))clips[name]={...c,data:decode(c.matrices,Float32Array)};}gl.bindBuffer(gl.ARRAY_BUFFER,oldAB);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,oldEB);count=idx.length;textures=await Promise.all(data.textures.map(loadTexture));ready=true;status('Meshy character · ready');}catch(e){failed=true;console.warn('Meshy fallback:',e);status('Procedural character · fallback');}}
+  function draw(vp,eye,origin,face,time,speed,health,attack,charge,day,surface,size,ranges=null){if(!ready)return;const prev=gl.getParameter(gl.CURRENT_PROGRAM),oldArray=gl.getParameter(gl.ARRAY_BUFFER_BINDING),oldElement=gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING),oldActive=gl.getParameter(gl.ACTIVE_TEXTURE);const priorTextures=[];for(let i=0;i<3;i++){gl.activeTexture(gl.TEXTURE0+5+i);priorTextures.push(gl.getParameter(gl.TEXTURE_BINDING_2D));}const priorAttrs=(rigged?['aPosition','aNormal','aUV','aJoints','aWeights']:['aPosition','aNormal','aUV']).map(n=>{const a=locations[n];return {a,enabled:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_ENABLED),buffer:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING),size:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_SIZE),type:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_TYPE),normalized:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_NORMALIZED),stride:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_STRIDE),offset:gl.getVertexAttribOffset(a,gl.VERTEX_ATTRIB_ARRAY_POINTER)}});try{gl.useProgram(program);let attrs=[['aPosition',3],['aNormal',3],['aUV',2]];attrs.forEach(([name,size],i)=>{let a=locations[name];gl.bindBuffer(gl.ARRAY_BUFFER,buffers[i]);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,size,gl.FLOAT,false,0,0);});if(rigged){for(const [name,idx] of [['aJoints',4],['aWeights',5]]){let a=locations[name];gl.bindBuffer(gl.ARRAY_BUFFER,buffers[idx]);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,4,gl.FLOAT,false,0,0);}animate(time,speed);}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffers[3]);gl.uniformMatrix4fv(locations.uVP,false,vp);gl.uniform3fv(locations.uEye,eye);gl.uniform4fv(locations['uGridLights[0]'],gridLightData);gl.uniform3fv(locations.uOrigin,origin);gl.uniform2f(locations.uFacing,Math.sin(face),Math.cos(face));for(let [k,v] of Object.entries({uTime:time,uSpeed:speed,uHealth:health,uAttack:attack,uCharge:charge,uDay:day,uSurface:surface,uSize:size,uClock:time}))gl.uniform1f(locations[k],v);for(const name of ['uPlayer','uPlot','uWet','uEnemyFeet']){const v=gl.getUniform(pr,gl.getUniformLocation(pr,name));if(name==='uPlayer')gl.uniform3fv(locations[name],v);else gl.uniform4fv(locations[name],v);}for(const name of ['grain','shadowMap','signs','soil'])gl.uniform1i(locations[name],gl.getUniform(pr,gl.getUniformLocation(pr,name)));for(let i=0;i<3;i++){gl.activeTexture(gl.TEXTURE0+5+i);gl.bindTexture(gl.TEXTURE_2D,textures[i]);gl.uniform1i(locations[['uBase','uNormal','uRough'][i]],5+i);}if(ranges){for(const [start,length] of ranges)gl.drawElements(gl.TRIANGLES,length,gl.UNSIGNED_SHORT,start*2);}else gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);}finally{for(const a of priorAttrs){if(a.buffer){gl.bindBuffer(gl.ARRAY_BUFFER,a.buffer);gl.vertexAttribPointer(a.a,a.size,a.type,a.normalized,a.stride,a.offset);}if(a.enabled)gl.enableVertexAttribArray(a.a);else gl.disableVertexAttribArray(a.a);}gl.bindBuffer(gl.ARRAY_BUFFER,oldArray);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,oldElement);for(let i=0;i<3;i++){gl.activeTexture(gl.TEXTURE0+5+i);gl.bindTexture(gl.TEXTURE_2D,priorTextures[i]);}gl.activeTexture(oldActive);gl.useProgram(prev);}}
   const loaded=init();return {get ready(){return ready&&!failed},get failed(){return failed},loaded,draw,get clip(){return lastClip},jointPoint(index,point,origin,face,size){if(!rigged||!ready)return null;let o=index*16,m=pose,[x,y,z]=point,scale=1.34*size,X=(m[o]*x+m[o+4]*y+m[o+8]*z+m[o+12])*scale,Y=(m[o+1]*x+m[o+5]*y+m[o+9]*z+m[o+13])*scale,Z=(m[o+2]*x+m[o+6]*y+m[o+10]*z+m[o+14])*scale;return [origin[0]-Math.cos(face)*X+Math.sin(face)*Z,origin[1]+Y,origin[2]-Math.sin(face)*X-Math.cos(face)*Z];}};
 }
 /* Blackwater static Meshy asset import: visual replacements only. Never changes world state. */
@@ -2923,7 +2947,7 @@ let useMeshyCharacter=true;
 window.addEventListener('keydown',e=>{if(e.code==='F2'&&!e.repeat){e.preventDefault();useMeshyCharacter=!useMeshyCharacter;note(useMeshyCharacter?'MESHY CHARACTER':'ORIGINAL CHARACTER',1.3);}});
 function useMeshyPose(){return useMeshyCharacter&&meshyPlayer.ready&&!grip&&!flight?.high&&!charging&&!(now-attackAt>=0&&now-attackAt<.28);}
 
-function render(){let scale=Math.min(bwFast()?bwScale:quality,devicePixelRatio,1500/canvas.clientWidth,1200/canvas.clientHeight),w=Math.max(1,Math.floor(canvas.clientWidth*scale)),h=Math.max(1,Math.floor(canvas.clientHeight*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}const {target,eye}=cameraPose();gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(uvp,false,cameraMatrix=matmul(perspective(w/Math.max(1,h)),look(eye,target)));gl.uniform3fv(ueye,eye);gl.uniform3fv(upl,target);gl.uniform1f(uday,daylight());gl.uniform1f(usurface,(!underground&&p.z>14)?1:0);gl.uniform1f(uclock,now);lightScene();gl.clearColor(.025+daylight()*.15*(p.z>14&&!underground),.038+daylight()*.18*(p.z>14&&!underground),.041+daylight()*.16*(p.z>14&&!underground),1);sunMap();mesh=[];
+function render(){let scale=Math.min(bwFast()?bwScale:quality,devicePixelRatio,1500/canvas.clientWidth,1200/canvas.clientHeight),w=Math.max(1,Math.floor(canvas.clientWidth*scale)),h=Math.max(1,Math.floor(canvas.clientHeight*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}const {target,eye}=cameraPose();gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(uvp,false,cameraMatrix=matmul(perspective(w/Math.max(1,h)),look(eye,target)));gl.uniform3fv(ueye,eye);gl.uniform3fv(upl,target);gl.uniform1f(uday,daylight());gl.uniform1f(usurface,(!underground&&p.z>14)?1:0);gl.uniform1f(uclock,now);gridLights();lightScene();gl.clearColor(.025+daylight()*.15*(p.z>14&&!underground),.038+daylight()*.18*(p.z>14&&!underground),.041+daylight()*.16*(p.z>14&&!underground),1);sunMap();mesh=[];
  // Cache scenery separately from character and animated effects.
  // Keep branches between the camera and player out of the scenery batch.
  const obscuringTrees=!underground&&p.z>14?nodes.filter(n=>n.type==='wood'&&!cutLogs.has(n)&&n.n>0&&Math.abs(n.x-p.x)<10&&Math.abs(n.z-p.z)<10&&obscures(eye,target,n.x,5,n.z,3.8,10,3.8)):[];
@@ -2931,7 +2955,7 @@ function render(){let scale=Math.min(bwFast()?bwScale:quality,devicePixelRatio,1
   if(Math.abs(a.x-p.x)<10&&Math.abs(a.z-p.z)<10&&obscures(eye,target,a.x,a.h*.5,a.z,a.h*.38,a.h,a.h*.38))obscuringTrees.push(a);
  }
  bwPrepare(obscuringTrees);bwSpawnLoot();
- let key=[!!blueprint,bwRevision,...plots.map(b=>bwBuildingActive(b)),...Array.from(bwNodes.keys(),n=>n.x+":"+n.z),...Array.from(bwFurniture.keys(),n=>n.x+":"+n.z),useCabin(),quality,p.y<2.85,obscuringTrees.map(n=>n.x),interior?.name,cutRoom,cutX,cutZ,underground,rooms,Math.floor(p.x/4),Math.floor(p.z/4),p.z<=14,base?.name,...nodes.map(n=>n.n),...structures.map(q=>q.n),JSON.stringify(furniture)].join('|');
+ let key=[!!blueprint,bwRevision,...plots.map(b=>bwBuildingActive(b)),...Array.from(bwNodes.keys(),n=>n.x+":"+n.z),...Array.from(bwFurniture.keys(),n=>n.x+":"+n.z),useCabin(),quality,p.y<2.85,obscuringTrees.map(n=>n.x),interior?.name,cutRoom,cutX,cutZ,underground,rooms,Math.floor(p.x/4),Math.floor(p.z/4),p.z<=14,base?.name,...nodes.map(n=>n.n),...structures.map(q=>q.n),JSON.stringify(furniture.map(b=>[b.kind,b.x,b.z,b.w,b.d,b.h,b.turn,b.dungeon]))].join('|');
  if(key!==sceneryKey){
   renderSurvival(obscuringTrees);sceneryCount=mesh.length;sceneryKey=key;
   gl.bindBuffer(gl.ARRAY_BUFFER,scenery);
@@ -2967,7 +2991,7 @@ function render(){let scale=Math.min(bwFast()?bwScale:quality,devicePixelRatio,1
 if(charging)previewStretch();
 const showMeshy=arm>Math.max(1.6,2.25*zoom*fightLift)&&useMeshyPose();
 if(arm>Math.max(1.6,2.25*zoom*fightLift)&&!showMeshy)model(p.x,p.y,p.z,p.face,p.hp,now);
-drawEncounters();drawStoryWorld();
+drawEncounters();drawStoryWorld();drawGrid();
 if(frameData.length<mesh.length)frameData=new Float32Array(2**Math.ceil(Math.log2(mesh.length)));
  frameData.set(mesh);
  const dynamic=frameData.subarray(0,mesh.length);gl.bindBuffer(gl.ARRAY_BUFFER,db);gl.bufferData(gl.ARRAY_BUFFER,dynamic,gl.DYNAMIC_DRAW);draw(db,dynamic.length);
@@ -2983,7 +3007,7 @@ if(frameData.length<mesh.length)frameData=new Float32Array(2**Math.ceil(Math.log
 
 function level(k){return sandbox?99:Math.min(99,1+Math.floor(Math.sqrt(xp[k]/4)))}
 function nearest(list,range=4){return list.map(o=>({o,d:Math.hypot(p.x-o.x,p.z-o.z)})).filter(q=>q.d<=range).sort((a,b)=>a.d-b.d)[0]?.o}
-function gather(target=null){if(!playing||flight||grip)return;if(!target&&storyEvidenceNearby()){storyCollectEvidence(storyEvidenceNearby());return}if(!target&&storyNearby()){storyTalk(storyNearby());return}if(!target&&interactSite())return;if(!target&&enterExitCabin())return;if(underground){let b=nearest(furniture.filter(b=>b.dungeon),3);if(b){furniture.splice(furniture.indexOf(b),1);inv[b.mat==='stone'?'stone':'wood']+=1;xp.demolition+=20;note('RECLAIMED '+b.kind.toUpperCase());saveWorld();}else note('USE FIELD KIT TO BUILD UNDERGROUND');return;}let n=nearest(nodes.filter(n=>n.n>0),4),q=nearest(structures.filter(n=>n.n>0),3),b=nearest(furniture.filter(b=>!b.dungeon),2);if(target){n=q=b=null;if(nodes.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=4)n=target;else if(structures.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=3)q=target;else if(furniture.includes(target)&&!target.dungeon&&Math.hypot(target.x-p.x,target.z-p.z)<=2)b=target;else return note("MOVE CLOSER");}if(b&&(!n||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-n.x,p.z-n.z))&&(!q||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-q.x,p.z-q.z))){furniture.splice(furniture.indexOf(b),1);inv.wood+=1;xp.demolition+=20;note('RECLAIMED '+b.kind.toUpperCase());saveWorld();return;}if(q&&(!n||Math.hypot(p.x-q.x,p.z-q.z)<Math.hypot(p.x-n.x,p.z-n.z))){if(q.plot&&plots.find(b=>b.name===q.plot)?.owned&&q.plot!==base?.name){note('PROTECTED STRUCTURE');return}let amt=Math.min(q.n,storyGear('crowbar'));selectedTool='crowbar';q.n-=amt;inv[q.mat]+=amt;xp.demolition+=amt*20;note('SALVAGED '+amt+' '+q.mat.toUpperCase());}else if(n){let amt=Math.min(n.n,storyGear(n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar'));selectedTool=n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar';n.n-=amt;inv[n.type]+=amt;xp[n.type]+=amt*20;note('HARVESTED '+amt+' '+n.type.toUpperCase());}else{note('MOVE CLOSER TO A RESOURCE');return}tone(120,.1);saveWorld()}
+function gather(target=null){if(!playing||flight||grip)return;if(!target&&storyEvidenceNearby()){storyCollectEvidence(storyEvidenceNearby());return}if(!target&&storyNearby()){storyTalk(storyNearby());return}if(!target&&interactSite())return;if(!target&&enterExitCabin())return;if(underground){let b=nearest(furniture.filter(b=>b.dungeon),3);if(b){if(gridDevice(b))return gridOpen(b);furniture.splice(furniture.indexOf(b),1);inv[b.mat==='stone'?'stone':'wood']+=1;xp.demolition+=20;note('RECLAIMED '+b.kind.toUpperCase());saveWorld();}else note('USE FIELD KIT TO BUILD UNDERGROUND');return;}let n=nearest(nodes.filter(n=>n.n>0),4),q=nearest(structures.filter(n=>n.n>0),3),b=nearest(furniture.filter(b=>!b.dungeon),2);if(target){n=q=b=null;if(nodes.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=4)n=target;else if(structures.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=3)q=target;else if(furniture.includes(target)&&!target.dungeon&&Math.hypot(target.x-p.x,target.z-p.z)<=2)b=target;else return note("MOVE CLOSER");}if(b&&(!n||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-n.x,p.z-n.z))&&(!q||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-q.x,p.z-q.z))){if(gridDevice(b))return gridOpen(b);furniture.splice(furniture.indexOf(b),1);inv.wood+=1;xp.demolition+=20;note('RECLAIMED '+b.kind.toUpperCase());saveWorld();return;}if(q&&(!n||Math.hypot(p.x-q.x,p.z-q.z)<Math.hypot(p.x-n.x,p.z-n.z))){if(q.plot&&plots.find(b=>b.name===q.plot)?.owned&&q.plot!==base?.name){note('PROTECTED STRUCTURE');return}let amt=Math.min(q.n,storyGear('crowbar'));selectedTool='crowbar';q.n-=amt;inv[q.mat]+=amt;xp.demolition+=amt*20;note('SALVAGED '+amt+' '+q.mat.toUpperCase());}else if(n){let amt=Math.min(n.n,storyGear(n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar'));selectedTool=n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar';n.n-=amt;inv[n.type]+=amt;xp[n.type]+=amt*20;note('HARVESTED '+amt+' '+n.type.toUpperCase());}else{note('MOVE CLOSER TO A RESOURCE');return}tone(120,.1);saveWorld()}
 function pay(cost){if(sandbox)return true;let useStorage=atBase();if(Object.entries(cost).some(([k,v])=>(inv[k]||0)+(useStorage?store[k]||0:0)<v)){note('NOT ENOUGH MATERIALS');return false}for(let k in cost){let take=Math.min(inv[k]||0,cost[k]);inv[k]=(inv[k]||0)-take;if(useStorage)store[k]=(store[k]||0)-(cost[k]-take);}return true}
 function claim(){if(underground)return;let b=nearest(plots,8);if(!b){note('APPROACH A BUILDING');return}if(base&&base!==b){base.owned=false}base=b;b.owned=true;note('CLAIMED '+b.name);saveWorld()}
 function atBase(){return !!base&&(underground||Math.hypot(p.x-base.x,p.z-base.z)<12)}
@@ -3010,14 +3034,14 @@ if(!underground&&p.z>14&&blocked(p.x,p.z,p.y)){
  }
 }
 // Relocating an unsafe lab save writes a new snapshot. Restore progress first.
-storyLoad(a);resetEncounters(a.foeHealth);
+storyLoad(a);gridInit();resetEncounters(a.foeHealth);
 if(!underground&&p.z<=14){
  p.y=walkHeight(p.x,p.z,p.y);
  checkpoint=p.z<-27;
  if((chemicalAt(p.x,p.z)&&p.y<.17)||blocked(p.x,p.z,p.y))unstick();
 }
 return true}catch(e){return false}}
-function resetWorld(){closePlanner();for(const key in pins)delete pins[key];inv={wood:0,stone:0,metal:0};store={wood:0,stone:0,metal:0};xp={wood:0,stone:0,metal:0,build:0,demolition:0};bwStock();tool=sandbox?8:1;rooms=0;base=null;underground=false;furniture=[];worldTime=0;discoveries.clear();pickups.splice(0,pickups.length,...initialPickups.map(b=>({...b})));enemyHP=100;enemySurface={x:30,z:75,hp:100};zoneEntry='lab';dead=false;resetEncounters();plots.forEach(b=>b.owned=false);nodes.forEach((n,i)=>n.n=initialNodes[i]);structures.splice(0,structures.length,...initialStructures.map(q=>({...q})));storyReset();}
+function resetWorld(){closePlanner();for(const key in pins)delete pins[key];inv={wood:0,stone:0,metal:0};store={wood:0,stone:0,metal:0};xp={wood:0,stone:0,metal:0,build:0,demolition:0};bwStock();tool=sandbox?8:1;rooms=0;base=null;underground=false;furniture=[];worldTime=0;discoveries.clear();pickups.splice(0,pickups.length,...initialPickups.map(b=>({...b})));enemyHP=100;enemySurface={x:30,z:75,hp:100};zoneEntry='lab';dead=false;resetEncounters();plots.forEach(b=>b.owned=false);nodes.forEach((n,i)=>n.n=initialNodes[i]);structures.splice(0,structures.length,...initialStructures.map(q=>({...q})));storyReset();gridInit();}
 function updateSurvivalHUD(){let n=nearest(nodes.filter(n=>n.n>0),4);$('survival').textContent=`${sandbox?'SANDBOX · ':''}${selectedTool.toUpperCase()} · Wood ${inv.wood} / Stone ${inv.stone} / Metal ${inv.metal} · Tool T${tool} ${n?' · '+n.type.toUpperCase()+' '+n.n:''}`}
 function menu(tab='quick'){
  if(blueprint||$('inventory').open)return;
@@ -3069,7 +3093,8 @@ function action(){
   if(surface&&nearest(sites,4))return ['Enter',()=>interactSite()];
   if(!surface&&nearExit())return ['Exit',gather];
  }
- const machine=nearest(furniture.filter(b=>!!b.dungeon===underground&&['workbench','furnace','research_station'].includes(b.kind)),2.5);
+ const machine=nearest(furniture.filter(b=>!!b.dungeon===underground&&buildMachineKinds.includes(b.kind)),2.5);
+ if(gridDevice(machine))return ['Power',()=>gridOpen(machine)];
  if(machine)return ['Use',()=>storyOpen(machine.kind==='research_station'?'journal':'craft')];
  const item=nearest(furniture.filter(b=>b.dungeon===underground),underground?3:2);
  const resource=!underground&&nearest(nodes.filter(n=>n.n>0),4);
@@ -3129,7 +3154,11 @@ if(matchMedia('(pointer:coarse)').matches){
  toggle.onclick=()=>{simple=!simple;setControls();toggle.textContent=simple?'Advanced controls':'Simple controls';$('closePanel').click()};
  $('panelButtons').append(toggle);
 }
-$('use').onclick=()=>gather();
+function useNearby(){
+ const [label,run]=action();
+ if(label==='Power'||label==='Use')run();else gather();
+}
+$('use').onclick=useNearby;
 $('menu').onclick=()=>menu();
 $('buildQuick').onclick=()=>openPlanner();
 $('closePanel').onclick=()=>{$('panel').style.display='none';playing=true;lastMini=-1};
@@ -3153,7 +3182,7 @@ window.addEventListener('keydown',e=>{
   return;
  }
  if(e.repeat)return;
- if(e.code==='KeyQ')gather();
+ if(e.code==='KeyQ')useNearby();
  if(e.code==='KeyK')menu();if(e.code==='KeyJ'){e.stopImmediatePropagation();storyOpen('journal')}
  if(e.code==='KeyI'){e.stopImmediatePropagation();openInventory()}
  if(e.code==='KeyB'){e.stopImmediatePropagation();openPlanner()}
@@ -3217,13 +3246,20 @@ function bwDoorBlocked(q,x,z,y,pad=.31){
  return bwDoorSegments(q).some(b=>inside(b,x,z,pad)&&y<b.y+b.h-.05&&y+2.1>b.y);
 }
 let blueprint=null;
-const buildMachineKinds=['workbench','furnace','research_station'];
+partsForBuild.generator=['Generator',1.6,1,1.25,{steel:4,parts:3},'M2 6h20v13H2z M5 6V3h9v3 M7 10v5m3-5v5m7-6-3 4h4l-3 4'];
+partsForBuild.battery=['Battery',.9,.75,1,{metal:3,parts:2},'M3 6h18v14H3z M5 6V3h4v3m6 0V3h4v3 M5 13h5m-2.5-2.5v5m6-2.5h5'];
+partsForBuild.grid_light=['Grid lamp',.55,.55,2.35,{metal:2,parts:1},'M6 8a6 6 0 1 1 12 0l-3 6H9z M9 17h6m-5 3h4 M2 8h2m16 0h2'];
+const buildMachineKinds=['workbench','furnace','research_station','generator','battery','grid_light'];
 function buildGroup(kind){return buildMachineKinds.includes(kind)?'machines':'structures'}
 function buildLocked(kind){if(sandbox)return false;const r=storyRecipes.find(r=>r.machine===kind);return r?!storyKnown(r):kind==='dig'&&!story.legacyBuild&&storyGear('shovel')<2}
 function buildGroupKinds(group){return Object.keys(partsForBuild).filter(k=>buildGroup(k)===group)}
 function buildSelectKind(kind){if(!blueprint||blueprint.moving||!partsForBuild[kind])return false;blueprint.kind=kind;blueprint.point=null;syncPlanner();return true}
 function buildSelectGroup(group){if(!blueprint||blueprint.moving||buildGroup(blueprint.kind)===group)return;const kinds=buildGroupKinds(group);if(kinds.length)buildSelectKind(kinds[0])}
-function syncBuildPalette(){const group=buildGroup(blueprint.kind);for(const tab of $('planCategories').children){const selected=tab.dataset.group===group;tab.setAttribute('aria-pressed',String(selected));tab.disabled=!!blueprint.moving}for(const elem of $('planItems').children){const kind=elem.dataset.piece,hidden=buildGroup(kind)!==group,locked=buildLocked(kind),on=String(kind===blueprint.kind);if(elem.hidden!==hidden)elem.hidden=hidden;if(elem.getAttribute('aria-pressed')!==on)elem.setAttribute('aria-pressed',on);if(elem.dataset.locked!==String(locked)){elem.dataset.locked=String(locked);elem.title=locked?'Blueprint locked — select to see requirements':partsForBuild[kind][0];elem.setAttribute('aria-label',partsForBuild[kind][0]+(locked?' (locked)':''))}}}
+function syncBuildPalette(){
+ const group=buildGroup(blueprint.kind),machines=group==='machines',page=machines?Math.floor(buildMachineKinds.indexOf(blueprint.kind)/4):0;
+ const more=$('planMore');more.hidden=!machines;more.disabled=!!blueprint.moving;
+ more.textContent=page?'‹ Stations':'Power ›';
+ for(const tab of $('planCategories').children){const selected=tab.dataset.group===group;tab.setAttribute('aria-pressed',String(selected));tab.disabled=!!blueprint.moving}for(const elem of $('planItems').children){const kind=elem.dataset.piece,hidden=buildGroup(kind)!==group||machines&&Math.floor(buildMachineKinds.indexOf(kind)/4)!==page,locked=buildLocked(kind),on=String(kind===blueprint.kind);if(elem.hidden!==hidden)elem.hidden=hidden;if(elem.getAttribute('aria-pressed')!==on)elem.setAttribute('aria-pressed',on);if(elem.dataset.locked!==String(locked)){elem.dataset.locked=String(locked);elem.title=locked?'Blueprint locked — select to see requirements':partsForBuild[kind][0];elem.setAttribute('aria-label',partsForBuild[kind][0]+(locked?' (locked)':''))}}}
 for(const [kind,[title,,,,,icon]] of Object.entries(partsForBuild)){
  const b=document.createElement('button');b.dataset.piece=kind;
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="'+icon+'"/></svg>'+title;
@@ -3232,6 +3268,8 @@ for(const [kind,[title,,,,,icon]] of Object.entries(partsForBuild)){
 }
 
 for(const tab of $('planCategories').children)tab.onclick=()=>buildSelectGroup(tab.dataset.group);
+
+$('planMore').onclick=()=>buildSelectKind(buildMachineKinds[buildMachineKinds.indexOf(blueprint.kind)<4?4:0]);
 
 // Snap the requested position just once. The preview and saved collider use
 // the same centre, rotation and dimensions, even against a room boundary.
@@ -3280,6 +3318,7 @@ function buildIssue(b,moving=null){
   if(rooms>=12)return 'All 12 rooms dug';
  }else{
   if(!Number.isFinite(x)||!Number.isFinite(z))return 'Tap the ground';
+  if(moving&&!gridCanMove(moving,x,z))return 'Cable limit 10 m · disconnect first';
   if(Math.hypot(x-p.x,z-p.z)>7)return 'Move closer';
   if(!sandbox && !underground && Math.hypot(x-base.x,z-base.z)>12)return 'Outside base';
   if(outside(x-w/2,z-d/2)||outside(x+w/2,z+d/2))return 'Outside boundary';
@@ -3300,6 +3339,7 @@ function buildIssue(b,moving=null){
      if(inside(b,a.x,a.z,.46)||inside(b,a.x,a.z+2,.46))return 'Keep spawn clear';
      if(a.owned && overlaps({x:a.x-2,z:a.z,w:1.2,d:.65}))return 'Keep storage clear';
     }
+    if(storyEvidence.some(e=>e.zone==='surface'&&!story.flags[e.id]&&inside(b,e.x,e.z,.55)))return 'Keep evidence clear';
     if(pickups.some(r=>!r.taken && r.y<h+.6 && inside(b,r.x,r.z,.28)))return 'Collect supplies first';
    }
    if(blocks.some(overlaps))return 'Space occupied';
@@ -3329,7 +3369,7 @@ function buildIssue(b,moving=null){
 }
 
 // Read the original save's live counters. Costs and transfers use the same storage rules.
-const resourceNames={wood:'Wood',stone:'Stone',metal:'Metal',rope:'Rope',cloth:'Cloth',fuel:'Fuel',chemical:'Chemical',parts:'Parts',seeds:'Seeds',steel:'Steel'};
+const resourceNames={wood:'Wood',stone:'Stone',metal:'Metal',rope:'Rope',cloth:'Cloth',fuel:'Fuel',chemical:'Chemical',parts:'Parts',seeds:'Seeds',steel:'Steel',cable:'Cable',planks:'Planks',aggregate:'Aggregate'};
 const materialPaths={
  wood:'M4 11l11-8a4 4 0 0 1 5 6L10 19 M10 19a4.9 4.9 0 1 1-6-8 4.9 4.9 0 0 1 6 8 M8 15a1.3 1.3 0 1 0-2 1 M12 10l5-4',
  stone:'M2 16l4-9 8-4 6 6 2 8-8 4-10-1z M6 7l5 4 9-2 M11 11l3 10 M2 16l9-5',
@@ -3352,7 +3392,11 @@ function stockBar(){
 }
 // Read-only visual cards: all costs/transfers still use original inv/store counters.
 let bagView='bag';
-const bagPictures={wood:'M4 6h13v11H4z M17 6a5 5 0 0 1 0 11 M4 6a5 5 0 0 0 0 11 M4 9a2 2 0 1 0 0 5M8 8h7M8 14h7',stone:materialPaths.stone,metal:materialPaths.metal,steel:'M3 9l6-5h9l3 5-5 11H6z M3 9h18M9 4l-3 5m12-5 3 5',rope:'M5 9a7 7 0 1 1 14 0 7 7 0 0 1-14 0m4 0a3 3 0 1 0 6 0 3 3 0 0 0-6 0M5 14l-2 7 8-5',cloth:'M4 4h15v16H4z M4 9l15 6M4 14l15-5',fuel:'M6 6h13v15H6z M9 6V3h7v3M8 9l9 9m0-9-9 9',chemical:'M9 3h6m-5 0v7l-5 8 1 3h12l1-3-5-8V3M7 16h10',parts:'M8 4h8v4h4v8h-4v4H8v-4H4V8h4z M9 9h6v6H9z',seeds:'M12 20V7m0 6C4 13 3 7 3 5c6 0 9 3 9 8m0 3c7 0 9-5 9-8-6 0-9 4-9 8',bands:'M4 12c0-8 16-8 16 0s-16 8-16 0Zm3-5c8-5 13 5 10 10M7 17c-3-5 2-15 10-10',axe:'M4 21 17 5M12 4l6-2 4 7-5 5-5-10',pickaxe:'M3 21 16 8M4 6Q14 1 21 12L16 8 4 6',hammer:'M5 21 15 9M9 4h12v6H9z',shovel:'M4 21 15 9M15 9l3-6 4 4-3 6z'};
+const bagPictures={
+ cable:'M20 13a8 8 0 1 1-8-8h2m-2 4a4 4 0 1 0 4 4V7h4v4M9 3v4m2-4v4',
+ planks:'M2 9l13-6 7 3-13 6-7-3v3l7 3 13-6V6M2 15l7 3 13-6M2 18l7 3 13-6',
+ aggregate:'M2 20l3-6 6 2-1 4z M13 20l1-5 6-2 2 7z M7 11l4-7 4 1 2 5-6 3z',
+ wood:'M4 6h13v11H4z M17 6a5 5 0 0 1 0 11 M4 6a5 5 0 0 0 0 11 M4 9a2 2 0 1 0 0 5M8 8h7M8 14h7',stone:materialPaths.stone,metal:materialPaths.metal,steel:'M3 9l6-5h9l3 5-5 11H6z M3 9h18M9 4l-3 5m12-5 3 5',rope:'M5 9a7 7 0 1 1 14 0 7 7 0 0 1-14 0m4 0a3 3 0 1 0 6 0 3 3 0 0 0-6 0M5 14l-2 7 8-5',cloth:'M4 4h15v16H4z M4 9l15 6M4 14l15-5',fuel:'M6 6h13v15H6z M9 6V3h7v3M8 9l9 9m0-9-9 9',chemical:'M9 3h6m-5 0v7l-5 8 1 3h12l1-3-5-8V3M7 16h10',parts:'M8 4h8v4h4v8h-4v4H8v-4H4V8h4z M9 9h6v6H9z',seeds:'M12 20V7m0 6C4 13 3 7 3 5c6 0 9 3 9 8m0 3c7 0 9-5 9-8-6 0-9 4-9 8',bands:'M4 12c0-8 16-8 16 0s-16 8-16 0Zm3-5c8-5 13 5 10 10M7 17c-3-5 2-15 10-10',axe:'M4 21 17 5M12 4l6-2 4 7-5 5-5-10',pickaxe:'M3 21 16 8M4 6Q14 1 21 12L16 8 4 6',hammer:'M5 21 15 9M9 4h12v6H9z',shovel:'M4 21 15 9M15 9l3-6 4 4-3 6z'};
 function bagIcon(key){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+(bagPictures[key]||materialPaths.box)+'"/></svg>'}
 function bagCard(parent,k,label,count,extra='',empty=false){
  const card=document.createElement('div');card.className='bagSlot'+(empty?' empty':'');card.dataset.item=k;
@@ -3364,7 +3408,7 @@ function bagCard(parent,k,label,count,extra='',empty=false){
 }
 function bagEquipmentName(k){const t=story.gear[k]||0;if(sandbox)return 'Unlocked';if(t>=3)return 'Steel';if(t>=2)return 'Stone';if(story.legacyTier>1)return 'Existing tool';return 'Not made'}
 function showInventory(){
- const at=atBase(),keys=[...buildKeys,...bwLootKeys.filter(k=>inv[k]||store[k]),...((inv.steel||store.steel)?['steel']:[])];
+ const at=atBase(),keys=[...buildKeys,...bwLootKeys.filter(k=>inv[k]||store[k]),...['steel','cable','planks','aggregate'].filter(k=>inv[k]||store[k])];
  const rows=$('invRows');rows.replaceChildren();
  const values=bagView==='base'?store:inv;
  for(const key of keys)bagCard(rows,key,resourceNames[key],String(values[key]||0),bagView==='base'?(at?'Ready to use':'At your base'):'',!values[key]);
@@ -3535,7 +3579,7 @@ function placeBuild(kind,point=null,turn=0){
  if(solid)Object.assign(b,{mat:masonry?'stone':'wood',n:3,plot:base?.name||null});
  else if(masonry)b.mat='stone';
  const list=solid?structures:furniture;
- list.push(b);xp.build+=40;
+ list.push(b);if(gridDevice(b))gridInit();xp.build+=40;
  if(blueprint)blueprint.undo.push({b,list,used});
  saveWorld();tone(270,.12);
  return true;
@@ -3545,6 +3589,8 @@ $('planRotate').onclick=()=>{blueprint.turn=(blueprint.turn+1)%4;syncPlanner()};
 $('planUndo').onclick=()=>{
  if(!blueprint?.undo.length)return;
  const last=blueprint.undo[blueprint.undo.length-1];
+ if(last.b?.batch)return note('Collect the batch before removing this machine');
+ if(last.moved&&!gridCanMove(last.moved,last.old.x,last.old.z))return note('Disconnect the cable first');
  if(last.moved){blueprint.undo.pop();Object.assign(last.moved,last.old);sceneryKey=null;saveWorld();syncPlanner();return}
  if(last.b.kind==='dig'&&underground&&p.z<219-(rooms-1)*6){
   note('STEP OUT OF THE NEW ROOM TO UNDO',2);return;
@@ -3553,6 +3599,7 @@ $('planUndo').onclick=()=>{
  if(b.kind==='dig'){rooms--;xp.build-=50}
  else {
   const idx=list.indexOf(b);if(idx<0)return;
+  if(gridDevice(b))gridUnlinkAll(b);
   list.splice(idx,1);xp.build-=40;
  }
  if(!sandbox)for(const [k,n] of Object.entries(partsForBuild[b.kind][4])){
@@ -3600,6 +3647,199 @@ function plannerKey(e){
   if(key==='Tab'){const group=buildGroup(blueprint.kind);buildSelectGroup(group==='machines'?'structures':'machines')}
  }
  return true;
+}
+
+// All measurements are local metres. The service face points along the planner arrow (+Z).
+function plantFrame(b){
+ const t=(b.turn||0)*Math.PI/2,c=Math.round(Math.cos(t)),s=Math.round(Math.sin(t));
+ function at(u,y,v){return [b.x+c*u-s*v,y,b.z+s*u+c*v]}
+ function part(x,y,z,w,h,d,col){box(...at(x,y,z),s?d:w,h,s?w:d,col)}
+ // Cast drums around +Z, or tapered upright castings around +Y.
+ function drum(x,y,z,r,len,col,upright=false,r2=r,n=10){
+  const a=at(x,y,z),b=upright?at(x,y+len,z):at(x,y,z+len);
+  let p=at(x+r,y,z),q=upright?at(x+r2,y+len,z):at(x+r2,y,z+len);
+  for(let i=1;i<=n;i++){
+   const t=i*2*Math.PI/n,c=Math.cos(t),s=Math.sin(t);
+   const u=upright?at(x+r*c,y,z+r*s):at(x+r*c,y+r*s,z);
+   const v=upright?at(x+r2*c,y+len,z+r2*s):at(x+r2*c,y+r2*s,z+len);
+   quad(p,u,v,q,mul(col,.85+.14*c));
+   tri(p,u,a,col);tri(q,v,b,col);
+   p=u;q=v;
+  }
+ }
+ return {at,part,drum};
+}
+
+// Keep complete silhouettes in static scenery and the placement preview.
+// Working surfaces and indicators are added separately, without rebuilding the scenery.
+function drawPlantModel(b){
+ const {at,part,drum}=plantFrame(b);
+ const iron=[.16,.19,.19],steel=[.5,.55,.54],rubber=[.055,.07,.073],ochre=[.87,.54,.13];
+ const oxide=[.46,.17,.09],enamel=[.13,.39,.37],brass=[.63,.41,.2];
+ function warning(x,y,z,w){
+  const h=.055,step=w/6;
+  quad(at(x,y-h,z),at(x+w,y-h,z),at(x+w,y+h,z),at(x,y+h,z),rubber);
+  for(let i=0;i<5;i++){
+   const a=x+i*step;
+   quad(at(a,y-h,z+.004),at(a+.54*step,y-h,z+.004),at(a+1.2*step,y+h,z+.004),at(a+.66*step,y+h,z+.004),ochre);
+  }
+ }
+ if(b.kind==='generator'){
+  // Skid, external roll cage, louvred housing and a strapped fuel tank.
+  part(0,.16,0,1.59,.32,.91,iron);
+  part(.04,.59,-.04,1.19,.59,.65,[.29,.33,.28]);
+  for(const side of [-1,1]){
+   for(const end of [-1,1])part(end*.735,.64,side*.42,.08,.9,.08,ochre);
+   part(0,1.09,side*.42,1.54,.08,.08,ochre);
+   part(side*.735,1.09,0,.08,.08,.76,brass);
+   part(side*.29,1.128,-.05,.055,.037,.66,iron);
+  }
+  part(0,.995,-.05,1.05,.24,.6,oxide);
+  drum(-.1,1.11,-.08,.094,.07,steel,true);
+  drum(.605,.8,-.22,.061,.45,iron,true);
+  drum(.605,.91,-.22,.083,.22,brass,true);
+  drum(-.26,.602,.27,.26,.103,steel);
+  drum(-.26,.602,.37,.226,.02,rubber);
+  drum(-.26,.602,.382,.07,.057,brass);
+  part(.35,.606,.3,.51,.46,.11,iron);
+  for(let i=0;i<4;i++)part(.35,.49+.064*i,.364,.39,.028,.04,steel);
+  warning(.15,.76,.36,.4);
+  // Louvres on the reverse make the air inlet visible from behind the set.
+  quad(at(-.48,.39,-.368),at(.54,.39,-.368),at(.54,.77,-.368),at(-.48,.77,-.368),rubber);
+  for(let i=0;i<5;i++){
+   const y=.41+i*.071;
+   quad(at(-.45,y,-.399),at(.51,y,-.399),at(.51,y+.042,-.37),at(-.45,y+.042,-.37),steel);
+  }
+ }else if(b.kind==='battery'){
+  // Ribbed wet cells, copper bridge, insulated terminal boots and a charge window.
+  part(0,.14,0,.89,.28,.74,rubber);
+  for(const side of [-1,1]){
+   part(.207*side,.52,0,.4,.59,.62,enamel);
+   for(const x of [.07,.32])part(side*x,.54,0,.038,.54,.68,iron);
+   drum(.275*side,.845,0,.094,.106,side===1?oxide:rubber,true);
+   drum(.275*side,.946,0,.055,.054,brass,true);
+   part(.09*side,.897,0,.067,.075,.14,iron);
+  }
+  part(0,.822,0,.9,.09,.75,iron);
+  part(0,.937,0,.234,.023,.067,brass);
+  part(0,.568,.331,.55,.284,.06,rubber);
+  warning(-.235,.525,.365,.47);
+  // Lightning stencil across the rear insulated cover.
+  quad(at(-.18,.37,-.344),at(.18,.37,-.344),at(.18,.745,-.344),at(-.18,.745,-.344),iron);
+  tri(at(.057,.724,-.35),at(-.11,.544,-.35),at(.004,.544,-.35),ochre);
+  tri(at(-.057,.394,-.35),at(.11,.575,-.35),at(-.004,.575,-.35),ochre);
+ }else if(b.kind==='grid_light'){
+  // A cast base, caged opal glass and a spun reflector with a rolled lip.
+  drum(0,0,0,.245,.34,iron,true,.175,8);
+  drum(0,.34,0,.175,.14,brass,true,.065,8);
+  drum(0,.48,0,.061,1.36,steel,true,.046,8);
+  drum(0,1.78,0,.069,.13,iron,true,.19);
+  drum(0,1.91,0,.131,.30,[.35,.43,.42],true);
+  for(const x of [-.111,.111])for(const z of [-.111,.111])part(x,2.06,z,.024,.335,.024,iron);
+  drum(0,2.2,0,.27,.038,iron,true);
+  drum(0,2.238,0,.26,.11,brass,true,.071);
+ }else if(b.kind==='sawmill'){
+  // Wide feed bed with six steel rollers, a blade slot and a return guard.
+  for(const side of [-1,1]){
+   for(const end of [-1,1])part(end*.85,.45,side*.392,.115,.9,.125,iron);
+   part(0,.825,side*.42,2.095,.16,.105,enamel);
+   part(0,.37,side*.39,1.74,.09,.073,oxide);
+   for(const x of [.51,.715,.92])drum(x*side,.88,-.37,.071,.74,steel,false,.071,8);
+  }
+  part(0,.62,-.01,.67,.42,.62,iron);
+  for(const side of [-1,1])part(0,.897,.19*side,.91,.089,.32,steel);
+  drum(0,1.104,-.019,.355,.038,steel,false,.355,18);
+  drum(0,1.104,-.385,.084,.482,iron);
+  drum(0,1.104,.09,.051,.036,brass);
+  part(0,.956,-.4,.125,.99,.12,enamel);
+  part(0,1.493,-.17,.134,.093,.58,ochre);
+  part(0,1.46,0,.585,.142,.195,ochre);
+  warning(-.344,.822,.478,.688);
+ }else if(b.kind==='crusher'){
+  // Open hopper over twin toothed rolls, belt housing and sloping discharge tray.
+  for(const side of [-1,1]){
+   part(.57*side,.36,0,.153,.72,1.075,iron);
+   part(0,1.654,.61*side,1.585,.09,.087,steel);
+   part(.746*side,1.654,0,.087,.09,1.14,steel);
+   const a=at(-.45,.962,.349*side),d=at(.45,.962,.349*side);
+   quad(a,d,at(.75,1.65,.608*side),at(-.75,1.65,.608*side),oxide);
+   quad(at(.45*side,.962,-.349),at(.45*side,.962,.349),at(.75*side,1.65,.608),at(.75*side,1.65,-.608),brass);
+   drum(.205*side,.945,-.35,.184,.7,iron);
+   for(const dx of [-.095,.071])part(.205*side+dx,1.114,0,.067,.079,.639,steel);
+  }
+  part(0,.697,0,1.33,.52,.916,rubber);
+  part(0,.91,0,1.42,.126,1,oxide);
+  part(.307,.677,.47,.497,.29,.087,iron);
+  warning(.086,.665,.52,.445);
+  drum(-.304,.693,.457,.317,.098,steel);
+  drum(-.304,.693,.556,.27,.026,iron);
+  drum(-.304,.693,.577,.091,.077,brass);
+  quad(at(-.48,.46,.16),at(.48,.46,.16),at(.48,.246,.673),at(-.48,.246,.673),steel);
+ }
+}
+
+// Only the moving faces and luminous overlays are streamed each frame.
+function drawPlantActivity(b,energized){
+ const {at,drum}=plantFrame(b);
+ if(b.kind==='grid_light'){
+  if(energized)drum(0,1.907,0,.14,.296,[2.48,2,.98],true);
+  return;
+ }
+ if(b.kind==='battery'){
+  const x=-.21+.42*clamp((b.energy||0)/120,0,1);
+  if(x>-.21)quad(at(-.21,.606,.366),at(x,.606,.366),at(x,.668,.366),at(-.21,.668,.366),[.49,1.87,1.24]);
+  return;
+ }
+ // Flat fan vanes, saw teeth or flywheel spokes against the fixed drum.
+ const saw=b.kind==='sawmill',fan=b.kind==='generator';
+ if(!saw&&!fan&&b.kind!=='crusher')return;
+ const x=saw ? 0 : fan ? -.26 : -.304, y=saw ? 1.104 : fan ? .602 : .693;
+ const z=saw ? .024 : fan ? .394 : .586;
+ const n=saw ? 15 : fan ? 6 : 5, r=saw ? .398 : fan ? .211 : .265;
+ const angle=energized?now*(saw?7:fan?14:4):0;
+ const point=(a,v)=>at(x+Math.cos(a)*v,y+Math.sin(a)*v,z);
+ for(let i=0;i<n;i++){
+  const a=angle+i*2*Math.PI/n;
+  if(saw)tri(point(a,.33),point(a+.31,.33),point(a+.32,r),[.71,.73,.68]);
+  else quad(point(a,.06),point(a+.58,.06),point(a+.37,r),point(a+.05,r),[.56,.43,.24]);
+ }
+ if(energized){
+  const h=saw ? .823 : fan ? .41 : .666, u=saw ? .496 : fan ? .35 : .573;
+  const v=saw ? .48 : fan ? .36 : .522;
+  quad(at(u-.037,h-.04,v),at(u+.037,h-.04,v),at(u+.037,h+.04,v),at(u-.037,h+.04,v),[.54,1.91,1.14]);
+ }
+}
+
+// Upload the closest three powered lamps to both the scenery and skinned mesh shaders.
+const gridLightData=new Float32Array(12);
+function gridLights(){
+ gridLightData.fill(0);
+ const lights=[];
+ for(const b of gridDevices.values())if(b.kind==='grid_light'&&b.energized&&!!b.dungeon===underground){
+  const d=Math.hypot(p.x-b.x,p.z-b.z);
+  if(d<32)lights.push({b,d});
+ }
+ lights.sort((a,b)=>a.d-b.d);
+ for(let i=0;i<Math.min(3,lights.length);i++){
+  const {b,d}=lights[i];
+  gridLightData.set([b.x,2.06,b.z,Math.min(1,(32-d)/6)],4*i);
+ }
+ gl.uniform4fv(uGrid,gridLightData);
+}
+function drawGrid(){
+ for(const b of gridDevices.values()){
+  if(!!b.dungeon!==underground||Math.hypot(b.x-p.x,b.z-p.z)>32)continue;
+  drawPlantActivity(b,b.energized);
+  for(const id of b.links){
+   if(id<=b.gridId)continue;
+   const other=gridDevices.get(id),live=gridPowered(b);
+   // Cables leave the service terminals and follow the floor between machines.
+   const a=[b.x,.47,b.z],z=[other.x,.47,other.z];
+   const low=[b.x,.25,b.z],end=[other.x,.25,other.z];
+   const wire=live?[.91,.47,.08]:[.088,.1,.097];
+   rod(a,low,.033,wire);rod(low,end,.032,wire);rod(end,z,.033,wire);
+  }
+ }
 }
 
 
@@ -3677,6 +3917,7 @@ async function bwInitModules(){
  finally{for(const img of images)img.close();}
 }
 function drawConstruction(b,h=b.h,preview=false){
+ if(gridDevice(b))return drawPlantModel(b);
  if(!preview&&bwModuleWall(b,h))return;
  if(b.kind==='doorway'){for(const a of bwDoorSegments(b,h))box(a.x,a.y+a.h/2,a.z,a.w,a.h,a.d,[.49,.32,.25]);return;}
  if(b.kind==='brick_wall'){box(b.x,h/2,b.z,b.w,h,b.d,[.49,.32,.25]);return;}
@@ -3781,7 +4022,11 @@ const storyContacts=[
  {id:'arthur',name:'Arthur',role:'Mechanic',x:-12.4,z:69.8,coat:[.32,.28,.18],lines:[['Can you help me survive?','Choose any abandoned building. Start with timber and stone. You can make a hammer without a workbench.'],['What happened here?','I repaired Blackwater machinery. One night they locked the doors and ordered us never to speak of the experiments.'],['How do I craft?','Open Kit, then Crafting. Learn the plans, make tools and place a workbench at your base.']]},
  {id:'ellis',name:'Ellis',role:'Former engineer',x:11.2,z:52.1,coat:[.3,.33,.38],lines:[['What can you teach me?','Build a furnace at your base. Refine salvaged metal with wood fuel. Steel tools gather faster.'],['What is OZ-13?','A compound that breaks down elastic tissue. We need a scientist to find protection.']]},
  {id:'nia',name:'Nia',role:'Investigative journalist',x:46.6,z:36.5,coat:[.32,.22,.27],lines:[['What are you investigating?','Missing workers, falsified test results, a sealed laboratory. We need the original records.'],['Are you on my side?','I am on the side of the truth. You deserve to be heard.']]},
- {id:'vale',name:'Dr Vale',role:'Former researcher',x:-54.2,z:42.1,coat:[.46,.46,.39],lines:[['Who am I?','You were one of the subjects. I helped design the first containment chamber.'],['Can you stop the chemical damage?','Not without research equipment and samples. We must rebuild that technology.']]}
+ {id:'vale',name:'Dr Vale',role:'Former researcher',x:-54.2,z:42.1,coat:[.46,.46,.39],lines:[['Who am I?','You were one of the subjects. I helped design the first containment chamber.'],['Can you stop the chemical damage?','Not without research equipment and samples. We must rebuild that technology.']]},
+ {id:'rowan',name:'Rowan',role:'Electrical technician',x:28,z:123,coat:[.63,.39,.12],lines:[
+  ['I need power.','Make your own grid. Connect a generator and a grid lamp to the same battery. Then fuel the generator.'],
+  ['Where are the parts?','The service cabinet outside the substation has the schematic. Check the Workshop for parts, or strip metal at your workbench.']
+ ]}
 ];
 function storyPlacardLines(){return [['STOP HUNTING','ELASTIC BAND','MAN'],['HE IS NOT','THE MONSTER'],['SHUT DOWN','BLACKWATER'],['EXPERIMENTS','HAVE RIGHTS'],['FREE THE','EXPERIMENTS'],['WHO IS THE','REAL MONSTER?']]}
 const protestSigns=storyPlacardLines().map(lines=>lines.join(' '));
@@ -3794,7 +4039,11 @@ const storyMissions=[
  {name:'Strength in Steel',npc:'ellis',intro:'Learn furnace and steel-tool plans. Build a furnace, refine steel and craft a steel axe and pickaxe.',objective:'Place a furnace and craft steel axe and pickaxe.',need:()=>storyMachineExists('furnace')&&story.gear.axe>=3&&story.gear.pickaxe>=3,reply:'You have the tools to build a future. Nia is searching for evidence. Find her near the depot.'},
  {name:'Buried Evidence',npc:'nia',intro:"They say you escaped because the doors failed. That's a lie. Someone opened them deliberately.",objective:'Recover the archive report at the depot, then return to Nia.',need:()=>!!story.flags.bw2Report,reply:'This signature belongs to Dr Vale. Find him. Remember he helped build that place.',lines:[['Who let me out?','The name was redacted. The original report is in the depot.'],['Why are they hunting me?',"You're living evidence. If people learn the truth, Blackwater loses everything."],["I'll find it.",'Look for the white-striped archive case outside the depot. Bring the report back.']]},
  {name:'The Missing Scientist',npc:'vale',intro:"I did open the door. I thought you would die before reaching the surface. I was wrong.",objective:'Recover Vale’s notebook in the bunker. Build a research station, analyse the notebook, then return to Vale.',need:()=>!!story.flags.bw2Notebook&&!!story.flags.bw2Analysed&&storyMachineExists('research_station'),reply:"The annex isn't on the official plans. Ellis knows the quarry tunnels.",lines:[['Why did you make me?','We wanted material that could repair itself. Then it began to think. The directors refused to stop.'],['Are there others?','They said you were the only survivor. I no longer trust their records.'],['Can you stop the chemicals?','Find my notebook near the bunker entrance. We need a research station to study OZ-13.']]},
- {name:'Beneath the Streets',npc:'ellis',intro:'When people started asking questions, Blackwater moved underground.',objective:'Recover the quarry survey, craft a steel shovel, excavate a room at your base, then return to Ellis.',need:()=>!!story.flags.bw2Survey&&story.gear.shovel>=3&&storyExcavationDone(),reply:"You've found the tunnels. Next we need a power grid. I'll contact Rowan when the equipment plans are ready.",lines:[['How do I get in?','Find the survey plate near the quarry shaft entrance. It shows where the old tunnels begin.'],['Can I build underground?','Make a steel shovel. Excavate a room under your own base.']]}
+ {name:'Beneath the Streets',npc:'ellis',intro:'When people started asking questions, Blackwater moved underground.',objective:'Recover the quarry survey, craft a steel shovel, excavate a room at your base, then return to Ellis.',need:()=>!!story.flags.bw2Survey&&story.gear.shovel>=3&&storyExcavationDone(),reply:"You've found the tunnels. Next we need a power grid. Look for Rowan outside the substation.",lines:[['How do I get in?','Find the survey plate near the quarry shaft entrance. It shows where the old tunnels begin.'],['Can I build underground?','Make a steel shovel. Excavate a room under your own base.']]},
+ {name:'Powering Up',npc:'rowan',intro:"Blackwater cut power to the villages but kept its labs running. I'm not switching them back on.",
+  objective:'Recover the schematic. At a workbench make cable and fuel. Build a generator, battery and grid lamp. Tap the battery. Connect the generator and lamp to it. Add fuel at the generator and close the panel for 10 seconds.',
+  need:()=>!!story.flags.bw2Regulator&&story.flags.bw2LampProof>=10,
+  reply:'Now your lights answer to you, not Blackwater. Go to the sawmill.'}
 ];
 const storyRecipes=[
  {id:'stone_axe',name:'Stone axe',step:3,gear:'axe',tier:2,cost:{wood:1,stone:2},desc:'Harvest wood twice as quickly.'},
@@ -3808,12 +4057,18 @@ const storyRecipes=[
  {id:'steel_pickaxe',name:'Steel pickaxe',step:4,gear:'pickaxe',tier:3,station:'workbench',cost:{steel:2,wood:1},desc:'Mine three stone per action.'},
  {id:'parts',name:'Salvage parts × 3',step:4,station:'workbench',output:{parts:3},cost:{metal:1},desc:'Strip scrap metal for machine components. Spare parts also lie outside the Workshop.'},
  {id:'research_station',name:'Research station',step:6,machine:'research_station',station:'workbench',cost:{wood:4,steel:2,parts:1},desc:'A placeable station for analysing recovered Blackwater records.'},
- {id:'steel_shovel',name:'Steel shovel',step:7,gear:'shovel',tier:3,station:'workbench',cost:{steel:2,wood:1},desc:'Reinforced excavation tool required for Beneath the Streets.'}
+ {id:'steel_shovel',name:'Steel shovel',step:7,gear:'shovel',tier:3,station:'workbench',cost:{steel:2,wood:1},desc:'Reinforced excavation tool required for Beneath the Streets.'},
+ {id:'rope',name:'Braid rope × 2',step:8,station:'workbench',output:{rope:2},cost:{wood:1},desc:'Twist strips of bark into cable insulation.'},
+ {id:'fuel',name:'Press fuel × 2',step:8,station:'workbench',output:{fuel:2},cost:{wood:2},desc:'Each fuel brick runs a generator for 60 active seconds.'},
+ {id:'cable',name:'Electrical cable × 2',step:8,station:'workbench',output:{cable:2},cost:{metal:1,rope:1},desc:'Connect equipment up to 10 m apart. Each connection uses one cable.'},
+ {id:'generator',name:'Generator',step:8,machine:'generator',station:'workbench',cost:{steel:4,parts:3},desc:'Add fuel to supply 4 power. Idles when there is no demand.'},
+ {id:'battery',name:'Battery',step:8,machine:'battery',station:'workbench',cost:{metal:3,parts:2},desc:'Stores surplus power. A full battery can run one grid lamp for 120 seconds.'},
+ {id:'grid_light',name:'Grid lamp',step:8,machine:'grid_light',station:'workbench',cost:{metal:2,parts:1},desc:'Draws 1 power. Use this lamp for Rowan’s lighting test.'}
 ];
-const storyFuture=['Powering Up','Industrial Revolution','Toxic Truth','The Other Experiments','The Uprising','Project Blackwater','The Final Experiment'];
+const storyFuture=['Industrial Revolution','Toxic Truth','The Other Experiments','The Uprising','Project Blackwater','The Final Experiment'];
 function storyFresh(){return {version:1,step:0,accepted:true,gear:{},flags:{},rep:0,legacyTier:1,legacyBuild:false}}
 let story=storyFresh();
-function storyResources(){inv.steel??=0;store.steel??=0;xp.crafting??=0}
+function storyResources(){for(const k of ['steel','parts','rope','fuel','cable','planks','aggregate']){inv[k]??=0;store[k]??=0}xp.crafting??=0}
 function storyReset(){story=storyFresh();storyResources()}
 function storyLoad(saved){
  story=storyFresh();
@@ -3825,12 +4080,17 @@ function storyLoad(saved){
  storyResources();storyUpdateTool();
 }
 function storyOwned(k){return (inv[k]||0)+(store[k]||0)}
-function storyKnown(r){return sandbox||story.step>r.step||story.step===r.step&&story.accepted}
+function storyKnown(r){
+ if(sandbox)return true;
+ if(r.step===8&&!story.flags.bw2Regulator)return false;
+ return story.step>r.step||story.step===r.step&&story.accepted;
+}
 function storyMachineExists(kind){return furniture.some(b=>b.kind===kind)}
 function storyStation(kind){return atBase()&&furniture.some(b=>b.kind===kind&&!!b.dungeon===underground&&Math.hypot(p.x-b.x,p.z-b.z)<=5)}
 function storyGear(k){return sandbox?8:Math.max(story.legacyTier,story.gear[k]||1)}
 function storyUpdateTool(){tool=sandbox?8:Math.max(story.legacyTier,1,...Object.values(story.gear))}
 function storyRecipeIssue(r,forPlacement=false){
+ if(!sandbox&&r.step===8&&story.step===8&&story.accepted&&!story.flags.bw2Regulator)return 'Recover the schematic at the substation';
  if(!storyKnown(r))return 'Blueprint locked: '+storyMissions[r.step].name;
  if(!sandbox&&!atBase())return 'Return to your claimed base';
  if(r.gear&&!sandbox&&(story.gear[r.gear]||0)>=r.tier)return 'Already crafted';
@@ -3867,7 +4127,8 @@ function storyQuestAction(id){
 const storyEvidence=[
  {step:5,id:'bw2Report',name:'Archive report',x:52,z:38,zone:'surface',record:'Manual containment override. Subject E-01: recover alive. Civilian disclosure prohibited. Further records transferred to Research Annex.'},
  {step:6,id:'bw2Notebook',name:'Vale’s notebook',x:0,z:8,zone:'lab',entrance:'lab',record:'Self-repairing elastic tissue became conscious. OZ-13 damages its structure. Research Annex holds further records.'},
- {step:7,id:'bw2Survey',name:'Quarry survey',x:9,z:-32,zone:'cave',entrance:'cave',record:'Unofficial tunnels run below the quarry. Independent excavation and electrical supply required.'}
+ {step:7,id:'bw2Survey',name:'Quarry survey',x:9,z:-32,zone:'cave',entrance:'cave',record:'Unofficial tunnels run below the quarry. Independent excavation and electrical supply required.'},
+ {step:8,id:'bw2Regulator',name:'Regulator schematic',x:32,z:123,zone:'surface',record:'Connect the generator to a battery and the battery to a grid lamp. Each link uses one cable. A charged battery works even if the generator stops.'}
 ];
 function storyActiveEvidence(){return !sandbox&&story.accepted?storyEvidence.find(e=>e.step===story.step&&!story.flags[e.id]):null}
 function storyEvidenceHere(e){return !!e&&!underground&&(e.zone==='surface'?p.z>14:p.z<=14&&zoneEntry===e.zone)}
@@ -3888,7 +4149,7 @@ function storyTarget(area='Blackwater'){
   if(!underground&&p.z<=14){const [x,z]=exitPoint();return {id:'quest-exit',name:story.step===0?'Exit to Mara (surface)':'Exit to surface',x,z,quest:true}}
   return null;
  }
- if(story.accepted&&base&&((story.step===6&&(!story.flags.bw2Analysed||!storyMachineExists('research_station')))||(story.step===7&&(!(story.gear.shovel>=3)||!storyExcavationDone()))))return {id:'quest-base',name:'Base · '+base.name,x:base.x,z:base.z,quest:true};
+ if(story.accepted&&base&&((story.step>=8&&storyMissions[story.step]&&!storyMissions[story.step].need())||(story.step===6&&(!story.flags.bw2Analysed||!storyMachineExists('research_station')))||(story.step===7&&(!(story.gear.shovel>=3)||!storyExcavationDone()))))return {id:'quest-base',name:'Base · '+base.name,x:base.x,z:base.z,quest:true};
  return storyContact();
 }
 function storyTrack(){const area=typeof region==='function'?region():'Blackwater';const local=storyTarget(area);const n=local||storyTarget();if(n){const key=local?area:'Blackwater';pins[key]={x:n.x,z:n.z,...(n.quest?{quest:true}:{npc:n.id})};lastMini=-1}}
@@ -3907,6 +4168,12 @@ function storyGoalRows(){
  case 2:rows=[[!!base,'Claim a building'],[storyOwned('wood')>=4,'Wood · '+Math.min(storyOwned('wood'),4)+'/4'],[storyOwned('stone')>=3,'Stone · '+Math.min(storyOwned('stone'),3)+'/3']];break;
  case 3:rows=[...['axe','pickaxe','hammer','shovel'].map(k=>[!!story.gear[k],'Craft '+k]),[storyMachineExists('workbench'),'Place workbench']];break;
  case 4:rows=[[storyMachineExists('furnace'),'Place furnace'],[story.gear.axe>=3,'Craft steel axe'],[story.gear.pickaxe>=3,'Craft steel pickaxe']];break;
+ case 8:{
+  const g=gridProgress(),seconds=Math.floor((story.flags.bw2LampProof||0)+1e-8),done=seconds>=10;
+  rows=[[!!story.flags.bw2Regulator,'Recover schematic'],[done||!!(g.generator&&g.battery&&g.grid_light),'Generator, battery & grid lamp'],
+   [done||g.links>=2,'Wire both to battery · '+Math.min(2,g.links)+'/2'],[done,'Fuel & run lamp · '+seconds+'/10 s']];
+  break;
+ }
  default:rows=storyEvidenceChecklist();
  }
  rows.push([false,(m.need()?'Complete mission with ':'Speak to ')+contact.name]);
@@ -3933,13 +4200,285 @@ function storyHud(){
  for(const [done,label] of summary.rows){const row=document.createElement('li');row.className=done?'done':'';row.textContent=(done?'✓ ':'○ ')+label;list.append(row)}
 }
 
+// The saved equipment owns all persistent state. Rebuild connectivity only on edits.
+const gridProducts={
+ sawmill:{input:'wood',output:'planks',flag:'bw2PlanksCollected'},
+ crusher:{input:'stone',output:'aggregate',flag:'bw2AggregateCollected'}
+};
+const gridDevices=new Map(),gridCircuits=new Map(),gridNetworks=[];
+function gridDevice(b){return !!b&&['generator','battery','grid_light','sawmill','crusher'].includes(b.kind)}
+function gridInReach(b){
+ return gridDevice(b)&&!!b.dungeon===underground&&Math.hypot(b.x-p.x,b.z-p.z)<=5;
+}
+function gridValidLink(a,b){
+ return !!b&&a!==b&&!!a.dungeon===!!b.dungeon&&Math.hypot(a.x-b.x,a.z-b.z)<=10;
+}
+function gridCanMove(b,x,z){
+ return !gridDevice(b)||!b.links||b.links.every(id=>gridValidLink({x,z,dungeon:b.dungeon},gridDevices.get(id)));
+}
+function gridInit(){
+ gridDevices.clear();
+ const devices=furniture.filter(gridDevice),flags=story.flags;
+ let next=Number.isSafeInteger(flags.bwNextGridId)&&flags.bwNextGridId>0?flags.bwNextGridId:1;
+ for(const b of devices)if(Number.isSafeInteger(b.gridId))next=Math.max(next,b.gridId+1);
+ for(const b of devices){
+  if(!Number.isSafeInteger(b.gridId)||b.gridId<1||gridDevices.has(b.gridId)){b.gridId=next++;b.links=[]}
+  gridDevices.set(b.gridId,b);
+  if(!Array.isArray(b.links))b.links=[];
+  if(b.kind==='generator')b.fuel=Number.isFinite(b.fuel)?Math.max(0,b.fuel):0;
+  if(b.kind==='battery')b.energy=Number.isFinite(b.energy)?Math.min(120,Math.max(0,b.energy)):0;
+  if(b.batch){
+   if(!gridProducts[b.kind]||!Number.isFinite(b.batch.left))delete b.batch;
+   else b.batch.left=Math.min(5,Math.max(0,b.batch.left));
+  }
+  // Rendering activity is derived from the current supply, never trusted from a save.
+  Object.defineProperty(b,'energized',{value:false,enumerable:false,writable:true,configurable:true});
+ }
+ if(devices.length)flags.bwNextGridId=next;
+ for(const b of devices)b.links=[...new Set(b.links)].filter(id=>{
+  const other=gridDevices.get(id);
+  return gridValidLink(b,other)&&other.links.includes(b.gridId);
+ });
+ gridRewire();
+}
+function gridRewire(){
+ gridCircuits.clear();gridNetworks.length=0;
+ for(const b of gridDevices.values()){
+  if(gridCircuits.has(b))continue;
+  const circuit={generator:[],battery:[],grid_light:[],processors:[]},queue=[b];
+  gridCircuits.set(b,circuit);gridNetworks.push(circuit);
+  for(const q of queue){
+   q.energized=false;
+   (gridProducts[q.kind]?circuit.processors:circuit[q.kind]).push(q);
+   for(const id of q.links){
+    const neighbour=gridDevices.get(id);
+    if(!gridCircuits.has(neighbour)){gridCircuits.set(neighbour,circuit);queue.push(neighbour)}
+   }
+  }
+ }
+}
+function gridProgress(){
+ const counts={generator:0,battery:0,grid_light:0,sawmill:0,crusher:0,links:0};
+ for(const b of gridDevices.values()){counts[b.kind]++;counts.links+=b.links.length/2}
+ return counts;
+}
+function gridPowered(b){
+ const c=gridCircuits.get(b);
+ return !!c&&(c.generator.some(g=>sandbox||g.fuel>0)||c.battery.some(a=>a.energy>0));
+}
+function gridUnlinkAll(b){
+ if(!gridCircuits.has(b))return;
+ for(const id of b.links){
+  const other=gridDevices.get(id);
+  other.links=other.links.filter(n=>n!==b.gridId);
+ }
+ b.links=[];b.energized=false;
+ gridDevices.delete(b.gridId);
+ gridRewire();
+}
+function gridAccess(b){
+ if(!gridCircuits.has(b))return 'Select a placed machine';
+ if(!gridInReach(b))return 'Move within 5 m';
+ if(!sandbox){
+  if(!storyKnown({step:8})||!story.flags.bw2Regulator)return 'Recover the electrical schematic';
+  if(gridProducts[b.kind]&&!storyKnown({step:9}))return 'Meet Tess at the sawmill';
+ }
+ return '';
+}
+function gridSpend(k,n){
+ if(sandbox)return true;
+ inv[k]??=0;store[k]??=0;
+ return inv[k]+(atBase()?store[k]:0)>=n&&pay({[k]:n});
+}
+function gridLink(a,b){
+ const issue=gridAccess(a);if(issue)return issue;
+ if(!gridCircuits.has(b)||!gridValidLink(a,b))return 'Choose another machine within 10 m on this level';
+ if(a.links.includes(b.gridId)){
+  a.links=a.links.filter(n=>n!==b.gridId);b.links=b.links.filter(n=>n!==a.gridId);
+ }else{
+  if(!sandbox&&gridProducts[b.kind]&&!storyKnown({step:9}))return 'Meet Tess at the sawmill';
+  if(!gridSpend('cable',1))return 'Craft cable at a workbench';
+  a.links.push(b.gridId);b.links.push(a.gridId);
+ }
+ gridRewire();saveWorld();return '';
+}
+function gridRefuel(b){
+ const issue=gridAccess(b);if(issue)return issue;
+ if(b.kind!=='generator')return 'Select a generator';
+ if(!gridSpend('fuel',1))return 'Need 1 fuel';
+ b.fuel+=60;saveWorld();return '';
+}
+function gridStart(b){
+ const issue=gridAccess(b);if(issue)return issue;
+ const product=gridProducts[b.kind];if(!product)return 'Select a sawmill or crusher';
+ if(b.batch)return 'Collect the current batch first';
+ if(!gridPowered(b))return 'Connect to a live power source';
+ if(!gridSpend(product.input,2))return 'Need 2 '+product.input;
+ b.batch={left:5};saveWorld();return '';
+}
+function gridCollect(b){
+ const issue=gridAccess(b);if(issue)return issue;
+ const product=gridProducts[b.kind];if(!product||b.batch?.left!==0)return 'No finished batch';
+ delete b.batch;
+ inv[product.output]=(inv[product.output]||0)+2;
+ if(!sandbox&&story.step===9&&story.accepted){
+  const f=story.flags;
+  f[product.flag]=Math.min(4,(f[product.flag]||0)+2);
+  if(f.bw2PlanksCollected>=4&&f.bw2AggregateCollected>=4)storyClearTracking();
+ }
+ saveWorld();return '';
+}
+// Dispatch whole loads, lights first. Slice the interval at every supply or demand
+// change so a fraction of fuel can never power a full frame or a second job.
+function gridRun(c,remaining){
+ const eps=1e-8;
+ let lit=0,dirty=false;
+ while(remaining>eps){
+  const sources=c.generator.filter(b=>sandbox||b.fuel>0);
+  const batteries=c.battery.filter(b=>b.energy>0);
+  const capacity=4*(sources.length+batteries.length);
+  let draw=0;
+  for(const b of c.grid_light){b.energized=draw<capacity;if(b.energized)draw++}
+  let step=remaining;
+  for(const b of c.processors){
+   b.energized=b.batch?.left>0&&draw+3<=capacity;
+   if(b.energized){draw+=3;step=Math.min(step,b.batch.left)}
+  }
+  // Unused generators idle. Only surplus generation charges batteries.
+  const charging=c.battery.filter(b=>b.energy<120);
+  const running=Math.min(sources.length,Math.ceil(draw/4)+charging.length);
+  let balance=4*running-draw;
+  for(const b of c.generator)b.energized=false;
+  for(let i=0;i<running;i++){
+   sources[i].energized=true;
+   if(!sandbox)step=Math.min(step,sources[i].fuel);
+  }
+  const rates=[];
+  for(const b of c.battery){
+   const rate=balance>0&&b.energy<120?Math.min(4,balance):balance<0&&b.energy>0?Math.max(-4,balance):0;
+   b.energized=rate!==0;
+   if(rate){
+    rates.push([b,rate]);balance-=rate;
+    step=Math.min(step,rate>0?(120-b.energy)/rate:b.energy/-rate);
+   }
+  }
+  if(c.grid_light[0]?.energized&&c.generator.length&&c.battery.length)lit+=step;
+  if(!sandbox)for(let i=0;i<running;i++){
+   const b=sources[i];b.fuel-=step;if(b.fuel<eps){b.fuel=0;b.energized=false}
+  }
+  for(const [b,rate] of rates){
+   b.energy+=rate*step;
+   if(b.energy<eps){b.energy=0;b.energized=false}
+   if(b.energy>120-eps){b.energy=120;b.energized=false}
+  }
+  for(const b of c.processors)if(b.energized){
+   b.batch.left-=step;
+   if(b.batch.left<eps){b.batch.left=0;b.energized=false;dirty=true}
+  }
+  remaining-=step;
+ }
+ // Shut off visuals immediately when the last source reaches zero on a frame boundary.
+ if(!sandbox&&!c.generator.some(g=>g.fuel>0)&&!c.battery.some(a=>a.energy>0)){
+  for(const b of c.grid_light)b.energized=false;
+  for(const b of c.processors)b.energized=false;
+ }
+ return {lit,dirty};
+}
+function gridTick(dt){
+ if(!gridDevices.size||!Number.isFinite(dt)||dt<=0)return;
+ let lit=0,dirty=false;
+ for(const c of gridNetworks){
+  const result=gridRun(c,Math.min(.25,dt));
+  lit=Math.max(lit,result.lit);dirty=dirty||result.dirty;
+ }
+ const f=story.flags;
+ if(lit>0&&!sandbox&&story.step===8&&story.accepted&&f.bw2Regulator&&!(f.bw2LampProof>=10)){
+  f.bw2LampProof=(f.bw2LampProof||0)+lit;
+  if(f.bw2LampProof>=10-1e-8){f.bw2LampProof=10;storyClearTracking();dirty=true}
+ }
+ if(dirty)saveWorld();
+}
+
+// Electricity controls share the journal pause. The simulation only runs back in the world.
+let gridSelected=null,gridMessage='',gridConfirm=false;
+function gridName(b){return partsForBuild[b.kind][0]+' #'+b.gridId}
+function gridNearby(){return nearest(furniture.filter(gridInReach),5)}
+function gridOpen(b){
+ if(!gridInReach(b))return note('Move within 5 m of the machine');
+ gridSelected=b;gridMessage='';gridConfirm=false;storyOpen('grid');
+}
+function gridStatus(b){
+ if(b.kind==='generator')return (sandbox?'Unlimited fuel':Math.ceil(b.fuel)+' s fuel')+' · '+(b.energized?'Running':!sandbox&&!b.fuel?'Empty':'Standby');
+ if(b.kind==='battery')return Math.round(b.energy)+' / 120 stored · '+Math.round(b.energy/1.2)+'%';
+ if(b.kind==='grid_light')return (b.energized?'Lit':'Dark')+' · Draws 1 power';
+ if(!b.batch)return 'Idle';
+ if(!b.batch.left)return 'Ready to collect';
+ return (b.energized?'Running':'Queued')+' · '+b.batch.left.toFixed(1)+' s left';
+}
+function gridPaint(root){
+ const near=furniture.filter(gridInReach).sort((a,b)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(p.x-b.x,p.z-b.z));
+ if(!near.includes(gridSelected)){gridSelected=near[0];gridMessage='';gridConfirm=false}
+ const b=gridSelected;
+ if(!b){
+  storyElement('p','Tap a machine to use it, or come within 5 m. Find generators in Build → Machines and batteries under Power.',root,'storySpeech');
+  storyButton('Browse blueprints',()=>{storyView='craft';storyPaint()},root);return;
+ }
+ const stock=k=>sandbox?'∞':available(k);
+ const change=(fn,success)=>{
+  const error=fn();gridMessage=error||success;gridConfirm=false;storyPaint();
+ };
+ const action=(id,label,fn,success,disabled=false)=>{
+  const button=storyButton(label,()=>change(fn,success),root,disabled);
+  button.dataset.gridAction=id;return button;
+ };
+ const nav=storyElement('div','',root,'gridPick');
+ for(const device of near){
+  const btn=storyButton(gridName(device),()=>{gridSelected=device;gridConfirm=false;gridMessage='';storyPaint()},nav);
+  btn.setAttribute('aria-pressed',String(device===b));
+ }
+ storyElement('h3',gridName(b)+' · '+gridStatus(b),root);
+ if(b.kind==='battery'){
+  const meter=storyElement('progress','',root);meter.max=120;meter.value=b.energy;
+  meter.setAttribute('aria-label','Stored energy');
+ }
+ const message=storyElement('p',gridMessage||'Close to run the grid. Power and production pause in menus.',root,'storySpeech');
+ message.setAttribute('role','status');
+ if(b.kind==='generator'){
+  storyElement('p','Supplies 4 power. Only burns fuel under load.',root);
+  if(!sandbox&&!stock('fuel'))storyElement('p','Make fuel from wood at the workbench.',root,'storyCost');
+  if(!sandbox)action('refuel','Add 1 fuel · +60 s ('+stock('fuel')+' available)',()=>gridRefuel(b),'Added 60 seconds of fuel.',!stock('fuel'));
+ }else if(b.kind==='battery'){
+  storyElement('p','Stores spare power and supplies up to 4 when demand rises.',root);
+ }
+ storyElement('h3','Cables · '+stock('cable')+' available',root);
+ const targets=[...gridDevices.values()].filter(q=>gridValidLink(b,q));
+ if(!targets.length)storyElement('p','Place another machine within 10 m on the same level.',root);
+ for(const q of targets){
+  const linked=b.links.includes(q.gridId);
+  const name=gridName(q),dist=Math.hypot(q.x-b.x,q.z-b.z).toFixed(1);
+  const button=storyButton((linked?'Disconnect ':'Connect ')+name+' · '+dist+' m',
+    ()=>change(()=>gridLink(b,q),(linked?'Disconnected ':'Connected ')+name+'. Close to resume.'),root,!linked&&!stock('cable'));
+  button.dataset.connect=q.gridId;button.classList.toggle('gridLinked',linked);
+ }
+ storyElement('p','Each link costs 1 cable. Disconnecting loses the cable. Make more at your workbench.',root,'storyCost');
+ if(gridConfirm){
+  storyButton('Confirm removal · lose fuel, charge and cables',()=>{
+   if(!gridInReach(b)||b.batch||!furniture.includes(b))return;
+   gridUnlinkAll(b);furniture.splice(furniture.indexOf(b),1);xp.demolition+=20;
+   sceneryKey=null;saveWorld();storyClose();note('Removed '+gridName(b));
+  },root);
+  storyButton('Keep machine',()=>{gridConfirm=false;storyPaint()},root);
+ }else storyButton(b.batch?'Collect before dismantling':'Dismantle machine…',()=>{gridConfirm=true;storyPaint()},root,!!b.batch);
+}
+$('storyGridTab').onclick=()=>{gridSelected=gridNearby();gridConfirm=false;gridMessage='';storyView='grid';storyPaint();$('storyDialog').scrollTop=0};
+
 // Scripted dialogues and mobile-safe journal.
 let storyView='journal',storySpeaker=null,storyDialogue=[];
 let storyTrackerCollapsed=true;try{const saved=localStorage.getItem('ebm-mission-tracker-simple');if(saved!==null)storyTrackerCollapsed=saved==='1'}catch(e){}
 function storySetTrackerCollapsed(value){storyTrackerCollapsed=!!value;const b=$('missionTrackerToggle');$('missionTrackerGoals').hidden=storyTrackerCollapsed;$('missionTrackerNext').hidden=!storyTrackerCollapsed;b.textContent=storyTrackerCollapsed?'+':'−';b.setAttribute('aria-expanded',String(!storyTrackerCollapsed));b.setAttribute('aria-label',storyTrackerCollapsed?'Expand mission objectives':'Minimise mission objectives');try{localStorage.setItem('ebm-mission-tracker-simple',storyTrackerCollapsed?'1':'0')}catch(e){}}
 function storyOpen(view='journal',npc=null){
  if(!playing||mapOn||blueprint||$('inventory').open||flight||grip)return;
- stopInput();playing=false;$('worldPrompts').hidden=true;storyView=view;storySpeaker=npc;storyDialogue=[];if(view==='talk'&&npc){const m=storyMissions[story.step];storyDialogue=[{speaker:'npc',text:m?.npc===npc.id?m.intro:story.flags[npc.id]?'Good to see you again.':'You are not alone in Blackwater.'}];}storyPaint();$('storyDialog').showModal();
+ stopInput();playing=false;$('worldPrompts').hidden=true;storyView=view;storySpeaker=npc;storyDialogue=[];if(view==='talk'&&npc){const m=storyMissions[story.step];storyDialogue=[{speaker:'npc',text:m?.npc===npc.id?m.intro:story.flags[npc.id]?'Good to see you again.':'You are not alone in Blackwater.'}];}storyPaint();$('storyDialog').showModal();$('storyDialog').scrollTop=0;
 }
 function storyClose(){if(!$('storyDialog').open)return;$('storyDialog').close();storyDialogue=[];playing=true;lastMini=-1;storyHud()}
 function storyElement(tag,value,parent,cls=''){const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=value;parent.append(el);return el}
@@ -3981,9 +4520,10 @@ function storyPaintTalk(root,m){
 function storyPaint(){
  const root=$('storyBody'),dialog=$('storyDialog');root.replaceChildren();const m=storyMissions[story.step];
  dialog.classList.toggle('talkMode',storyView==='talk');$('storyTabs').hidden=storyView==='talk';
- $('storyTitle').textContent=storyView==='talk'?'Talking to '+storySpeaker.name:storyView==='craft'?'Make things':'Missions';
+ $('storyTitle').textContent=storyView==='talk'?'Talking to '+storySpeaker.name:storyView==='craft'?'Make things':storyView==='grid'?'Power & machines':'Missions';
  $('storyClose').textContent=storyView==='talk'?'Leave':'Close';
  if(storyView==='talk'){storyPaintTalk(root,m);return}
+ if(storyView==='grid'){gridPaint(root);return}
  if(storyView==='journal'){
   storyElement('p',sandbox?'Explore and build freely.':'Follow the steps below.',root,'storySpeech');
   if(m){
@@ -3992,18 +4532,21 @@ function storyPaint(){
    if(story.step===6&&story.accepted&&story.flags.bw2Notebook&&!story.flags.bw2Analysed)storyButton('Analyse notebook at research station',()=>{storyAnalyse();storyPaint()},root,!storyStation('research_station'));
    for(const e of storyEvidence)if(story.flags[e.id])storyElement('p',e.name+' · '+e.record,root,'storySpeech');
    const target=storyTarget(region())||storyTarget();storyButton('Track '+target.name+' on map',()=>{storyTrack();storyClose();note('MISSION TARGET MARKED')},root);
-  }else storyElement('p','The excavation chapter is complete. Powering Up is the next planned mission.',root);
+  }else storyElement('p','The lights are on. Your workshop is ready to expand.',root);
   storyButton('Crafting & blueprints',()=>{storyView='craft';storyPaint()},root);
   const history=storyElement('details','',root);storyElement('summary','Completed missions ('+story.step+')',history);for(const q of storyMissions.slice(0,story.step))storyElement('p','✓ '+q.name,history);if(!story.step)storyElement('p','None yet',history);return;
  }
  storyElement('p','Make tools at your base. Choose an item below.',root,'storySpeech');
  storyButton('Back to journal',()=>{storyView='journal';storyPaint()},root);
- const known=storyRecipes.filter(storyKnown);if(!known.length)storyElement('p','Follow your missions to learn how to make tools.',root,'storySpeech');
+ const known=storyRecipes.filter(storyKnown);
+ // Keep new blueprints close to the top without hiding earlier tools and repairs.
+ if(!sandbox&&story.step>=8)known.sort((a,b)=>Number(b.step===story.step)-Number(a.step===story.step));
+ if(!known.length)storyElement('p','Follow your missions to learn how to make tools.',root,'storySpeech');
  for(const r of known){
   const row=storyElement('section','',root,'storyRecipe');storyElement('h3',r.name,row);storyElement('p',r.desc,row);
   storyElement('p',Object.entries(r.cost).map(([k,n])=>n+' '+k+' ('+(sandbox?'∞':available(k))+' available)').join(' · '),row,'storyCost');
   const issue=storyRecipeIssue(r);if(issue)storyElement('p',issue,row,'storyLocked');
-  storyButton(r.machine?'Build':r.output?'Make':'Make',()=>{if(r.machine){storyClose();openPlanner(r.machine)}else{storyCraft(r.id);storyPaint()}},row,!!issue);
+  storyButton(r.machine?'Build':'Make',()=>{if(r.machine){storyClose();openPlanner(r.machine)}else{storyCraft(r.id);storyPaint()}},row,!!issue);
  }
  const locked=storyRecipes.filter(r=>!storyKnown(r));if(locked.length){const later=storyElement('details','',root);storyElement('summary','Locked recipes ('+locked.length+')',later);for(const r of locked)storyElement('p',r.name+' — '+storyRecipeIssue(r),later,'storyLocked')}
 }
@@ -4896,6 +5439,11 @@ function saveCamera(){if(blueprint)return;
 };
 function centerView(){yaw=p.face;pitch=.38;zoom=1;saveCamera()}
 $('centerView').onclick=()=>{centerView();$('closePanel').click()};
+function saveActiveSession(){
+ if(playing||mapOn||$('storyDialog').open||$('inventory').open||$('panel').style.display==='flex')saveWorld();
+}
+window.addEventListener('pagehide',saveActiveSession);
+document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden)saveActiveSession()});
 window.addEventListener('keydown',e=>{if(playing&&e.code==='KeyC')centerView()});
 let cameraMatrix,drag=null,pendingTap=null;
 function project(x,y,z){
@@ -4949,7 +5497,7 @@ function bwWalkStep(manual){
 function bwGatherAction(n,range){
  return bwTaskAction(n,range,()=>gather(n),()=>n.n>0&&(nodes.includes(n)||structures.includes(n))&&!underground&&p.z>14&&Math.abs(p.y-(n.y||0))<2,true);
 }
-function bwMachineAction(b){return bwTaskAction(b,2,()=>storyOpen(b.kind==='research_station'?'journal':'craft'),()=>furniture.includes(b)&&!!b.dungeon===underground&&Math.abs(p.y-(b.y||0))<2)}
+function bwMachineAction(b){return bwTaskAction(b,gridDevice(b)?3:2,()=>gridDevice(b)?gridOpen(b):storyOpen(b.kind==='research_station'?'journal':'craft'),()=>furniture.includes(b)&&!!b.dungeon===underground&&Math.abs(p.y-(b.y||0))<2)}
 function pickNearbyThing(x,y){
  let best=null,score=Infinity;
  function add(o,h,run,width=.65){
@@ -4965,7 +5513,7 @@ function pickNearbyThing(x,y){
  }
  const e=storyActiveEvidence();if(storyEvidenceHere(e))add(e,.45,bwTaskAction(e,2.2,()=>storyCollectEvidence(e),()=>e===storyActiveEvidence()&&storyEvidenceHere(e)&&p.y<2));
  if(!underground)for(const b of pickups)if(!b.taken&&(b.z>14)===(p.z>14)&&Math.abs(b.y-p.y)<2)add(b,b.y,bwTaskAction(b,1.7,()=>bwTapCollect(b),()=>!b.taken&&(b.z>14)===(p.z>14)&&Math.abs(p.y+.7-b.y)<.95),.5);
- for(const b of furniture)if(!!b.dungeon===underground&&['workbench','furnace','research_station'].includes(b.kind))add(b,b.h*.7,bwMachineAction(b));
+ for(const b of furniture)if(!!b.dungeon===underground&&buildMachineKinds.includes(b.kind))add(b,b.h*.7,bwMachineAction(b));
  return best;
 }
 // BW-25: one shared, range-checked door action for icon and direct tap.
@@ -5051,6 +5599,8 @@ function bwPrompts(){
  if(now-bwPromptAt<.15)return;bwPromptAt=now;
  const W=canvas.clientWidth,H=canvas.clientHeight,items=[],dist=o=>Math.hypot(o.x-p.x,o.z-p.z);
  function add(o,y,label,range,run,priority=0,mission=false){const d=dist(o),kind=bwInteractionKind(label,mission);if(d>range)return;const pt=project(o.x,y,o.z);if(!pt||pt.x<24||pt.x>W-24||pt.y<45||pt.y>H-28)return;items.push({x:pt.x,y:pt.y,label,kind,score:d-priority,run:()=>{if(dist(o)<=range)run();else note('MOVE CLOSER')}});}
+ if(!grip)for(const b of gridDevices.values())if(gridInReach(b))
+  add(b,b.h+.24,'Use '+partsForBuild[b.kind][0],5,()=>gridOpen(b),7);
  const evidence=storyActiveEvidence();if(!grip&&storyEvidenceHere(evidence))add(evidence,.75,'Collect '+evidence.name,2.5,()=>storyCollectEvidence(evidence),20,true);
  if(grip){add({x:grip.x,z:grip.z},grip.h,'Climb',3,bounce,10);}
  else if(!underground){
@@ -5061,12 +5611,12 @@ function bwPrompts(){
  for(const b of plots){const door=bwBuildingDoor(b);if(bwDoorReady(b))add(door,1.15,(p.z<door.z?'Exit ':'Enter ')+b.name,3.8,()=>bwUseDoor(b),3)}
  for(const n of nodes)if(n.n>0&&p.y<2)add(n,n.type==='wood'&&!cutLogs.has(n)?2.2:.85,'Gather '+n.type,4,bwGatherAction(n,3.6));
  for(const q of structures)if(q.n>0&&q.kind!=='bench'&&Math.abs(p.y-(q.y||0))<2)add(q,(q.y||0)+Math.min(1.3,q.h*.6),'Salvage '+q.mat,3,bwGatherAction(q,2.7),-1);
- for(const f of furniture)if(!f.dungeon&&p.y<2)add(f,f.h+.2,['workbench','furnace','research_station'].includes(f.kind)?'Use '+f.kind:'Reclaim '+f.kind,2,()=>['workbench','furnace','research_station'].includes(f.kind)?storyOpen(f.kind==='research_station'?'journal':'craft'):gather(f));
+ for(const f of furniture)if(!f.dungeon&&p.y<2&&!gridDevice(f))add(f,f.h+.2,['workbench','furnace','research_station'].includes(f.kind)?'Use '+f.kind:'Reclaim '+f.kind,2,()=>['workbench','furnace','research_station'].includes(f.kind)?storyOpen(f.kind==='research_station'?'journal':'craft'):gather(f));
  const bench=benchNearby();if(bench)add(bench,1.2,bench.plot===base?.name?'Upgrade tools':'Claim base',2,useBench,6);
  }else{const [x,z]=exitPoint();add({x,z},1.25,'Exit to surface',4,interactSite,4);}
  const g=findGrip();if(g&&dist(g)<=3.2)add({x:g.x,z:g.z},g.h+.1,'Grab',3.2,()=>grapple(),1);
  for(const b of pickups)if(!b.taken&&((b.z>14)===(p.z>14))&&Math.abs(b.y-p.y)<3)add(b,b.y+.35,b.material?'Collect '+b.material:'Recover bands',2,()=>bwTapCollect(b),2);
- }else for(const f of furniture)if(f.dungeon)add(f,f.h+.2,['workbench','furnace','research_station'].includes(f.kind)?'Use '+f.kind:'Reclaim '+f.kind,2.5,()=>{if(['workbench','furnace','research_station'].includes(f.kind))return storyOpen(f.kind==='research_station'?'journal':'craft');if(nearest(furniture.filter(b=>b.dungeon),3)===f)gather();else note('MOVE CLOSER');});
+ }else for(const f of furniture)if(f.dungeon&&!gridDevice(f))add(f,f.h+.2,['workbench','furnace','research_station'].includes(f.kind)?'Use '+f.kind:'Reclaim '+f.kind,2.5,()=>{if(['workbench','furnace','research_station'].includes(f.kind))return storyOpen(f.kind==='research_station'?'journal':'craft');if(nearest(furniture.filter(b=>b.dungeon),3)===f)gather();else note('MOVE CLOSER');});
  const chosen=bwChooseInteractions(items);
  if(chosen.length){
   const t=$('missionTracker').getBoundingClientRect();

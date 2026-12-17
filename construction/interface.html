@@ -2,7 +2,8 @@
 <section id="planner" hidden aria-label="Construction">
  <div id="planGuide"></div>
  <header><strong role="status" id="planInfo"></strong><span id="planCost"></span></header>
- <div id="planCategories" aria-label="Construction categories"><button type="button" data-group="structures" aria-pressed="true">Structures</button><button type="button" data-group="machines" aria-pressed="false">Machines</button></div>
+ <div class="buildTabs"><div id="planCategories" aria-label="Construction categories"><button type="button" data-group="structures" aria-pressed="true">Structures</button><button type="button" data-group="machines" aria-pressed="false">Machines</button></div>
+ <button id="planMore" type="button" hidden>Power ›</button></div>
  <div id="planItems" aria-label="Pieces"></div>
  <div id="planTools"><button id="planCancel">Done</button><button id="planUndo">Undo</button><button id="planRotate">Rotate</button><button id="planPlace">Place</button></div>
 </section>
@@ -18,4 +19,4 @@
 </dialog>
 
 <section id="missionTracker" aria-label="Current mission objectives" hidden><div id="missionTrackerHeader"><button type="button" id="missionTrackerTitle" title="Open mission journal"></button><button type="button" id="missionTrackerToggle" aria-expanded="true" aria-controls="missionTrackerGoals" aria-label="Minimise mission objectives">−</button></div><p id="missionTrackerNext" hidden></p><ul id="missionTrackerGoals"></ul><div id="missionTrackerRoute"></div></section>
-<div id="storySigns" aria-hidden="true" hidden></div><dialog id="storyDialog" aria-labelledby="storyTitle"><header><h2 id="storyTitle">Mission journal</h2><button id="storyClose">Close</button></header><nav id="storyTabs"><button id="storyJournalTab">Missions</button><button id="storyCraftTab">Crafting</button></nav><div id="storyBody"></div></dialog>
+<div id="storySigns" aria-hidden="true" hidden></div><dialog id="storyDialog" aria-labelledby="storyTitle"><header><h2 id="storyTitle">Mission journal</h2><button id="storyClose">Close</button></header><nav id="storyTabs"><button id="storyJournalTab">Missions</button><button id="storyCraftTab">Crafting</button><button id="storyGridTab">Power</button></nav><div id="storyBody"></div></dialog>

@@ -45,6 +45,7 @@ function buildIssue(b,moving=null){
   if(rooms>=12)return 'All 12 rooms dug';
  }else{
   if(!Number.isFinite(x)||!Number.isFinite(z))return 'Tap the ground';
+  if(moving&&!gridCanMove(moving,x,z))return 'Cable limit 10 m · disconnect first';
   if(Math.hypot(x-p.x,z-p.z)>7)return 'Move closer';
   if(!sandbox && !underground && Math.hypot(x-base.x,z-base.z)>12)return 'Outside base';
   if(outside(x-w/2,z-d/2)||outside(x+w/2,z+d/2))return 'Outside boundary';
@@ -65,6 +66,7 @@ function buildIssue(b,moving=null){
      if(inside(b,a.x,a.z,.46)||inside(b,a.x,a.z+2,.46))return 'Keep spawn clear';
      if(a.owned && overlaps({x:a.x-2,z:a.z,w:1.2,d:.65}))return 'Keep storage clear';
     }
+    if(storyEvidence.some(e=>e.zone==='surface'&&!story.flags[e.id]&&inside(b,e.x,e.z,.55)))return 'Keep evidence clear';
     if(pickups.some(r=>!r.taken && r.y<h+.6 && inside(b,r.x,r.z,.28)))return 'Collect supplies first';
    }
    if(blocks.some(overlaps))return 'Space occupied';

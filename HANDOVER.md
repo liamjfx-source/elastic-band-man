@@ -127,3 +127,6 @@ Version 0.14.6-hud6.3 Modular Build. Integrated tested candidate 7113d1bb7e23ebc
 
 ## BW-03 · Field Supplies · Codex · 17 December 2026
 Reconciled the older draft onto 16d7241ee1532f0ecbab1a2fcd58a7993d650804 on ai/codex/bw-04-integration. Preserved the hud6.3 interaction system, buildings, bag and story UI. Updated source.html, progression/story.js, construction styles and the loader. Regenerated docs/Blackwater.html with assemble.py. The eleven Node suites pass after correcting the three stale test assumptions. Integrated WebGL and save testing follow with the electrical update.
+
+## BW-04 · Powering Up · Codex · 17 December 2026
+Branch ai/codex/bw-04-integration, base tree beddea8c89c3b8f315b018f50bea7a10f50b8ce7. Added progression/power.js, progression/grid.js and construction/plant.js, including the underlying processor support. Hooked into the current journal, construction palette, visual bag, world lighting, existing tap-to-approach, and save/load. Rowan (28, 123) and schematic (32, 123) clear the walls. The donor hash is unchanged. All logic suites passed. Chromium WebGL completed missions 1–8 with actual harvested supplies on Field Supplies, then Mission 9 from a seeded eight-mission save. WebKit on iPhone-sized viewports passed layout checks on both orientations including the new Power controls. No physical phone test.
