@@ -227,3 +227,5 @@ Deployment verified for 0.15.2 at 3afbee2ff1ee92aedc3c15611b76cab39fc683cf; Page
 BW-31 deployment verified for 0.15.3 at 595deebbcd5df0500da71f975d5fdd36720e7f4a: the public launcher and game loader match the tested build.
 
 BW-32 | DEPLOYED | 0.15.4 at 7aa7a0d9b6787d6d1a332515c4dbd7f3e23bd234. Public game matches tested loader. Phone-sized touch and desktop jump/roof trajectories matched the baseline exactly. All logic and browser regressions passed (guide retested in isolation after a parallel-run timing failure). No asset spend. Next: NPC motion and a bounded starting-area graphics pass.
+
+BW-34 | DEPLOYED | 0.15.6 426c10a1bcdd7624bbc40bf4c551c28908cafce5. Public game and launcher matched tested bytes. Real WebGL verified the current rig during touch salvage, neon colours, explicit supplies/caches, auto plain bands and save/reload. Missions 1–10 (including tapped Workshop parts), construction, roof actions and tutorial passed. No paid assets or handset testing.
