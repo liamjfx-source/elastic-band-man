@@ -164,3 +164,7 @@ Individual tool material tiers may span improvised, stone, scrap metal, iron, st
 
 ## Resume instruction for Codex
 Read AGENTS.md and CHANGELOG.md, compare current local worktree with origin/main, and continue from the latest published version. Implement the first playable progression slice above, add genuine automated tests, keep browser/mobile compatibility, and publish only a verified build to the existing Pages address. Update this changelog after each meaningful release so the next assistant can resume without guessing.
+
+### Development-only update: BW-27A
+
+BW-27A | ChatGPT | REVIEW-READY (not deployed) | ef043f0d34f1b1cdb0e882215ae0d87a30870267 on ai/chatgpt/bw-27-roof | 8 focused mocked checks and game/loader syntax passed. Real WebGL and mobile regression pending; do not redo roof implementation. Foundry and visible bunker hatch remain distinct pending tasks.
