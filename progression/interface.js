@@ -78,13 +78,26 @@ storySetTrackerCollapsed(storyTrackerCollapsed);
 $('storyClose').onclick=storyClose;$('storyDialog').oncancel=e=>{e.preventDefault();storyClose()};
 $('storyJournalTab').onclick=()=>{storyView='journal';storyPaint()};$('storyCraftTab').onclick=()=>{storyView='craft';storyPaint()};
 window.addEventListener('keydown',e=>{if(!$('storyDialog').open)return;e.stopImmediatePropagation();if(e.code==='Escape'){e.preventDefault();storyClose();return}if(storyView!=='talk')return;if(e.code==='Space'||e.code==='Enter'){const b=$('dialogueContinue');if(b){e.preventDefault();if(!e.repeat)b.click()}return}if(/^Digit[1-9]$/.test(e.code)){e.preventDefault();if(!e.repeat)$('storyBody').querySelector('[data-choice="'+e.code.slice(-1)+'"]')?.click()}},true);
-// Temporary lightweight human meshes and physical sign boards.
+// BW-30: subtle idle and sign lift. The sign board, grip and both printed
+// faces share one world-space vertical displacement; no camera-facing text.
+function bwContactMotion(n,t,protest=false){
+ const phase=n.x*.41+n.z*.29;
+ const breath=Math.sin(t*2.1+phase)*.018;
+ const lift=protest?.075*(.5+.5*Math.sin(t*2.8+phase)):0;
+ const gesture=protest?0:.055*Math.sin(t*1.6+phase);
+ return {breath,lift,gesture};
+}
 function drawStoryHuman(n,protest=false){
  const x=n.x,z=n.z,c=n.coat,skin=[.55,.38,.28],pants=[.18,.20,.21],shoe=[.12,.12,.11];
+ const {breath,lift,gesture}=bwContactMotion(n,now,protest);
  for(const side of [-1,1]){rod([x+side*.13,.12,z],[x+side*.13,.86,z],.105,pants);box(x+side*.13,.075,z+.045,.21,.15,.32,shoe)}
- box(x,1.13,z,.51,.57,.27,c);rod([x,1.36,z],[x,1.57,z],.105,skin);box(x,1.66,z,.24,.29,.23,skin);box(x,1.8,z-.025,.25,.11,.24,[.16,.13,.10]);
- for(const side of [-1,1]){rod([x+side*.27,1.32,z],[x+side*.34,protest?1.49:.93,z+.09],.075,c);rod([x+side*.34,protest?1.49:.93,z+.09],[x+side*.30,protest?1.82:.75,z+.18],.055,skin)}
- if(protest){rod([x+.3,1.62,z+.18],[x+.3,2.65,z+.18],.025,[.35,.27,.15]);box(x+.3,2.35,z+.18,1.05,.6,.055,[.74,.66,.48]);drawProtestPlacard(protestSigns.indexOf(n.sign),x+.3,2.35,z+.18,1.05,.6,.055)}
+ box(x,1.13+breath,z,.51,.57,.27,c);rod([x,1.36+breath,z],[x,1.57+breath,z],.105,skin);box(x,1.66+breath,z,.24,.29,.23,skin);box(x,1.8+breath,z-.025,.25,.11,.24,[.16,.13,.10]);
+ for(const side of [-1,1]){
+  const hold=protest?(side===1?lift:lift*.65):gesture*side;
+  rod([x+side*.27,1.32+breath,z],[x+side*.34,(protest?1.49:.93)+hold,z+.09],.075,c);
+  rod([x+side*.34,(protest?1.49:.93)+hold,z+.09],[x+side*.30,(protest?1.82:.75)+hold,z+.18],.055,skin);
+ }
+ if(protest){const y=2.35+lift;rod([x+.3,1.62+lift,z+.18],[x+.3,2.65+lift,z+.18],.025,[.35,.27,.15]);box(x+.3,y,z+.18,1.05,.6,.055,[.74,.66,.48]);drawProtestPlacard(protestSigns.indexOf(n.sign),x+.3,y,z+.18,1.05,.6,.055)}
 }
 function drawStoryWorld(){const e=storyActiveEvidence();if(storyEvidenceHere(e)&&Math.hypot(e.x-p.x,e.z-p.z)<25){box(e.x,.25,e.z,.7,.5,.44,[.32,.35,.33]);box(e.x,.51,e.z,.69,.06,.42,[.91,.9,.76]);box(e.x,.27,e.z+.23,.2,.11,.03,[1.8,1.35,.3]);}if(underground||p.z<=14)return;for(const n of storyContacts)if(Math.hypot(n.x-p.x,n.z-p.z)<32)drawStoryHuman(n);for(const n of storyProtesters)if(Math.hypot(n.x-p.x,n.z-p.z)<25)drawStoryHuman(n,true)}
 

@@ -111,3 +111,7 @@ BW-29 | ChatGPT | Integrated for Pages deployment | v0.14.6-hud6.1 Fixed Placard
 
 ## BW-28 — Texturing jobs (owner authorized)
 17 December 2026: all three geometry previews succeeded. Submitted three 2K PBR Meshy-7 refine jobs at 10 credits each. Brick wall: 01a28394-fc58-765e-af1c-7ff1e5daedba; brick doorway: 01a28395-0e89-7331-ba2c-292bd2275c60; timber wall: 01a28395-2780-77df-a356-02f58d87f4cc. Status at check: SUCCEEDED 100%, SUCCEEDED 100%, SUCCEEDED 100%. Do not generate or texture duplicates. Next: get_task on these exact IDs; download finished GLBs; validate dimensions/open doorway and normalize using engine-owned geometry, import on scoped prototype branch. No new credits authorized beyond this batch. Textures/import not yet verified; no live game changes.
+
+## BW-30 — Action motion
+
+BW-30 | ChatGPT | Review-ready, not deployed | Procedural axe, pickaxe, crowbar and shovel action poses on successful actions, interruptible; subtle stationary NPC breathing and sign lifts with printed faces locked to board. 27 focused mocked checks and assembled syntax passed. Existing imported player walk/run/idle/jump retained; action poses use existing procedural creature fallback, not new Meshy skeletal clips. Real browser/phone checks required. Meshy animation library found zero rigging/animation tasks; do not re-rig blindly. No new Meshy spending or gameplay/save changes.
