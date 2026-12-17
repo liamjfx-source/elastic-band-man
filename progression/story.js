@@ -66,7 +66,7 @@ function storyCraft(id){
  if(!pay(r.cost))return false;
  if(r.gear)story.gear[r.gear]=Math.max(story.gear[r.gear]||0,r.tier);
  if(r.output)for(const [k,n] of Object.entries(r.output))inv[k]=(inv[k]||0)+n;
- xp.crafting+=20;storyUpdateTool();saveWorld();note('CRAFTED '+r.name.toUpperCase());return true;
+ xp.crafting+=20;storyUpdateTool();if(story.step===7&&r.id==='steel_shovel')storyClearTracking();saveWorld();note('CRAFTED '+r.name.toUpperCase());return true;
 }
 function storyBuildIssue(kind,moving){
  if(sandbox||moving)return '';
@@ -104,7 +104,10 @@ function storyTarget(area='Blackwater'){
   if(area==='Blackwater'){if(e.zone==='surface')return {...e,id:e.id,quest:true};const site=sites.find(s=>s.kind===e.entrance);if(site)return {...site,id:e.id,name:'Enter '+site.name,quest:true}}
   if(area==='Lab & caves'&&storyEvidenceHere(e))return {...e,id:e.id,quest:true};
  }
- if(area!=='Blackwater')return null;
+ if(area!=='Blackwater'){
+  if(story.step>=5&&area==='Lab & caves'&&!underground){const [x,z]=exitPoint();return {id:'quest-exit',name:'Exit to surface',x,z,quest:true}}
+  return null;
+ }
  if(story.accepted&&base&&((story.step===6&&(!story.flags.bw2Analysed||!storyMachineExists('research_station')))||(story.step===7&&(!(story.gear.shovel>=3)||!storyExcavationDone()))))return {id:'quest-base',name:'Base · '+base.name,x:base.x,z:base.z,quest:true};
  return storyContact();
 }
