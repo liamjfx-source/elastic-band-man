@@ -31,11 +31,12 @@ def verify(page,w,h):
     }""")
     assert spot[3]>30,(w,h,spot)
     x,bottom,top,_=spot
+    ev("window.guideScrollEnded=false; $('fieldGuideScroll').addEventListener('scrollend',()=>{window.guideScrollEnded=true},{once:true})")
     session.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':bottom}]})
     for i in range(1,7):
         session.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x,'y':bottom+(top-bottom)*i/6}]})
     session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
-    page.wait_for_function("$('fieldGuideScroll').scrollTop>0",timeout=4000)
+    page.wait_for_function("$('fieldGuideScroll').scrollTop>0 && window.guideScrollEnded",timeout=6000)
 
     page.tap('[data-fg-tab=resources]')
     assert page.locator('#fgMap').is_visible()

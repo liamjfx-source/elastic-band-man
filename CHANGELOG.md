@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.5 Stretch Model Fix
+**Current source release:** 0.15.6 Neon and Click-to-Collect
+
+## 0.15.6 · Neon and Click-to-Collect
+- Electric neon colours for Elastic Band Man, with a dark mouth. The current character stays visible during salvage, chopping, mining and digging.
+- Tap loose supplies or use their Collect prompt. Plain bands still auto-collect on contact, and mixed material caches keep their original bonus rewards on click.
 
 ## 0.15.5 · Stretch Model Fix
 - Holding Stretch and launching, including to a roof, now keep the current Elastic Band Man model instead of briefly swapping to the old one. Arc preview, reach, controls and saves are unchanged.

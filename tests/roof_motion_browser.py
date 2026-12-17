@@ -77,7 +77,7 @@ with sync_playwright() as pw:
             reset();resetWorld();now=200;playing=true;
             const n=nodes.find(b=>b.type==='wood'&&b.n);__ebm.move(n.x,n.z+1);
             const before=n.n;gather(n);if(inv.wood!==1||n.n!==before-1||bwWorkPose()?.kind!=='axe')return false;
-            now+=.22;render();if(gl.getError()!==0||useMeshyPose())return false;
+            now+=.22;render();if(gl.getError()!==0||!useMeshyPose()||meshyPlayer.clip!=='toolStroke')return false;
             now+=1;render();return useMeshyPose()&&gl.getError()===0;
         }""")
         ev("""__ebm.move(-13,43); claim(); story.gear.shovel=2; inv.wood=5;inv.stone=5;

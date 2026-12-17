@@ -241,9 +241,13 @@ def play(page):
     assert ev("""() => {
         const item=pickups.find(b=>b.material==='parts' && !b.taken);
         if(!item || blocked(item.x,item.z,0))return false;
-        __ebm.move(item.x,item.z); update(.01);
-        return item.taken && inv.parts>=1;
+        __ebm.move(item.x,item.z+1.4); yaw=0; now+=2; update(.01); render(); bwPrompts();
+        return !item.taken && inv.parts===0;
     }"""), "No reachable mechanical parts for research"
+    point=ev("() => {const b=pickups.find(b=>b.assetLoot==='parts');return project(b.x,b.y-.25,b.z)}")
+    page.touchscreen.tap(point["x"],point["y"])
+    assert ev("inv.parts===1 && pickups.find(b=>b.assetLoot==='parts').taken")
+
     at_base()
     craft_menu()
     place("Research station", "research_station")

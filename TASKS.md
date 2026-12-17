@@ -112,3 +112,5 @@ BW-33 | FIX CANDIDATE | 0.15.5 Stretch Model Fix | Keep the current character wh
 BW-33 | DEPLOYED | 0.15.5 at 76a4e45832a39847367ecfc2f6635b3fbab713b1; matched public game and launcher to tested release. Touch holds, flight, cancel and exact baseline movement passed.
 
 BW-34 | Dot | CLAIMED 2026-12-17 16:07 UTC | Preserve current character during tool actions; visible loose supplies and caches require explicit collection; plain bands still collect by walking over them. Base 76a4e45832a39847367ecfc2f6635b3fbab713b1; branch ai/chatgpt/bw-34-salvage-and-pickups. Preserve inventory rewards, old saves, controls and assets. No paid work.
+
+BW-34 | FIX CANDIDATE | 0.15.6 Neon and Click-to-Collect | Current rig throughout salvage, harvesting and digging; tap loose supplies, crates and mixed-resource caches explicitly, while plain bands still pick up by walking over them. Player-only neon band palette retains dark mouth and world lighting. No new assets, spend or save schema changes. Verify live separately.
