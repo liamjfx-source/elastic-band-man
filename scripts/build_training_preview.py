@@ -31,7 +31,7 @@ def build(path, sha):
             raise ValueError(f"Missing known storage namespace: {key}")
         loader = loader.replace(key, replacement)
     loader = one(loader,"b.textContent='▶ PLAY TUTORIAL'","b.textContent='PLAY TUTORIAL'")
-    loader = one(loader,'<h2 id="sub">BLACKWATER · 0.15.18</h2>',
+    loader = one(loader,'<h2 id="sub">BLACKWATER · 0.15.19</h2>',
         '<h2 id="sub">BLACKWATER · TUTORIAL PLAYTEST</h2>')
     # Make the preview purpose and escape route clear without changing the canonical game or its URLs.
     anchor = "startBtn.after(b);b.addEventListener"
@@ -50,7 +50,7 @@ def build(path, sha):
     #overlay #start,#overlay label:has(> #sandbox),#overlay #newWorld,#overlay #tutorialLaunch,#overlay #intro,#overlay #controls{display:none!important}
     </style>"""
     loader = one(loader, '<div id="overlay">', css+'<div id="overlay">')
-    loader=one(loader, '<title>Blackwater 0.15.18 · Training Awakening</title>',
+    loader=one(loader, '<title>Blackwater 0.15.19 · Ledge Continuity</title>',
         '<title>Blackwater · Interactive Tutorial Preview</title>')
     loader=one(loader,"bwTutLeave(done?{resume:true}:{})","bwTutLeave({resume:false})")
     loader=one(loader,"bwGuidanceSheet(null);bwTutLeave({resume:true})","bwGuidanceSheet(null);bwTutLeave({resume:false})")
