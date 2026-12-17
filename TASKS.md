@@ -58,3 +58,5 @@ BW-28 | THREE GEOMETRY PREVIEWS READY | Forester Cabin remains design-only. Veri
 
 ## BW-28 — Texturing jobs (owner authorized)
 17 December 2026: all three geometry previews succeeded. Submitted three 2K PBR Meshy-7 refine jobs at 10 credits each. Brick wall: 01a28394-fc58-765e-af1c-7ff1e5daedba; brick doorway: 01a28395-0e89-7331-ba2c-292bd2275c60; timber wall: 01a28395-2780-77df-a356-02f58d87f4cc. Status at check: SUCCEEDED 100%, SUCCEEDED 100%, SUCCEEDED 100%. Do not generate or texture duplicates. Next: get_task on these exact IDs; download finished GLBs; validate dimensions/open doorway and normalize using engine-owned geometry, import on scoped prototype branch. No new credits authorized beyond this batch. Textures/import not yet verified; no live game changes.
+
+BW-30 | ChatGPT | CLAIMED | Missing action and NPC animation first pass; source.html, progression/interface.js, loader and focused tests | base 731cf811aeff6581b23010dfe225fd14896164ab | ai/chatgpt/bw-30-animation | Coordinate shared source with BW-27A; no movement physics changes or extra Meshy spend. Meshy library has zero animation tasks; existing player rig provenance needs verification.
