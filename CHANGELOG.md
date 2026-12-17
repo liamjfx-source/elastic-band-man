@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.7 Primary Neon
+**Current source release:** 0.15.8 Original Character Look
+
+## 0.15.8 · Original Character Look
+- Restored the exact pre-neon rubber shading and original colours from 0.15.5, undoing both palette experiments without rolling back gameplay.
+- Stretch and tool poses, tap-to-collect supplies, walk-over plain bands and saves are unchanged.
 
 ## 0.15.7 · Primary Neon
 - Elastic Band Man now wears high-contrast neon yellow, red and blue bands. The original black mouth, rubber texture, model and animations stay intact. Colour changes only affect the rigged player; the world lighting, controls and saves are unchanged.

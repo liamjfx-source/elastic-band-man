@@ -1,4 +1,4 @@
-"""Neon rendered colour and explicit pickup, with touch and real WebGL."""
+"""Original player appearance and explicit pickup, with touch and real WebGL."""
 import os
 import shutil
 from playwright.sync_api import sync_playwright
@@ -22,25 +22,18 @@ def colour(p,light):
       meshyPlayer.draw(cameraMatrix,eye,[p.x,p.y,p.z],p.face,now,0,1,0,0,light,1,.84+.067*stage());
       const pixels=new Uint8Array(canvas.width*canvas.height*4);
       gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
-      let red=0,yellow=0,blue=0,other=0,dark=0;
+      let dark=0,body=0;
       for(let i=0;i<pixels.length;i+=4){
-       const r=pixels[i],g=pixels[i+1],b=pixels[i+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+       const r=pixels[i],g=pixels[i+1],b=pixels[i+2];
        if(r===0&&g===255&&b===0)continue; // isolated clear colour
-       if(hi<32)dark++;
-       if(hi<180||hi-lo<95)continue;
-       if(r>180&&g<110&&b<115)red++;
-       else if(r>170&&g>145&&g>r*.70&&b<110)yellow++;
-       else if(b>180&&r<110&&g<153)blue++;
-       else other++;
+       body++;
+       if(Math.max(r,g,b)<32)dark++;
       }
-      return {red,yellow,blue,other,dark,err:gl.getError()};
+      const err=gl.getError();
+      return crypto.subtle.digest('SHA-256',pixels).then(hash=>({
+        dark,body,err,hash:Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')
+      }));
     }""",light)
-
-def assert_primary(colours):
-    assert colours["err"]==0 and colours["dark"]>3,colours
-    assert min(colours[k] for k in ("red","yellow","blue"))>=9,colours
-    assert sum(colours[k] for k in ("red","yellow","blue"))>8*colours["other"],colours
-
 
 def loot_and_salvage(p):
     ev=p.evaluate
@@ -100,17 +93,18 @@ with sync_playwright() as pw:
         args=["--enable-unsafe-swiftshader","--use-angle=swiftshader"])
     for viewport in ((844,390),(390,844)):
         p=ready(browser,CURRENT,*viewport)
+        reference=ready(browser,BASE,*viewport) if BASE else None
         for light in (0,1):
-            bright=colour(p,light)
-            assert_primary(bright)
-            print("Primary neon",viewport,"day" if light else "night",bright,flush=True)
+            actual=colour(p,light)
+            assert actual["err"]==0 and actual["body"]>50 and actual["dark"]>3,actual
+            if reference:
+                original=colour(reference,light)
+                assert actual==original,(viewport,light,actual,original)
+            print("Original material",viewport,"day" if light else "night",actual,flush=True)
+        if reference:
+            reference.close()
         if viewport==(844,390):
             loot_and_salvage(p)
         p.close()
-    if BASE:
-        old=ready(browser,BASE)
-        original=colour(old,0)
-        assert original["red"]+original["yellow"]+original["blue"]<original["other"],original
-        print("Previous palette at night",original,flush=True)
     print("Touch salvage uses only current rig; only plain bands auto-collect; supplies and caches require explicit tap, award once, and persist",flush=True)
     browser.close()

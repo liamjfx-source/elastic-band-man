@@ -161,3 +161,6 @@ BW-34 | DEPLOYED | 0.15.6 426c10a1bcdd7624bbc40bf4c551c28908cafce5. Public game 
 
 ## BW-35 — Primary Neon · 17 December 2026
 Owner corrected the player palette to vivid yellow, red and blue. The rigged player remaps existing rubber texture hues and lifts bright bands above ambient shading while leaving the dark mouth intact. No new texture, geometry, lighting pass, draw call, credits, controls or save changes. The existing pickup and work-animation browser test now checks real day/night WebGL output at phone portrait and landscape sizes.
+
+## BW-36 — Original character look · 17 December 2026
+Owner preferred the pre-neon appearance over both palette attempts. Restore the exact 0.15.5 fragment shader; preserve the current rig/poses and all gameplay. Treat this appearance as the approved default and do not reintroduce either neon palette. Touch salvage/pickup tests remain; the appearance test compares isolated rendered pixels against the 0.15.5 reference in daylight and darkness at phone sizes. No new assets or spend.
