@@ -4,10 +4,13 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.14.3 Find Mara (preview; verify deployment)
+**Current source release:** 0.14.4 Mission Tracker (preview; verify deployment)
 
 ## Read this first
 Continue the existing real-time 3D WebGL game. Do not restart, replace the renderer, revert to a flat demo, or overwrite the current Pages build with archived versions. The user has approved development and publishing of this browser game to its existing GitHub Pages address. Read AGENTS.md for enduring requirements; this brief supersedes its old v0.4 immediate-task priority. The next development priority is narrative progression and crafting, not another standalone graphical demo. Inspect the latest main and any unsaved Codex workspace changes before editing; reconcile conflicts instead of force-pushing.
+
+## v0.14.4 — Mission Tracker
+- Persistent objective checklist, live material/tool progress, current mission, turn-in contact and route distance during active play, independent of location and combat hints. Same objective rows used by journal. Optional sandbox mission tracking. Tap title to open journal when safe. No save format changes. Logic and assembled syntax tests run; mobile layout and browser playthrough remain unverified.
 
 ## v0.14.3 — Find Mara
 - First mission route now shows Mara on the surface and the correct exit in lab/cave/dungeon areas, including optional guidance in sandbox. New players face Mara at spawn; existing save position preserved. Explicit HUD distance and band count, versioned Pages launcher link. Five focused navigation checks and assembled JS parse passed; physical device testing not run. v0.14.2 Pages deployment 49938122551 succeeded. No changes to NPC locations or rendering.
