@@ -1927,9 +1927,9 @@ function bwUpdateHurtVisual(time){
 function bwComposeHurtShape(base,recoil){
  return recoil>0?Math.min(.24,base+recoil):base;
 }
-function bwResetMotion(){bwBounceAir=false;bwLandingAt=-Infinity;bwLandingAmount=0;bwHurtVisual=bwNewHurtVisual();bwHurtFrame=0}
+function bwResetMotion(){bwClearReleaseVisual();bwBounceAir=false;bwLandingAt=-Infinity;bwLandingAmount=0;bwHurtVisual=bwNewHurtVisual();bwHurtFrame=0}
 function bwLand(impact){
- bwBounceAir=false;
+ bwClearReleaseVisual();bwBounceAir=false;
  if(!playing||impact<2.8)return;
  bwLandingAt=now;bwLandingAmount=Math.min(.21,.075+Math.max(0,impact-2.8)*.013);
 }
@@ -1947,11 +1947,23 @@ function bwRigStretch(){return charging||flight?.visualCharge!=null}
 function bwRigClimb(){return !!grip||!!flight?.visualMantle}
 // Let the rendering rig hang below its collision anchor. On the ground the
 // offsets are zero; the current character, physics and ledge stay unchanged.
+// BW-53: deliberate release carries the last hang offset into the falling
+// render origin. Simulation time freezes in menus; the collision anchor never moves.
+let bwReleaseVisual=null;
+function bwClearReleaseVisual(){bwReleaseVisual=null}
+function bwReleaseOffset(state,time,player,clearance){
+ if(!state||state.player!==player||!Number.isFinite(time)||!Number.isFinite(clearance))return 0;
+ const t=(time-state.at)/.20;
+ if(t<0||t>=1)return 0;
+ const k=1-t;
+ return Math.min(Math.max(0,clearance),state.offset*k*k*(3-2*k));
+}
 function bwPlayerLookY(){
  const hang=grip?clamp(1-Math.hypot(p.x-grip.X,p.y-grip.Y,p.z-grip.Z)/2.7,0,1):
   flight?.visualMantle?1-clamp(flight.time/.20,0,1):0;
- if(!hang)return p.y;
- return p.y-Math.min(.64,Math.max(0,(grip?p.y:flight.y)-ground(p.x,p.z)-.12))*hang;
+ if(hang)return p.y-Math.min(.64,Math.max(0,(grip?p.y:flight.y)-ground(p.x,p.z)-.12))*hang;
+ if(grip||flight||charging||!bwReleaseVisual||bwPoolTrapped())return p.y;
+ return p.y-bwReleaseOffset(bwReleaseVisual,worldTime,p,p.y-walkHeight(p.x,p.z,p.y));
 }
 
 function bwElasticShape(time){
@@ -1963,8 +1975,9 @@ function bwElasticShape(time){
  return bwLandingShape(time);
 }
 let fightLift=0,grip=null,chargeStart=0,flight=null,aimPoint=null;let arm=6.6,armTime=0;let p,enemy,yaw,pitch,playing=false,keys={},joy=[0,0],touchRun=false,charging=false,charge=0,now=0,flash=0,noteUntil=0,checkpoint=false,lastHurt=false,ac=null;function reset(){bwResetMotion();fightLift=0;grip=null;flight=null;aimPoint=null;p={x:0,y:0,z:30,vx:0,vy:0,vz:0,hp:100,bands:0,face:0};yaw=0;pitch=.38;arm=6.6;charge=0;charging=false;checkpoint=false;pickups.forEach(i=>i.taken=false);flash=0;keys={};joy=[0,0];touchRun=false;$('runToggle').setAttribute('aria-pressed','false')}reset();function note(s,t=2){$('notice').textContent=s;noteUntil=now+t}function tone(f,d=.13,v=.06){try{if(!ac)return;let o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f*.55,ac.currentTime+d);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-function finish(won){closePlanner();showOpponent(null);cancelScene();cancelHold();playing=false;dead=!won;saveWorld();document.exitPointerLock?.();$('overlay').style.display='flex';$('heading').textContent=won?'YOU ESCAPED':'CONTAINMENT FAILED';$('sub').textContent=won?'THE SURFACE — FOR NOW':'YOUR BANDS HAVE DISSOLVED';$('intro').textContent=won?'You survived the laboratory and the chemical caves. Elastic bands recovered: '+p.bands+'.':'Tap enemies or use X up close. Bounce clear of glowing circles. Collect bands to recover, and claim a building for shelter.';$('start').textContent='PLAY AGAIN'}$('start').onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}reset();sandbox=$('sandbox').checked;resetWorld();const resumed=loadWorld();if(!resumed){const mara=storyContacts[0];yaw=Math.atan2(mara.x-p.x,p.z-mara.z);p.face=yaw;}playing=true;$('overlay').style.display='none';lastMini=-1;storyHud();note(story.step===0?'FIND MARA · GOLD MAP MARKER · RECOVER 3 BANDS':sandbox?'SANDBOX · ALL BLUEPRINTS UNLOCKED':'CHECK YOUR MISSION JOURNAL',4);};$('newWorld').onclick=()=>{if(confirm('Erase the local save for the selected game mode?')){try{localStorage.removeItem('ebm-blackwater-03-'+($('sandbox').checked?'sandbox':'survival'));note('SAVE CLEARED');$('intro').textContent='Local save cleared. Enter the world to begin again.'}catch(e){$('intro').textContent='Local storage unavailable on this browser.'}}};function damage(v){if(sandbox||!playing)return;p.hp=Math.max(0,p.hp-v);flash=Math.min(1,flash+v*.12);if(p.hp<=0)finish(false)}function bounce(){clearWalkTask();if(playing&&grip){mantle();return}if(bwPoolTrapped())return;if(playing&&!flight&&(p.y<=walkHeight(p.x,p.z,p.y)+.05||blocked(p.x,p.z,p.y-.18))){p.vy=7.3;bwResetMotion();bwBounceAir=true;tone(150,.12)}}function begin(x,y){
+function finish(won){bwClearReleaseVisual();closePlanner();showOpponent(null);cancelScene();cancelHold();playing=false;dead=!won;saveWorld();document.exitPointerLock?.();$('overlay').style.display='flex';$('heading').textContent=won?'YOU ESCAPED':'CONTAINMENT FAILED';$('sub').textContent=won?'THE SURFACE — FOR NOW':'YOUR BANDS HAVE DISSOLVED';$('intro').textContent=won?'You survived the laboratory and the chemical caves. Elastic bands recovered: '+p.bands+'.':'Tap enemies or use X up close. Bounce clear of glowing circles. Collect bands to recover, and claim a building for shelter.';$('start').textContent='PLAY AGAIN'}$('start').onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}reset();sandbox=$('sandbox').checked;resetWorld();const resumed=loadWorld();if(!resumed){const mara=storyContacts[0];yaw=Math.atan2(mara.x-p.x,p.z-mara.z);p.face=yaw;}playing=true;$('overlay').style.display='none';lastMini=-1;storyHud();note(story.step===0?'FIND MARA · GOLD MAP MARKER · RECOVER 3 BANDS':sandbox?'SANDBOX · ALL BLUEPRINTS UNLOCKED':'CHECK YOUR MISSION JOURNAL',4);};$('newWorld').onclick=()=>{if(confirm('Erase the local save for the selected game mode?')){try{localStorage.removeItem('ebm-blackwater-03-'+($('sandbox').checked?'sandbox':'survival'));note('SAVE CLEARED');$('intro').textContent='Local save cleared. Enter the world to begin again.'}catch(e){$('intro').textContent='Local storage unavailable on this browser.'}}};function damage(v){if(sandbox||!playing)return;p.hp=Math.max(0,p.hp-v);flash=Math.min(1,flash+v*.12);if(p.hp<=0)finish(false)}function bounce(){clearWalkTask();if(playing&&grip){mantle();return}if(bwPoolTrapped())return;if(playing&&!flight&&(p.y<=walkHeight(p.x,p.z,p.y)+.05||blocked(p.x,p.z,p.y-.18))){p.vy=7.3;bwResetMotion();bwBounceAir=true;tone(150,.12)}}function begin(x,y){
  if(!playing||flight||charging||bwPoolTrapped())return;
+ bwClearReleaseVisual();
  clearWalkTask();
  charging=true;chargeStart=performance.now();charge=0;aimPoint=null;
  if(Number.isFinite(x))aimAt(x,y);
@@ -2160,11 +2173,11 @@ function bwRoofGrip(b){
 function grapple(){
  if(!playing||flight)return;
  clearWalkTask();
- if(grip){grip=null;p.vx=p.vz=p.vy=0;note('RELEASED',.5);return}
+ if(grip){const offset=p.y-bwPlayerLookY();bwReleaseVisual=offset>0?{player:p,at:worldTime,offset}:null;grip=null;p.vx=p.vz=p.vy=0;note('RELEASED',.5);return}
  if(charging)return;
  grip=findGrip();
  if(!grip){note(bwPoolTrapped()?'MOVE TOWARD A BANK · GRAB TO GET OUT':'GRAB: MOVE NEAR A LEDGE OR ROOF WITHIN '+maxReach().toFixed(0)+' M',1.7);return}
- p.vx=p.vy=p.vz=0;
+ bwClearReleaseVisual();p.vx=p.vy=p.vz=0;
  tone(290,.15);note('HOLDING • BOUNCE TO CLIMB',1.4);
 }
 function holdGrip(dt){
@@ -2281,7 +2294,7 @@ function dryFooting(x,z){
   !blocked(x,z,0) && (!chemicalAt(x,z,.45)||safe.some(a=>inside(a,x,z,-.4))) &&
   !beams.some(b=>Math.abs(x-b.x)<1.25&&Math.abs(z-b.z)<1.55);
 }
-function unstick(){grip=null;flight=null;
+function unstick(){bwClearReleaseVisual();grip=null;flight=null;
  if(underground||p.z>14){note('USE UNSTICK IN THE LAB OR CAVES');return}
  if(dryFooting(p.x,p.z)){note('ALREADY ON SAFE GROUND');return}
  // Prefer nearby dry ground, searching upstream first.
@@ -3178,7 +3191,7 @@ function upgrade(){if($('panel').style.display==='flex')$('closePanel').click();
 function saveWorld(){try{localStorage.setItem('ebm-blackwater-03-'+(sandbox?'sandbox':'survival'),JSON.stringify({expanded:true,roomsFitted:true,sandbox,inv,store,xp,tool,story,rooms,base:base?.name,nodes:nodes.map(n=>n.n),structures,furniture,worldTime,discoveries:[...discoveries],zoneEntry,enemyHP,
  enemySurface:{x:enemySurface.x,z:enemySurface.z,hp:enemySurface.hp},
  foeHealth:Object.fromEntries(hostiles.map(e=>[e.id,e.hp])),p:{x:p.x,z:p.z,y:Math.abs(p.y-walkHeight(p.x,p.z,p.y))<.04?p.y:0,hp:p.hp,bands:p.bands},underground,pickups:pickups.map(b=>({...b}))}))}catch(e){}}
-function loadWorld(){try{let raw=localStorage.getItem('ebm-blackwater-03-'+(sandbox?'sandbox':'survival'));if(!raw)return false;let a=JSON.parse(raw);if(a.sandbox!==sandbox)return false;({inv,store,xp,tool,rooms,underground}=a);bwStock();furniture=a.furniture||[];worldTime=a.worldTime||0;zoneEntry=a.zoneEntry||'lab';enemyHP=a.enemyHP??100;enemySurface=a.enemySurface||{x:30,z:75,hp:100};discoveries.clear();(a.discoveries||[]).forEach(x=>discoveries.add(x));base=plots.find(b=>b.name===a.base)||null;plots.forEach(b=>b.owned=b===base);nodes.forEach((n,i)=>n.n=a.nodes[i]??n.max);structures.splice(0,structures.length,...a.structures);if(!a.roomsFitted)fitRooms(structures,furniture);Object.assign(p,a.p);if(p.hp<=0){p.y=0;p.hp=100;p.x=base?base.x:0;p.z=base?base.z+2:30;underground=false;}if(a.pickups?.length){pickups.splice(0,pickups.length,...a.pickups.map(b=>({...b})));}
+function loadWorld(){bwClearReleaseVisual();try{let raw=localStorage.getItem('ebm-blackwater-03-'+(sandbox?'sandbox':'survival'));if(!raw)return false;let a=JSON.parse(raw);if(a.sandbox!==sandbox)return false;({inv,store,xp,tool,rooms,underground}=a);bwStock();furniture=a.furniture||[];worldTime=a.worldTime||0;zoneEntry=a.zoneEntry||'lab';enemyHP=a.enemyHP??100;enemySurface=a.enemySurface||{x:30,z:75,hp:100};discoveries.clear();(a.discoveries||[]).forEach(x=>discoveries.add(x));base=plots.find(b=>b.name===a.base)||null;plots.forEach(b=>b.owned=b===base);nodes.forEach((n,i)=>n.n=a.nodes[i]??n.max);structures.splice(0,structures.length,...a.structures);if(!a.roomsFitted)fitRooms(structures,furniture);Object.assign(p,a.p);if(p.hp<=0){p.y=0;p.hp=100;p.x=base?base.x:0;p.z=base?base.z+2:30;underground=false;}if(a.pickups?.length){pickups.splice(0,pickups.length,...a.pickups.map(b=>({...b})));}
 if(!a.expanded){
  for(const q of initialStructures)if(additions.some(b=>b.name===q.plot))structures.push({...q});
  for(const b of initialPickups)if(b.cache==null&&(b.x>100||additions.some(q=>q.x===b.x&&q.z===b.z)))pickups.push({...b});
@@ -3388,8 +3401,8 @@ for(let q of structures)if(q.n>0&&Math.hypot(q.x-p.x,q.z-p.z)<(quality<1?37:54))
 }for(let b of plots){if((!(useCabin()&&b===cabinPlot)&&!bwBuildingActive(b))||interior===b)dressPlot(b);if(b.owned){box(b.x,3.3,b.z,.10,1.2,.10,[.7,.7,.6]);box(b.x+.45,3.6,b.z,.85,.5,.05,[.20,.67,.34]);box(b.x-2,.45,b.z,1.2,.9,.65,[.38,.31,.20]);}}for(let b of furniture)if(!b.dungeon&&!bwFurniture.has(b))drawConstruction(b);box(0,.12,15,5,.2,3,[.43,.38,.21]);}
 
 function daylight(){return .18+.82*Math.max(0,Math.sin((worldTime/dayLength+.21)*Math.PI*2));}
-function leaveSite(){grip=null;flight=null;let site=sites.find(s=>s.kind===zoneEntry)||sites[0];p.x=site.x;p.z=site.z+3;p.y=0;p.vx=p.vy=p.vz=0;checkpoint=false;saveWorld()}
-function interactSite(){if(underground)return false;if(p.z>14){let site=nearest(sites,4.0);if(!site)return false;discoveries.add(site.kind);zoneEntry=site.kind;pitch=.38;p.x=site.to[0];p.z=site.to[1];if(site.to[0]>100)yaw=0;p.y=0;p.vx=p.vy=p.vz=0;checkpoint=site.kind==='cave';note('DISCOVERED: '+site.name,3);saveWorld();return true;}if(nearExit()){leaveSite();note('BACK TO BLACKWATER',2);return true;}return false;}
+function leaveSite(){bwClearReleaseVisual();grip=null;flight=null;let site=sites.find(s=>s.kind===zoneEntry)||sites[0];p.x=site.x;p.z=site.z+3;p.y=0;p.vx=p.vy=p.vz=0;checkpoint=false;saveWorld()}
+function interactSite(){if(underground)return false;if(p.z>14){let site=nearest(sites,4.0);if(!site)return false;bwClearReleaseVisual();discoveries.add(site.kind);zoneEntry=site.kind;pitch=.38;p.x=site.to[0];p.z=site.to[1];if(site.to[0]>100)yaw=0;p.y=0;p.vx=p.vy=p.vz=0;checkpoint=site.kind==='cave';note('DISCOVERED: '+site.name,3);saveWorld();return true;}if(nearExit()){leaveSite();note('BACK TO BLACKWATER',2);return true;}return false;}
 function recover(){if(!atBase()){note('RETURN TO BASE');return}if(!pay({wood:2,metal:2}))return;p.hp=Math.min(100,p.hp+25);note('BANDS REPAIRED +25%');saveWorld()}
 @@BUILD@@
 @@PROGRESSION@@
@@ -4224,7 +4237,7 @@ function tick(t){
 }
 requestAnimationFrame(tick);
 if(new URLSearchParams(location.search).has('test'))window.__ebm={get assets(){return {character:meshyPlayer.ready,cabin:meshyCabin.ready,clip:meshyPlayer.clip,cabinVisible:useCabin(),cabinSections:cabinRanges().length,insideCabin:interior===cabinPlot}},blocked,enterExitCabin,cameraPose,bwValidateShell,bwParseGLB,get modular(){return {ready:bwModulesReady,error:bwModuleError,assets:[...bwModuleData.keys()]}},get meshLibrary(){return {loaded:[...bwAssets.keys()],worldHooks:[...bwWorldMapped],activeBuildings:plots.filter(bwBuildingActive).map(b=>b.name),errors:[...bwErrors]}},get state(){return {p,inv,store,xp,tool,rooms,base:base?.name,underground,structures,furniture,sites,discoveries:[...discoveries],enemyHP,worldTime,nodes,sandbox}},move(x,z){p.x=x;p.z=z;p.y=0;p.vx=p.vy=p.vz=0},gather,claim,deposit,dig,enterDungeon,upgrade,placeBuild,saveWorld,loadWorld,lash,damage,interactSite,step(dt){update(dt)},setTime(t){worldTime=t}};
-window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='Space')bounce();if(e.code==='KeyE')begin();if(e.code==='KeyF')grapple();if(e.code==='KeyR'&&playing&&p.z<=14&&!underground&&!dryFooting(p.x,p.z)){unstick();return}if(e.code==='KeyR'&&playing){grip=null;flight=null;p.hp=100;p.x=base?base.x:0;p.z=base?base.z+2:30;p.y=p.vx=p.vy=p.vz=0;underground=false;checkpoint=false;saveWorld();note('RETURNED TO SAFE AREA')}});window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyE')release()});window.addEventListener('blur',()=>{keys={};joy=[0,0];charging=false;charge=0});
+window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='Space')bounce();if(e.code==='KeyE')begin();if(e.code==='KeyF')grapple();if(e.code==='KeyR'&&playing&&p.z<=14&&!underground&&!dryFooting(p.x,p.z)){unstick();return}if(e.code==='KeyR'&&playing){bwClearReleaseVisual();grip=null;flight=null;p.hp=100;p.x=base?base.x:0;p.z=base?base.z+2:30;p.y=p.vx=p.vy=p.vz=0;underground=false;checkpoint=false;saveWorld();note('RETURNED TO SAFE AREA')}});window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyE')release()});window.addEventListener('blur',()=>{keys={};joy=[0,0];charging=false;charge=0});
 // Screen coordinates use the actual collision-adjusted camera.
 let zoom=1;
 const speedSelect=$('speed'),reverseLook=$('reverse');
