@@ -1724,7 +1724,17 @@ function route(){
  if(!aimPoint&&!underground&&p.z>14&&!interior&&reach>=3){
   for(let d=1.25;d<=reach;d+=.25){
    const x=p.x+Math.sin(yaw)*d,z=p.z-Math.cos(yaw)*d,h=bwRoofHeight(x,z);
-   if(h>p.y+.6&&Math.hypot(d,h-p.y)<=reach){dx=x-p.x;dz=z-p.z;break}
+   if(h>p.y+.6&&Math.hypot(d,h-p.y)<=reach){
+    // Follow the same continuous roof roughly another metre, when reach allows.
+    let landing=d,previous=h;
+    for(let step=1;step<=5;step++){
+     const ahead=d+step*.18,ax=p.x+Math.sin(yaw)*ahead,az=p.z-Math.cos(yaw)*ahead;
+     const ah=bwRoofHeight(ax,az);
+     if(ah<=p.y+.6||Math.abs(ah-previous)>.25||Math.hypot(ahead,ah-p.y)>reach)break;
+     landing=ahead;previous=ah;
+    }
+    dx=Math.sin(yaw)*landing;dz=-Math.cos(yaw)*landing;break;
+   }
   }
  }
  const wanted=Math.hypot(dx,dz),dist=Math.min(wanted,reach);
