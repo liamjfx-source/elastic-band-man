@@ -93,3 +93,5 @@ BW-03 / BW-04 / BW-27A / BW-30 | DEPLOYED | 0.15.2 live at 3afbee2ff1ee92aedc3c1
 BW-31 | Dot | CLAIMED 2026-12-17 15:19 UTC | Start-screen tutorial, replayable from the pause menu; verified controls, first steps and resource map from actual world data. Base 182cfcdd59493f002966061cc0bd4868a19bafc9; branch ai/chatgpt/bw-31-field-guide. Scope: tutorial HTML/CSS/JS, assembler, launcher and tests. No mission, inventory, save or world-geometry edits.
 
 BW-31 | TESTED FOR RELEASE | 0.15.3 Field Guide | Accessible from the GitHub Pages launcher, game title screen and pause menu. First steps and touch/keyboard controls; filterable starting-world/live-save surface resource map generated from actual nodes and the Workshop parts pickup. Read-only guide, no save/world schema changes or assets. Verify exact Pages build before calling it live.
+
+BW-31 | DEPLOYED | 0.15.3 at 595deebbcd5df0500da71f975d5fdd36720e7f4a. Both the public launcher and game loader matched the tested files. Chromium portrait/landscape guide taps, scrolling, filters, launch shortcut and save safety passed, plus all existing gameplay regression suites. No owner action.
