@@ -10,3 +10,6 @@
   - timber-wall: 01a28368-662a-714a-9eae-5747d426653e
 - Next after validation: windows, corners, floors, beams, stairs, ladders, pitched and flat roof sections, ridge, bunker hatch, tunnel walls.
 - Current gameplay baseline v0.14.6-hud6 at 04f51ddef95aa2067da8a40ed70f7bbf7ce2d1e7; Pages run 50016875750 succeeded. BW-27 foundry and rooftop stretch not committed; visible bunker entrance not implemented. Do not report as live. Preserve BW-20 through BW-26 and reconcile Codex BW-03/BW-04 without overwriting main.
+
+## BW-28 — Texturing jobs (owner authorized)
+17 December 2026: all three geometry previews succeeded. Submitted three 2K PBR Meshy-7 refine jobs at 10 credits each. Brick wall: 01a28394-fc58-765e-af1c-7ff1e5daedba; brick doorway: 01a28395-0e89-7331-ba2c-292bd2275c60; timber wall: 01a28395-2780-77df-a356-02f58d87f4cc. Status at check: SUCCEEDED 100%, SUCCEEDED 100%, SUCCEEDED 100%. Do not generate or texture duplicates. Next: get_task on these exact IDs; download finished GLBs; validate dimensions/open doorway and normalize using engine-owned geometry, import on scoped prototype branch. No new credits authorized beyond this batch. Textures/import not yet verified; no live game changes.

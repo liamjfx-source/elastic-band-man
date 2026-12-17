@@ -179,3 +179,6 @@ BW-29 | ChatGPT | REVIEW-READY, not deployed | 4da4f3e0472c5b1850e3a504297e2cd0b
 ## 17 December verification (development only)
 - v0.14.6-hud6.1 deployment verified against Pages run 50032004704 and the actual published loader.
 - BW-27A roof-landing follow-up 7f6e73187ce7a8f3030715fc3b353fa64407d581 remains on its test branch. It moves eligible hold-to-stretch landings farther from the edge. Not a live change.
+
+## BW-28 — Texturing jobs (owner authorized)
+17 December 2026: all three geometry previews succeeded. Submitted three 2K PBR Meshy-7 refine jobs at 10 credits each. Brick wall: 01a28394-fc58-765e-af1c-7ff1e5daedba; brick doorway: 01a28395-0e89-7331-ba2c-292bd2275c60; timber wall: 01a28395-2780-77df-a356-02f58d87f4cc. Status at check: SUCCEEDED 100%, SUCCEEDED 100%, SUCCEEDED 100%. Do not generate or texture duplicates. Next: get_task on these exact IDs; download finished GLBs; validate dimensions/open doorway and normalize using engine-owned geometry, import on scoped prototype branch. No new credits authorized beyond this batch. Textures/import not yet verified; no live game changes.
