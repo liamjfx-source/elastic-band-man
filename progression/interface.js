@@ -1,28 +1,54 @@
 // Scripted dialogues and mobile-safe journal.
-let storyView='journal',storySpeaker=null,storyLine='';
+let storyView='journal',storySpeaker=null,storyDialogue=[];
+let storyTrackerCollapsed=false;try{storyTrackerCollapsed=localStorage.getItem('ebm-mission-tracker-collapsed')==='1'}catch(e){}
+function storySetTrackerCollapsed(value){storyTrackerCollapsed=!!value;const b=$('missionTrackerToggle');$('missionTrackerGoals').hidden=storyTrackerCollapsed;b.textContent=storyTrackerCollapsed?'+':'−';b.setAttribute('aria-expanded',String(!storyTrackerCollapsed));b.setAttribute('aria-label',storyTrackerCollapsed?'Expand mission objectives':'Minimise mission objectives');try{localStorage.setItem('ebm-mission-tracker-collapsed',storyTrackerCollapsed?'1':'0')}catch(e){}}
 function storyOpen(view='journal',npc=null){
  if(!playing||mapOn||blueprint||$('inventory').open||flight||grip)return;
- stopInput();playing=false;$('worldPrompts').hidden=true;storyView=view;storySpeaker=npc;storyLine='';storyPaint();$('storyDialog').showModal();
+ stopInput();playing=false;$('worldPrompts').hidden=true;storyView=view;storySpeaker=npc;storyDialogue=[];if(view==='talk'&&npc){const m=storyMissions[story.step];storyDialogue=[{speaker:'npc',text:m?.npc===npc.id?m.intro:story.flags[npc.id]?'Good to see you again.':'You are not alone in Blackwater.'}];}storyPaint();$('storyDialog').showModal();
 }
-function storyClose(){if(!$('storyDialog').open)return;$('storyDialog').close();playing=true;lastMini=-1}
+function storyClose(){if(!$('storyDialog').open)return;$('storyDialog').close();storyDialogue=[];playing=true;lastMini=-1;storyHud()}
 function storyElement(tag,value,parent,cls=''){const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=value;parent.append(el);return el}
 function storyButton(label,fn,parent,disabled=false){const b=storyElement('button',label,parent);b.type='button';b.disabled=disabled;b.onclick=fn;return b}
 function storyTalk(n){if(!n||Math.hypot(n.x-p.x,n.z-p.z)>3.5||underground)return note('MOVE CLOSER TO TALK');storyOpen('talk',n)}
-function storyPaint(){
- const root=$('storyBody');root.replaceChildren();const m=storyMissions[story.step];
- $('storyTitle').textContent=storyView==='talk'?storySpeaker.name+' · '+storySpeaker.role:storyView==='craft'?'Crafting & blueprints':'Mission journal';
- if(storyView==='talk'){
-  const n=storySpeaker;
-  storyElement('p',storyLine||(m?.npc===n.id?m.intro:story.flags[n.id]?'Good to see you again.':'You are not alone in Blackwater.'),root,'storySpeech');
-  for(const [question,answer] of (m?.npc===n.id&&m.lines?m.lines:n.lines))storyButton(question,()=>{story.flags[n.id]=true;saveWorld();storyLine=answer;storyPaint()},root);
-  if(m?.npc===n.id){
-   storyElement('h3',m.name,root);storyElement('p',m.objective,root);
-   storyButton(!story.accepted?'Accept mission':m.need()?'Complete mission':'Requirements not met',()=>{
-    const completing=story.accepted;const reply=m.reply;if(storyQuestAction(n.id)){storyLine=completing?reply:m.intro;storyPaint()}
-   },root,story.accepted&&!m.need());
-  }
-  storyButton('Open mission journal',()=>{storyView='journal';storyPaint()},root);return;
+// One utterance at a time; the journal remains a separate view.
+function storyChoose(n,question,answer){
+ story.flags[n.id]=true;saveWorld();
+ storyDialogue=[{speaker:'player',text:question},{speaker:'npc',text:answer}];storyPaint();
+}
+function storyQuestChoice(n){
+ const m=storyMissions[story.step];if(!m||m.npc!==n.id)return;
+ if(!story.accepted){if(storyQuestAction(n.id)){storyDialogue=[{speaker:'player',text:"I'll help."},{speaker:'npc',text:m.objective},{speaker:'system',text:'Mission started: '+m.name}];storyPaint()}return}
+ if(!m.need()){
+  const remaining=storyGoalRows().slice(0,-1).filter(([done])=>!done).map(([,label])=>label);
+  storyChoose(n,'What do I still need to do?',remaining.length?'Still to do: '+remaining.join('; ')+'.':m.objective);return
  }
+ if(storyQuestAction(n.id)){storyDialogue=[{speaker:'player',text:"I've done what you asked."},{speaker:'npc',text:m.reply},{speaker:'system',text:'Mission complete: '+m.name}];storyPaint()}
+}
+function storyContinue(){if(storyView!=='talk'||!storyDialogue.length)return;storyDialogue.shift();storyPaint()}
+function storyPaintTalk(root,m){
+ const n=storySpeaker;
+ if(storyDialogue.length){
+  const line=storyDialogue[0],frame=storyElement('div','',root,'dialogueFrame '+line.speaker);
+  const icon=storyElement('div',line.speaker==='npc'?n.name.split(' ').map(x=>x[0]).join(''):line.speaker==='player'?'E':'✓',frame,'dialoguePortrait');
+  icon.setAttribute('aria-hidden','true');
+  if(line.speaker==='npc')icon.style.setProperty('--coat','rgb('+n.coat.map(v=>Math.round(v*255)).join(',')+')');
+  const words=storyElement('div','',frame,'dialogueWords');
+  storyElement('h3',line.speaker==='npc'?n.name:line.speaker==='player'?'Elastic Band Man':'Mission journal',words);
+  storyElement('p',line.text,words);
+  const next=storyButton('Click or tap to continue  ›',storyContinue,root);next.id='dialogueContinue';return
+ }
+ const label=storyElement('p','Choose a response',root,'dialoguePrompt');
+ const options=[];if(m?.npc===n.id)options.push([!story.accepted?"I'll help. (Start mission)":m.need()?"I've completed the task.":"What do I still need to do?",()=>storyQuestChoice(n)]);
+ for(const [question,answer] of (m?.npc===n.id&&m.lines?m.lines:n.lines))options.push([question,()=>storyChoose(n,question,answer)]);
+ options.push(['Open mission journal',()=>{storyView='journal';storyPaint()}],['Goodbye.',storyClose]);
+ for(const [i,[caption,fn]] of options.entries()){const b=storyButton((i+1)+'.  '+caption,fn,root);b.className='dialogueChoice';b.dataset.choice=String(i+1)}
+}
+function storyPaint(){
+ const root=$('storyBody'),dialog=$('storyDialog');root.replaceChildren();const m=storyMissions[story.step];
+ dialog.classList.toggle('talkMode',storyView==='talk');$('storyTabs').hidden=storyView==='talk';
+ $('storyTitle').textContent=storyView==='talk'?'Talking to '+storySpeaker.name:storyView==='craft'?'Crafting & blueprints':'Mission journal';
+ $('storyClose').textContent=storyView==='talk'?'Leave':'Close';
+ if(storyView==='talk'){storyPaintTalk(root,m);return}
  if(storyView==='journal'){
   storyElement('p','Resistance support: '+story.rep+' · '+(sandbox?'Sandbox: blueprints unlocked':'Survival'),root,'storySpeech');
   if(m){
@@ -47,9 +73,11 @@ function storyPaint(){
  storyElement('h3','Future machine blueprints',root);for(const n of ['Anvil','Sawmill','Crusher','Generator','Battery','Conveyor','CNC machine','3D printer','Excavator','Chemical reactor','Elastic synthesiser'])storyElement('p',n+' · future chapter',root,'storyLocked');
 }
 $('missionTrackerTitle').onclick=()=>storyOpen('journal');
+$('missionTrackerToggle').onclick=()=>storySetTrackerCollapsed(!storyTrackerCollapsed);
+storySetTrackerCollapsed(storyTrackerCollapsed);
 $('storyClose').onclick=storyClose;$('storyDialog').oncancel=e=>{e.preventDefault();storyClose()};
 $('storyJournalTab').onclick=()=>{storyView='journal';storyPaint()};$('storyCraftTab').onclick=()=>{storyView='craft';storyPaint()};
-window.addEventListener('keydown',e=>{if(!$('storyDialog').open)return;e.stopImmediatePropagation();if(e.code==='Escape'){e.preventDefault();storyClose()}},true);
+window.addEventListener('keydown',e=>{if(!$('storyDialog').open)return;e.stopImmediatePropagation();if(e.code==='Escape'){e.preventDefault();storyClose();return}if(storyView!=='talk')return;if(e.code==='Space'||e.code==='Enter'){const b=$('dialogueContinue');if(b){e.preventDefault();if(!e.repeat)b.click()}return}if(/^Digit[1-9]$/.test(e.code)){e.preventDefault();if(!e.repeat)$('storyBody').querySelector('[data-choice="'+e.code.slice(-1)+'"]')?.click()}},true);
 // Temporary lightweight human meshes and physical sign boards.
 function drawStoryHuman(n,protest=false){
  const x=n.x,z=n.z,c=n.coat,skin=[.55,.38,.28],pants=[.18,.20,.21],shoe=[.12,.12,.11];
