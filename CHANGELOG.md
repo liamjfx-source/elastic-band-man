@@ -4,7 +4,10 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.15 Hit Recovery
+**Current source release:** 0.15.16 Conversation Gestures
+
+## 0.15.16 · Conversation Gestures
+- Story contacts gesture and nod while speaking, then ease back to idle while listening. Gameplay stays paused during conversations. Protest signs remain attached and readable from both sides.
 
 ## 0.15.15 · Hit Recovery
 - Elastic Band Man briefly recoils and springs back after an enemy hit, using his original character model. Damage, movement, controls and saves are unchanged.
