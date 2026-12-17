@@ -4,7 +4,10 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.6 Neon and Click-to-Collect
+**Current source release:** 0.15.7 Primary Neon
+
+## 0.15.7 · Primary Neon
+- Elastic Band Man now wears high-contrast neon yellow, red and blue bands. The original black mouth, rubber texture, model and animations stay intact. Colour changes only affect the rigged player; the world lighting, controls and saves are unchanged.
 
 ## 0.15.6 · Neon and Click-to-Collect
 - Electric neon colours for Elastic Band Man, with a dark mouth. The current character stays visible during salvage, chopping, mining and digging.

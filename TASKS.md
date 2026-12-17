@@ -118,3 +118,5 @@ BW-34 | FIX CANDIDATE | 0.15.6 Neon and Click-to-Collect | Current rig throughou
 BW-34 | DEPLOYED | 0.15.6 426c10a1bcdd7624bbc40bf4c551c28908cafce5. Public game and launcher matched tested bytes. Real WebGL verified the current rig during touch salvage, neon colours, explicit supplies/caches, auto plain bands and save/reload. Missions 1–10 (including tapped Workshop parts), construction, roof actions and tutorial passed. No paid assets or handset testing.
 
 BW-35 | Dot | CLAIMED 2026-12-17 16:17 UTC | Owner correction: make the current character vivid yellow, red and blue with a black mouth. Player material only; no new assets, spend, gameplay or save changes. Base 98002067e7fc88642529eed253a5827b02d904ba; branch ai/chatgpt/bw-35-primary-neon.
+
+BW-35 | RELEASE CANDIDATE | 0.15.7 Primary Neon. Rigged player uses vivid yellow, red and blue in day/night, with unchanged black mouth, controls, saves and surroundings. Verify Pages separately.

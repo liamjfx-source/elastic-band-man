@@ -7,31 +7,40 @@ from regression import start_game
 CURRENT=os.environ.get("GAME_URL","http://127.0.0.1:3212/Blackwater.html")
 BASE=os.environ.get("BASELINE_GAME_URL")
 
-def ready(b,url):
-    p=b.new_page(viewport={"width":844,"height":390},has_touch=True,is_mobile=True)
+def ready(b,url,width=844,height=390):
+    p=b.new_page(viewport={"width":width,"height":height},has_touch=True,is_mobile=True)
     os.environ["GAME_URL"]=url
     start_game(p)
     return p
 
-def colour(p):
-    return p.evaluate("""() => {
+def colour(p,light):
+    return p.evaluate("""(light) => {
       reset();resetWorld();playing=true;now=18;quality=.8;arm=4.6;pitch=.17;yaw=0;p.face=Math.PI;
       update(0);render();
       const eye=cameraPose().eye;
-      gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-      meshyPlayer.draw(cameraMatrix,eye,[p.x,p.y,p.z],p.face,now,0,1,0,0,daylight(),1,.84+.067*stage());
+      gl.clearColor(0,1,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      meshyPlayer.draw(cameraMatrix,eye,[p.x,p.y,p.z],p.face,now,0,1,0,0,light,1,.84+.067*stage());
       const pixels=new Uint8Array(canvas.width*canvas.height*4);
       gl.readPixels(0,0,canvas.width,canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
-      const hue=[0,0,0,0,0,0];let count=0,dark=0;
+      let red=0,yellow=0,blue=0,other=0,dark=0;
       for(let i=0;i<pixels.length;i+=4){
-       const [r,g,b]=pixels.subarray(i,i+3),h=Math.max(r,g,b),l=Math.min(r,g,b);
-       if(h>0&&h<35)dark++;
-       if(h<180||h-l<85)continue;
-       let angle=h===r?(g-b)/(h-l):h===g?2+(b-r)/(h-l):4+(r-g)/(h-l);
-       if(angle<0)angle+=6;hue[Math.min(5,Math.floor(angle))]++;count++;
+       const r=pixels[i],g=pixels[i+1],b=pixels[i+2],hi=Math.max(r,g,b),lo=Math.min(r,g,b);
+       if(r===0&&g===255&&b===0)continue; // isolated clear colour
+       if(hi<32)dark++;
+       if(hi<180||hi-lo<95)continue;
+       if(r>180&&g<110&&b<115)red++;
+       else if(r>170&&g>145&&g>r*.70&&b<110)yellow++;
+       else if(b>180&&r<110&&g<153)blue++;
+       else other++;
       }
-      return {count,dark,hue,err:gl.getError()};
-    }""")
+      return {red,yellow,blue,other,dark,err:gl.getError()};
+    }""",light)
+
+def assert_primary(colours):
+    assert colours["err"]==0 and colours["dark"]>3,colours
+    assert min(colours[k] for k in ("red","yellow","blue"))>=9,colours
+    assert sum(colours[k] for k in ("red","yellow","blue"))>8*colours["other"],colours
+
 
 def loot_and_salvage(p):
     ev=p.evaluate
@@ -89,16 +98,19 @@ def loot_and_salvage(p):
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=shutil.which("chromium"),
         args=["--enable-unsafe-swiftshader","--use-angle=swiftshader"])
-    p=ready(browser,CURRENT)
-    bright=colour(p)
-    print("Neon render",bright,flush=True)
-    assert bright["err"]==0 and bright["count"]>45 and sum(n>3 for n in bright["hue"])>=3,bright
+    for viewport in ((844,390),(390,844)):
+        p=ready(browser,CURRENT,*viewport)
+        for light in (0,1):
+            bright=colour(p,light)
+            assert_primary(bright)
+            print("Primary neon",viewport,"day" if light else "night",bright,flush=True)
+        if viewport==(844,390):
+            loot_and_salvage(p)
+        p.close()
     if BASE:
         old=ready(browser,BASE)
-        original=colour(old)
-        assert bright["count"]>original["count"]*1.20,(original,bright)
-        old.close()
-        print("Isolated visible player pixels: old",original,"neon",bright,flush=True)
-    loot_and_salvage(p)
+        original=colour(old,0)
+        assert original["red"]+original["yellow"]+original["blue"]<original["other"],original
+        print("Previous palette at night",original,flush=True)
     print("Touch salvage uses only current rig; only plain bands auto-collect; supplies and caches require explicit tap, award once, and persist",flush=True)
     browser.close()
