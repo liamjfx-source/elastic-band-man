@@ -248,3 +248,6 @@ Owner (Liam) assigned Dot to accept Grok Bot tutorial handover and implement BW-
 
 ## BW-TUT-04 · Bay 2 Traversal RC · 2026-12-17 23:05 UTC
 Candidate 0.15.20 Training Traversal on `cursor/bw-tut-04-2509`. Facility decks + trench; objectives stretch-land/grab/climb from real grip/flight; soft pad reset; assemble rebuild. Node: isolation 289, engine 180, playable 21, traversal 28. Browser gate both layouts. PR #14. Dot retains deploy.
+
+## BW-TUT-QA-04 addressed · 2026-12-17 23:25 UTC
+Grok BW-TUT-QA-04 CHANGES REQUESTED on PR #14 (pinned f0e1c88). Fixed on tip: F1 roof→caches aim snap; F2 pad–roof ≤8.5 m + Bay 2 practice bands; F3 stretch HUD ≤54 chars; F4 KeyR→facility checkpoint; F5 merge conflicts already cleared on e349b7e. Browser proof both layouts. Restack #16–#24 next.

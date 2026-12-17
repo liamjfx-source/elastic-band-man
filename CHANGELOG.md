@@ -9,6 +9,7 @@
 ## 0.15.20 · Training Traversal
 - Bay 2 of the Training Facility is a full traversal lesson: bounce, stand on the launch pad, stretch across the trench onto the gold roof, grab the orange ledge, climb up, then exit to Bay 3.
 - Uses the same stretch / grab / climb physics as the main world (facility decks sync into `platforms`). Missed stretches soft-reset to the blue pad. Bay 1 Awakening, save isolation and Field Guide are unchanged.
+- QA follow-up: gold roof snaps via `caches` for mouse/touch aim; pad–roof gap ≤8.5 m with Bay 2 practice bands; shorter stretch HUD copy; KeyR returns to the training checkpoint.
 
 ## 0.15.19 · Ledge Continuity
 - Letting go of a ledge or roof no longer pops the character upward in the render for a frame. The hang pose eases back to the collision height over a fifth of a second. Physics, Grab/Climb controls, saves and the Training Facility are unchanged.

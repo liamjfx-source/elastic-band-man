@@ -29,7 +29,7 @@ const hooks=[
  ["const [left,right,top,bottom]=fac?bwFacilityLimits():underground?",'plotMap bounds'],
  ["if(fac)bwFacilityPlot(full,rect,dot,label,X,Y,g);\n else if(surface){",'plotMap draw']];
 for(const [h,name] of hooks)ok(src.split(h).length===2,'source hook present once and typeof-guarded: '+name);
-ok((src.match(/bwFacility|bwTrainingTick|bwRenderFacility/g)||[]).length===19,'no other source.html references to the facility module ('+(src.match(/bwFacility|bwTrainingTick|bwRenderFacility/g)||[]).length+')');
+ok((src.match(/bwFacility|bwTrainingTick|bwRenderFacility/g)||[]).length===22,'no other source.html references to the facility module ('+(src.match(/bwFacility|bwTrainingTick|bwRenderFacility/g)||[]).length+')');
 for(const h of ["if(typeof bwFacilityEnter==='function')bwFacilityEnter(resumed);","if(typeof bwFacilityExit==='function')bwFacilityExit();","if(typeof bwFacilityReset==='function')bwFacilityReset();","typeof bwTutorialSnapshot==='function'?bwTutorialSnapshot():null"])ok(trainingSrc.includes(h),'training.js hook guarded: '+h.slice(0,40));
 
 // ---------- module sandbox (pure) ----------

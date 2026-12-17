@@ -15,7 +15,8 @@ const BW_FAC_BAYS=Object.freeze([
 ].map((b,i)=>{
  const zMax=BW_FAC.z1-i*BW_FAC.bayDepth,zMin=BW_FAC.z1-(i+1)*BW_FAC.bayDepth;
  // Bay 2 spawn sits on the launch-pad side of the trench (not the generic mid-bay formula).
- const spawn=i===0?{x:0,z:BW_FAC.z1-3,yaw:0}:i===1?{x:2.2,z:447.6,yaw:0}:{x:BW_FAC_GATES[i-1],z:zMax-6,yaw:0};
+ // Bay 2 pad sits close enough for Stage-0 stretch (≤8.5 m 3D) even with 0 practice bands.
+ const spawn=i===0?{x:0,z:BW_FAC.z1-3,yaw:0}:i===1?{x:-2.0,z:445.5,yaw:0}:{x:BW_FAC_GATES[i-1],z:zMax-6,yaw:0};
  return Object.freeze({...b,zMax,zMin,spawn});
 }));
 const BW_FAC_ANCHORS=Object.freeze({
@@ -23,7 +24,7 @@ const BW_FAC_ANCHORS=Object.freeze({
  'b1-console':{x:6.1,z:457,label:'CONSOLE'},
  'b1-bands':{x:-3.2,z:454,label:'BANDS'},
  'gate-1':{x:4.5,z:448.4,label:'DOOR'},
- 'b2-pad':{x:-4.2,z:446.8,label:'PAD'},
+ 'b2-pad':{x:-2.0,z:444.8,label:'PAD'},
  'b2-roof':{x:3.6,z:440.6,label:'ROOF'},
  'b2-ledge':{x:5.9,z:438.2,label:'LEDGE'},
  'b2-ledge-top':{x:7.4,z:438.2,label:'TOP'},
@@ -44,7 +45,7 @@ const BW_FAC_DECKS=Object.freeze([
  Object.freeze({id:'b2-ledge',x:7.4,z:438.2,w:2.5,d:3.4,h:2.85,side:1,need:0,bridge:false,label:'LEDGE',bwFac:true})
 ]);
 // Soft reset pad for missed stretch landings (also the Bay 2 launch pad).
-const BW_FAC_PAD=Object.freeze({x:-4.2,z:446.8});
+const BW_FAC_PAD=Object.freeze({x:-2.0,z:444.8});
 // Solid colliders: perimeter, dividers with one door gap each, and bay props (kept clear of door lines).
 const BW_FAC_SOLIDS=(()=>{const s=[],{x0,x1,z0,z1,wallH:h,gateW}=BW_FAC,t=.5;
  s.push({x:x0-t/2,z:(z0+z1)/2,w:t,d:z1-z0+t*2,h,kind:'wall'},{x:x1+t/2,z:(z0+z1)/2,w:t,d:z1-z0+t*2,h,kind:'wall'});
@@ -77,11 +78,17 @@ function bwFacilityBlocked(x,z,y){
  for(const d of BW_FAC_DECKS)if(bwFacilityInside(d,x,z,.26)&&y<d.h-.025&&y+2.1>d.h-.22)return true;
  return false;
 }
-// Push Bay 2 decks into the live platforms array so stretch aim / findGrip / walkHeight share real physics.
+// Push Bay 2 decks into live platforms (findGrip / walkHeight / topAt) and the gold roof into caches
+// so aimAt() / route() snap to b2-roof the same way mouse and touch snap to world caches.
 function bwFacilitySyncPlatforms(on){
- if(typeof platforms==='undefined'||!Array.isArray(platforms))return;
- for(let i=platforms.length-1;i>=0;i--)if(platforms[i]&&platforms[i].bwFac)platforms.splice(i,1);
- if(on)for(const d of BW_FAC_DECKS)platforms.push({x:d.x,z:d.z,w:d.w,d:d.d,h:d.h,side:d.side,need:d.need,bridge:d.bridge,bwFac:true,id:d.id});
+ if(typeof platforms!=='undefined'&&Array.isArray(platforms)){
+  for(let i=platforms.length-1;i>=0;i--)if(platforms[i]&&platforms[i].bwFac)platforms.splice(i,1);
+  if(on)for(const d of BW_FAC_DECKS)platforms.push({x:d.x,z:d.z,w:d.w,d:d.d,h:d.h,side:d.side,need:d.need,bridge:d.bridge,bwFac:true,id:d.id});
+ }
+ if(typeof caches!=='undefined'&&Array.isArray(caches)){
+  for(let i=caches.length-1;i>=0;i--)if(caches[i]&&caches[i].bwFac)caches.splice(i,1);
+  if(on){const roof=BW_FAC_DECKS.find(d=>d.id==='b2-roof');if(roof)caches.push({x:roof.x,z:roof.z,h:roof.h,w:roof.w,d:roof.d,need:0,bwFac:true,id:'b2-roof'})}
+ }
 }
 // Waypoint route through the door gaps (rooms are convex rectangles; props sit clear of door lines).
 // Bay 2 trench: detour via the open side lanes so floor arrows never ask the player to walk through the gap.
@@ -185,6 +192,8 @@ function bwFacilitySpawn(phaseId){const ph=BW_TUT_COURSE.phases.find(x=>x.id===p
  if(typeof bwResetMotion==='function')bwResetMotion();grip=null;flight=null;charging=false;charge=0;
  p.x=bay.spawn.x;p.z=bay.spawn.z;p.y=0;p.vx=p.vy=p.vz=0;yaw=bay.spawn.yaw;p.face=yaw;pitch=.38;underground=false;bwFac.spawns++;
  bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.pitCool=0;
+ // Bay 2 stretch must work after skipping Bay 1 bands or replaying bay2 alone (Stage-0 reach is 10 m).
+ if(ph.bay===2&&(p.bands||0)<3){p.bands=3;if(typeof sync==='function')sync()}
  if(typeof sceneryKey!=='undefined')sceneryKey=null;if(typeof lastMini!=='undefined')lastMini=-1}
 function bwFacilitySoftResetPad(){
  if(typeof bwResetMotion==='function')bwResetMotion();grip=null;flight=null;charging=false;charge=0;
