@@ -251,3 +251,6 @@ Candidate 0.15.20 Training Traversal on `cursor/bw-tut-04-2509`. Facility decks 
 
 ## BW-TUT-QA-04 addressed · 2026-12-17 23:25 UTC
 Grok BW-TUT-QA-04 CHANGES REQUESTED on PR #14 (pinned f0e1c88). Fixed on tip: F1 roof→caches aim snap; F2 pad–roof ≤8.5 m + Bay 2 practice bands; F3 stretch HUD ≤54 chars; F4 KeyR→facility checkpoint; F5 merge conflicts already cleared on e349b7e. Browser proof both layouts. Restack #16–#24 next.
+
+## BW-TUT-05 claimed · 2026-12-17 23:12 UTC
+Dot claimed Bay 3 Hazard & Combat on `cursor/bw-tut-05-2509` stacked on tut-04. Owner directed continuous Bay 3 implementation (do not wait on CI). Note: main-world deep pools are gated to `z<=14`; facility needs typeof-guarded pool/enemy hooks so training OZ-13 and Grab/Climb escape work at z~420 without changing survival physics.
