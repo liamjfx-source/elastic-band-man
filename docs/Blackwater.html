@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blackwater 0.14.6-hud4 · Simple Play</title><link rel="icon" href="data:,">
+<title>Blackwater 0.14.6-hud5 · Interaction Icons</title><link rel="icon" href="data:,">
 <style>body{margin:0;display:grid;min-height:100svh;place-items:center;background:#080e0c;color:#efdbaf;font:16px system-ui;text-align:center}main{padding:20px}a{color:#b7e2c9}</style></head>
 <body><main><h1>BLACKWATER</h1><p>Developed by Frankie Little and his Dad</p><p id="status">Loading game and models…</p><button type="button" onclick="location.reload()">Retry loading</button></main>
-<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.14.6-hud4 Simple Play</title><style>
+<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.14.6-hud5 Interaction Icons</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#e8e7d6;font:14px system-ui,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;top:14px;left:16px;right:16px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;text-shadow:0 2px 4px black}#health{width:min(260px,48vw)}.bar{height:12px;background:#291c1b;border:1px solid #827a61;margin:5px 0}.fill{height:100%;background:#d8b36a;transition:width .15s}#zone{text-align:right;max-width:45vw}small{color:#aab1a4}#notice{position:absolute;top:20%;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none;color:#d8eaaa}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d1cfad;opacity:.5;pointer-events:none}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 4px #000;pointer-events:none;color:#bfc6b6;font-size:12px}#overlay{position:absolute;inset:0;background:radial-gradient(ellipse,#0a1111d9,#030505f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:4}h1{font-size:clamp(28px,7vw,68px);letter-spacing:.12em;margin:0;color:#dfd0a5;text-shadow:2px 4px #3d3325}h2{font-size:13px;letter-spacing:.3em;color:#97be62;margin:10px 0 22px}p{max-width:530px;line-height:1.5;color:#b8bdb4;margin:8px 0}button{font:inherit;color:#e9e7d4;background:#26322a;border:1px solid #788568;border-radius:7px;padding:12px 20px;font-weight:700;touch-action:none}#start{margin-top:20px;letter-spacing:.15em}#mobile{display:none;position:absolute;inset:0;pointer-events:none}#stick{position:absolute;bottom:22px;left:22px;width:110px;height:110px;border:1px solid #b9c4a555;background:#0005;border-radius:50%;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#c5c6ad88;border:1px solid #ddd}#actions{position:absolute;bottom:20px;right:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#actions button{padding:14px 12px;background:#111b19bb}#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px 20px #9bdf00;opacity:0}#error{display:none;color:#f9b3a4} @media(pointer:coarse){#mobile{display:block}#hint{bottom:6px;font-size:10px}#cross{display:none}}@media(max-height:440px){#overlay h2{margin:4px 0 8px}#overlay p{font-size:12px;margin:3px}#start{margin-top:8px}}
 #survival{position:absolute;left:16px;top:85px;max-width:65vw;pointer-events:none;text-shadow:0 2px 5px #000;font-size:12px;color:#e5e3cd}#survivalActions{position:absolute;right:12px;top:83px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:42vw}#survivalActions button{padding:7px 9px;font-size:11px;background:#111b19dd}#panel{position:absolute;inset:0;background:#080d0ded;z-index:3;display:none;align-items:center;justify-content:center}#panel article{max-width:550px;width:92%;max-height:90%;overflow:auto;padding:15px;border:1px solid #6c7765;background:#151d1a}#panel button{padding:9px;margin:3px}#panel p{font-size:12px} @media(max-height:440px){#survival{top:61px;font-size:10px}#survivalActions{top:59px}#actions button{padding:9px}#stick{width:90px;height:90px}#knob{top:25px;left:25px}}
 @@ASSET_0@@
@@ -362,6 +362,20 @@ body.planning #missionTracker{top:83px;max-width:35vw}
 }
 @media(max-height:450px){#panelButtons button{min-height:46px;font-size:14px;padding:6px 10px}#kitTabs button{min-height:38px}#panelButtons small{font-size:10px}}
 
+/* BW-25: coloured symbols and short action labels. */
+#worldPrompts button[data-kind]{--tint:#92e9a6;--bg:#183e29;display:flex;align-items:center;gap:5px;min-height:32px;max-width:140px;padding:4px 8px;border:1px solid var(--tint);border-radius:7px;color:var(--tint);background:var(--bg);box-shadow:0 2px 7px #0008;font:700 11px/1.15 system-ui;white-space:normal}
+#worldPrompts button[data-kind] svg{width:19px;height:19px;flex:none}
+#worldPrompts button[data-kind=gather]{--tint:#a0f5b0;--bg:#173c26ee}
+#worldPrompts button[data-kind=salvage]{--tint:#ffbf85;--bg:#4b2a18ee}
+#worldPrompts button[data-kind=talk]{--tint:#a5d8ff;--bg:#18364bee}
+#worldPrompts button[data-kind=mission]{--tint:#ffe298;--bg:#483b1bee}
+#worldPrompts button[data-kind=machine]{--tint:#e6bdff;--bg:#3a2851ee}
+#worldPrompts button[data-kind=grab]{--tint:#99f3ef;--bg:#164345ee}
+#worldPrompts button[data-kind=door]{--tint:#ffe4a0;--bg:#3d321cce;transform:translate(-50%,-50%);width:40px;height:44px;min-height:44px;padding:3px;flex-direction:column;justify-content:center;gap:1px;border-radius:8px;box-shadow:0 0 8px #ffcf6755;font-size:9px}
+#worldPrompts button[data-kind=door] svg{width:22px;height:22px}
+#worldPrompts button[data-kind]:active{filter:brightness(1.35)}
+@media(pointer:coarse){#worldPrompts button[data-kind]{min-height:40px}#worldPrompts button[data-kind=door]{width:44px;height:44px;padding:2px;gap:1px}}
+
 </style></head><body><canvas id="game"></canvas><div id="hurt"></div><div id="hud"><div id="health"><b>ELASTIC INTEGRITY <span id="hp">100</span>%</b><div class="bar"><div class="fill" id="fill" style="width:100%"></div></div><div id="growth"></div><small id="bands">Bands recovered: 0 · Stretch: 100%</small><div class="bar" style="height:5px"><div class="fill" id="charge" style="width:0%;background:#a4c9c2"></div></div></div><div id="zone"><b id="area">LABORATORY A</b><br><small id="objective">Find the exit into the caves</small></div></div><aside hidden id="encounter"><div><span id="foeName"></span><span id="foeTell"></span></div><div id="foeRail"><div id="foeLife"></div></div></aside><div id="notice"></div><div id="cross">+</div><div id="enemyBars" aria-hidden="true" hidden></div><div id="worldPrompts" aria-label="Nearby world interactions" hidden></div><div id="hint">WASD move · Drag to look · Space bounce · E stretch · I inventory · B build · K kit</div><div id="mobile"><div id="stick"><div id="knob"></div></div><div id="actions"><button id="bounce">BOUNCE</button><button id="smart">Attack</button><button id="grapple">GRAB</button><button id="attack" style="grid-column:span 2">LASH ATTACK</button><button id="stretch" style="grid-column:span 2">HOLD / RELEASE STRETCH</button></div></div><div id="survival"></div><div id="context"></div><dialog id="atlas" aria-label="Area map"><header><strong id="mapArea"></strong><button id="closeMap">CLOSE ×</button></header><canvas id="chart"></canvas><div id="legend">▲ You · Gold dots are bands · Orange pin is your waypoint</div><footer><span id="pinText"></span><button id="clearPin">CLEAR</button></footer></dialog><div id="time"></div><div id="survivalActions"><button id="use">USE / GATHER</button><button id="buildQuick">Build</button><button id="inventoryQuick">Inventory</button><button id="menu">Menu</button><button id="mapToggle">MAP</button><button id="mini" aria-label="Open area map"><canvas id="radar"></canvas><span id="distance">MAP</span></button></div>
 <button id="planStock" hidden aria-label="Open inventory"></button>
 <section id="planner" hidden aria-label="Construction">
@@ -384,7 +398,7 @@ body.planning #missionTracker{top:83px;max-width:35vw}
 <section id="missionTracker" aria-label="Current mission objectives" hidden><div id="missionTrackerHeader"><button type="button" id="missionTrackerTitle" title="Open mission journal"></button><button type="button" id="missionTrackerToggle" aria-expanded="true" aria-controls="missionTrackerGoals" aria-label="Minimise mission objectives">−</button></div><p id="missionTrackerNext" hidden></p><ul id="missionTrackerGoals"></ul><div id="missionTrackerRoute"></div></section>
 <div id="storySigns" aria-hidden="true" hidden></div><dialog id="storyDialog" aria-labelledby="storyTitle"><header><h2 id="storyTitle">Mission journal</h2><button id="storyClose">Close</button></header><nav id="storyTabs"><button id="storyJournalTab">Missions</button><button id="storyCraftTab">Crafting</button></nav><div id="storyBody"></div></dialog>
 
-<div id="panel"><article><div id="kitHead"><div><b>Game menu</b><p id="details"></p></div><button id="closePanel">Play</button></div><div id="kitTabs"><button data-tab="quick">Play</button><button data-tab="base">My base</button><button data-tab="controls">Settings</button></div><div id="kitBody"><p id="stock"></p><p id="stats"></p><p id="guide">Drag to look. Pinch to zoom. Tap doors and supplies. Tap Bounce to spring up or climb. Hold the scene, aim and release to Stretch. Tap Grab to hang, then Drop to let go.&#10;Tap an enemy to engage it; attacks repeat within 3.5 m. Move to disengage. X also attacks. Interrupt attacks or dodge the glowing circles. Claim a base for shelter.&#10;Keyboard · WASD move · Space bounce · E stretch · F grab · X attack · Q use · M map · B build · I inventory · K kit</p><div id="viewOptions"><label>Camera speed <select id="speed"><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label> <label><input type="checkbox" id="reverse"> Reverse left/right</label> <button id="centerView">Center camera</button></div><div id="panelButtons"></div></div></article></div><div id="overlay"><h1 id="heading">ELASTIC BAND MAN</h1><h2 id="sub">BLACKWATER · 0.14.6-hud4</h2><div id="developerCredit"><span>DEVELOPED BY</span><strong>Frankie Little and his Dad</strong></div><p id="intro">You escaped containment. Recover your bands, find the Resistance, and learn why Blackwater is hunting you. Speak to Mara near the starting road.</p><p id="controls">Drag to look. Pinch to zoom. Tap doors and supplies. Tap enemies to fight. Double-tap to bounce. Hold the scene to stretch. Tap Build to plan or Inventory to see supplies.</p><label style="padding:8px"><input id="sandbox" type="checkbox"> Sandbox (unlimited materials and health)</label><label>Graphics <select id="quality"><option value="0.65">Mobile adaptive</option><option value="0.8">Performance</option><option value="1.2">Balanced</option><option value="1.5">High</option></select></label><button id="start">PLAY</button><button id="newWorld" style="margin-top:7px;padding:7px 12px;font-size:11px">CLEAR SELECTED MODE SAVE</button><p id="error"></p></div>
+<div id="panel"><article><div id="kitHead"><div><b>Game menu</b><p id="details"></p></div><button id="closePanel">Play</button></div><div id="kitTabs"><button data-tab="quick">Play</button><button data-tab="base">My base</button><button data-tab="controls">Settings</button></div><div id="kitBody"><p id="stock"></p><p id="stats"></p><p id="guide">Drag to look. Pinch to zoom. Tap doors and supplies. Tap Bounce to spring up or climb. Hold the scene, aim and release to Stretch. Tap Grab to hang, then Drop to let go.&#10;Tap an enemy to engage it; attacks repeat within 3.5 m. Move to disengage. X also attacks. Interrupt attacks or dodge the glowing circles. Claim a base for shelter.&#10;Keyboard · WASD move · Space bounce · E stretch · F grab · X attack · Q use · M map · B build · I inventory · K kit</p><div id="viewOptions"><label>Camera speed <select id="speed"><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label> <label><input type="checkbox" id="reverse"> Reverse left/right</label> <button id="centerView">Center camera</button></div><div id="panelButtons"></div></div></article></div><div id="overlay"><h1 id="heading">ELASTIC BAND MAN</h1><h2 id="sub">BLACKWATER · 0.14.6-hud5</h2><div id="developerCredit"><span>DEVELOPED BY</span><strong>Frankie Little and his Dad</strong></div><p id="intro">You escaped containment. Recover your bands, find the Resistance, and learn why Blackwater is hunting you. Speak to Mara near the starting road.</p><p id="controls">Drag to look. Pinch to zoom. Tap doors and supplies. Tap enemies to fight. Double-tap to bounce. Hold the scene to stretch. Tap Build to plan or Inventory to see supplies.</p><label style="padding:8px"><input id="sandbox" type="checkbox"> Sandbox (unlimited materials and health)</label><label>Graphics <select id="quality"><option value="0.65">Mobile adaptive</option><option value="0.8">Performance</option><option value="1.2">Balanced</option><option value="1.5">High</option></select></label><button id="start">PLAY</button><button id="newWorld" style="margin-top:7px;padding:7px 12px;font-size:11px">CLEAR SELECTED MODE SAVE</button><p id="error"></p></div>
 <script>
 'use strict';const canvas=document.getElementById('game'),gl=canvas.getContext('webgl',{antialias:false,alpha:false});const $=id=>document.getElementById(id);if(!gl){$('error').style.display='block';$('error').textContent='This device or preview does not support WebGL. Open this file in a WebGL-enabled browser.';throw Error('WebGL unavailable')}
 // Material codes travel in the upper bits of the blue channel so the static
@@ -4752,9 +4766,45 @@ function pickNearbyThing(x,y){
  for(const b of furniture)if(!!b.dungeon===underground&&['workbench','furnace','research_station'].includes(b.kind))add(b,b.h*.7,2.5,()=>{if(Math.hypot(b.x-p.x,b.z-p.z)<=2.5)storyOpen(b.kind==='research_station'?'journal':'craft')});
  return best;
 }
+// BW-25: one shared, range-checked door action for icon and direct tap.
+function bwBuildingDoor(b){return b===cabinPlot&&cabinActive()?cabinDoor():{x:b.x,z:b.z+4}}
+function bwDoorReady(b){const d=bwBuildingDoor(b);return !underground&&p.z>14&&p.y<.6&&(b===cabinPlot&&cabinActive()?cabinDoorNearby():Math.hypot(p.x-d.x,p.z-d.z)<=3.8)}
+function bwUseDoor(b){
+ if(!bwDoorReady(b)){note('MOVE CLOSER TO THE DOOR');return false}
+ if(b===cabinPlot&&cabinActive())return enterExitCabin();
+ const d=bwBuildingDoor(b),end=d.z+(p.z>=d.z?-1.15:1.15);
+ for(let i=1;i<=24;i++)if(blocked(p.x+(d.x-p.x)*i/24,p.z+(end-p.z)*i/24,p.y)){note('DOORWAY BLOCKED');return false}
+ p.x=d.x;p.z=end;p.vx=p.vz=0;return true;
+}
+function bwDoorAction(run){run.door=true;return run}
+const bwInteractionIcons={
+ door:'M4 21V3h11v18H4m0-18 7 3v15m-3-9h1m8-5 4 4-4 4m-4-4h8',
+ gather:'M8 4h8l4 5-8 12L4 9z M4 9h16 M8 4l4 5 4-5',
+ salvage:'M3 21l9-12m-5-6 4 1 2 3 4-1 4 5-4 3-5-5',
+ talk:'M3 4h18v12H10l-5 4v-4H3z M7 9h10M7 12h7',
+ mission:'M12 2l3 6 7 1-5 5 1 8-6-4-6 4 1-8-5-5 7-1z',
+ machine:'M4 21l9-9m-2-7 3-3 2 5 5 2-3 3-5 1-9 9-3-3 9-9z',
+ grab:'M5 16V9a2 2 0 0 1 4 0V4a2 2 0 0 1 4 0v6-4a2 2 0 0 1 4 0v5-2a2 2 0 0 1 4 0v7l-4 5H9z'
+};
+function bwInteractionKind(label,mission=false){
+ const word=label.split(' ')[0];
+ if(word==='Enter'||word==='Exit')return 'door';
+ if(mission)return 'mission';
+ if(word==='Talk')return 'talk';
+ if(word==='Salvage'||word==='Reclaim')return 'salvage';
+ if(word==='Grab'||word==='Climb')return 'grab';
+ if(['Use','Upgrade','Claim'].includes(word))return 'machine';
+ return 'gather';
+}
+function bwInteractionCaption(label,kind){return kind==='door'?(label.startsWith('Exit')?'Exit':'Enter'):label.startsWith('Talk')?'Talk':label.replaceAll('_',' ')}
+function bwChooseInteractions(items){
+ const ordered=[...items].sort((a,b)=>a.score-b.score),chosen=[];
+ const door=ordered.find(q=>q.kind==='door');if(door)chosen.push(door);
+ const other=ordered.find(q=>q.kind!=='door'&&chosen.every(a=>Math.abs(a.x-q.x)>=90||Math.abs(a.y-q.y)>=50));
+ if(other)chosen.push(other);return chosen;
+}
 function pick(x,y){if(grip)return null;
- const easy=pickNearbyThing(x,y);if(easy)return easy;
- if(underground)return null;
+ if(underground)return pickNearbyThing(x,y);
  // Intersect the tap ray with the actual entrance plane.
  function onDoor(door,halfWidth,height){
   const m=cameraMatrix;
@@ -4775,24 +4825,11 @@ function pick(x,y){if(grip)return null;
   if(d<=1&&d<score){score=d;best=run}
  }
  if(p.z>14){
-  for(const site of sites)if(onDoor(site,1.55,2.7))return ()=>{
-   if(nearest(sites,4)===site)interactSite();else note('MOVE CLOSER TO ENTER');
-  };
-  for(const b of plots){
-   if(b===cabinPlot&&cabinActive()){
-    const door=cabinDoor();
-    if(cabinDoorNearby()&&onDoor(door,.82,2.4))return enterExitCabin;
-    continue;
-   }
-   const door={x:b.x,z:b.z+4};
-   if(Math.hypot(p.x-door.x,p.z-door.z)>5)continue;
-   if(onDoor(door,1.96,2.86))return ()=>{
-    if(Math.hypot(p.x-door.x,p.z-door.z)>4)return note('MOVE CLOSER TO ENTER');
-    const end=door.z+(p.z>=door.z?-1:1);
-    for(let i=1;i<=20;i++)if(blocked(p.x+(door.x-p.x)*i/20,p.z+(end-p.z)*i/20,0))return note('DOORWAY BLOCKED');
-    p.x=door.x;p.z=end;p.vx=p.vz=0;
-   };
+  for(const site of sites)if(Math.hypot(site.x-p.x,site.z-p.z)<=4&&onDoor(site,1.55,2.7))return bwDoorAction(()=>{if(nearest(sites,4)===site)interactSite()});
+  for(const b of plots){const cabin=b===cabinPlot&&cabinActive(),door=bwBuildingDoor(b);
+   if(bwDoorReady(b)&&onDoor(door,cabin?.82:1.96,cabin?2.4:2.86))return bwDoorAction(()=>bwUseDoor(b));
   }
+  const easy=pickNearbyThing(x,y);if(easy)return easy;
   const bench=benchNearby();if(bench)hit(bench,.75,1.1,.6,useBench);
   for(const n of nodes)if(n.n>0&&Math.hypot(n.x-p.x,n.z-p.z)<=4){
    const h=n.type==='wood'&&!cutLogs.has(n)?2:.45;
@@ -4800,7 +4837,8 @@ function pick(x,y){if(grip)return null;
   }
  }else{
   const [ex,ez]=exitPoint(),exit={x:ex,z:ez};
-  if(Math.hypot(p.x-exit.x,p.z-exit.z)<4)hit(exit,1.35,1.5,1.45,()=>interactSite());
+  if(Math.hypot(p.x-exit.x,p.z-exit.z)<4)hit(exit,1.35,1.5,1.45,bwDoorAction(()=>interactSite()));
+  if(!best){const easy=pickNearbyThing(x,y);if(easy)return easy}
  }
  return best;
 }
@@ -4810,26 +4848,35 @@ function bwPrompts(){
  const layer=$('worldPrompts');layer.hidden=!!blueprint||!playing||!!flight||charging;if(layer.hidden)return;
  if(now-bwPromptAt<.15)return;bwPromptAt=now;
  const W=canvas.clientWidth,H=canvas.clientHeight,items=[],dist=o=>Math.hypot(o.x-p.x,o.z-p.z);
- function add(o,y,label,range,run,priority=0){const d=dist(o);if(d>(simple?range+.35:Math.max(range+2,7)))return;const pt=project(o.x,y,o.z);if(!pt||pt.x<60||pt.x>W-60||pt.y<85||pt.y>H-(simple?135:45))return;items.push({x:pt.x,y:pt.y,label,sub:d<=range?(simple?'':'Tap to use'):(simple?'Move closer':Math.ceil(d)+' m · move closer'),score:d-priority,run:()=>{if(dist(o)<=range)run();else note('MOVE CLOSER · '+label)}});}
- const evidence=storyActiveEvidence();if(!grip&&storyEvidenceHere(evidence))add(evidence,.75,'Collect '+evidence.name,2.5,()=>storyCollectEvidence(evidence),20);
+ function add(o,y,label,range,run,priority=0,mission=false){const d=dist(o),kind=bwInteractionKind(label,mission);if(d>range)return;const pt=project(o.x,y,o.z);if(!pt||pt.x<24||pt.x>W-24||pt.y<45||pt.y>H-28)return;items.push({x:pt.x,y:pt.y,label,kind,score:d-priority,run:()=>{if(dist(o)<=range)run();else note('MOVE CLOSER')}});}
+ const evidence=storyActiveEvidence();if(!grip&&storyEvidenceHere(evidence))add(evidence,.75,'Collect '+evidence.name,2.5,()=>storyCollectEvidence(evidence),20,true);
  if(grip){add({x:grip.x,z:grip.z},grip.h,'Climb',3,bounce,10);}
  else if(!underground){
  if(p.z>14){
- for(const n of storyContacts)add(n,2.2,'Talk · '+n.name,3.5,()=>storyTalk(n),12);
- for(const site of sites)add(site,1.8,'Enter '+site.name,4,()=>{if(nearest(sites,4)===site)interactSite()},3);
- for(const b of plots){const door=b===cabinPlot&&cabinActive()?cabinDoor():{x:b.x,z:b.z+4};if(p.y<.6)add(door,1.75,(interior===b?'Exit ':'Enter ')+b.name,3.8,()=>{if(b===cabinPlot&&cabinActive())return enterExitCabin();const end=door.z+(p.z>=door.z?-1.15:1.15);for(let i=1;i<=24;i++)if(blocked(p.x+(door.x-p.x)*i/24,p.z+(end-p.z)*i/24,p.y))return note('DOORWAY BLOCKED');p.x=door.x;p.z=end;p.vx=p.vz=0;},3);
- if(!simple&&dist(b)<=maxReach()+5&&p.y<topAt(b.x,b.z)-.4){const pt=project(b.x,topAt(b.x,b.z)+.5,b.z);if(pt&&pt.x>65&&pt.x<W-65&&pt.y>85&&pt.y<H-125)items.push({x:pt.x,y:pt.y,label:'Grab roof',sub:'Tap to latch',score:dist(b)-3,run:()=>{const a=bwRoofGrip(b);if(!a)return note('MOVE CLOSER TO A CLEAR ROOF EDGE');grip=a;p.vx=p.vy=p.vz=0;note('HOLDING · TAP CLIMB');}});}
- }
+ const target=storyTarget(region());
+ for(const n of storyContacts)add(n,2.05,'Talk · '+n.name,3.5,()=>storyTalk(n),n.id===target?.id?18:6,n.id===target?.id);
+ for(const site of sites)add(site,1.25,'Enter '+site.name,4,()=>{if(nearest(sites,4)===site)interactSite()},3);
+ for(const b of plots){const door=bwBuildingDoor(b);if(bwDoorReady(b))add(door,1.15,(p.z<door.z?'Exit ':'Enter ')+b.name,3.8,()=>bwUseDoor(b),3)}
  for(const n of nodes)if(n.n>0&&p.y<2)add(n,n.type==='wood'&&!cutLogs.has(n)?2.2:.85,'Gather '+n.type,4,()=>gather(n));
  for(const q of structures)if(q.n>0&&q.kind!=='bench'&&Math.abs(p.y-(q.y||0))<2)add(q,(q.y||0)+Math.min(1.3,q.h*.6),'Salvage '+q.mat,3,()=>gather(q),-1);
  for(const f of furniture)if(!f.dungeon&&p.y<2)add(f,f.h+.2,['workbench','furnace','research_station'].includes(f.kind)?'Use '+f.kind:'Reclaim '+f.kind,2,()=>['workbench','furnace','research_station'].includes(f.kind)?storyOpen(f.kind==='research_station'?'journal':'craft'):gather(f));
  const bench=benchNearby();if(bench)add(bench,1.2,bench.plot===base?.name?'Upgrade tools':'Claim base',2,useBench,6);
- }else{const [x,z]=exitPoint();add({x,z},1.8,'Exit to surface',4,interactSite,4);const g=findGrip();if(g)add({x:g.x,z:g.z},g.h+.1,'Grab ledge',maxReach(),()=>grapple(),3);}
+ }else{const [x,z]=exitPoint();add({x,z},1.25,'Exit to surface',4,interactSite,4);}
+ const g=findGrip();if(g&&dist(g)<=3.2)add({x:g.x,z:g.z},g.h+.1,'Grab',3.2,()=>grapple(),1);
  for(const b of pickups)if(!b.taken&&((b.z>14)===(p.z>14))&&Math.abs(b.y-p.y)<3)add(b,b.y+.35,b.material?'Collect '+b.material:'Recover bands',2,()=>bwTapCollect(b),2);
  }else for(const f of furniture)if(f.dungeon)add(f,f.h+.2,['workbench','furnace','research_station'].includes(f.kind)?'Use '+f.kind:'Reclaim '+f.kind,2.5,()=>{if(['workbench','furnace','research_station'].includes(f.kind))return storyOpen(f.kind==='research_station'?'journal':'craft');if(nearest(furniture.filter(b=>b.dungeon),3)===f)gather();else note('MOVE CLOSER');});
- items.sort((a,b)=>a.score-b.score);
- const chosen=[];for(const q of items){if(chosen.some(a=>Math.abs(a.x-q.x)<135&&Math.abs(a.y-q.y)<46))continue;chosen.push(q);if(chosen.length>=(simple?1:8))break;}
- for(let i=0;i<chosen.length;i++){const q=chosen[i];let b=bwPromptButtons[i];if(!b){b=document.createElement('button');b.type='button';const label=document.createElement('span'),sub=document.createElement('small');b.append(label,sub);b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();bwInteract(b.run);});b.addEventListener('click',e=>{if(e.detail===0)bwInteract(b.run)});layer.append(b);bwPromptButtons.push(b);}b.hidden=false;b.style.left=q.x+'px';b.style.top=q.y+'px';b.firstChild.textContent=q.label;b.lastChild.textContent=q.sub;b.run=q.run;}
+ const chosen=bwChooseInteractions(items);
+ for(let i=0;i<chosen.length;i++){
+  const q=chosen[i];let b=bwPromptButtons[i];
+  if(!b){b=document.createElement('button');b.type='button';
+   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path/></svg><span></span>';
+   b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();bwInteract(b.run)});
+   b.addEventListener('click',e=>{if(e.detail===0)bwInteract(b.run)});
+   layer.append(b);bwPromptButtons.push(b)}
+  b.hidden=false;b.dataset.kind=q.kind;b.style.left=q.x+'px';b.style.top=q.y+'px';
+  b.querySelector('path').setAttribute('d',bwInteractionIcons[q.kind]);b.lastChild.textContent=bwInteractionCaption(q.label,q.kind);
+  b.setAttribute('aria-label',q.label);b.title=q.label;b.run=q.run;
+ }
  for(let i=chosen.length;i<bwPromptButtons.length;i++)bwPromptButtons[i].hidden=true;
 }
 function clearTap(){
@@ -4877,7 +4924,7 @@ canvas.onpointerdown=e=>{
  const g=drag={started:e.timeStamp,id:e.pointerId,x:e.clientX,y:e.clientY,foe,run:blueprint||foe?null:pick(e.clientX,e.clientY)};
  canvas.setPointerCapture(g.id);
  if(blueprint){g.build=beginBuildDrag(g.x,g.y);return}
- if(g.foe){clearTap();return}
+ if(g.foe||g.run?.door){clearTap();return}
  if(pendingTap){
   const double=e.timeStamp-pendingTap.time<=450&&Math.hypot(g.x-pendingTap.x,g.y-pendingTap.y)<44;
   clearTap();
@@ -4924,7 +4971,7 @@ canvas.onpointerup=e=>{
  if(!playing||g.moved)return;
  if(blueprint){planAt(g.x,g.y);return}
  if(g.foe){selectFoe(g.foe);return}
- clearFoeSelection();
+ clearFoeSelection();if(g.run?.door){g.run();return}
  if(g.bounced){bounce();return}
  pendingTap={x:g.x,y:g.y,time:e.timeStamp,timer:setTimeout(()=>{
   pendingTap=null;if(playing)g.run?.();

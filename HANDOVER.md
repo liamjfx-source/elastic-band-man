@@ -79,3 +79,6 @@ Owner requests RuneScape-like direct enemy clicks and overhead health bars, then
 
 ## BW-24 — Simple Play
 Audience 7–11, owner requested massive simplification. Branch ai/chatgpt/bw-24-simple-play from a80a533fdde237f75777ae32f9321ae43e945ccb. Three menu tabs, six primary actions, contextual mobile Grab/Let go, one nearby prompt, direct object taps, next objective by default, unlocked crafting recipes with locked details, preserve advanced controls and progression. Ten static checks and syntax passed; actual mobile/browser not tested. Reconcile Codex branches; do not revert direct combat or protected build.
+
+## BW-25 — Interaction Icons
+Owner requested colour-coded interactions and direct door entry with small door icon. Scoped branch ai/chatgpt/bw-25-interaction-icons from e7f1ec2b7a63705d302b3ce08c2dd08d4a1ee53e. One nearby doorway plus one nonoverlapping action across desktop/mobile. Shared collision-checked door action. 12 mock checks passed; device testing pending. Reconcile with pending Codex branches.

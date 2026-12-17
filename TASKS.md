@@ -29,3 +29,5 @@ BW-22 | ChatGPT | Build defense implemented; actual mobile combat verification p
 BW-23 | ChatGPT | Direct enemy selection, overhead health bars, protected build mode; supersedes BW-22 button. Browser testing pending.
 
 BW-24 | ChatGPT | Simple Play UI implemented, browser/child playtest pending; preserve in next release.
+
+BW-25 | ChatGPT | Interaction Icons implemented; real browser/device validation pending.

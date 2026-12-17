@@ -282,3 +282,17 @@ body.planning #missionTracker{top:83px;max-width:35vw}
  body.simple:not(.planning) #actions{gap:7px}
 }
 @media(max-height:450px){#panelButtons button{min-height:46px;font-size:14px;padding:6px 10px}#kitTabs button{min-height:38px}#panelButtons small{font-size:10px}}
+
+/* BW-25: coloured symbols and short action labels. */
+#worldPrompts button[data-kind]{--tint:#92e9a6;--bg:#183e29;display:flex;align-items:center;gap:5px;min-height:32px;max-width:140px;padding:4px 8px;border:1px solid var(--tint);border-radius:7px;color:var(--tint);background:var(--bg);box-shadow:0 2px 7px #0008;font:700 11px/1.15 system-ui;white-space:normal}
+#worldPrompts button[data-kind] svg{width:19px;height:19px;flex:none}
+#worldPrompts button[data-kind=gather]{--tint:#a0f5b0;--bg:#173c26ee}
+#worldPrompts button[data-kind=salvage]{--tint:#ffbf85;--bg:#4b2a18ee}
+#worldPrompts button[data-kind=talk]{--tint:#a5d8ff;--bg:#18364bee}
+#worldPrompts button[data-kind=mission]{--tint:#ffe298;--bg:#483b1bee}
+#worldPrompts button[data-kind=machine]{--tint:#e6bdff;--bg:#3a2851ee}
+#worldPrompts button[data-kind=grab]{--tint:#99f3ef;--bg:#164345ee}
+#worldPrompts button[data-kind=door]{--tint:#ffe4a0;--bg:#3d321cce;transform:translate(-50%,-50%);width:40px;height:44px;min-height:44px;padding:3px;flex-direction:column;justify-content:center;gap:1px;border-radius:8px;box-shadow:0 0 8px #ffcf6755;font-size:9px}
+#worldPrompts button[data-kind=door] svg{width:22px;height:22px}
+#worldPrompts button[data-kind]:active{filter:brightness(1.35)}
+@media(pointer:coarse){#worldPrompts button[data-kind]{min-height:40px}#worldPrompts button[data-kind=door]{width:44px;height:44px;padding:2px;gap:1px}}
