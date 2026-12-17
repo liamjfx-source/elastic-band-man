@@ -120,3 +120,5 @@ BW-34 | DEPLOYED | 0.15.6 426c10a1bcdd7624bbc40bf4c551c28908cafce5. Public game 
 BW-35 | Dot | CLAIMED 2026-12-17 16:17 UTC | Owner correction: make the current character vivid yellow, red and blue with a black mouth. Player material only; no new assets, spend, gameplay or save changes. Base 98002067e7fc88642529eed253a5827b02d904ba; branch ai/chatgpt/bw-35-primary-neon.
 
 BW-35 | RELEASE CANDIDATE | 0.15.7 Primary Neon. Rigged player uses vivid yellow, red and blue in day/night, with unchanged black mouth, controls, saves and surroundings. Verify Pages separately.
+
+BW-35 | DEPLOYED | 0.15.7 1b08787a4cd549c16264858708208a3952b7ad21; Pages run 50099449987; public loader and launcher bytes verified. Vivid yellow, red and blue tested in day/night WebGL on portrait and landscape. Black mouth preserved. Logic, touch salvage/pickups, roof stretch, desktop gameplay and saves passed. No Meshy spend or human task.
