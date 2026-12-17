@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blackwater 0.14.5 · Resistance Dialogue</title><link rel="icon" href="data:,">
+<title>Blackwater 0.14.6 · Construction Catalogue</title><link rel="icon" href="data:,">
 <style>body{margin:0;display:grid;min-height:100svh;place-items:center;background:#080e0c;color:#efdbaf;font:16px system-ui;text-align:center}main{padding:20px}a{color:#b7e2c9}</style></head>
 <body><main><h1>BLACKWATER</h1><p>Developed by Frankie Little and his Dad</p><p id="status">Loading game and models…</p><button type="button" onclick="location.reload()">Retry loading</button></main>
-<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.14.5 Resistance Dialogue</title><style>
+<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.14.6 Construction Catalogue</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#e8e7d6;font:14px system-ui,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;top:14px;left:16px;right:16px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;text-shadow:0 2px 4px black}#health{width:min(260px,48vw)}.bar{height:12px;background:#291c1b;border:1px solid #827a61;margin:5px 0}.fill{height:100%;background:#d8b36a;transition:width .15s}#zone{text-align:right;max-width:45vw}small{color:#aab1a4}#notice{position:absolute;top:20%;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none;color:#d8eaaa}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d1cfad;opacity:.5;pointer-events:none}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 4px #000;pointer-events:none;color:#bfc6b6;font-size:12px}#overlay{position:absolute;inset:0;background:radial-gradient(ellipse,#0a1111d9,#030505f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:4}h1{font-size:clamp(28px,7vw,68px);letter-spacing:.12em;margin:0;color:#dfd0a5;text-shadow:2px 4px #3d3325}h2{font-size:13px;letter-spacing:.3em;color:#97be62;margin:10px 0 22px}p{max-width:530px;line-height:1.5;color:#b8bdb4;margin:8px 0}button{font:inherit;color:#e9e7d4;background:#26322a;border:1px solid #788568;border-radius:7px;padding:12px 20px;font-weight:700;touch-action:none}#start{margin-top:20px;letter-spacing:.15em}#mobile{display:none;position:absolute;inset:0;pointer-events:none}#stick{position:absolute;bottom:22px;left:22px;width:110px;height:110px;border:1px solid #b9c4a555;background:#0005;border-radius:50%;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#c5c6ad88;border:1px solid #ddd}#actions{position:absolute;bottom:20px;right:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#actions button{padding:14px 12px;background:#111b19bb}#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px 20px #9bdf00;opacity:0}#error{display:none;color:#f9b3a4} @media(pointer:coarse){#mobile{display:block}#hint{bottom:6px;font-size:10px}#cross{display:none}}@media(max-height:440px){#overlay h2{margin:4px 0 8px}#overlay p{font-size:12px;margin:3px}#start{margin-top:8px}}
 #survival{position:absolute;left:16px;top:85px;max-width:65vw;pointer-events:none;text-shadow:0 2px 5px #000;font-size:12px;color:#e5e3cd}#survivalActions{position:absolute;right:12px;top:83px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:42vw}#survivalActions button{padding:7px 9px;font-size:11px;background:#111b19dd}#panel{position:absolute;inset:0;background:#080d0ded;z-index:3;display:none;align-items:center;justify-content:center}#panel article{max-width:550px;width:92%;max-height:90%;overflow:auto;padding:15px;border:1px solid #6c7765;background:#151d1a}#panel button{padding:9px;margin:3px}#panel p{font-size:12px} @media(max-height:440px){#survival{top:61px;font-size:10px}#survivalActions{top:59px}#actions button{padding:9px}#stick{width:90px;height:90px}#knob{top:25px;left:25px}}
 @@ASSET_0@@
@@ -267,11 +267,27 @@ body.planning #missionTracker{top:83px;max-width:35vw}
 #storyDialog.talkMode .dialogueChoice{border:1px solid #ac976c;background:#e4d4ae;color:#372918;font:600 14px/1.25 Georgia,serif;border-radius:3px;padding:6px 9px;min-height:35px;touch-action:manipulation}
 @media(max-height:495px){#storyDialog.talkMode{max-height:56dvh}#storyDialog.talkMode #storyBody{padding:5px 9px;gap:3px}#storyDialog.talkMode .dialogueFrame{min-height:52px}#storyDialog.talkMode .dialoguePortrait{width:46px;height:46px}#storyDialog.talkMode #storyBody p{font-size:14px}#storyDialog.talkMode .dialogueChoice{min-height:32px;font-size:13px}#storyDialog.talkMode #dialogueContinue{min-height:30px}}
 
+/* Two compact build palettes; never remove the original six construction tools. */
+#planCategories{display:flex;gap:4px;margin:0 0 5px}
+#planner #planCategories button{flex:1;min-height:30px;padding:4px 6px;font-size:12px}
+#planCategories button[aria-pressed=true]{background:#4b4130;border-color:#efcc88;color:#ffda98}
+#planItems button[hidden]{display:none!important}
+#planItems button[data-locked=true]{position:relative;color:#c3b9a4;background:#26312e;border-color:#5e5c50}
+#planItems button[data-locked=true]::after{content:'Locked';display:block;font-size:9px;color:#ffc79a;line-height:1.1}
+#planItems button[data-locked=true][aria-pressed=true]{border-color:#efcc88}
+#planItems:has(button[data-piece=workbench]:not([hidden])){grid-template-columns:repeat(3,1fr)}
+#planner header{flex-wrap:wrap}
+#planInfo{flex:1 1 120px;overflow-wrap:anywhere}
+#planCost{white-space:normal;font-size:11px;text-align:right}
+@media(pointer:coarse) and (max-width:699px) and (min-height:496px){body.planning #stick{bottom:calc(225px + env(safe-area-inset-bottom))}}
+@media(max-height:495px){#planner #planCategories button{min-height:27px;font-size:11px}#planItems button[data-locked=true]::after{font-size:8px}}
+
 </style></head><body><canvas id="game"></canvas><div id="hurt"></div><div id="hud"><div id="health"><b>ELASTIC INTEGRITY <span id="hp">100</span>%</b><div class="bar"><div class="fill" id="fill" style="width:100%"></div></div><div id="growth"></div><small id="bands">Bands recovered: 0 · Stretch: 100%</small><div class="bar" style="height:5px"><div class="fill" id="charge" style="width:0%;background:#a4c9c2"></div></div></div><div id="zone"><b id="area">LABORATORY A</b><br><small id="objective">Find the exit into the caves</small></div></div><aside hidden id="encounter"><div><span id="foeName"></span><span id="foeTell"></span></div><div id="foeRail"><div id="foeLife"></div></div></aside><div id="notice"></div><div id="cross">+</div><div id="worldPrompts" aria-label="Nearby world interactions" hidden></div><div id="hint">WASD move · Drag to look · Space bounce · E stretch · I inventory · B build · K kit</div><div id="mobile"><div id="stick"><div id="knob"></div></div><div id="actions"><button id="bounce">BOUNCE</button><button id="smart">Attack</button><button id="grapple">GRAB</button><button id="attack" style="grid-column:span 2">LASH ATTACK</button><button id="stretch" style="grid-column:span 2">HOLD / RELEASE STRETCH</button></div></div><div id="survival"></div><div id="context"></div><dialog id="atlas" aria-label="Area map"><header><strong id="mapArea"></strong><button id="closeMap">CLOSE ×</button></header><canvas id="chart"></canvas><div id="legend">▲ You · Gold dots are bands · Orange pin is your waypoint</div><footer><span id="pinText"></span><button id="clearPin">CLEAR</button></footer></dialog><div id="time"></div><div id="survivalActions"><button id="use">USE / GATHER</button><button id="buildQuick">Build</button><button id="inventoryQuick">Inventory</button><button id="menu">Kit</button><button id="mapToggle">MAP</button><button id="mini" aria-label="Open area map"><canvas id="radar"></canvas><span id="distance">MAP</span></button></div>
 <button id="planStock" hidden aria-label="Open inventory"></button>
 <section id="planner" hidden aria-label="Construction">
  <div id="planGuide"></div>
  <header><strong role="status" id="planInfo"></strong><span id="planCost"></span></header>
+ <div id="planCategories" aria-label="Construction categories"><button type="button" data-group="structures" aria-pressed="true">Structures</button><button type="button" data-group="machines" aria-pressed="false">Machines</button></div>
  <div id="planItems" aria-label="Pieces"></div>
  <div id="planTools"><button id="planCancel">Done</button><button id="planUndo">Undo</button><button id="planRotate">Rotate</button><button id="planPlace">Place</button></div>
 </section>
@@ -288,7 +304,7 @@ body.planning #missionTracker{top:83px;max-width:35vw}
 <section id="missionTracker" aria-label="Current mission objectives" hidden><div id="missionTrackerHeader"><button type="button" id="missionTrackerTitle" title="Open mission journal"></button><button type="button" id="missionTrackerToggle" aria-expanded="true" aria-controls="missionTrackerGoals" aria-label="Minimise mission objectives">−</button></div><ul id="missionTrackerGoals"></ul><div id="missionTrackerRoute"></div></section>
 <div id="storySigns" aria-hidden="true" hidden></div><dialog id="storyDialog" aria-labelledby="storyTitle"><header><h2 id="storyTitle">Mission journal</h2><button id="storyClose">Close</button></header><nav id="storyTabs"><button id="storyJournalTab">Missions</button><button id="storyCraftTab">Crafting</button></nav><div id="storyBody"></div></dialog>
 
-<div id="panel"><article><div id="kitHead"><div><b>Field kit</b><p id="details"></p></div><button id="closePanel">Resume</button></div><div id="kitTabs"><button data-tab="quick">Quick</button><button data-tab="build">Build</button><button data-tab="base">Base</button><button data-tab="controls">Controls</button></div><div id="kitBody"><p id="stock"></p><p id="stats"></p><p id="guide">Drag to look. Pinch to zoom. Tap doors and supplies. Tap Bounce to spring up or climb. Hold the scene, aim and release to Stretch. Tap Grab to hang, then Drop to let go.&#10;Red dots mark enemies. Hold Attack or X within 3.5 m to lash. Interrupt attacks or dodge the glowing circles. Claim a base for shelter.&#10;Keyboard · WASD move · Space bounce · E stretch · F grab · X attack · Q use · M map · B build · I inventory · K kit</p><div id="viewOptions"><label>Camera speed <select id="speed"><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label> <label><input type="checkbox" id="reverse"> Reverse left/right</label> <button id="centerView">Center camera</button></div><div id="panelButtons"></div></div></article></div><div id="overlay"><h1 id="heading">ELASTIC BAND MAN</h1><h2 id="sub">BLACKWATER · 0.14.5</h2><div id="developerCredit"><span>DEVELOPED BY</span><strong>Frankie Little and his Dad</strong></div><p id="intro">You escaped containment. Recover your bands, find the Resistance, and learn why Blackwater is hunting you. Speak to Mara near the starting road.</p><p id="controls">Drag to look. Pinch to zoom. Tap doors and supplies. Hold Attack or X to fight. Double-tap to bounce. Hold the scene to stretch. Tap Build to plan or Inventory to see supplies.</p><label style="padding:8px"><input id="sandbox" type="checkbox"> Sandbox (unlimited materials and health)</label><label>Graphics <select id="quality"><option value="0.65">Mobile adaptive</option><option value="0.8">Performance</option><option value="1.2">Balanced</option><option value="1.5">High</option></select></label><button id="start">PLAY</button><button id="newWorld" style="margin-top:7px;padding:7px 12px;font-size:11px">CLEAR SELECTED MODE SAVE</button><p id="error"></p></div>
+<div id="panel"><article><div id="kitHead"><div><b>Field kit</b><p id="details"></p></div><button id="closePanel">Resume</button></div><div id="kitTabs"><button data-tab="quick">Quick</button><button data-tab="build">Build</button><button data-tab="base">Base</button><button data-tab="controls">Controls</button></div><div id="kitBody"><p id="stock"></p><p id="stats"></p><p id="guide">Drag to look. Pinch to zoom. Tap doors and supplies. Tap Bounce to spring up or climb. Hold the scene, aim and release to Stretch. Tap Grab to hang, then Drop to let go.&#10;Red dots mark enemies. Hold Attack or X within 3.5 m to lash. Interrupt attacks or dodge the glowing circles. Claim a base for shelter.&#10;Keyboard · WASD move · Space bounce · E stretch · F grab · X attack · Q use · M map · B build · I inventory · K kit</p><div id="viewOptions"><label>Camera speed <select id="speed"><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label> <label><input type="checkbox" id="reverse"> Reverse left/right</label> <button id="centerView">Center camera</button></div><div id="panelButtons"></div></div></article></div><div id="overlay"><h1 id="heading">ELASTIC BAND MAN</h1><h2 id="sub">BLACKWATER · 0.14.6</h2><div id="developerCredit"><span>DEVELOPED BY</span><strong>Frankie Little and his Dad</strong></div><p id="intro">You escaped containment. Recover your bands, find the Resistance, and learn why Blackwater is hunting you. Speak to Mara near the starting road.</p><p id="controls">Drag to look. Pinch to zoom. Tap doors and supplies. Hold Attack or X to fight. Double-tap to bounce. Hold the scene to stretch. Tap Build to plan or Inventory to see supplies.</p><label style="padding:8px"><input id="sandbox" type="checkbox"> Sandbox (unlimited materials and health)</label><label>Graphics <select id="quality"><option value="0.65">Mobile adaptive</option><option value="0.8">Performance</option><option value="1.2">Balanced</option><option value="1.5">High</option></select></label><button id="start">PLAY</button><button id="newWorld" style="margin-top:7px;padding:7px 12px;font-size:11px">CLEAR SELECTED MODE SAVE</button><p id="error"></p></div>
 <script>
 'use strict';const canvas=document.getElementById('game'),gl=canvas.getContext('webgl',{antialias:false,alpha:false});const $=id=>document.getElementById(id);if(!gl){$('error').style.display='block';$('error').textContent='This device or preview does not support WebGL. Open this file in a WebGL-enabled browser.';throw Error('WebGL unavailable')}
 // Material codes travel in the upper bits of the blue channel so the static
@@ -2953,6 +2969,7 @@ for(const [kind,title,cost] of [
  ['light','Lamp','1 wood · 2 metal'],['barricade','Barricade','2 wood · 2 metal']])
  kitButton('build',title,()=>{$('closePanel').click();openPlanner(kind)},cost);
 kitButton('build','Dig room',()=>{$('closePanel').click();openPlanner('dig')},'2 wood · 3 stone');
+kitButton('build','Machines & workstations',()=>{$('closePanel').click();openPlanner('workbench')},'Workbench · Furnace · Research station');
 kitButton('controls','Meshy library',()=>$('meshImport').click());
 if(matchMedia('(pointer:coarse)').matches){
  const toggle=document.createElement('button');toggle.dataset.tab='controls';
@@ -3030,13 +3047,21 @@ partsForBuild.workbench=['Workbench',1.6,.85,1.05,{wood:4,stone:2},'M3 7h18v4H3z
 partsForBuild.furnace=['Furnace',1.15,1.15,1.45,{stone:6,metal:2},'M5 3h14v18H5z M8 10h8v7H8z'];
 partsForBuild.research_station=['Research station',1.45,.8,1.2,{wood:4,steel:2,parts:1},'M3 6h18v9H3z M5 15v6m14-6v6 M8 10h8'];
 let blueprint=null;
+const buildMachineKinds=['workbench','furnace','research_station'];
+function buildGroup(kind){return buildMachineKinds.includes(kind)?'machines':'structures'}
+function buildLocked(kind){if(sandbox)return false;const r=storyRecipes.find(r=>r.machine===kind);return r?!storyKnown(r):kind==='dig'&&!story.legacyBuild&&storyGear('shovel')<2}
+function buildGroupKinds(group){return Object.keys(partsForBuild).filter(k=>buildGroup(k)===group)}
+function buildSelectKind(kind){if(!blueprint||blueprint.moving||!partsForBuild[kind])return false;blueprint.kind=kind;blueprint.point=null;syncPlanner();return true}
+function buildSelectGroup(group){if(!blueprint||blueprint.moving||buildGroup(blueprint.kind)===group)return;const kinds=buildGroupKinds(group);if(kinds.length)buildSelectKind(kinds[0])}
+function syncBuildPalette(){const group=buildGroup(blueprint.kind);for(const tab of $('planCategories').children){const selected=tab.dataset.group===group;tab.setAttribute('aria-pressed',String(selected));tab.disabled=!!blueprint.moving}for(const elem of $('planItems').children){const kind=elem.dataset.piece,hidden=buildGroup(kind)!==group,locked=buildLocked(kind),on=String(kind===blueprint.kind);if(elem.hidden!==hidden)elem.hidden=hidden;if(elem.getAttribute('aria-pressed')!==on)elem.setAttribute('aria-pressed',on);if(elem.dataset.locked!==String(locked)){elem.dataset.locked=String(locked);elem.title=locked?'Blueprint locked — select to see requirements':partsForBuild[kind][0];elem.setAttribute('aria-label',partsForBuild[kind][0]+(locked?' (locked)':''))}}}
 for(const [kind,[title,,,,,icon]] of Object.entries(partsForBuild)){
- if(['workbench','furnace','research_station'].includes(kind))continue;
  const b=document.createElement('button');b.dataset.piece=kind;
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="'+icon+'"/></svg>'+title;
- b.onclick=()=>{if(!blueprint||blueprint.moving)return;blueprint.kind=kind;syncPlanner()};
+ b.onclick=()=>buildSelectKind(kind);
  $('planItems').append(b);
 }
+
+for(const tab of $('planCategories').children)tab.onclick=()=>buildSelectGroup(tab.dataset.group);
 
 // Snap the requested position just once. The preview and saved collider use
 // the same centre, rotation and dimensions, even against a room boundary.
@@ -3296,8 +3321,9 @@ function syncPlanner(){
  const claimable=claimFirst&&!underground&&nearest(plots,8);
  const dest=claimFirst&&(claimable||buildDestination());
  const cost=moving?'Free move':sandbox?'Free':Object.entries(partsForBuild[kind][4]).map(([k,n])=>n+' '+k).join(' · ');
- const hint=claimFirst?(claimable?'Claim '+titleCase(dest.name):titleCase(dest.name)+' · '+Math.round(Math.hypot(dest.x-p.x,dest.z-p.z))+' m'):
-  error||(digging?'Excavate room '+(rooms+1):moving?'Release to move':'Ready to place '+partsForBuild[kind][0]);
+ const lockedReason=!moving&&buildLocked(kind)?storyBuildIssue(kind,null):'';
+ const hint=lockedReason|| (claimFirst?(claimable?'Claim '+titleCase(dest.name):titleCase(dest.name)+' · '+Math.round(Math.hypot(dest.x-p.x,dest.z-p.z))+' m'):
+  error||(digging?'Excavate room '+(rooms+1):moving?'Release to move':'Ready to place '+partsForBuild[kind][0]));
  const set=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v};
  set('planGuide',claimFirst?(claimable?'Claim this building to start':'Build near a claimed building'):
    digging?'Adds a room below your base':moving?'Release to move · snap matching edges':'Drag pieces · drag empty ground to look');
@@ -3307,15 +3333,12 @@ function syncPlanner(){
  if($('planRotate').title!==direction)$('planRotate').title=direction;
  set('planPlace',claimFirst?(claimable?'Claim':'Mark base'):digging?'Dig':'Place');
  const disable=(id,v)=>{if($(id).disabled!==v)$(id).disabled=v};
- disable('planPlace',!!moving||!!error&&!claimFirst);
+ disable('planPlace',!!moving||!!lockedReason||!!error&&!claimFirst);
  disable('planUndo',!!moving||!undo.length);
  disable('planRotate',!!moving||digging);
  $('planner').classList.toggle('invalid',!!error&&!claimFirst);
  $('planner').classList.toggle('unclaimed',claimFirst);
- for(const elem of $('planItems').children){
-  const on=String(elem.dataset.piece===kind);
-  if(elem.getAttribute('aria-pressed')!==on)elem.setAttribute('aria-pressed',on);
- }
+ syncBuildPalette();
  return {b,error};
 }
 function placeBuild(kind,point=null,turn=0){
@@ -3358,6 +3381,7 @@ $('planUndo').onclick=()=>{
 };
 $('planPlace').onclick=()=>{
  if(!blueprint||blueprint.moving)return;
+ if(buildLocked(blueprint.kind)){note(storyBuildIssue(blueprint.kind,null));return}
  if(needsClaim(blueprint.kind)){
   if(!nearest(plots,8)){
    const dest=buildDestination();
@@ -3390,7 +3414,8 @@ function plannerKey(e){
  e.stopImmediatePropagation();e.preventDefault();
  if(!e.repeat){
   if(actions[key])$(actions[key]).click();
-  if(/^Digit[1-6]$/.test(key))$('planItems').children[Number(key[5])-1].click();
+  if(/^Digit[1-6]$/.test(key)){const kind=buildGroupKinds(buildGroup(blueprint.kind))[Number(key[5])-1];if(kind)buildSelectKind(kind)}
+  if(key==='Tab'){const group=buildGroup(blueprint.kind);buildSelectGroup(group==='machines'?'structures':'machines')}
  }
  return true;
 }
