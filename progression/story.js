@@ -116,4 +116,39 @@ function storyTrack(){const area=typeof region==='function'?region():'Blackwater
 function storyEvidenceChecklist(){if(!story.accepted)return [];if(story.step===5)return [[!!story.flags.bw2Report,'Recover archive report']];if(story.step===6)return [[!!story.flags.bw2Notebook,'Recover notebook'],[storyMachineExists('research_station'),'Build research station'],[!!story.flags.bw2Analysed,'Analyse notebook']];if(story.step===7)return [[!!story.flags.bw2Survey,'Recover quarry survey'],[story.gear.shovel>=3,'Craft steel shovel'],[storyExcavationDone(),'Excavate room (or use full existing dungeon)']];return []}
 function storyNearby(){return !underground&&p.z>14&&p.y<1.8?nearest(storyContacts,3.5):null}
 function storySafe(x,z){return z>14&&storyContacts.some(n=>Math.hypot(x-n.x,z-n.z)<5.2)}
-function storyHud(){if(!story||grip)return;if(story.step===0){const t=storyTarget(region());if(t){const d=Math.ceil(Math.hypot(p.x-t.x,p.z-t.z));$('objective').textContent=(sandbox?'Optional story: ':'')+(region()==='Blackwater'?'Mara · '+d+' m · Bands '+Math.min(p.bands,3)+'/3':t.name+' · '+d+' m')+' · Open map';}return}if(sandbox)return;const m=storyMissions[story.step];if(m)$('objective').textContent=m.name+' · '+(story.accepted?m.objective:'Speak to '+storyContact().name)}
+// One objective model feeds the live HUD, map and journal.
+function storyGoalRows(){
+ const m=storyMissions[story.step],contact=storyContact();
+ if(!m)return [];
+ if(!story.accepted)return [[false,'Accept mission from '+contact.name]];
+ let rows=[];
+ switch(story.step){
+ case 0:rows=[[p.bands>=3,'Recover bands · '+Math.min(p.bands,3)+'/3'],[!underground&&p.z>14,'Reach Blackwater surface']];break;
+ case 1:break;
+ case 2:rows=[[!!base,'Claim a building'],[storyOwned('wood')>=4,'Wood · '+Math.min(storyOwned('wood'),4)+'/4'],[storyOwned('stone')>=3,'Stone · '+Math.min(storyOwned('stone'),3)+'/3']];break;
+ case 3:rows=[...['axe','pickaxe','hammer','shovel'].map(k=>[!!story.gear[k],'Craft '+k]),[storyMachineExists('workbench'),'Place workbench']];break;
+ case 4:rows=[[storyMachineExists('furnace'),'Place furnace'],[story.gear.axe>=3,'Craft steel axe'],[story.gear.pickaxe>=3,'Craft steel pickaxe']];break;
+ default:rows=storyEvidenceChecklist();
+ }
+ rows.push([false,(m.need()?'Complete mission with ':'Speak to ')+contact.name]);
+ return rows;
+}
+function storyMissionSummary(){
+ const m=storyMissions[story.step];
+ if(!m)return {title:'Story progress · '+storyMissions.length+'/'+storyMissions.length,rows:[[true,'All available missions completed'],[false,'Next: '+(storyFuture[0]||'More chapters')+' · coming later']],route:'Explore, gather and build while you wait'};
+ const area=region(),target=storyTarget(area)||storyTarget();
+ const distance=target?Math.ceil(Math.hypot(p.x-target.x,p.z-target.z)):0;
+ const route=target?(target.id==='quest-dungeon-exit'?'Return to base via Field Kit':target.name+' · '+distance+' m'):'Open map to navigate';
+ return {title:(sandbox?'Optional · ':'Mission '+(story.step+1)+' · ')+m.name,rows:storyGoalRows(),route};
+}
+let storyHudKey='';
+function storyHud(){
+ if(!story||!playing)return;
+ const summary=storyMissionSummary(),key=JSON.stringify(summary),root=$('missionTracker');
+ root.hidden=false;
+ if(key===storyHudKey)return;storyHudKey=key;
+ $('missionTrackerTitle').textContent=summary.title;
+ $('missionTrackerRoute').textContent=summary.route;
+ const list=$('missionTrackerGoals');list.replaceChildren();
+ for(const [done,label] of summary.rows){const row=document.createElement('li');row.className=done?'done':'';row.textContent=(done?'✓ ':'○ ')+label;list.append(row)}
+}
