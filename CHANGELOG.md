@@ -175,3 +175,7 @@ BW-27A | ChatGPT | REVIEW-READY (not deployed) | ef043f0d34f1b1cdb0e882215ae0d87
 ## BW-29 — Fixed placards review candidate
 
 BW-29 | ChatGPT | REVIEW-READY, not deployed | 4da4f3e0472c5b1850e3a504297e2cd0baddf23e on ai/chatgpt/bw-29-placards | 34 focused atlas/UV/geometry checks and assembled game/loader syntax passed. Browser environment has Chromium but WebGL context unavailable; full game unavailable locally (GitHub DNS blocked). Verify front/back lettering, camera rotation, occlusion and mobile before deployment. Preserve BW-27A roof branch; integrate separately.
+
+## 17 December verification (development only)
+- v0.14.6-hud6.1 deployment verified against Pages run 50032004704 and the actual published loader.
+- BW-27A roof-landing follow-up 7f6e73187ce7a8f3030715fc3b353fa64407d581 remains on its test branch. It moves eligible hold-to-stretch landings farther from the edge. Not a live change.

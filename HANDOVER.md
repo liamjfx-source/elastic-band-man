@@ -103,3 +103,8 @@ BW-29 | ChatGPT | REVIEW-READY, not deployed | 4da4f3e0472c5b1850e3a504297e2cd0b
 ## BW-29 integration
 
 BW-29 | ChatGPT | Integrated for Pages deployment | v0.14.6-hud6.1 Fixed Placards | candidate 4da4f3e0472c5b1850e3a504297e2cd0baddf23e | 34 focused checks rerun, assembled syntax passed; six placards passed isolated Chromium WebGL front/rear/edge-on pixel checks using the same geometry/atlas helpers and a minimal sign shader. Full game mobile browser validation remains outstanding. No roof branch merge or save changes.
+
+## BW-27A / BW-28 / BW-29 manual check (17 December 2026)
+- BW-29: Pages run 50032004704 succeeded at 84e61ac; live loader matched the release commit. No change to saves.
+- BW-27A: Review identified a rim landing; real browser simulation reproduced it at x=-16/z=32.25 and the branch-only follow-up landed at z=33.15 on the same roof. Candidate 7f6e73187ce7a8f3030715fc3b353fa64407d581, nine focused checks, reproducible assembly and one instrumented landing at desktop and mobile Chrome viewport sizes. Legacy walk/survival assertions fail on both base and candidate; do not claim a passing full regression or device test. Keep candidate unmerged pending input, collision and save regression.
+- BW-28: Existing Meshy brick wall, brick doorway and timber wall previews all succeeded. Forester Cabin design reviewed, not implemented. Fit to the engine grid and check aperture before import; no new spending.

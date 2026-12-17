@@ -49,3 +49,9 @@ BW-29 | ChatGPT | CLAIMED | Fixed world-space protest placard textures; source.h
 BW-29 | ChatGPT | REVIEW-READY, not deployed | 4da4f3e0472c5b1850e3a504297e2cd0baddf23e on ai/chatgpt/bw-29-placards | 34 focused atlas/UV/geometry checks and assembled game/loader syntax passed. Browser environment has Chromium but WebGL context unavailable; full game unavailable locally (GitHub DNS blocked). Verify front/back lettering, camera rotation, occlusion and mobile before deployment. Preserve BW-27A roof branch; integrate separately.
 
 BW-29 | ChatGPT | Integrated for Pages deployment | v0.14.6-hud6.1 Fixed Placards | candidate 4da4f3e0472c5b1850e3a504297e2cd0baddf23e | 34 focused checks rerun, assembled syntax passed; six placards passed isolated Chromium WebGL front/rear/edge-on pixel checks using the same geometry/atlas helpers and a minimal sign shader. Full game mobile browser validation remains outstanding. No roof branch merge or save changes.
+
+BW-29 | DEPLOYED | v0.14.6-hud6.1 | Pages run 50032004704 succeeded; live Pages loader matched 84e61ac byte-for-byte. Full mobile-device playthrough not claimed.
+
+BW-27A | TEST CANDIDATE, not deployed | 7f6e73187ce7a8f3030715fc3b353fa64407d581 on ai/chatgpt/bw-27-roof | Forward-hold landing moves farther inside the roof when clear and within reach. Nine focused checks, full WebGL boot, asset-ready check and one instrumented landing on desktop and simulated mobile viewport passed; suite and physical-device checks remain open. BW-27B/27C foundry and visible hatch remain separate and pending.
+
+BW-28 | THREE GEOMETRY PREVIEWS READY | Forester Cabin remains design-only. Verify modular scale, doorway clearance and grid fit before import. No new credits used.
