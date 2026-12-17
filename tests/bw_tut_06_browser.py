@@ -98,7 +98,7 @@ with sync_playwright() as pw:
       p.x = a.x; p.z = a.z; __ebm.step(0.05); __bwTut.frame();
       return { step: __bwTut.engine.current()?.id, bay: __bwTut.facility.bay };
     }""")
-    check('T8-gate', gate['step'] == 'b5-hatch' and gate['bay'] == 5, 'gate-4 → Bay 5: ' + json.dumps(gate))
+    check('T8-gate', gate['step'] == 'b5-claim' and gate['bay'] == 5, 'gate-4 → Bay 5: ' + json.dumps(gate))
 
     saves = page.evaluate("""(pre) => {
       const now = JSON.stringify([localStorage.getItem('ebm-blackwater-03-survival'), localStorage.getItem('ebm-blackwater-03-sandbox')]);
