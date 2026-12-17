@@ -230,3 +230,6 @@ BW-51R | VISUAL/FUNCTIONAL PASS; PERFORMANCE INCONCLUSIVE; NOT DEPLOYED | ai/dot
 Owner directed Dot to put Grok's Bay 1 Awakening into canonical `docs/Blackwater.html` (not preview-only). Branch `cursor/bw-tut-canonical-2509` from main `010f5d60d8b36f535029d17237f8ada5f60816ae`; cherry-picked Grok PR #10 commits `074c780`, `b2f6524`, `637cb71`, `6df2fd5` (no force-push; Grok branch untouched). Version 0.15.18 Training Awakening via `assemble.py`. Existing `Blackwater-Training-Preview.html` packaging preserved. BW-TUT-04+ remains Grok-owned.
 
 Tests: bw_tut_01_isolation 289/289; bw_tut_02_engine 171/171; bw_tut_03_playable 21/21; bw_tut_01_browser 17/17 @390×844; bw_tut_03_browser 10/10 @390×844 and 10/10 @844×390. No physical handset. Pages verification required after merge.
+
+## BW-TUT-CANON-UI — Compact guidance panel · 17 December 2026
+Owner feedback on PR #12: oversized training card. Dot claimed BW-TUT-CANON-UI on cursor/bw-tut-canonical-2509. Compacted tutorial/guidance.js CSS (narrower card, height clamp, 2-line instruction, portrait/landscape breakpoints) while keeping ≥44px Hint/Skip/Menu. Added T2b-compact browser assertion. Tests: bw_tut_03_browser 11/11 both phone layouts; playable 21. Preview packaging unchanged. No BW-TUT-04+.

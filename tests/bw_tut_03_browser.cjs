@@ -63,6 +63,25 @@ const HARD = setTimeout(() => { console.error('HARD TIMEOUT 240s'); process.exit
   check('T2-enter', entered.active && entered.facOn && entered.bay === 1 && entered.step === 'b1-look' && !entered.fieldGuideOpen && entered.cardVisible,
     'PLAY TUTORIAL launched 3D Facility Bay 1 (not Field Guide): ' + JSON.stringify(entered));
 
+  const cardFit = await page.evaluate(() => {
+    const c = document.getElementById('bwTutCard');
+    const r = c ? c.getBoundingClientRect() : null;
+    const btns = [...document.querySelectorAll('#bwTutBtns button')].map(b => {
+      const br = b.getBoundingClientRect();
+      return { id: b.id, w: Math.round(br.width), h: Math.round(br.height) };
+    });
+    return {
+      w: r ? Math.round(r.width) : 0,
+      h: r ? Math.round(r.height) : 0,
+      top: r ? Math.round(r.top) : -1,
+      coversStick: !!(r && r.bottom > innerHeight - 140 && r.left < 140),
+      btns,
+    };
+  });
+  const touchOk = cardFit.btns.length >= 3 && cardFit.btns.every(b => b.h >= 44 && b.w >= 40);
+  check('T2b-compact', cardFit.w > 0 && cardFit.w <= 240 && cardFit.h <= Math.round(H * 0.45) && !cardFit.coversStick && touchOk,
+    'guidance card compact & touch-safe (' + cardFit.w + 'x' + cardFit.h + ', top=' + cardFit.top + ', btns=' + JSON.stringify(cardFit.btns) + ')');
+
   const afterLook = await page.evaluate(() => {
     yaw = 0; __ebm.step(0.05); yaw = 1.45; __ebm.step(0.05);
     if (typeof render === 'function') render(0.05);
