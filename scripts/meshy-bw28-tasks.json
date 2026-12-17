@@ -1,0 +1,29 @@
+[
+  {
+    "name": "brick-wall",
+    "task_id": "01a28394-fc58-765e-af1c-7ff1e5daedba",
+    "target_m": [
+      2,
+      3,
+      0.25
+    ]
+  },
+  {
+    "name": "brick-doorway",
+    "task_id": "01a28395-0e89-7331-ba2c-292bd2275c60",
+    "target_m": [
+      2,
+      3,
+      0.25
+    ]
+  },
+  {
+    "name": "timber-wall",
+    "task_id": "01a28395-2780-77df-a356-02f58d87f4cc",
+    "target_m": [
+      2,
+      3,
+      0.18
+    ]
+  }
+]

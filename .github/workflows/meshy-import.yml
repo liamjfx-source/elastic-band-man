@@ -1,0 +1,46 @@
+name: Import completed Meshy modular assets
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bw28-meshy-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Select isolated asset branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch=ai/meshy/bw-28-modular
+          if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null; then
+            git fetch origin "refs/heads/$branch:refs/remotes/origin/$branch"
+            git switch -c "$branch" "origin/$branch"
+            # Only accept the import script from the reviewed main checkout.
+            git restore --source="${GITHUB_SHA}" -- scripts/import_meshy_bw28.py scripts/meshy-bw28-tasks.json
+          else
+            git switch -c "$branch"
+          fi
+      - name: Retrieve and validate existing GLBs
+        env:
+          MESHY_API_KEY: ${{ secrets.MESHY_API_KEY }}
+        run: python3 scripts/import_meshy_bw28.py
+      - name: Commit verified raw assets only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- assets/modular/brick-wall.glb assets/modular/brick-doorway.glb assets/modular/timber-wall.glb assets/modular/manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "BW-28: import completed textured modular GLBs"
+          fi
+          git push origin HEAD:refs/heads/ai/meshy/bw-28-modular
+          git rev-parse HEAD
