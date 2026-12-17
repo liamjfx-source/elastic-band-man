@@ -308,3 +308,7 @@ body.planning #missionTracker{top:83px;max-width:35vw}
 #invGear .bagSlot{min-height:73px}#invGear .bagQty{font-size:11px}
 @media(max-width:365px){#invRows,#invGear{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-height:450px){.bagSlot{min-height:62px}.bagSlot svg{width:24px;height:24px}#invGear .bagSlot{min-height:59px}}
+
+/* Eight structural modules stay reachable on small touchscreens. */
+#planItems:has(button[data-piece=doorway]:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-height:495px){#planItems:has(button[data-piece=doorway]:not([hidden])) button{min-height:30px;padding:2px 0}#planItems:has(button[data-piece=doorway]:not([hidden])) button svg{height:15px;width:17px}}

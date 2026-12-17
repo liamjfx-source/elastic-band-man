@@ -11,6 +11,24 @@ const partsForBuild={
 partsForBuild.workbench=['Workbench',1.6,.85,1.05,{wood:4,stone:2},'M3 7h18v4H3z M5 11v9m14-9v9'];
 partsForBuild.furnace=['Furnace',1.15,1.15,1.45,{stone:6,metal:2},'M5 3h14v18H5z M8 10h8v7H8z'];
 partsForBuild.research_station=['Research station',1.45,.8,1.2,{wood:4,steel:2,parts:1},'M3 6h18v9H3z M5 15v6m14-6v6 M8 10h8'];
+partsForBuild.brick_wall=['Brick wall',2,.25,2.8,{stone:4},'M3 4h18v16H3z M3 9h18M3 15h18 M9 4v5m6 0v6m-7 0v5'];
+partsForBuild.doorway=['Open doorway',2,.25,2.8,{stone:3,wood:1},'M3 20V4h18v16M8 20V9h8v11'];
+function bwWallFamily(k){return k==='wall'||k==='brick_wall'||k==='doorway'}
+function bwModuleFrame(q){
+ const turn=q.turn==null?(q.w<q.d?1:0):((q.turn%4+4)%4);
+ const c=[1,0,-1,0][turn],s=[0,1,0,-1][turn],width=turn%2?q.d:q.w,depth=turn%2?q.w:q.d;
+ return {turn,c,s,width,depth,base:q.y||0,x:q.x,z:q.z};
+}
+function bwDoorSegments(q,h=q.h*(q.n??3)/3){
+ const a=bwModuleFrame(q),opening=Math.min(1.1,a.width*.7),clear=Math.min(2.2,h),side=(a.width-opening)/2;
+ const result=[];
+ function add(u,y,w,H){if(H<=0||w<=0)return;result.push({x:a.x+a.c*u,z:a.z+a.s*u,w:a.turn%2?a.depth:w,d:a.turn%2?w:a.depth,y:a.base+y,h:H,u,localY:y,localW:w})}
+ add(-(opening+side)/2,0,side,h);add((opening+side)/2,0,side,h);
+ add(0,clear,opening,h-clear);return result;
+}
+function bwDoorBlocked(q,x,z,y,pad=.31){
+ return bwDoorSegments(q).some(b=>inside(b,x,z,pad)&&y<b.y+b.h-.05&&y+2.1>b.y);
+}
 let blueprint=null;
 const buildMachineKinds=['workbench','furnace','research_station'];
 function buildGroup(kind){return buildMachineKinds.includes(kind)?'machines':'structures'}
