@@ -6,7 +6,76 @@ function deckHeight(x,z){
  const room=plots.find(a=>Math.abs(x-a.x)<4&&Math.abs(z-a.z)<4);
  return room===cabinPlot&&cabinActive() ? .23 : room ? .17 : .12;
 }
-function drawConstruction(b,h=b.h){
+// BW-28B: one atlas and the existing cached scenery buffer, not one draw call per wall.
+// Imported GLB positions are normalized by bwParseGLB; fit to the saved footprint.
+const bwModuleData=new Map();
+let bwModulesReady=false,bwModuleError='';
+function bwModuleUV(tile,u,v){
+ const fit=n=>Math.max(0,Math.min(1,n));
+ return [((tile%2)*512+2+fit(u)*507)/1024,(Math.floor(tile/2)*512+2+fit(v)*507)/1024];
+}
+function bwModuleVertex(q,a,u,y,v,tu,tv,tile){
+ const uv=bwModuleUV(tile,tu,tv);
+ mesh.push(q.x+a.c*u-a.s*v,a.base+y,q.z+a.s*u+a.c*v,uv[0],uv[1],64);
+}
+function bwModuleWall(q,h){
+ if(!bwModulesReady||!(h>0)||!(bwWallFamily(q.kind)||q.kind==='partition'||!q.kind))return false;
+ if(q.kind==='doorway')return bwModuleDoor(q,h);
+ const brick=q.kind==='brick_wall'||q.mat==='stone',name=brick?'brick-wall':'timber-wall';
+ const asset=bwModuleData.get(name);if(!asset)return false;
+ const a=bwModuleFrame(q),size=Math.max(...asset.span);
+ const sx=a.width*size/asset.span[0],sy=h*size/asset.span[1],sz=a.depth*size/asset.span[2];
+ for(const part of asset.parts)for(const i of part.idx){
+  const j=i*3,k=i*2;
+  bwModuleVertex(q,a,part.pos[j]*sx,part.pos[j+1]*sy,part.pos[j+2]*sz,part.uv[k],part.uv[k+1],brick?0:1);
+ }
+ return true;
+}
+function bwModuleDoor(q,h){
+ const a=bwModuleFrame(q);
+ // Same three exact cuboids drive collision, fallback/preview, shadow and visual mesh.
+ for(const seg of bwDoorSegments(q,h)){
+  const u0=seg.u-seg.localW/2,u1=seg.u+seg.localW/2,y0=seg.localY,y1=y0+seg.h,v0=-a.depth/2,v1=a.depth/2;
+  const pts=[[u0,y0,v0],[u1,y0,v0],[u0,y1,v0],[u1,y1,v0],[u0,y0,v1],[u1,y0,v1],[u0,y1,v1],[u1,y1,v1]];
+  for(const [ids,axis] of [[[0,1,3,2],0],[[4,6,7,5],0],[[0,4,5,1],2],[[2,3,7,6],2],[[0,2,6,4],1],[[1,5,7,3],1]]){
+   for(const i of [ids[0],ids[1],ids[2],ids[0],ids[2],ids[3]]){
+    const [u,y,v]=pts[i],tu=axis===1?(seg.u+v)/a.width+.5:u/a.width+.5,tv=axis===2?.5+v/(Math.max(h,1)):1-y/q.h;
+    bwModuleVertex(q,a,u,y,v,tu,tv,2);
+   }
+  }
+ }
+ return true;
+}
+async function bwModuleBitmap(asset){
+ const mat=asset.j.materials?.[asset.parts[0].material]?.pbrMetallicRoughness,tex=asset.j.textures?.[mat?.baseColorTexture?.index],img=asset.j.images?.[tex?.source],view=asset.j.bufferViews?.[img?.bufferView];
+ if(!view||view.buffer!==0)throw Error('Embedded module colour texture missing');
+ return createImageBitmap(new Blob([asset.bin.slice(view.byteOffset||0,(view.byteOffset||0)+view.byteLength)],{type:img.mimeType||'image/jpeg'}));
+}
+async function bwInitModules(){
+ const images=[];
+ try{
+  const root='assets/modular/';
+  for(const [name,expected] of [['brick-wall',[2,3,.25]],['timber-wall',[2,3,.18]]]){
+   const r=await fetch(root+name+'.glb');if(!r.ok)throw Error('Module asset unavailable');
+   const a=bwParseGLB(await r.arrayBuffer());
+   if(a.span.some((v,i)=>Math.abs(v-expected[i])>.025)||a.parts.some(p=>!p.uv.length||p.uv.some(v=>!Number.isFinite(v))))throw Error('Module dimensions or UV invalid');
+   bwModuleData.set(name,a);images.push(await bwModuleBitmap(a));
+  }
+  const door=await fetch(root+'brick-planar.jpg');if(!door.ok)throw Error('Door texture unavailable');images.push(await createImageBitmap(await door.blob()));
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;const ctx=canvas.getContext('2d');
+  for(let i=0;i<images.length;i++){const x=(i%2)*512,y=Math.floor(i/2)*512;ctx.drawImage(images[i],x+2,y+2,508,508);}
+  const oldProgram=gl.getParameter(gl.CURRENT_PROGRAM),oldActive=gl.getParameter(gl.ACTIVE_TEXTURE);
+  gl.activeTexture(gl.TEXTURE0+5);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.useProgram(pr);gl.uniform1i(gl.getUniformLocation(pr,'modularArt'),5);gl.useProgram(oldProgram);gl.activeTexture(oldActive);
+  bwModulesReady=true;bwRevision++;sceneryKey=null;
+ }catch(e){bwModuleData.clear();bwModuleError=e.message||'Module load failed';}
+ finally{for(const img of images)img.close();}
+}
+function drawConstruction(b,h=b.h,preview=false){
+ if(!preview&&bwModuleWall(b,h))return;
+ if(b.kind==='doorway'){for(const a of bwDoorSegments(b,h))box(a.x,a.y+a.h/2,a.z,a.w,a.h,a.d,[.49,.32,.25]);return;}
+ if(b.kind==='brick_wall'){box(b.x,h/2,b.z,b.w,h,b.d,[.49,.32,.25]);return;}
  const {x,z,kind}=b,t=(b.turn||0)*Math.PI/2,c=Math.round(Math.cos(t)),s=Math.round(Math.sin(t));
  const at=(u,y,v)=>[x+c*u-s*v,y,z+s*u+c*v];
  const boxAt=(u,y,v,w,H,d,color)=>box(...at(u,y,v),s?d:w,H,s?w:d,color);
@@ -57,7 +126,7 @@ function drawPlanner(){
   box(x+i,grid,z,.013,.006,4,mark);
   box(x,grid,z+i,4,.006,.013,mark);
  }
- drawConstruction(b);
+ drawConstruction(b,b.h,true);
  for(let j=3;j<mesh.length;j+=6){
   const tone=.45+Math.min(.52,mesh[j]);
   for(let k=0;k<3;k++)mesh[j+k]=valid[k]*tone;

@@ -123,8 +123,10 @@ function placeBuild(kind,point=null,turn=0){
  for(const k of Object.keys(cost))used[k]=Math.min(inv[k],cost[k]);
  if(!pay(cost))return false;
  selectedTool="hammer";
- const solid=!underground&&(kind==='wall'||kind==='barricade');
- if(solid)Object.assign(b,{mat:'wood',n:3,plot:base?.name||null});
+ const solid=!underground&&(bwWallFamily(kind)||kind==='barricade');
+ const masonry=kind==='brick_wall'||kind==='doorway';
+ if(solid)Object.assign(b,{mat:masonry?'stone':'wood',n:3,plot:base?.name||null});
+ else if(masonry)b.mat='stone';
  const list=solid?structures:furniture;
  list.push(b);xp.build+=40;
  if(blueprint)blueprint.undo.push({b,list,used});
@@ -187,7 +189,7 @@ function plannerKey(e){
  e.stopImmediatePropagation();e.preventDefault();
  if(!e.repeat){
   if(actions[key])$(actions[key]).click();
-  if(/^Digit[1-6]$/.test(key)){const kind=buildGroupKinds(buildGroup(blueprint.kind))[Number(key[5])-1];if(kind)buildSelectKind(kind)}
+  if(/^Digit[1-8]$/.test(key)){const kind=buildGroupKinds(buildGroup(blueprint.kind))[Number(key[5])-1];if(kind)buildSelectKind(kind)}
   if(key==='Tab'){const group=buildGroup(blueprint.kind);buildSelectGroup(group==='machines'?'structures':'machines')}
  }
  return true;

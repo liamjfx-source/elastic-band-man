@@ -4,7 +4,7 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.14.6-hud6.1 Fixed Placards
+**Current source release:** 0.14.6-hud6.3 Modular Build
 
 ## v0.14.6-hud6.1 — Fixed Placards
 - All six protest slogans use the existing world-space sign atlas, correct front/back orientation, no floating labels. 34 focused checks plus isolated Chromium WebGL checks passed; full-game mobile verification outstanding. No gameplay/save changes. BW-27A remains separate.
@@ -186,3 +186,6 @@ BW-29 | ChatGPT | REVIEW-READY, not deployed | 4da4f3e0472c5b1850e3a504297e2cd0b
 ## BW-30 — Action motion candidate
 
 BW-30 | ChatGPT | REVIEW-READY, not deployed | 15be200ff482b49bcfdebfa4f777d6501c54cb51 on ai/chatgpt/bw-30-animation | 27 focused checks, assembled JS syntax passed. Successful harvest/salvage/dig action poses and tool motion, stationary NPC breathing/gestures, protest board and lettering move together. Existing imported character uses idle/walk/run/jump, procedural fallback for special actions. This candidate uses procedural fallback during work strokes; check visual transitions and mobile FPS before merge. Meshy list_tasks animation returned zero; existing rig source not verified. No newly generated skeletal clips or extra spending. Next audit hit reaction, landing, recovery, death, construction/crafting and machine motion; check actual rig provenance, reuse compatible clips, seek explicit credit approval if needed, and verify import transfer before generation. Do not duplicate BW-30 or overwrite roof/placard work.
+
+## BW-28B — Modular Build integration
+Version 0.14.6-hud6.3 Modular Build. Integrated tested candidate 7113d1bb7e23ebceabb3422bbe5fb3ca2a341621. 918 focused assertions, actual GLB parser checks, full-game Chromium WebGL boot at simulated mobile viewport with both real textures, 36 browser placement and collision assertions (all four doorway rotations), run 50048305057 succeeded. New buildable brick walls and open doorways, existing eligible walls rendered with actual brick/timber meshes in a single cached scenery atlas. Matching doorway geometry is deterministic and passable; rejected AI doorway not used. Existing floor/roof systems, special cabin/validated shell gates, player tools, saves and prices for old recipes retained. New masonry costs stone 4 (brick wall) and stone 3 + wood 1 (doorway). No additional credits spent. Physical phone and broader regression outstanding; BW-27A and BW-30 remain separate.

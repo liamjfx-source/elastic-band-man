@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blackwater 0.14.6-hud6.1 · Fixed Placards</title><link rel="icon" href="data:,">
+<title>Blackwater 0.14.6-hud6.3 · Modular Build</title><link rel="icon" href="data:,">
 <style>body{margin:0;display:grid;min-height:100svh;place-items:center;background:#080e0c;color:#efdbaf;font:16px system-ui;text-align:center}main{padding:20px}a{color:#b7e2c9}</style></head>
 <body><main><h1>BLACKWATER</h1><p>Developed by Frankie Little and his Dad</p><p id="status">Loading game and models…</p><button type="button" onclick="location.reload()">Retry loading</button></main>
-<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.14.6-hud6.1 Fixed Placards</title><style>
+<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.14.6-hud6.3 Modular Build</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#e8e7d6;font:14px system-ui,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;top:14px;left:16px;right:16px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;text-shadow:0 2px 4px black}#health{width:min(260px,48vw)}.bar{height:12px;background:#291c1b;border:1px solid #827a61;margin:5px 0}.fill{height:100%;background:#d8b36a;transition:width .15s}#zone{text-align:right;max-width:45vw}small{color:#aab1a4}#notice{position:absolute;top:20%;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none;color:#d8eaaa}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d1cfad;opacity:.5;pointer-events:none}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 4px #000;pointer-events:none;color:#bfc6b6;font-size:12px}#overlay{position:absolute;inset:0;background:radial-gradient(ellipse,#0a1111d9,#030505f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:4}h1{font-size:clamp(28px,7vw,68px);letter-spacing:.12em;margin:0;color:#dfd0a5;text-shadow:2px 4px #3d3325}h2{font-size:13px;letter-spacing:.3em;color:#97be62;margin:10px 0 22px}p{max-width:530px;line-height:1.5;color:#b8bdb4;margin:8px 0}button{font:inherit;color:#e9e7d4;background:#26322a;border:1px solid #788568;border-radius:7px;padding:12px 20px;font-weight:700;touch-action:none}#start{margin-top:20px;letter-spacing:.15em}#mobile{display:none;position:absolute;inset:0;pointer-events:none}#stick{position:absolute;bottom:22px;left:22px;width:110px;height:110px;border:1px solid #b9c4a555;background:#0005;border-radius:50%;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#c5c6ad88;border:1px solid #ddd}#actions{position:absolute;bottom:20px;right:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#actions button{padding:14px 12px;background:#111b19bb}#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px 20px #9bdf00;opacity:0}#error{display:none;color:#f9b3a4} @media(pointer:coarse){#mobile{display:block}#hint{bottom:6px;font-size:10px}#cross{display:none}}@media(max-height:440px){#overlay h2{margin:4px 0 8px}#overlay p{font-size:12px;margin:3px}#start{margin-top:8px}}
 #survival{position:absolute;left:16px;top:85px;max-width:65vw;pointer-events:none;text-shadow:0 2px 5px #000;font-size:12px;color:#e5e3cd}#survivalActions{position:absolute;right:12px;top:83px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:42vw}#survivalActions button{padding:7px 9px;font-size:11px;background:#111b19dd}#panel{position:absolute;inset:0;background:#080d0ded;z-index:3;display:none;align-items:center;justify-content:center}#panel article{max-width:550px;width:92%;max-height:90%;overflow:auto;padding:15px;border:1px solid #6c7765;background:#151d1a}#panel button{padding:9px;margin:3px}#panel p{font-size:12px} @media(max-height:440px){#survival{top:61px;font-size:10px}#survivalActions{top:59px}#actions button{padding:9px}#stick{width:90px;height:90px}#knob{top:25px;left:25px}}
 @@ASSET_0@@
@@ -388,6 +388,10 @@ body.planning #missionTracker{top:83px;max-width:35vw}
 @media(max-width:365px){#invRows,#invGear{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-height:450px){.bagSlot{min-height:62px}.bagSlot svg{width:24px;height:24px}#invGear .bagSlot{min-height:59px}}
 
+/* Eight structural modules stay reachable on small touchscreens. */
+#planItems:has(button[data-piece=doorway]:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-height:495px){#planItems:has(button[data-piece=doorway]:not([hidden])) button{min-height:30px;padding:2px 0}#planItems:has(button[data-piece=doorway]:not([hidden])) button svg{height:15px;width:17px}}
+
 </style></head><body><canvas id="game"></canvas><div id="hurt"></div><div id="hud"><div id="health"><b>ELASTIC INTEGRITY <span id="hp">100</span>%</b><div class="bar"><div class="fill" id="fill" style="width:100%"></div></div><div id="growth"></div><small id="bands">Bands recovered: 0 · Stretch: 100%</small><div class="bar" style="height:5px"><div class="fill" id="charge" style="width:0%;background:#a4c9c2"></div></div></div><div id="zone"><b id="area">LABORATORY A</b><br><small id="objective">Find the exit into the caves</small></div></div><aside hidden id="encounter"><div><span id="foeName"></span><span id="foeTell"></span></div><div id="foeRail"><div id="foeLife"></div></div></aside><div id="notice"></div><div id="cross">+</div><div id="enemyBars" aria-hidden="true" hidden></div><div id="worldPrompts" aria-label="Nearby world interactions" hidden></div><div id="hint">WASD move · Drag to look · Space bounce · E stretch · I inventory · B build · K kit</div><div id="mobile"><div id="stick"><div id="knob"></div></div><div id="actions"><button id="bounce">BOUNCE</button><button id="smart">Attack</button><button id="grapple">GRAB</button><button id="attack" style="grid-column:span 2">LASH ATTACK</button><button id="stretch" style="grid-column:span 2">HOLD / RELEASE STRETCH</button></div></div><div id="survival"></div><div id="context"></div><dialog id="atlas" aria-label="Area map"><header><strong id="mapArea"></strong><button id="closeMap">CLOSE ×</button></header><canvas id="chart"></canvas><div id="legend">▲ You · Gold dots are bands · Orange pin is your waypoint</div><footer><span id="pinText"></span><button id="clearPin">CLEAR</button></footer></dialog><div id="time"></div><div id="survivalActions"><button id="use">USE / GATHER</button><button id="buildQuick">Build</button><button id="inventoryQuick">Inventory</button><button id="menu">Menu</button><button id="mapToggle">MAP</button><button id="mini" aria-label="Open area map"><canvas id="radar"></canvas><span id="distance">MAP</span></button></div>
 <button id="planStock" hidden aria-label="Open inventory"></button>
 <section id="planner" hidden aria-label="Construction">
@@ -446,7 +450,7 @@ varying mediump float vMat;
 uniform vec3 uEye,uPlayer;
 uniform vec4 uPlot,uWet,uEnemyFeet;
 uniform float uDay,uSurface,uClock;
-uniform sampler2D grain,shadowMap,signs,soil;
+uniform sampler2D grain,shadowMap,signs,soil,modularArt;
 float field(vec2 p){return texture2D(grain,p).r;}
 float sq(vec3 a){return dot(a,a);}
 float lobe(vec3 a,vec3 n,vec3 v,float gloss){
@@ -485,7 +489,9 @@ void main(){
  bool dirt=vMat>3.5&&vMat<4.5;
  bool fluid=vMat>4.5&&vMat<5.5;
  bool board=vMat>5.5&&vMat<6.5;
- vec3 albedo=vCol;
+ bool modular=vMat>7.5&&vMat<8.5;
+ vec3 albedo=modular?texture2D(modularArt,vCol.rg).rgb:vCol;
+ if(modular)grainy=mix(grainy,1.,.65);
  if(vMat>.5&&vMat<1.5){
   float knot=field(uv*vec2(.26,.8));
   float wood=field(vec2(uv.x*.08,uv.y*2.6+knot*.31));
@@ -606,7 +612,8 @@ void main(){
  }else if(board){
   vec3 ink=texture2D(signs,vCol.rg).rgb;
   c=ink*(.69+.31*min(light,vec3(1.)))*(.87+.21*tex.g);
- }else if(vCol.r<.01){c=vec3(.003);shine=vec3(0.);}
+ }else if(modular){shine*=.12;}
+ else if(vCol.r<.01){c=vec3(.003);shine=vec3(0.);}
  else if((vCol.r>1.1||max(vCol.b,vCol.g)>1.36))c=vCol/max(1.,max(vCol.r,max(vCol.g,vCol.b))*.89);
  float veil=exp(-max(P.y,0.)*.75)*smoothstep(6.,32.,d);
  vec3 graded=mix(c+shine,mist,min(.997,fog+veil*.18));
@@ -1155,7 +1162,8 @@ function plotDoor(b,x,z,side){
  box(x-side*.71,1.16,z,.09,.43,.21,amber);
 }
 function facade(q,h){
- if(q.kind==='wall'||q.kind==='barricade'){drawConstruction(q,h);return}
+ if(bwWallFamily(q.kind)||q.kind==='barricade'){drawConstruction(q,h);return}
+ if(bwModuleWall(q,h))return;
  const {x,z,w,d}=q,b=plots.find(a=>a.name===q.plot);
  const [tag,color,wood]=buildingFinish[q.plot]||['',stone,0];
  const range=Math.hypot(x-p.x,z-p.z),close=range<17;
@@ -1937,7 +1945,7 @@ function packScenery(){
  const data=new Float32Array(mesh.length);
  let first=0,last=mesh.length;
  for(let i=0;i<mesh.length;i+=18){
-  const card=mesh[i+5]>=56;
+  const card=mesh[i+5]>=56&&mesh[i+5]<64;
   if(card)last-=18;
   const start=card?last:first;
   for(let j=0;j<18;j++)data[start+j]=mesh[i+j];
@@ -1998,7 +2006,7 @@ function timberStack(n,f){
 const shadeTex=gl.createTexture();
 let previousShade='';
 function sunMap(){
- const token=[...nodes.map(n=>n.n),...structures.map(q=>q.n)].join(',');
+ const token=[...nodes.map(n=>n.n),...structures.map(q=>[q.n,q.x,q.z,q.w,q.d,q.h].join(':'))].join(',');
  if(token===previousShade)return;
  previousShade=token;
  const ctx=shade.getContext('2d');
@@ -2006,7 +2014,7 @@ function sunMap(){
  const saved=mesh;mesh=[];
 
  for(let n of nodes)if(n.type==='wood'&&n.n&&!cutLogs.has(n))fir(n.x,n.z,(4.8*n.n/n.max+1)*1.64,25);
- for(let q of structures)if(q.n>0){const b=cabinCollider(q);box(b.x,(b.y||0)+b.h*q.n/6,b.z,b.w,b.h*q.n/3,b.d,stone);}
+ for(let q of structures)if(q.n>0){if(q.kind==='doorway'){for(const b of bwDoorSegments(q))box(b.x,b.y+b.h/2,b.z,b.w,b.h,b.d,stone);continue}const b=cabinCollider(q);box(b.x,(b.y||0)+b.h*q.n/6,b.z,b.w,b.h*q.n/3,b.d,stone);}
  cast(ctx,mesh);mesh=saved;
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shadeTex);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,shade);
@@ -2212,13 +2220,13 @@ for(const side of [-1,1]){
 }
 function ground(x,z){let g=0;for(let a of safe)if(inside(a,x,z))g=Math.max(g,a.h);return g}function blocked(x,z,y){
  if(outside(x,z))return true;
- if(underground)return y>1.02||furniture.some(b=>b.dungeon&&b.kind!=='floor'&&inside(b,x,z,.25)&&y<b.h);
+ if(underground)return y>1.02||furniture.some(b=>b.dungeon&&b.kind!=='floor'&&(b.kind==='doorway'?bwDoorBlocked(b,x,z,y,.25):inside(b,x,z,.25)&&y<b.h));
  if(annex()&&y+2.1>7.85)return true;
  if(z<=12&&z>=-24.5&&Math.abs(x)<15&&y+2.1>14.325)return true;
  if(overhead.some(b=>y+2.1>b.y&&y<b.y+b.h&&inside(b,x,z,.3)))return true;
  if(!underground&&z<=14&&roomBlocked(x,z,y))return true;
  if(!underground&&platforms.some(b=>inside(b,x,z,.26)&&y<b.h-.025&&y+2.1>b.h-.22))return true;
- return blocks.some(b=>inside(b,x,z,.31)&&y<b.h-.05)||furniture.some(b=>!b.dungeon&&b.kind!=='floor'&&b.kind!=='light'&&inside(b,x,z,.22)&&y<b.h)||structures.some(q=>{const b=cabinCollider(q,x);if(q.plot===cabinPlot.name&&q.kind!=="roof"&&y<2.5&&isInCabinDoorVolume(x,z)&&cabinPart(q)?.startsWith("front:"))return false;return b.n>0&&inside(b,x,z,.31)&&y<b.h+(b.y||0)-.05&&y+2.1>(b.y||0)&&b.kind!=='floor'&&b.kind!=='light'})}
+ return blocks.some(b=>inside(b,x,z,.31)&&y<b.h-.05)||furniture.some(b=>!b.dungeon&&b.kind!=='floor'&&b.kind!=='light'&&(b.kind==='doorway'?bwDoorBlocked(b,x,z,y,.22):inside(b,x,z,.22)&&y<b.h))||structures.some(q=>{if(q.kind==='doorway')return q.n>0&&bwDoorBlocked(q,x,z,y);const b=cabinCollider(q,x);if(q.plot===cabinPlot.name&&q.kind!=="roof"&&y<2.5&&isInCabinDoorVolume(x,z)&&cabinPart(q)?.startsWith("front:"))return false;return b.n>0&&inside(b,x,z,.31)&&y<b.h+(b.y||0)-.05&&y+2.1>(b.y||0)&&b.kind!=='floor'&&b.kind!=='light'})}
 // Resolve shared pool seams once. Islands above the liquid are safe.
 function chemicalAt(x,z,pad=0){
  return pools.find(a=>inside(a,x,z,pad));
@@ -2968,7 +2976,7 @@ if(frameData.length<mesh.length)frameData=new Float32Array(2**Math.ceil(Math.log
 
 function level(k){return sandbox?99:Math.min(99,1+Math.floor(Math.sqrt(xp[k]/4)))}
 function nearest(list,range=4){return list.map(o=>({o,d:Math.hypot(p.x-o.x,p.z-o.z)})).filter(q=>q.d<=range).sort((a,b)=>a.d-b.d)[0]?.o}
-function gather(target=null){if(!playing||flight||grip)return;if(!target&&storyEvidenceNearby()){storyCollectEvidence(storyEvidenceNearby());return}if(!target&&storyNearby()){storyTalk(storyNearby());return}if(!target&&interactSite())return;if(!target&&enterExitCabin())return;if(underground){let b=nearest(furniture.filter(b=>b.dungeon),3);if(b){furniture.splice(furniture.indexOf(b),1);inv.wood+=1;xp.demolition+=20;note('RECLAIMED '+b.kind.toUpperCase());saveWorld();}else note('USE FIELD KIT TO BUILD UNDERGROUND');return;}let n=nearest(nodes.filter(n=>n.n>0),4),q=nearest(structures.filter(n=>n.n>0),3),b=nearest(furniture.filter(b=>!b.dungeon),2);if(target){n=q=b=null;if(nodes.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=4)n=target;else if(structures.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=3)q=target;else if(furniture.includes(target)&&!target.dungeon&&Math.hypot(target.x-p.x,target.z-p.z)<=2)b=target;else return note("MOVE CLOSER");}if(b&&(!n||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-n.x,p.z-n.z))&&(!q||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-q.x,p.z-q.z))){furniture.splice(furniture.indexOf(b),1);inv.wood+=1;xp.demolition+=20;note('RECLAIMED '+b.kind.toUpperCase());saveWorld();return;}if(q&&(!n||Math.hypot(p.x-q.x,p.z-q.z)<Math.hypot(p.x-n.x,p.z-n.z))){if(q.plot&&plots.find(b=>b.name===q.plot)?.owned&&q.plot!==base?.name){note('PROTECTED STRUCTURE');return}let amt=Math.min(q.n,storyGear('crowbar'));selectedTool='crowbar';q.n-=amt;inv[q.mat]+=amt;xp.demolition+=amt*20;note('SALVAGED '+amt+' '+q.mat.toUpperCase());}else if(n){let amt=Math.min(n.n,storyGear(n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar'));selectedTool=n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar';n.n-=amt;inv[n.type]+=amt;xp[n.type]+=amt*20;note('HARVESTED '+amt+' '+n.type.toUpperCase());}else{note('MOVE CLOSER TO A RESOURCE');return}tone(120,.1);saveWorld()}
+function gather(target=null){if(!playing||flight||grip)return;if(!target&&storyEvidenceNearby()){storyCollectEvidence(storyEvidenceNearby());return}if(!target&&storyNearby()){storyTalk(storyNearby());return}if(!target&&interactSite())return;if(!target&&enterExitCabin())return;if(underground){let b=nearest(furniture.filter(b=>b.dungeon),3);if(b){furniture.splice(furniture.indexOf(b),1);inv[b.mat==='stone'?'stone':'wood']+=1;xp.demolition+=20;note('RECLAIMED '+b.kind.toUpperCase());saveWorld();}else note('USE FIELD KIT TO BUILD UNDERGROUND');return;}let n=nearest(nodes.filter(n=>n.n>0),4),q=nearest(structures.filter(n=>n.n>0),3),b=nearest(furniture.filter(b=>!b.dungeon),2);if(target){n=q=b=null;if(nodes.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=4)n=target;else if(structures.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=3)q=target;else if(furniture.includes(target)&&!target.dungeon&&Math.hypot(target.x-p.x,target.z-p.z)<=2)b=target;else return note("MOVE CLOSER");}if(b&&(!n||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-n.x,p.z-n.z))&&(!q||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-q.x,p.z-q.z))){furniture.splice(furniture.indexOf(b),1);inv.wood+=1;xp.demolition+=20;note('RECLAIMED '+b.kind.toUpperCase());saveWorld();return;}if(q&&(!n||Math.hypot(p.x-q.x,p.z-q.z)<Math.hypot(p.x-n.x,p.z-n.z))){if(q.plot&&plots.find(b=>b.name===q.plot)?.owned&&q.plot!==base?.name){note('PROTECTED STRUCTURE');return}let amt=Math.min(q.n,storyGear('crowbar'));selectedTool='crowbar';q.n-=amt;inv[q.mat]+=amt;xp.demolition+=amt*20;note('SALVAGED '+amt+' '+q.mat.toUpperCase());}else if(n){let amt=Math.min(n.n,storyGear(n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar'));selectedTool=n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar';n.n-=amt;inv[n.type]+=amt;xp[n.type]+=amt*20;note('HARVESTED '+amt+' '+n.type.toUpperCase());}else{note('MOVE CLOSER TO A RESOURCE');return}tone(120,.1);saveWorld()}
 function pay(cost){if(sandbox)return true;let useStorage=atBase();if(Object.entries(cost).some(([k,v])=>inv[k]+(useStorage?store[k]:0)<v)){note('NOT ENOUGH MATERIALS');return false}for(let k in cost){let take=Math.min(inv[k],cost[k]);inv[k]-=take;if(useStorage)store[k]-=cost[k]-take;}return true}
 function claim(){if(underground)return;let b=nearest(plots,8);if(!b){note('APPROACH A BUILDING');return}if(base&&base!==b){base.owned=false}base=b;b.owned=true;note('CLAIMED '+b.name);saveWorld()}
 function atBase(){return !!base&&(underground||Math.hypot(p.x-base.x,p.z-base.z)<12)}
@@ -3181,6 +3189,24 @@ const partsForBuild={
 partsForBuild.workbench=['Workbench',1.6,.85,1.05,{wood:4,stone:2},'M3 7h18v4H3z M5 11v9m14-9v9'];
 partsForBuild.furnace=['Furnace',1.15,1.15,1.45,{stone:6,metal:2},'M5 3h14v18H5z M8 10h8v7H8z'];
 partsForBuild.research_station=['Research station',1.45,.8,1.2,{wood:4,steel:2,parts:1},'M3 6h18v9H3z M5 15v6m14-6v6 M8 10h8'];
+partsForBuild.brick_wall=['Brick wall',2,.25,2.8,{stone:4},'M3 4h18v16H3z M3 9h18M3 15h18 M9 4v5m6 0v6m-7 0v5'];
+partsForBuild.doorway=['Open doorway',2,.25,2.8,{stone:3,wood:1},'M3 20V4h18v16M8 20V9h8v11'];
+function bwWallFamily(k){return k==='wall'||k==='brick_wall'||k==='doorway'}
+function bwModuleFrame(q){
+ const turn=q.turn==null?(q.w<q.d?1:0):((q.turn%4+4)%4);
+ const c=[1,0,-1,0][turn],s=[0,1,0,-1][turn],width=turn%2?q.d:q.w,depth=turn%2?q.w:q.d;
+ return {turn,c,s,width,depth,base:q.y||0,x:q.x,z:q.z};
+}
+function bwDoorSegments(q,h=q.h*(q.n??3)/3){
+ const a=bwModuleFrame(q),opening=Math.min(1.1,a.width*.7),clear=Math.min(2.2,h),side=(a.width-opening)/2;
+ const result=[];
+ function add(u,y,w,H){if(H<=0||w<=0)return;result.push({x:a.x+a.c*u,z:a.z+a.s*u,w:a.turn%2?a.depth:w,d:a.turn%2?w:a.depth,y:a.base+y,h:H,u,localY:y,localW:w})}
+ add(-(opening+side)/2,0,side,h);add((opening+side)/2,0,side,h);
+ add(0,clear,opening,h-clear);return result;
+}
+function bwDoorBlocked(q,x,z,y,pad=.31){
+ return bwDoorSegments(q).some(b=>inside(b,x,z,pad)&&y<b.y+b.h-.05&&y+2.1>b.y);
+}
 let blueprint=null;
 const buildMachineKinds=['workbench','furnace','research_station'];
 function buildGroup(kind){return buildMachineKinds.includes(kind)?'machines':'structures'}
@@ -3220,8 +3246,8 @@ function movableBuildPieces(){
 function snapMatchingPiece(b,point,moving){
  let best=null,dist=b.kind==='light'?.33:b.kind==='crate'?.65:.85;
  for(const q of movableBuildPieces()){
-  if(q===moving||q.kind!==b.kind)continue;
-  const long=b.kind==='wall'||b.kind==='barricade';
+  if(q===moving||(q.kind!==b.kind&&!(bwWallFamily(q.kind)&&bwWallFamily(b.kind))))continue;
+  const long=bwWallFamily(b.kind)||b.kind==='barricade';
   if(long&&(q.turn||0)%2!==b.turn%2)continue;
   const offsets=[];
   if(!long||b.turn%2===0)for(const sign of [-1,1])offsets.push([sign*(q.w+b.w)/2,0]);
@@ -3269,7 +3295,7 @@ function buildIssue(b,moving=null){
    }
    if(blocks.some(overlaps))return 'Space occupied';
    for(const q of structures){
-    if(q===moving || q.n<=0 || (floor && (q.kind==='wall'||q.kind==='barricade')))continue;
+    if(q===moving || q.n<=0 || (floor && (bwWallFamily(q.kind)||q.kind==='barricade')))continue;
     const part=cabinCollider(q);
     if(!overlaps(part))continue;
     if(q.kind!=='roof')return 'Space occupied';
@@ -3495,8 +3521,10 @@ function placeBuild(kind,point=null,turn=0){
  for(const k of Object.keys(cost))used[k]=Math.min(inv[k],cost[k]);
  if(!pay(cost))return false;
  selectedTool="hammer";
- const solid=!underground&&(kind==='wall'||kind==='barricade');
- if(solid)Object.assign(b,{mat:'wood',n:3,plot:base?.name||null});
+ const solid=!underground&&(bwWallFamily(kind)||kind==='barricade');
+ const masonry=kind==='brick_wall'||kind==='doorway';
+ if(solid)Object.assign(b,{mat:masonry?'stone':'wood',n:3,plot:base?.name||null});
+ else if(masonry)b.mat='stone';
  const list=solid?structures:furniture;
  list.push(b);xp.build+=40;
  if(blueprint)blueprint.undo.push({b,list,used});
@@ -3559,7 +3587,7 @@ function plannerKey(e){
  e.stopImmediatePropagation();e.preventDefault();
  if(!e.repeat){
   if(actions[key])$(actions[key]).click();
-  if(/^Digit[1-6]$/.test(key)){const kind=buildGroupKinds(buildGroup(blueprint.kind))[Number(key[5])-1];if(kind)buildSelectKind(kind)}
+  if(/^Digit[1-8]$/.test(key)){const kind=buildGroupKinds(buildGroup(blueprint.kind))[Number(key[5])-1];if(kind)buildSelectKind(kind)}
   if(key==='Tab'){const group=buildGroup(blueprint.kind);buildSelectGroup(group==='machines'?'structures':'machines')}
  }
  return true;
@@ -3573,7 +3601,76 @@ function deckHeight(x,z){
  const room=plots.find(a=>Math.abs(x-a.x)<4&&Math.abs(z-a.z)<4);
  return room===cabinPlot&&cabinActive() ? .23 : room ? .17 : .12;
 }
-function drawConstruction(b,h=b.h){
+// BW-28B: one atlas and the existing cached scenery buffer, not one draw call per wall.
+// Imported GLB positions are normalized by bwParseGLB; fit to the saved footprint.
+const bwModuleData=new Map();
+let bwModulesReady=false,bwModuleError='';
+function bwModuleUV(tile,u,v){
+ const fit=n=>Math.max(0,Math.min(1,n));
+ return [((tile%2)*512+2+fit(u)*507)/1024,(Math.floor(tile/2)*512+2+fit(v)*507)/1024];
+}
+function bwModuleVertex(q,a,u,y,v,tu,tv,tile){
+ const uv=bwModuleUV(tile,tu,tv);
+ mesh.push(q.x+a.c*u-a.s*v,a.base+y,q.z+a.s*u+a.c*v,uv[0],uv[1],64);
+}
+function bwModuleWall(q,h){
+ if(!bwModulesReady||!(h>0)||!(bwWallFamily(q.kind)||q.kind==='partition'||!q.kind))return false;
+ if(q.kind==='doorway')return bwModuleDoor(q,h);
+ const brick=q.kind==='brick_wall'||q.mat==='stone',name=brick?'brick-wall':'timber-wall';
+ const asset=bwModuleData.get(name);if(!asset)return false;
+ const a=bwModuleFrame(q),size=Math.max(...asset.span);
+ const sx=a.width*size/asset.span[0],sy=h*size/asset.span[1],sz=a.depth*size/asset.span[2];
+ for(const part of asset.parts)for(const i of part.idx){
+  const j=i*3,k=i*2;
+  bwModuleVertex(q,a,part.pos[j]*sx,part.pos[j+1]*sy,part.pos[j+2]*sz,part.uv[k],part.uv[k+1],brick?0:1);
+ }
+ return true;
+}
+function bwModuleDoor(q,h){
+ const a=bwModuleFrame(q);
+ // Same three exact cuboids drive collision, fallback/preview, shadow and visual mesh.
+ for(const seg of bwDoorSegments(q,h)){
+  const u0=seg.u-seg.localW/2,u1=seg.u+seg.localW/2,y0=seg.localY,y1=y0+seg.h,v0=-a.depth/2,v1=a.depth/2;
+  const pts=[[u0,y0,v0],[u1,y0,v0],[u0,y1,v0],[u1,y1,v0],[u0,y0,v1],[u1,y0,v1],[u0,y1,v1],[u1,y1,v1]];
+  for(const [ids,axis] of [[[0,1,3,2],0],[[4,6,7,5],0],[[0,4,5,1],2],[[2,3,7,6],2],[[0,2,6,4],1],[[1,5,7,3],1]]){
+   for(const i of [ids[0],ids[1],ids[2],ids[0],ids[2],ids[3]]){
+    const [u,y,v]=pts[i],tu=axis===1?(seg.u+v)/a.width+.5:u/a.width+.5,tv=axis===2?.5+v/(Math.max(h,1)):1-y/q.h;
+    bwModuleVertex(q,a,u,y,v,tu,tv,2);
+   }
+  }
+ }
+ return true;
+}
+async function bwModuleBitmap(asset){
+ const mat=asset.j.materials?.[asset.parts[0].material]?.pbrMetallicRoughness,tex=asset.j.textures?.[mat?.baseColorTexture?.index],img=asset.j.images?.[tex?.source],view=asset.j.bufferViews?.[img?.bufferView];
+ if(!view||view.buffer!==0)throw Error('Embedded module colour texture missing');
+ return createImageBitmap(new Blob([asset.bin.slice(view.byteOffset||0,(view.byteOffset||0)+view.byteLength)],{type:img.mimeType||'image/jpeg'}));
+}
+async function bwInitModules(){
+ const images=[];
+ try{
+  const root='assets/modular/';
+  for(const [name,expected] of [['brick-wall',[2,3,.25]],['timber-wall',[2,3,.18]]]){
+   const r=await fetch(root+name+'.glb');if(!r.ok)throw Error('Module asset unavailable');
+   const a=bwParseGLB(await r.arrayBuffer());
+   if(a.span.some((v,i)=>Math.abs(v-expected[i])>.025)||a.parts.some(p=>!p.uv.length||p.uv.some(v=>!Number.isFinite(v))))throw Error('Module dimensions or UV invalid');
+   bwModuleData.set(name,a);images.push(await bwModuleBitmap(a));
+  }
+  const door=await fetch(root+'brick-planar.jpg');if(!door.ok)throw Error('Door texture unavailable');images.push(await createImageBitmap(await door.blob()));
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;const ctx=canvas.getContext('2d');
+  for(let i=0;i<images.length;i++){const x=(i%2)*512,y=Math.floor(i/2)*512;ctx.drawImage(images[i],x+2,y+2,508,508);}
+  const oldProgram=gl.getParameter(gl.CURRENT_PROGRAM),oldActive=gl.getParameter(gl.ACTIVE_TEXTURE);
+  gl.activeTexture(gl.TEXTURE0+5);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.useProgram(pr);gl.uniform1i(gl.getUniformLocation(pr,'modularArt'),5);gl.useProgram(oldProgram);gl.activeTexture(oldActive);
+  bwModulesReady=true;bwRevision++;sceneryKey=null;
+ }catch(e){bwModuleData.clear();bwModuleError=e.message||'Module load failed';}
+ finally{for(const img of images)img.close();}
+}
+function drawConstruction(b,h=b.h,preview=false){
+ if(!preview&&bwModuleWall(b,h))return;
+ if(b.kind==='doorway'){for(const a of bwDoorSegments(b,h))box(a.x,a.y+a.h/2,a.z,a.w,a.h,a.d,[.49,.32,.25]);return;}
+ if(b.kind==='brick_wall'){box(b.x,h/2,b.z,b.w,h,b.d,[.49,.32,.25]);return;}
  const {x,z,kind}=b,t=(b.turn||0)*Math.PI/2,c=Math.round(Math.cos(t)),s=Math.round(Math.sin(t));
  const at=(u,y,v)=>[x+c*u-s*v,y,z+s*u+c*v];
  const boxAt=(u,y,v,w,H,d,color)=>box(...at(u,y,v),s?d:w,H,s?w:d,color);
@@ -3624,7 +3721,7 @@ function drawPlanner(){
   box(x+i,grid,z,.013,.006,4,mark);
   box(x,grid,z+i,4,.006,.013,mark);
  }
- drawConstruction(b);
+ drawConstruction(b,b.h,true);
  for(let j=3;j<mesh.length;j+=6){
   const tone=.45+Math.min(.52,mesh[j]);
   for(let k=0;k<3;k++)mesh[j+k]=valid[k]*tone;
@@ -4770,8 +4867,9 @@ window.addEventListener('keydown',e=>{
  if(!e.repeat&&['KeyM','Escape'].includes(e.code)){e.preventDefault();toggleAtlas()}
 },true);
 $('attack').onpointerdown=e=>{e.preventDefault();attackPress(e)};window.addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyX')lash();if(e.code==='KeyM')$('mapToggle').click()});
+void bwInitModules();
 let last=performance.now();function tick(t){requestAnimationFrame(tick);if(document.hidden||mapOn||$('storyDialog').open||$('inventory').open||$('panel').style.display==='flex'){last=t;now=t/1000;$('worldPrompts').hidden=true;$('enemyBars').hidden=true;return;}const elapsed=t-last;if(bwFast()&&elapsed<30)return;if(!playing&&elapsed<100)return;last=t;now=t/1000;if(bwFast()&&playing&&elapsed<250){bwFrameMs=.94*bwFrameMs+.06*elapsed;if(t-bwTuneAt>2200){if(bwFrameMs>44)bwScale=Math.max(.45,bwScale-.05);else if(bwFrameMs<35)bwScale=Math.min(.65,bwScale+.025);bwTuneAt=t;}}let dt=Math.min(.12,elapsed/1000);if(playing){const steps=Math.max(1,Math.ceil(dt/.04));for(let i=0;i<steps;i++)update(dt/steps);}render();bwPrompts();}requestAnimationFrame(tick);
-if(new URLSearchParams(location.search).has('test'))window.__ebm={get assets(){return {character:meshyPlayer.ready,cabin:meshyCabin.ready,clip:meshyPlayer.clip,cabinVisible:useCabin(),cabinSections:cabinRanges().length,insideCabin:interior===cabinPlot}},blocked,enterExitCabin,cameraPose,bwValidateShell,bwParseGLB,get meshLibrary(){return {loaded:[...bwAssets.keys()],worldHooks:[...bwWorldMapped],activeBuildings:plots.filter(bwBuildingActive).map(b=>b.name),errors:[...bwErrors]}},get state(){return {p,inv,store,xp,tool,rooms,base:base?.name,underground,structures,furniture,sites,discoveries:[...discoveries],enemyHP,worldTime,nodes,sandbox}},move(x,z){p.x=x;p.z=z;p.y=0;p.vx=p.vy=p.vz=0},gather,claim,deposit,dig,enterDungeon,upgrade,placeBuild,saveWorld,loadWorld,lash,damage,interactSite,step(dt){update(dt)},setTime(t){worldTime=t}};
+if(new URLSearchParams(location.search).has('test'))window.__ebm={get assets(){return {character:meshyPlayer.ready,cabin:meshyCabin.ready,clip:meshyPlayer.clip,cabinVisible:useCabin(),cabinSections:cabinRanges().length,insideCabin:interior===cabinPlot}},blocked,enterExitCabin,cameraPose,bwValidateShell,bwParseGLB,get modular(){return {ready:bwModulesReady,error:bwModuleError,assets:[...bwModuleData.keys()]}},get meshLibrary(){return {loaded:[...bwAssets.keys()],worldHooks:[...bwWorldMapped],activeBuildings:plots.filter(bwBuildingActive).map(b=>b.name),errors:[...bwErrors]}},get state(){return {p,inv,store,xp,tool,rooms,base:base?.name,underground,structures,furniture,sites,discoveries:[...discoveries],enemyHP,worldTime,nodes,sandbox}},move(x,z){p.x=x;p.z=z;p.y=0;p.vx=p.vy=p.vz=0},gather,claim,deposit,dig,enterDungeon,upgrade,placeBuild,saveWorld,loadWorld,lash,damage,interactSite,step(dt){update(dt)},setTime(t){worldTime=t}};
 window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='Space')bounce();if(e.code==='KeyE')begin();if(e.code==='KeyF')grapple();if(e.code==='KeyR'&&playing&&p.z<=14&&!underground&&!dryFooting(p.x,p.z)){unstick();return}if(e.code==='KeyR'&&playing){grip=null;flight=null;p.hp=100;p.x=base?base.x:0;p.z=base?base.z+2:30;p.y=p.vx=p.vy=p.vz=0;underground=false;checkpoint=false;saveWorld();note('RETURNED TO SAFE AREA')}});window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyE')release()});window.addEventListener('blur',()=>{keys={};joy=[0,0];charging=false;charge=0});
 // Screen coordinates use the actual collision-adjusted camera.
 let zoom=1;

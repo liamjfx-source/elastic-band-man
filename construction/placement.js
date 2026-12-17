@@ -20,8 +20,8 @@ function movableBuildPieces(){
 function snapMatchingPiece(b,point,moving){
  let best=null,dist=b.kind==='light'?.33:b.kind==='crate'?.65:.85;
  for(const q of movableBuildPieces()){
-  if(q===moving||q.kind!==b.kind)continue;
-  const long=b.kind==='wall'||b.kind==='barricade';
+  if(q===moving||(q.kind!==b.kind&&!(bwWallFamily(q.kind)&&bwWallFamily(b.kind))))continue;
+  const long=bwWallFamily(b.kind)||b.kind==='barricade';
   if(long&&(q.turn||0)%2!==b.turn%2)continue;
   const offsets=[];
   if(!long||b.turn%2===0)for(const sign of [-1,1])offsets.push([sign*(q.w+b.w)/2,0]);
@@ -69,7 +69,7 @@ function buildIssue(b,moving=null){
    }
    if(blocks.some(overlaps))return 'Space occupied';
    for(const q of structures){
-    if(q===moving || q.n<=0 || (floor && (q.kind==='wall'||q.kind==='barricade')))continue;
+    if(q===moving || q.n<=0 || (floor && (bwWallFamily(q.kind)||q.kind==='barricade')))continue;
     const part=cabinCollider(q);
     if(!overlaps(part))continue;
     if(q.kind!=='roof')return 'Space occupied';
