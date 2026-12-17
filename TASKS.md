@@ -134,3 +134,5 @@ BW-37 | Dot | CLAIMED 2026-12-17 16:27 UTC | Personal dungeon only: place and us
 BW-38 | Dot | CLAIMED 2026-12-17 16:31 UTC | Keep the approved pre-neon character rig visible while grabbing and climbing. Render-only, exact movement trace unchanged. Base d8d6b673368ed5b12a729851f78937a3680ded66; source patch reviewed separately and integration on ai/chatgpt/bw-37-dungeon-building.
 
 BW-37 / BW-38 | RELEASE CANDIDATE | 0.15.9 Dungeon Building. Player-chosen hatch or ladder, 16 m ceilings and 6 m underground bays. Current-character rig retained during Grab, Climb and release; no physics or palette change. Verify Pages separately.
+
+BW-37 / BW-38 | DEPLOYED | 0.15.9 741c6dd90156db16d90160be913853b9c5bbd1a7, Pages run 50102153667. Public bytes match exact tested files. Phone-size Chromium WebGL: place/use hatch and ladder, 16 m ceiling, expand and undo, old/new saves, exact grab/climb/release movement and current rig. Missions 1–10 and small-screen build passed. No human task or paid assets.
