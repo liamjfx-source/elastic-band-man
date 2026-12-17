@@ -183,3 +183,6 @@ BW-39 | REVIEW-READY (source-only, NOT deployed) | ai/chatgpt/bw-39-surface-ligh
 
 ## BW-42 / BW-43 — Elastic Grab and Run · 17 December 2026
 Restore long elastic reach on both arms of the approved character, not a separate tether or procedural model. Deform existing shoulder-to-hand bones towards the exact existing grip contacts and use a small visual-only hang offset below the unchanged collision anchor. Keep the original shader/rig and unchanged climb/let-go physics. Touch gets a thumb-sized Run toggle above the joystick; both Shift keys run on keyboard. Stretch and automatic approach retain priority; no run state is saved. The Field Guide explains the controls. The pool-depth request is on a separate branch.
+
+## BW-44 — Deep chemical pools · 17 December 2026
+Existing lab, cave and annex spill footprints now cut openings in the surface, with an opaque green liquid plane at y=-1.08 and footing at y=-2.45. Players can fall into the basin, take damage and use Grab/Climb on a candidate dry bank or raised step. The pool climb uses existing rendering/animation; the new reach is pool-only. Existing islands and bridges retain their original top heights. Emergency stuck recovery and legacy hazard reload safety are retained. No new save fields, asset jobs, lighting pass, credits, character replacement or personal dungeon changes.

@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.11 Elastic Grab and Run
+**Current source release:** 0.15.12 Deep Chemical Pools
+
+## 0.15.12 · Deep Chemical Pools
+- Lab, cave and annex OZ-13 pools are recessed. Fall about 2.45 m below the edge; move towards a bank, Grab it and Climb back onto dry ground. Walking, bouncing and stretching do not take you out of the pool.
+- Existing stepping stones, bridges, safe landing areas and the emergency stuck recovery remain. The original character and the Run control are unchanged.
 
 ## 0.15.11 · Elastic Grab and Run
 - Both arms visibly stretch to the ledge while the current character hangs. No separate ropes, changes to colours, or changes to Grab and Climb physics.

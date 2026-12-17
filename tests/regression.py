@@ -89,7 +89,7 @@ def survival(page):
         check(furniture.some(b=>b.kind==='floor' && b.x===point.x && b.z===point.z)
             && structures[0].n===before-1,'construction and salvage reload');
         move(0,18); gather(); check(p.z===8,'bunker entry');
-        move(-5,-2); update(.05); check(p.hp<100,'OZ-13 damage');
+        move(-5,-2); for(let i=0;i<13;i++)update(.04); check(p.hp<100,'OZ-13 damage after falling below the rim');
         story.flags.savedEvidence=true;
         saveWorld(); reset(); resetWorld();
         check(loadWorld() && dryFooting(p.x,p.z),'unsafe lab save relocated');

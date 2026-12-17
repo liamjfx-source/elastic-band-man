@@ -160,3 +160,5 @@ BW-44 | Dot | CLAIMED 2026-12-17 16:51 UTC | Make green pools actual deep basins
 BW-42 / BW-43 | RELEASE CANDIDATE | 0.15.11 Elastic Grab and Run. Real deformed arms on the approved rig during hangs (no detached strands), and a visible touch Run toggle beside the stick plus keyboard Shift. BW-44 pools remain separate. Verify Pages separately.
 
 BW-42 / BW-43 | DEPLOYED | 0.15.11 a36844407510f407e6953019cc2fe7293e23efd7. Public Pages bytes matched. Tested rigged hanging with actual longer arms, exact unchanged cave movement, both phone touch layouts, menu/Stretch/Grab and both desktop Shift keys. No save or asset changes. BW-44 pools still separate.
+
+BW-44 | RELEASE CANDIDATE | 0.15.12 Deep Chemical Pools. Recessed 2.45 m below the rim, land in OZ-13, reach a bank/step, Grab and Climb. Keep safe vs hazard save recovery. Full integrated WebGL and Pages verification required.
