@@ -34,3 +34,6 @@ If a patch fails to apply, regenerate against latest main or reconcile deliberat
 - Added design/CHAPTER-II.md with missions 6–10, NPC dialogue, quest flags, recipes, power and processing contracts, migration and tests. Documentation only; no runtime tests or gameplay changes.
 - BW-01 audit delivered by Grok against same base. Supplied diff is malformed and duplicates game-loop logic; do not apply unchanged. Separate corrected candidate required; claimed FPS uplift unmeasured.
 - Next: Codex validates BW-03 and then implements BW-04 in slices from Chapter II spec. No evidence Codex is running yet.
+
+## 17 December 2026 — BW-08 Chapter II preview
+Missions 6–8 implemented on ai/chatgpt/bw-08-chapter-two from 35e3c457c44d6d5f04881a5f14a56843ccea9438. 63 focused checks passed (32 Chapter II, 23 existing progression, eight map); final JS parse passed, four donor placeholders preserved. Reproduced assembly in JS; Python assembler and browser/device tests not run. Test entrance reachability, save migration, touch, research station placement, evidence, journal and excavation end-to-end. Owner requested publish available work. BW-01 and BW-05 excluded. Missions 9–10 next; BW-09 is design only. Do not claim deployment until verified.
