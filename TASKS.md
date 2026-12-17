@@ -176,3 +176,5 @@ BW-39R | 0.15.13 RELEASE CANDIDATE | Reuse reviewed shader, align light/reflecti
 BW-39R | DEPLOYED | 0.15.13 be27bf19b20731a36b2c0d61345d7ab7576d03da; Pages 50112017286, public bytes verified. Full Chromium R5 passed: original character pixels exact against 0.15.8; paired day/night screenshots, shifted lamp and shadow gates, 0.23%/1.77% median timing change in portrait/landscape software WebGL. Current missions, movement, Run, pools and legacy saves passed. No paid assets or human task. NPC contact shadows remain separate.
 
 BW-45 | Dot | CLAIMED 2026-12-17 17:24 UTC | NPC contact shadows for visible story contacts and protesters. Ground-only, surface-only, avoid multiplying nearby enemy shadows, preserve approved character and all gameplay. Base 0403a0faf065dcd75ddc650a41966bfa016d1b93; branch ai/chatgpt/bw-45-npc-contact-shadows. Browser visual/performance gate; no spending.
+
+BW-45 | RELEASE CANDIDATE | 0.15.14 NPC Shadows. All 13 story people/protesters get subtle outdoor contact shadows using the existing shadow map. Character and gameplay untouched. Requires browser pixel/performance and Pages release verification.
