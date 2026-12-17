@@ -1963,7 +1963,7 @@ function bwElasticShape(time){
  return bwLandingShape(time);
 }
 let fightLift=0,grip=null,chargeStart=0,flight=null,aimPoint=null;let arm=6.6,armTime=0;let p,enemy,yaw,pitch,playing=false,keys={},joy=[0,0],touchRun=false,charging=false,charge=0,now=0,flash=0,noteUntil=0,checkpoint=false,lastHurt=false,ac=null;function reset(){bwResetMotion();fightLift=0;grip=null;flight=null;aimPoint=null;p={x:0,y:0,z:30,vx:0,vy:0,vz:0,hp:100,bands:0,face:0};yaw=0;pitch=.38;arm=6.6;charge=0;charging=false;checkpoint=false;pickups.forEach(i=>i.taken=false);flash=0;keys={};joy=[0,0];touchRun=false;$('runToggle').setAttribute('aria-pressed','false')}reset();function note(s,t=2){$('notice').textContent=s;noteUntil=now+t}function tone(f,d=.13,v=.06){try{if(!ac)return;let o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(f*.55,ac.currentTime+d);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-function finish(won){closePlanner();showOpponent(null);cancelScene();cancelHold();playing=false;dead=!won;saveWorld();document.exitPointerLock?.();$('overlay').style.display='flex';$('heading').textContent=won?'YOU ESCAPED':'CONTAINMENT FAILED';$('sub').textContent=won?'THE SURFACE — FOR NOW':'YOUR BANDS HAVE DISSOLVED';$('intro').textContent=won?'You survived the laboratory and the chemical caves. Elastic bands recovered: '+p.bands+'.':'Tap enemies or use X up close. Bounce clear of glowing circles. Collect bands to recover, and claim a building for shelter.';$('start').textContent='PLAY AGAIN'}$('start').onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}reset();sandbox=$('sandbox').checked;resetWorld();const resumed=loadWorld();if(!resumed){const mara=storyContacts[0];yaw=Math.atan2(mara.x-p.x,p.z-mara.z);p.face=yaw;}playing=true;$('overlay').style.display='none';lastMini=-1;storyHud();note(story.step===0?'FIND MARA · GOLD MAP MARKER · RECOVER 3 BANDS':sandbox?'SANDBOX · ALL BLUEPRINTS UNLOCKED':'CHECK YOUR MISSION JOURNAL',4);};$('newWorld').onclick=()=>{if(confirm('Erase the local save for the selected game mode?')){try{localStorage.removeItem('ebm-blackwater-03-'+($('sandbox').checked?'sandbox':'survival'));note('SAVE CLEARED');$('intro').textContent='Local save cleared. Enter the world to begin again.'}catch(e){$('intro').textContent='Local storage unavailable on this browser.'}}};function damage(v){if(sandbox||!playing)return;p.hp=Math.max(0,p.hp-v);flash=Math.min(1,flash+v*.12);if(p.hp<=0)finish(false)}function bounce(){clearWalkTask();if(playing&&grip){mantle();return}if(bwPoolTrapped())return;if(playing&&!flight&&(p.y<=walkHeight(p.x,p.z,p.y)+.05||blocked(p.x,p.z,p.y-.18))){p.vy=7.3;bwResetMotion();bwBounceAir=true;tone(150,.12)}}function begin(x,y){
+function finish(won){closePlanner();showOpponent(null);cancelScene();cancelHold();playing=false;dead=!won;saveWorld();document.exitPointerLock?.();$('overlay').style.display='flex';$('heading').textContent=won?'YOU ESCAPED':'CONTAINMENT FAILED';$('sub').textContent=won?'THE SURFACE — FOR NOW':'YOUR BANDS HAVE DISSOLVED';$('intro').textContent=won?'You survived the laboratory and the chemical caves. Elastic bands recovered: '+p.bands+'.':'Tap enemies or use X up close. Bounce clear of glowing circles. Collect bands to recover, and claim a building for shelter.';$('start').textContent='PLAY AGAIN'}$('start').onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}reset();sandbox=bwTraining.active?false:$('sandbox').checked;resetWorld();const resumed=loadWorld();if(!resumed){const mara=storyContacts[0];yaw=Math.atan2(mara.x-p.x,p.z-mara.z);p.face=yaw;}playing=true;$('overlay').style.display='none';lastMini=-1;storyHud();note(story.step===0?'FIND MARA · GOLD MAP MARKER · RECOVER 3 BANDS':sandbox?'SANDBOX · ALL BLUEPRINTS UNLOCKED':'CHECK YOUR MISSION JOURNAL',4);};$('newWorld').onclick=()=>{if(confirm('Erase the local save for the selected game mode?')){try{if(!bwSaveRemove(bwMainSaveKey($('sandbox').checked))){$('intro').textContent='Training is active. Your Blackwater save was not changed.';return}note('SAVE CLEARED');$('intro').textContent='Local save cleared. Enter the world to begin again.'}catch(e){$('intro').textContent='Local storage unavailable on this browser.'}}};function damage(v){if(sandbox||!playing)return;p.hp=Math.max(0,p.hp-v);flash=Math.min(1,flash+v*.12);if(p.hp<=0)finish(false)}function bounce(){clearWalkTask();if(playing&&grip){mantle();return}if(bwPoolTrapped())return;if(playing&&!flight&&(p.y<=walkHeight(p.x,p.z,p.y)+.05||blocked(p.x,p.z,p.y-.18))){p.vy=7.3;bwResetMotion();bwBounceAir=true;tone(150,.12)}}function begin(x,y){
  if(!playing||flight||charging||bwPoolTrapped())return;
  clearWalkTask();
  charging=true;chargeStart=performance.now();charge=0;aimPoint=null;
@@ -2196,6 +2196,7 @@ for(const side of [-1,1]){
 blocks.push({x:0,z:15.3,w:3.5,d:.1,h:3.25});
 // The same limits apply to walking, launches, climbing and current displacement.
 function limits(){
+ if(typeof bwFacilityOn=='function'&&bwFacilityOn())return bwFacilityLimits();
  if(underground)return [-4.54,4.54,219-rooms*6,224];
  if(p.z>14)return [-surfaceBounds.half,surfaceBounds.half,15,surfaceBounds.end];
  const site=annex();
@@ -2219,6 +2220,7 @@ for(const side of [-1,1]){
  for(let z=9;z>=-22;z-=6)blocks.push({x:14.3*side,z,w:.55,d:.6,h:4.8});
 }
 function ground(x,z){let g=0;for(let a of safe)if(inside(a,x,z))g=Math.max(g,a.h);return g}function blocked(x,z,y){
+ if(typeof bwFacilityOn=='function'&&bwFacilityOn())return bwFacilityBlocked(x,z,y);
  if(outside(x,z))return true;
  if(underground)return y>bwDungeonHeight-2.25||furniture.some(b=>b.dungeon&&b.kind!=='floor'&&(b.kind==='doorway'?bwDoorBlocked(b,x,z,y,.25):inside(b,x,z,.25)&&y<b.h));
  if(y<-.11&&!bwPoolShaft(x,z))return true;
@@ -2328,7 +2330,7 @@ function bwCollect(b){if(b.taken)return false;b.taken=true;if(b.assetLoot){bwSto
  else tone(660,.2);
  saveWorld();return true;}
 function bwTapCollect(b){if(b.taken)return;if(!sandbox&&caches[b.cache]?.need>p.bands)return note('RECOVER MORE BANDS FIRST');if(Math.hypot(p.x-b.x,p.z-b.z)>2||Math.abs(p.y+.7-b.y)>.95)return note('MOVE CLOSER TO COLLECT');for(let i=1;i<8;i++){const t=i/8;if(blocked(p.x+(b.x-p.x)*t,p.z+(b.z-p.z)*t,p.y))return note('ITEM BLOCKED');}bwCollect(b);}
-function update(dt){if(!playing)return;let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy[1],side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy[0],mag=Math.hypot(forward,side);if(mag>1){forward/=mag;side/=mag}let dx=Math.sin(yaw)*forward+Math.cos(yaw)*side,dz=-Math.cos(yaw)*forward+Math.sin(yaw)*side;const manual=mag>.1,walk=bwWalkStep(manual);if(!playing)return;const approach=walk||selectedApproach(manual);if(approach){dx=approach.dx;dz=approach.dz;mag=1}const running=keys.ShiftLeft||keys.ShiftRight||(touchRun&&Math.hypot(joy[0],joy[1])>.1);let speed=charging?2.0:(running?8.3:5.8);worldTime+=dt;gridTick(dt);let vx=dx*speed,vz=dz*speed;if(mag>.1)p.face=Math.atan2(dx,-dz);let damp=Math.exp(-dt*(p.y>walkHeight(p.x,p.z,p.y)+.1?1.6:6));p.vx=p.vx*damp+vx*(1-damp);p.vz=p.vz*damp+vz*(1-damp);if(grip)holdGrip(dt);else if(flight)advanceFlight(dt);else moveBody(dt);if(charging&&bwPoolTrapped()){charging=false;charge=0;aimPoint=null}
+function update(dt){if(!playing)return;if(typeof bwTrainingTick=='function')bwTrainingTick(dt);if(!playing)return;let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy[1],side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy[0],mag=Math.hypot(forward,side);if(mag>1){forward/=mag;side/=mag}let dx=Math.sin(yaw)*forward+Math.cos(yaw)*side,dz=-Math.cos(yaw)*forward+Math.sin(yaw)*side;const manual=mag>.1,walk=bwWalkStep(manual);if(!playing)return;const approach=walk||selectedApproach(manual);if(approach){dx=approach.dx;dz=approach.dz;mag=1}const running=keys.ShiftLeft||keys.ShiftRight||(touchRun&&Math.hypot(joy[0],joy[1])>.1);let speed=charging?2.0:(running?8.3:5.8);worldTime+=dt;gridTick(dt);let vx=dx*speed,vz=dz*speed;if(mag>.1)p.face=Math.atan2(dx,-dz);let damp=Math.exp(-dt*(p.y>walkHeight(p.x,p.z,p.y)+.1?1.6:6));p.vx=p.vx*damp+vx*(1-damp);p.vz=p.vz*damp+vz*(1-damp);if(grip)holdGrip(dt);else if(flight)advanceFlight(dt);else moveBody(dt);if(charging&&bwPoolTrapped()){charging=false;charge=0;aimPoint=null}
  if(charging)charge=Math.min(1,Math.max(charge+dt*.8,(performance.now()-chargeStart)/1250));let danger=false;let liquid=!grip&&p.y<bwPoolSurface+.14&&bwPoolShaft(p.x,p.z);
 if(liquid){
  danger=true;damage(dt*(liquid.flow?19:15));
@@ -3079,7 +3081,7 @@ function render(dialogueFrame=false){if(!dialogueFrame)bwUpdateHurtVisual(now);l
   if(Math.abs(a.x-p.x)<10&&Math.abs(a.z-p.z)<10&&obscures(eye,target,a.x,a.h*.5,a.z,a.h*.38,a.h,a.h*.38))obscuringTrees.push(a);
  }
  bwPrepare(obscuringTrees);if(!dialogueFrame)bwSpawnLoot();
- let key=[!!blueprint,bwRevision,...plots.map(b=>bwBuildingActive(b)),...Array.from(bwNodes.keys(),n=>n.x+":"+n.z),...Array.from(bwFurniture.keys(),n=>n.x+":"+n.z),useCabin(),quality,p.y<2.85,obscuringTrees.map(n=>n.x),interior?.name,cutRoom,cutX,cutZ,underground,rooms,Math.floor(p.x/4),Math.floor(p.z/4),p.z<=14,base?.name,...nodes.map(n=>n.n),...structures.map(q=>q.n),JSON.stringify(furniture.map(b=>[b.kind,b.x,b.z,b.w,b.d,b.h,b.turn,b.dungeon]))].join('|');
+ let key=[typeof bwFacilityKey=='function'?bwFacilityKey():'',!!blueprint,bwRevision,...plots.map(b=>bwBuildingActive(b)),...Array.from(bwNodes.keys(),n=>n.x+":"+n.z),...Array.from(bwFurniture.keys(),n=>n.x+":"+n.z),useCabin(),quality,p.y<2.85,obscuringTrees.map(n=>n.x),interior?.name,cutRoom,cutX,cutZ,underground,rooms,Math.floor(p.x/4),Math.floor(p.z/4),p.z<=14,base?.name,...nodes.map(n=>n.n),...structures.map(q=>q.n),JSON.stringify(furniture.map(b=>[b.kind,b.x,b.z,b.w,b.d,b.h,b.turn,b.dungeon]))].join('|');
  if(key!==sceneryKey){
   renderSurvival(obscuringTrees);sceneryCount=mesh.length;sceneryKey=key;
   gl.bindBuffer(gl.ARRAY_BUFFER,scenery);
@@ -3175,10 +3177,12 @@ function enterDungeon(){
  return true;
 }
 function upgrade(){if($('panel').style.display==='flex')$('closePanel').click();storyOpen('craft')}
-function saveWorld(){try{localStorage.setItem('ebm-blackwater-03-'+(sandbox?'sandbox':'survival'),JSON.stringify({expanded:true,roomsFitted:true,sandbox,inv,store,xp,tool,story,rooms,base:base?.name,nodes:nodes.map(n=>n.n),structures,furniture,worldTime,discoveries:[...discoveries],zoneEntry,enemyHP,
+@@TRAINING_JS@@
+@@TRAINING_FACILITY_JS@@
+function saveWorld(){try{bwSaveWrite(bwSaveKey(sandbox),JSON.stringify({expanded:true,roomsFitted:true,sandbox,inv,store,xp,tool,story,rooms,base:base?.name,nodes:nodes.map(n=>n.n),structures,furniture,worldTime,discoveries:[...discoveries],zoneEntry,enemyHP,
  enemySurface:{x:enemySurface.x,z:enemySurface.z,hp:enemySurface.hp},
- foeHealth:Object.fromEntries(hostiles.map(e=>[e.id,e.hp])),p:{x:p.x,z:p.z,y:Math.abs(p.y-walkHeight(p.x,p.z,p.y))<.04?p.y:0,hp:p.hp,bands:p.bands},underground,pickups:pickups.map(b=>({...b}))}))}catch(e){}}
-function loadWorld(){try{let raw=localStorage.getItem('ebm-blackwater-03-'+(sandbox?'sandbox':'survival'));if(!raw)return false;let a=JSON.parse(raw);if(a.sandbox!==sandbox)return false;({inv,store,xp,tool,rooms,underground}=a);bwStock();furniture=a.furniture||[];worldTime=a.worldTime||0;zoneEntry=a.zoneEntry||'lab';enemyHP=a.enemyHP??100;enemySurface=a.enemySurface||{x:30,z:75,hp:100};discoveries.clear();(a.discoveries||[]).forEach(x=>discoveries.add(x));base=plots.find(b=>b.name===a.base)||null;plots.forEach(b=>b.owned=b===base);nodes.forEach((n,i)=>n.n=a.nodes[i]??n.max);structures.splice(0,structures.length,...a.structures);if(!a.roomsFitted)fitRooms(structures,furniture);Object.assign(p,a.p);if(p.hp<=0){p.y=0;p.hp=100;p.x=base?base.x:0;p.z=base?base.z+2:30;underground=false;}if(a.pickups?.length){pickups.splice(0,pickups.length,...a.pickups.map(b=>({...b})));}
+ foeHealth:Object.fromEntries(hostiles.map(e=>[e.id,e.hp])),p:{x:p.x,z:p.z,y:Math.abs(p.y-walkHeight(p.x,p.z,p.y))<.04?p.y:0,hp:p.hp,bands:p.bands},underground,pickups:pickups.map(b=>({...b})),...bwTrainingTag()}))}catch(e){}}
+function loadWorld(){try{let raw=bwSaveRead(bwSaveKey(sandbox));if(!raw)return false;let a=JSON.parse(raw);if(a.sandbox!==sandbox||!bwSaveMatches(a))return false;({inv,store,xp,tool,rooms,underground}=a);bwStock();furniture=a.furniture||[];worldTime=a.worldTime||0;zoneEntry=a.zoneEntry||'lab';enemyHP=a.enemyHP??100;enemySurface=a.enemySurface||{x:30,z:75,hp:100};discoveries.clear();(a.discoveries||[]).forEach(x=>discoveries.add(x));base=plots.find(b=>b.name===a.base)||null;plots.forEach(b=>b.owned=b===base);nodes.forEach((n,i)=>n.n=a.nodes[i]??n.max);structures.splice(0,structures.length,...a.structures);if(!a.roomsFitted)fitRooms(structures,furniture);Object.assign(p,a.p);if(p.hp<=0){p.y=0;p.hp=100;p.x=base?base.x:0;p.z=base?base.z+2:30;underground=false;}if(a.pickups?.length){pickups.splice(0,pickups.length,...a.pickups.map(b=>({...b})));}
 if(!a.expanded){
  for(const q of initialStructures)if(additions.some(b=>b.name===q.plot))structures.push({...q});
  for(const b of initialPickups)if(b.cache==null&&(b.x>100||additions.some(q=>q.x===b.x&&q.z===b.z)))pickups.push({...b});
@@ -3351,7 +3355,7 @@ window.addEventListener('keydown',e=>{
  if(e.code==='KeyI'){e.stopImmediatePropagation();openInventory()}
  if(e.code==='KeyB'){e.stopImmediatePropagation();openPlanner()}
 },true);
-function renderSurvival(hiddenTrees=[]){if(underground){
+function renderSurvival(hiddenTrees=[]){if(typeof bwFacilityOn=='function'&&bwFacilityOn()){bwRenderFacility();return}if(underground){
  dressDungeon();
  for(const z of [218.56-rooms*6,224.44]){
   box(0,bwDungeonHeight/2,z,10,bwDungeonHeight,.25,stone);
@@ -4065,9 +4069,9 @@ $('grapple').textContent=grip?'DROP':'GRAB';$('grapple').dataset.holding=String(
  if(simple)syncAction();$('use').hidden=!!site;let msg=site?'TAP THE DOOR · '+site.name:n?'USE · HARVEST '+n.type.toUpperCase():q?'USE · SALVAGE '+q.mat.toUpperCase():b===base&&b?'BASE · STORAGE CONNECTED':b?'FIELD KIT · CLAIM '+b.name:underground?'FIELD KIT · CONSTRUCT / EXIT':!isSurface&&nearExit()?'USE · EXIT TO SURFACE':'EXPLORE · FIND SUPPLIES';if(cabinDoorNearby()&&!grip){$('objective').textContent='Forester cabin · walk through doorway or press Q / USE';msg=p.z>=cabinDoor().z-.05?'Q / USE · ENTER CABIN':'Q / USE · EXIT CABIN';}$('context').textContent=grip?'SPACE · CLIMB    F · DROP':msg;if(now-lastMini>=(bwFast()?.3:.1)){$('mini').style.display='block';plotMap(false);lastMini=now}}
 const atlas=$('atlas');
 let chart=null,lastMini=-1;
-function region(){return underground?'Dungeon':p.z>14?'Blackwater':annex()?.name||'Lab & caves'}
+function region(){return typeof bwFacilityOn=='function'&&bwFacilityOn()?'Training Facility':underground?'Dungeon':p.z>14?'Blackwater':annex()?.name||'Lab & caves'}
 function plotMap(full){
- const area=region(),surface=area==='Blackwater',pin=pins[area];
+ const area=region(),surface=area==='Blackwater',pin=pins[area],fac=typeof bwFacilityOn=='function'&&bwFacilityOn();
  const missionContact=story.step<storyMissions.length?storyTarget(area):null;
  const missionDistance=missionContact?Math.round(Math.hypot(missionContact.x-p.x,missionContact.z-p.z)):0;
  const c=$(full?'chart':'radar'),g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight;
@@ -4077,7 +4081,7 @@ function plotMap(full){
   c.width=Math.round(w*dpi);c.height=Math.round(h*dpi);
  }
  g.setTransform(dpi,0,0,dpi,0,0);
- const [left,right,top,bottom]=underground?[-5,5,219-rooms*6,225]:surface?[-68,68,14,139]:annex()?[annex().to[0]-10,annex().to[0]+10,-25,9]:[-15,15,-100,13];
+ const [left,right,top,bottom]=fac?bwFacilityLimits():underground?[-5,5,219-rooms*6,225]:surface?[-68,68,14,139]:annex()?[annex().to[0]-10,annex().to[0]+10,-25,9]:[-15,15,-100,13];
  const scale=full?Math.min((w-36)/(right-left),(h-36)/(bottom-top)):w/(underground?21:39);
  const cx=full?(left+right)/2:p.x,cz=full?(top+bottom)/2:p.z;
  const X=x=>w/2+(x-cx)*scale,Y=z=>h/2+(z-cz)*scale;
@@ -4098,7 +4102,8 @@ function plotMap(full){
  rect((left+right)/2,(top+bottom)/2,right-left,bottom-top,surface?'#203e35':'#273639');
  for(let x=Math.ceil(left/10)*10;x<=right;x+=10)rect(x,cz,.18,h/scale,'#abcdef18');
  for(let z=Math.floor(top/10)*10;z<=bottom;z+=10)rect(cx,z,w/scale,.18,'#abcdef18');
- if(surface){
+ if(fac)bwFacilityPlot(full,rect,dot,label,X,Y,g);
+ else if(surface){
   for(const a of roads)rect(...a,"#566361");
   rect(0,49,7,68,'#566361');
   for(let z=17;z<83;z+=4)rect(0,z,.32,2,'#c7bc8e');
@@ -4143,7 +4148,7 @@ function plotMap(full){
   }
   if(full)label('EXIT',X(x)+9,Y(z)+4,'#63f3e4','left');
  }
- if(!underground)for(const a of pickups)if(!a.taken&&(a.z>14)===surface&&a.cache==null)dot(a.x,a.z,2,'#ffda64');
+ if(!underground&&!fac)for(const a of pickups)if(!a.taken&&(a.z>14)===surface&&a.cache==null)dot(a.x,a.z,2,'#ffda64');
  for(const e of nearbyFoes(17)){
   dot(e.x,e.z,full?5:3.4,'#270e13');
   dot(e.x,e.z,full?3.5:2.5,e.wind?'#fff1bf':'#ff5763');
@@ -4164,9 +4169,9 @@ function plotMap(full){
  if(full){
   const align=X(p.x)>w/2?'right':'left';
   label('YOU',X(p.x)+(align==='right'?-14:14),Y(p.z)+4,'#77ffff',align);
-  $('legend').textContent=surface?'Gold dots · Bands    /    Cyan dots · Entrances    /    Green · Base':underground?'Brown · Furniture    /    Use Field Kit to leave':annex()?'Green · OZ-13    /    Gold · Supplies    /    Cyan · Exit':'Green · OZ-13    /    Blue · Galleries    /    Tan · Rock ledges';
+  $('legend').textContent=fac?'Gold ring · Training goal    /    Yellow · Open doors    /    Grey · Walls and machines':surface?'Gold dots · Bands    /    Cyan dots · Entrances    /    Green · Base':underground?'Brown · Furniture    /    Use Field Kit to leave':annex()?'Green · OZ-13    /    Gold · Supplies    /    Cyan · Exit':'Green · OZ-13    /    Blue · Galleries    /    Tan · Rock ledges';
   if(surface)$('legend').textContent='Blue person · NPC    /    Gold ! · Current mission    /    Orange · Your waypoint    /    Gold dots · Bands    /    Red · Enemies';
-  else if(!underground)$('legend').textContent+='   /   Red · Nearby enemies';
+  else if(!underground&&!fac)$('legend').textContent+='   /   Red · Nearby enemies';
   if(!surface&&missionContact)$('legend').textContent+=' / Gold ! · Route to mission';
   $('mapArea').textContent=area+' · '+['N','NE','E','SE','S','SW','W','NW'][(Math.round(yaw*4/Math.PI)%8+8)%8];
   $('pinText').textContent=(storyMissions[story.step]?storyMissionSummary().title+' · ':'')+(missionContact?'MISSION: '+missionContact.name+' · '+missionDistance+' m'+(pin?' | '+(storyContacts.find(n=>n.id===pin.npc)?.name||'Waypoint')+' '+Math.round(distance)+' m':(surface?' · Tap NPC to track':' · Follow the gold marker')):pin?'Waypoint · '+Math.round(distance)+' m':'Tap map to set waypoint');
@@ -4223,7 +4228,7 @@ function tick(t){
  const elapsed=t-last;if(bwFast()&&elapsed<30)return;if(!playing&&elapsed<100)return;last=t;now=t/1000;if(bwFast()&&playing&&elapsed<250){bwFrameMs=.94*bwFrameMs+.06*elapsed;if(t-bwTuneAt>2200){if(bwFrameMs>44)bwScale=Math.max(.45,bwScale-.05);else if(bwFrameMs<35)bwScale=Math.min(.65,bwScale+.025);bwTuneAt=t;}}let dt=Math.min(.12,elapsed/1000);if(playing){const steps=Math.max(1,Math.ceil(dt/.04));for(let i=0;i<steps;i++)update(dt/steps);}bwNpcFrame(t,null);render();bwPrompts();
 }
 requestAnimationFrame(tick);
-if(new URLSearchParams(location.search).has('test'))window.__ebm={get assets(){return {character:meshyPlayer.ready,cabin:meshyCabin.ready,clip:meshyPlayer.clip,cabinVisible:useCabin(),cabinSections:cabinRanges().length,insideCabin:interior===cabinPlot}},blocked,enterExitCabin,cameraPose,bwValidateShell,bwParseGLB,get modular(){return {ready:bwModulesReady,error:bwModuleError,assets:[...bwModuleData.keys()]}},get meshLibrary(){return {loaded:[...bwAssets.keys()],worldHooks:[...bwWorldMapped],activeBuildings:plots.filter(bwBuildingActive).map(b=>b.name),errors:[...bwErrors]}},get state(){return {p,inv,store,xp,tool,rooms,base:base?.name,underground,structures,furniture,sites,discoveries:[...discoveries],enemyHP,worldTime,nodes,sandbox}},move(x,z){p.x=x;p.z=z;p.y=0;p.vx=p.vy=p.vz=0},gather,claim,deposit,dig,enterDungeon,upgrade,placeBuild,saveWorld,loadWorld,lash,damage,interactSite,step(dt){update(dt)},setTime(t){worldTime=t}};
+if(new URLSearchParams(location.search).has('test'))window.__ebm={get assets(){return {character:meshyPlayer.ready,cabin:meshyCabin.ready,clip:meshyPlayer.clip,cabinVisible:useCabin(),cabinSections:cabinRanges().length,insideCabin:interior===cabinPlot}},blocked,enterExitCabin,cameraPose,bwValidateShell,bwParseGLB,get modular(){return {ready:bwModulesReady,error:bwModuleError,assets:[...bwModuleData.keys()]}},get meshLibrary(){return {loaded:[...bwAssets.keys()],worldHooks:[...bwWorldMapped],activeBuildings:plots.filter(bwBuildingActive).map(b=>b.name),errors:[...bwErrors]}},get state(){return {p,inv,store,xp,tool,rooms,base:base?.name,underground,structures,furniture,sites,discoveries:[...discoveries],enemyHP,worldTime,nodes,sandbox}},move(x,z){p.x=x;p.z=z;p.y=0;p.vx=p.vy=p.vz=0},gather,claim,deposit,dig,enterDungeon,upgrade,placeBuild,saveWorld,loadWorld,lash,damage,interactSite,step(dt){update(dt)},setTime(t){worldTime=t},training:{get state(){return {active:bwTraining.active,key:bwSaveKey(sandbox),entries:bwTraining.entries,guarded:bwTraining.guarded,guardError:bwTraining.guardError,corruptCount:bwTraining.corruptCount,fromTitle:bwTraining.fromTitle,titleSandbox:bwTraining.titleSandbox,activeSandbox:bwTraining.activeSandbox,resumeSandbox:bwTraining.resumeSandbox,rejected:bwTraining.rejected.map(r=>({...r})),audit:bwTraining.audit}},enter:bwEnterTraining,exit:bwExitTraining,reset:bwResetTraining}};
 window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='Space')bounce();if(e.code==='KeyE')begin();if(e.code==='KeyF')grapple();if(e.code==='KeyR'&&playing&&p.z<=14&&!underground&&!dryFooting(p.x,p.z)){unstick();return}if(e.code==='KeyR'&&playing){grip=null;flight=null;p.hp=100;p.x=base?base.x:0;p.z=base?base.z+2:30;p.y=p.vx=p.vy=p.vz=0;underground=false;checkpoint=false;saveWorld();note('RETURNED TO SAFE AREA')}});window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyE')release()});window.addEventListener('blur',()=>{keys={};joy=[0,0];charging=false;charge=0});
 // Screen coordinates use the actual collision-adjusted camera.
 let zoom=1;

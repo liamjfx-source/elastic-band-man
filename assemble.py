@@ -23,9 +23,12 @@ def build(standalone):
     story='\n'.join(read(ROOT/'progression'/file) for file in ['story.js','power.js','grid.js','interface.js','map.js'])
     game=read(ROOT/'source.html').replace('@@BUILD@@',js).replace('@@PROGRESSION@@',story)
     game=game.replace('@@CSS@@',read(SRC/'build.css')).replace('@@UI@@',read(SRC/'interface.html'))
-    for key,file in [('@@GUIDE_HTML@@','guide.html'),('@@GUIDE_CSS@@','guide.css'),('@@GUIDE_JS@@','guide.js')]:
+    for key,file in [('@@GUIDE_HTML@@','guide.html'),('@@GUIDE_CSS@@','guide.css'),('@@GUIDE_JS@@','guide.js'),('@@TRAINING_JS@@','training.js')]:
         assert game.count(key)==1
         game=game.replace(key,read(ROOT/'tutorial'/file))
+    facility='\n'.join(read(ROOT/'tutorial'/file) for file in ['objectives.js','facility.js','guidance.js'])
+    assert game.count('@@TRAINING_FACILITY_JS@@')==1 and '@@' not in facility and '</script>' not in facility
+    game=game.replace('@@TRAINING_FACILITY_JS@@',facility)
     offline=game
     for i,data in enumerate(assets):
         key=f'@@ASSET_{i}@@'
