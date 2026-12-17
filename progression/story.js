@@ -8,6 +8,10 @@ const storyContacts=[
  {id:'rowan',name:'Rowan',role:'Electrical technician',x:28,z:123,coat:[.63,.39,.12],lines:[
   ['I need power.','Make your own grid. Connect a generator and a grid lamp to the same battery. Then fuel the generator.'],
   ['Where are the parts?','The service cabinet outside the substation has the schematic. Check the Workshop for parts, or strip metal at your workbench.']
+ ]},
+ {id:'tess',name:'Tess',role:'Sawmill engineer',x:-46,z:63,coat:[.38,.29,.24],lines:[
+  ['What can the machines do?','A sawmill cuts timber into planks. A crusher turns loose stone into aggregate.'],
+  ['Can I run both at once?','One generator can run a lamp and one machine. Run one batch at a time, or give the machines more power.']
  ]}
 ];
 function storyPlacardLines(){return [['STOP HUNTING','ELASTIC BAND','MAN'],['HE IS NOT','THE MONSTER'],['SHUT DOWN','BLACKWATER'],['EXPERIMENTS','HAVE RIGHTS'],['FREE THE','EXPERIMENTS'],['WHO IS THE','REAL MONSTER?']]}
@@ -25,7 +29,13 @@ const storyMissions=[
  {name:'Powering Up',npc:'rowan',intro:"Blackwater cut power to the villages but kept its labs running. I'm not switching them back on.",
   objective:'Recover the schematic. At a workbench make cable and fuel. Build a generator, battery and grid lamp. Tap the battery. Connect the generator and lamp to it. Add fuel at the generator and close the panel for 10 seconds.',
   need:()=>!!story.flags.bw2Regulator&&story.flags.bw2LampProof>=10,
-  reply:'Now your lights answer to you, not Blackwater. Go to the sawmill.'}
+  reply:'Now your lights answer to you, not Blackwater. Find Tess outside the sawmill.'},
+ {name:'Industrial Revolution',npc:'tess',intro:'A hand axe can build a shelter. A workshop can build a resistance.',
+  objective:'Build a sawmill and crusher at your base. Connect them to power, then run and collect two batches from each. Return to Tess.',
+  need:()=>story.flags.bw2PlanksCollected>=4&&story.flags.bw2AggregateCollected>=4,
+  reply:"You're building things Blackwater can't take away. Vale has a lead on OZ-13.",
+  lines:[['What do I put in?','Use 2 wood in the sawmill and 2 stone in the crusher. Each batch makes 2. Close the panel while the machines run.'],
+    ['Why do we need a factory?','We can’t repair everything by hand. With planks and aggregate we have a chance of reaching the annex.']]}
 ];
 const storyRecipes=[
  {id:'stone_axe',name:'Stone axe',step:3,gear:'axe',tier:2,cost:{wood:1,stone:2},desc:'Harvest wood twice as quickly.'},
@@ -45,9 +55,11 @@ const storyRecipes=[
  {id:'cable',name:'Electrical cable × 2',step:8,station:'workbench',output:{cable:2},cost:{metal:1,rope:1},desc:'Connect equipment up to 10 m apart. Each connection uses one cable.'},
  {id:'generator',name:'Generator',step:8,machine:'generator',station:'workbench',cost:{steel:4,parts:3},desc:'Add fuel to supply 4 power. Idles when there is no demand.'},
  {id:'battery',name:'Battery',step:8,machine:'battery',station:'workbench',cost:{metal:3,parts:2},desc:'Stores surplus power. A full battery can run one grid lamp for 120 seconds.'},
- {id:'grid_light',name:'Grid lamp',step:8,machine:'grid_light',station:'workbench',cost:{metal:2,parts:1},desc:'Draws 1 power. Use this lamp for Rowan’s lighting test.'}
+ {id:'grid_light',name:'Grid lamp',step:8,machine:'grid_light',station:'workbench',cost:{metal:2,parts:1},desc:'Draws 1 power. Use this lamp for Rowan’s lighting test.'},
+ {id:'sawmill',name:'Sawmill',step:9,machine:'sawmill',station:'workbench',cost:{wood:6,steel:4,parts:2},desc:'Turns 2 wood into 2 planks. Needs 3 power for 5 seconds.'},
+ {id:'crusher',name:'Crusher',step:9,machine:'crusher',station:'workbench',cost:{stone:6,steel:4,parts:2},desc:'Turns 2 stone into 2 aggregate. Needs 3 power for 5 seconds.'}
 ];
-const storyFuture=['Industrial Revolution','Toxic Truth','The Other Experiments','The Uprising','Project Blackwater','The Final Experiment'];
+const storyFuture=['Toxic Truth','The Other Experiments','The Uprising','Project Blackwater','The Final Experiment'];
 function storyFresh(){return {version:1,step:0,accepted:true,gear:{},flags:{},rep:0,legacyTier:1,legacyBuild:false}}
 let story=storyFresh();
 function storyResources(){for(const k of ['steel','parts','rope','fuel','cable','planks','aggregate']){inv[k]??=0;store[k]??=0}xp.crafting??=0}
@@ -154,6 +166,12 @@ function storyGoalRows(){
   const g=gridProgress(),seconds=Math.floor((story.flags.bw2LampProof||0)+1e-8),done=seconds>=10;
   rows=[[!!story.flags.bw2Regulator,'Recover schematic'],[done||!!(g.generator&&g.battery&&g.grid_light),'Generator, battery & grid lamp'],
    [done||g.links>=2,'Wire both to battery · '+Math.min(2,g.links)+'/2'],[done,'Fuel & run lamp · '+seconds+'/10 s']];
+  break;
+ }
+ case 9:{
+  const planks=Math.min(4,story.flags.bw2PlanksCollected||0),aggregate=Math.min(4,story.flags.bw2AggregateCollected||0);
+  rows=[[planks>=4||storyMachineExists('sawmill'),'Build sawmill'],[aggregate>=4||storyMachineExists('crusher'),'Build crusher'],
+   [planks>=4,'Make & collect planks · '+planks+'/4'],[aggregate>=4,'Make & collect aggregate · '+aggregate+'/4']];
   break;
  }
  default:rows=storyEvidenceChecklist();

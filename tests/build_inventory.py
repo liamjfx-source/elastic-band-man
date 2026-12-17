@@ -26,7 +26,8 @@ with sync_playwright() as pw:
     page.tap('#start')
     ev('quality=.65;now=5;update(.01);render();bwPrompts()')
     capture("normal")
-    page.tap('#inventoryQuick')
+    page.tap('#menu')
+    page.locator('#panelButtons button[data-tab=quick]',has_text='Bag').tap()
     assert ev("!playing && $('inventory').open && $('takeAll').disabled && $('storeAll').disabled")
     page.tap('#invBuild')
     assert ev("!!blueprint && $('planPlace').textContent==='Mark base'")
@@ -42,7 +43,7 @@ with sync_playwright() as pw:
         assert ev('!!base && atBase()')
         ev("update(.01);render()")
         assert ev("blueprint && !charging && !$('planner').hidden")
-        assert ev("""[...$('planner').querySelectorAll('button')].every(b=>{
+        assert ev("""[...$('planner').querySelectorAll('button')].filter(b=>b.getClientRects().length).every(b=>{
         const r=b.getBoundingClientRect();return r.x>=0&&r.y>=0&&r.right<=innerWidth&&r.bottom<=innerHeight})""")
         page.tap('[data-piece=wall]')
         page.tap('#planRotate')
@@ -53,7 +54,7 @@ with sync_playwright() as pw:
         ev('render()')
         capture(f'build-{width}')
         page.tap('#planStock')
-        assert ev("""!playing && $('inventory').open && $('invRows').rows[0].innerText.includes('12')""")
+        assert ev("""!playing && $('inventory').open && $('invRows').querySelector('[data-item=wood] .bagQty').textContent==='2'""")
         capture(f'inventory-{width}')
         page.tap('#invClose')
         assert ev("blueprint.turn===1&&blueprint.point.x===-11&&playing")
@@ -71,7 +72,8 @@ with sync_playwright() as pw:
         assert ev("!blueprint&&playing&&loadWorld()&&structures.at(-1).turn===1&&blocked(-11,44.5,0)")
         assert ev('gl.getError()===0')
         assert not errors,errors
-        page.tap('#inventoryQuick')
+        page.tap('#menu')
+        page.locator('#panelButtons button[data-tab=quick]',has_text='Bag').tap()
         page.tap('#storeAll')
         assert ev("store.metal===4 && inv.metal===0 && $('storeAll').disabled")
         page.tap('#takeAll')
@@ -107,7 +109,7 @@ with sync_playwright() as pw:
      render();enterDungeon();
      reset();resetWorld();sandbox=false;
     }""")
-    ev('reset();resetWorld();inv.wood=10;inv.stone=10;__ebm.move(-13,36);claim();update(.01)')
+    ev('reset();resetWorld();story.gear.shovel=2;inv.wood=10;inv.stone=10;__ebm.move(-13,36);claim();update(.01)')
     page.keyboard.press("b")
     page.keyboard.press("6")
     page.keyboard.press("Enter")

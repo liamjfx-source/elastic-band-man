@@ -29,18 +29,27 @@ with sync_playwright() as pw:
       update(.01);render()}""")
     for w,h in [(320,568),(568,320),(360,740),(740,360)]:
         page.set_viewport_size(dict(width=w,height=h))
-        ev("now++;update(.01);render();bwPrompts()")
+        ev("__ebm.move(-13,43);yaw=Math.PI/2;now++;update(.01);render();bwPrompts()")
         page.tap("#buildQuick")
         page.tap('[data-piece=floor]')
         ev("render()")
         shot(f'cabin-{w}')
-        assert ev("""[...$('planner').querySelectorAll('button'),$('planStock')].every(b=>{
+        assert ev("""[...$('planner').querySelectorAll('button')].filter(b=>b.getClientRects().length).every(b=>{
            const r=b.getBoundingClientRect();
-           return r.x>=0&&r.y>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2).closest('button')===b;})"""), (w,h)
+           return r.x>=0&&r.y>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('button')===b;})"""), (w,h)
+        spot=ev("""() => {
+            for(const z of [44.5,43,41.5,45.5,42,44])for(const x of [-11,-9.5,-10,-11.5]){
+                const b=buildingSpot('floor',{x,z}), pt=project(x,0,z);
+                if(pt && document.elementFromPoint(pt.x,pt.y)===canvas && !buildIssue(b))
+                    return {x,z,pt};
+            }
+        }""")
+        assert spot,(w,h,ev("syncPlanner()"))
+        page.touchscreen.tap(spot["pt"]["x"],spot["pt"]["y"])
         assert ev("!$('planPlace').disabled"),ev("syncPlanner()")
         ev("inv.rope=2;inv.parts=3;store.seeds=1")
         page.tap('#planStock')
-        assert ev("$('invRows').rows.length===6&&$('inventory').open")
+        assert ev("$('inventory').open&&['rope','parts','seeds'].every(k=>$('invRows').querySelector('[data-item='+k+']'))")
         shot(f'extra-{w}')
         page.tap('#invClose')
         page.tap('#planCancel')
@@ -49,7 +58,7 @@ with sync_playwright() as pw:
     ev("""()=>{__ebm.move(-13,42);openPlanner();
       for(const b of plots){__ebm.move(b.x,b.z+6);sandbox=true;
        if(!buildIssue(buildingSpot('wall',{x:b.x,z:b.z+4})))throw Error('unprotected door '+b.name)}
-      sandbox=false;__ebm.move(-13,36);closePlanner();dig();enterDungeon();openPlanner('dig');
+      sandbox=false;__ebm.move(-13,36);closePlanner();story.gear.shovel=2;dig();enterDungeon();openPlanner('dig');
       $('planPlace').click();if(rooms!==2)throw Error('second room');
       __ebm.move(0,209);$('planUndo').click();if(rooms!==2)throw Error('undo on player');
       __ebm.move(0,215);$('planUndo').click();if(rooms!==1)throw Error('undo from first room');
@@ -57,8 +66,9 @@ with sync_playwright() as pw:
     shot('underground')
     page.tap('#planCancel')
     ev("enterDungeon();reset();now++;update(.02);render();bwPrompts()")
-    page.tap('#inventoryQuick')
-    assert ev("$('storeAll').disabled&&$('takeAll').disabled&&$('invRows').rows[1].cells[3].textContent==='0'")
+    page.tap('#menu')
+    page.locator('#panelButtons button[data-tab=quick]',has_text='Bag').tap()
+    assert ev("$('storeAll').disabled&&$('takeAll').disabled&&Number($('invRows').querySelector('[data-item=stone] .bagQty').textContent)===inv.stone&&store.stone===7")
     page.tap('#invClose')
     assert not errors,errors
     print('Older furniture, extended stock, remote storage, protected entries and excavation undo OK')

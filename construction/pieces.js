@@ -33,7 +33,9 @@ let blueprint=null;
 partsForBuild.generator=['Generator',1.6,1,1.25,{steel:4,parts:3},'M2 6h20v13H2z M5 6V3h9v3 M7 10v5m3-5v5m7-6-3 4h4l-3 4'];
 partsForBuild.battery=['Battery',.9,.75,1,{metal:3,parts:2},'M3 6h18v14H3z M5 6V3h4v3m6 0V3h4v3 M5 13h5m-2.5-2.5v5m6-2.5h5'];
 partsForBuild.grid_light=['Grid lamp',.55,.55,2.35,{metal:2,parts:1},'M6 8a6 6 0 1 1 12 0l-3 6H9z M9 17h6m-5 3h4 M2 8h2m16 0h2'];
-const buildMachineKinds=['workbench','furnace','research_station','generator','battery','grid_light'];
+partsForBuild.sawmill=['Sawmill',1.75,1.05,1.35,{wood:6,steel:4,parts:2},'M2 9h20v9H2z M5 18v3m14-3v3M7 9a5 5 0 0 1 10 0M12 4v5'];
+partsForBuild.crusher=['Crusher',1.45,1.15,1.65,{stone:6,steel:4,parts:2},'M3 3h18l-4 7H7z M7 10h10v9H7z M5 22h14'];
+const buildMachineKinds=['workbench','furnace','research_station','generator','battery','grid_light','sawmill','crusher'];
 function buildGroup(kind){return buildMachineKinds.includes(kind)?'machines':'structures'}
 function buildLocked(kind){if(sandbox)return false;const r=storyRecipes.find(r=>r.machine===kind);return r?!storyKnown(r):kind==='dig'&&!story.legacyBuild&&storyGear('shovel')<2}
 function buildGroupKinds(group){return Object.keys(partsForBuild).filter(k=>buildGroup(k)===group)}

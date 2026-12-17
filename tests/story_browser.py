@@ -132,7 +132,7 @@ def play(page):
     def collect(flag, zone):
         assert not ev("storyCollectEvidence(storyActiveEvidence())"), "remote evidence"
         if zone == "surface":
-            ev("__ebm.move(52,38)")
+            ev("() => {const e=storyActiveEvidence(); __ebm.move(e.x,e.z)}")
         else:
             assert ev("""zone=>{
                 const s=sites.find(s=>s.kind===zone);
@@ -299,6 +299,77 @@ def play(page):
             inv.steel===0 && store.steel===0 && storyMachineExists('workbench');
     }"""), "legacy save missing story fields"
     print("WebGL story checks passed including reload and legacy migration")
+    # Continue from an isolated pre-Mission-9 fixture. The previous segment
+    # exercised the real Mission 7 supply path without giving any resources.
+    ev('''reset(); resetWorld(); __ebm.move(-13,43); claim();
+       story.step=8; story.rep=80; story.accepted=false; story.gear.hammer=2;
+       Object.assign(inv,{wood:36,stone:30,metal:25,steel:18,parts:20});
+       if(!placeBuild('workbench',{x:-11,z:44.5}))throw Error('workbench fixture');
+       now++; update(0); syncAction()''')
+    assert ev("!storyKnown(storyRecipes.find(r=>r.id==='sawmill'))")
+    for contact in ('rowan','tess'):
+        assert ev('''id=>{const q=storyContacts.find(n=>n.id===id);
+            return q&&!blocked(q.x,q.z,0)&&!blocked(q.x,q.z+1.5,0)}''', contact), contact
+    talk(8)
+    collect("bw2Regulator","surface")
+    at_base()
+    craft_menu()
+    for label in ('Braid rope × 2','Electrical cable × 2','Electrical cable × 2','Press fuel × 2'):
+        recipe(label).tap()
+    tap("#storyClose")
+    for name,kind in (('Generator','generator'),('Battery','battery'),('Grid lamp','grid_light')):
+        at_base(); craft_menu(); place(name,kind)
+
+    def machine(kind):
+        assert ev('''kind=>{const b=furniture.find(b=>b.kind===kind);
+            __ebm.move(b.x,b.z+1.5); update(0); syncAction(); gridOpen(b);
+            return gridSelected===b && $('storyDialog').open}''',kind)
+    def connect(kind):
+        device_id=ev("kind=>furniture.find(b=>b.kind===kind).gridId",kind)
+        page.locator(f'[data-connect="{device_id}"]').tap()
+        assert ev("id=>gridSelected.links.includes(id)",device_id)
+    def run_grid(seconds):
+        ev("seconds=>{for(let k=0;k<seconds*20;k++)update(.05)}",seconds)
+    machine('battery'); connect('generator'); connect('grid_light'); tap("#storyClose")
+    machine('generator'); page.locator('[data-grid-action="refuel"]').tap()
+    assert ev("gridSelected.fuel===60 && inv.fuel===1")
+    tap("#storyClose"); run_grid(9)
+    assert ev("!storyMissions[8].need() && story.flags.bw2LampProof>=8.99")
+    run_grid(1)
+    assert ev("storyMissions[8].need() && furniture.find(b=>b.kind==='grid_light').energized")
+    talk(8,finish=True)
+    assert ev("!storyKnown(storyRecipes.find(r=>r.id==='sawmill'))")
+    talk(9)
+    for name,kind in (('Sawmill','sawmill'),('Crusher','crusher')):
+        at_base(); craft_menu(); place(name,kind)
+        machine(kind)
+        assert page.locator('[data-grid-action="start"]').is_disabled()
+        connect('battery')
+        for batch in (1,2):
+            if batch==2: machine(kind)
+            before=ev("kind=>storyOwned(gridProducts[kind].input)",kind)
+            page.locator('[data-grid-action="start"]').tap()
+            assert ev("gridSelected.batch.left===5")
+            assert ev("kind=>storyOwned(gridProducts[kind].input)",kind)==before-2
+            assert page.get_by_role('button',name='Collect before dismantling').is_disabled()
+            tap("#storyClose")
+            run_grid(2)
+            assert ev("kind=>furniture.find(b=>b.kind===kind).batch.left>2.9",kind)
+            if batch==1:
+                ev("saveWorld()"); start_game(page)
+                assert ev("kind=>furniture.find(b=>b.kind===kind).batch.left>2.9",kind)
+            run_grid(4)
+            machine(kind)
+            page.locator('[data-grid-action="collect"]').tap()
+            assert ev("()=>{const p=gridProducts[gridSelected.kind];return !gridSelected.batch&&inv[p.output]===story.flags[p.flag]}")
+            assert not page.locator('[data-grid-action="collect"]').count()
+            tap("#storyClose")
+    assert ev("storyMissions[9].need() && inv.planks===4 && inv.aggregate===4")
+    talk(9,finish=True)
+    start_game(page)
+    assert ev("story.step===10 && story.rep===100 && inv.planks===4 && inv.aggregate===4 && !storyQuestAction('tess')")
+    print("Mission 9 power and Mission 10 production, paused batch reload and one-time turn-in passed")
+
 
 
 def main():

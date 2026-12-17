@@ -48,6 +48,16 @@ function gridPaint(root){
   if(!sandbox)action('refuel','Add 1 fuel · +60 s ('+stock('fuel')+' available)',()=>gridRefuel(b),'Added 60 seconds of fuel.',!stock('fuel'));
  }else if(b.kind==='battery'){
   storyElement('p','Stores spare power and supplies up to 4 when demand rises.',root);
+ }else if(gridProducts[b.kind]){
+  const {input,output}=gridProducts[b.kind],issue=gridAccess(b);
+  storyElement('p','2 '+input+' → 2 '+output+' · 3 power for 5 seconds.',root);
+  if(issue)storyElement('p',issue,root,'storyCost');
+  else if(b.batch?.left===0)action('collect','Collect 2 '+output,()=>gridCollect(b),'Collected 2 '+output+'.');
+  else if(b.batch)storyElement('p','Close this panel to run the batch. If it stalls, check the cables and fuel.',root,'storyCost');
+  else{
+   if(!gridPowered(b))storyElement('p','Connect to a live power source first.',root,'storyCost');
+   action('start','Start batch · 2 '+input+' ('+stock(input)+' available)',()=>gridStart(b),'Batch loaded. Close the panel to run it.',!gridPowered(b)||(!sandbox&&stock(input)<2));
+  }
  }
  storyElement('h3','Cables · '+stock('cable')+' available',root);
  const targets=[...gridDevices.values()].filter(q=>gridValidLink(b,q));

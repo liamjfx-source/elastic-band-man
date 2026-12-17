@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.0 Powering Up
+**Current source release:** 0.15.1 Industrial Revolution
+
+## 0.15.1 · Industrial Revolution
+- Tess waits on the open approach outside the sawmill. Mission 10 unlocks a buildable sawmill and crusher; collect four planks and four aggregate before returning to Tess.
+- The existing power grid runs each batch for five powered seconds, consuming two wood or stone once and paying output only after collection. Pending batches survive reloads. Missions 11–15 remain design-only.
 
 ## 0.15.0 · Powering Up
 - Rowan waits outside the substation. Recover a schematic, make cable and fuel at a workbench and build a generator, battery and grid lamp. Tap the battery and connect both pieces of equipment. Add fuel, then close menus for 10 seconds of live lighting.
