@@ -12,6 +12,18 @@ with sync_playwright() as pw:
         page.on('pageerror',lambda e:errors.append(str(e)))
         start_game(page)
         ev=page.evaluate
+        # Observe the two actual player draw paths, not just the pose selector.
+        probe="""() => {
+            const rig=meshyPlayer.draw, legacy=model;
+            window.checkDraw=()=>{
+                let r=0,l=0;
+                meshyPlayer.draw=(...a)=>{r++;return rig(...a)};
+                model=(...a)=>{if(!a[6])l++;return legacy(...a)};
+                try{render();return {r,l,clip:meshyPlayer.clip,shape:meshyPlayer.shape}}
+                finally{meshyPlayer.draw=rig;model=legacy}
+            };
+        }"""
+        ev(probe)
         session=page.context.new_cdp_session(page)
         pt=ev("""() => {
             __ebm.move(-16,31);yaw=Math.PI;pitch=.08;
@@ -31,16 +43,34 @@ with sync_playwright() as pw:
         assert pt,(width,height)
         session.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':pt['x'],'y':pt['y']}]})
         page.wait_for_function('charging && drag?.stretch && aimPoint?.[2]>2',timeout=6000)
-        ev('charge=1;render()')
+        ev('charge=1')
+        drawn=ev('checkDraw()')
+        assert drawn['r']==1 and drawn['l']==0 and drawn['clip']=='stretchCharge' and drawn['shape']>.09,drawn
         assert ev("route().roofLaunch && !route().bad"), ev("({aimPoint,charge,plan:route()})")
         session.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+        ev("now+=.1;advanceFlight(.28)")
+        drawn=ev('checkDraw()')
+        assert drawn['r']==1 and drawn['l']==0 and drawn['clip']=='jump' and drawn['shape']<0,drawn
         assert ev("""() => {
            if(!flight?.roofLaunch)return false;
            for(let i=0;i<200&&flight;i++)advanceFlight(.02);
            render();return p.y>=2&&!blocked(p.x,p.z,p.y)&&gl.getError()===0;
         }""")
-        ev("saveWorld()");start_game(page)
+        ev("saveWorld()");start_game(page);ev(probe)
         assert ev("p.y>=2 && !blocked(p.x,p.z,p.y)")
+        # The dedicated Jump button can also be held to stretch. A cancelled
+        # hold restores the normal pose without moving the character.
+        ev("reset();resetWorld();playing=true;now=40;syncAction();render()")
+        box=page.locator('#bounce').bounding_box()
+        session.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':box['x']+box['width']/2,'y':box['y']+box['height']/2}]})
+        page.wait_for_function('charging && bouncePointer!==null',timeout=6000)
+        drawn=ev('charge=.7;checkDraw()')
+        assert drawn['r']==1 and drawn['l']==0 and drawn['clip']=='stretchCharge',drawn
+        session.send('Input.dispatchTouchEvent',{'type':'touchCancel','touchPoints':[]})
+        page.wait_for_function('!charging && !flight')
+        assert ev("p.x===0 && p.z===30 && p.y===0")
+        # The deliberate legacy-model toggle is still respected.
+        assert ev("useMeshyCharacter=false;const d=checkDraw();useMeshyCharacter=true;d.r===0&&d.l===1")
 
         # Real harvest/dig paths drive only transient visual state.
         assert ev("""() => {
@@ -58,6 +88,6 @@ with sync_playwright() as pw:
         ev("now+=2; __ebm.move(0,37); yaw=0; render()")
         assert ev("!bwWorkPose() && gl.getError()===0"),errors
         assert not errors,errors
-        print(f'{width}x{height}: held touch roof targeting/release, roof save, work poses and WebGL passed',flush=True)
+        print(f'{width}x{height}: current rig drawn for both Stretch inputs and flight; roof/save/animation checks passed',flush=True)
         page.close()
     browser.close()

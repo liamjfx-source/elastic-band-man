@@ -4,7 +4,10 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.4 Elastic Landings
+**Current source release:** 0.15.5 Stretch Model Fix
+
+## 0.15.5 · Stretch Model Fix
+- Holding Stretch and launching, including to a roof, now keep the current Elastic Band Man model instead of briefly swapping to the old one. Arc preview, reach, controls and saves are unchanged.
 
 ## 0.15.4 · Elastic Landings
 - Normal jumps play the character’s airborne pose. Harder landings briefly compress the elastic body and ease it back to normal, including after stretching onto a roof. Jump physics, controls and saves are unchanged.
