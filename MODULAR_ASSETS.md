@@ -1,0 +1,12 @@
+# BW-28 Modular architecture pilot
+17 December 2026 — Owner-approved direction. Original Blackwater industrial survival identity for ages 7–11; intuitive controls without copying another game's aesthetic or interface.
+
+- GLB, metres, Y-up, bottom-centre origin. Engine-owned exact dimensions, snap grid, durability, resource costs, collision, apertures and interaction points; imported meshes visual only after validation.
+- Wall pitch 2 m, height 3 m, thickness masonry .25 m, timber .18 m. Floors 2 x 2 m. Door aperture nominal 1.1 x 2.15 m; validate against actual collision envelope and widen as needed. No threshold mesh blocking the opening. Roof walk surfaces and stair collision explicitly defined.
+- Aim for ~500 triangles per wall; shared materials/atlases, reuse and batching. Preserve character, trees, furniture, machinery, props and all original assets until replacement tested. Build one prototype house, verify collision, door entry, roof landing, salvage, performance, mission access and save compatibility. If AI-generated geometry is imprecise, use deterministic procedural mesh and Meshy textures instead.
+- Meshy geometry previews created (30 credits total, 10 each; no texture/import yet):
+  - brick-wall: 01a28368-466c-728a-be08-3b73b3d17c15
+  - brick-doorway: 01a28368-57da-73a0-a81c-2fe892dc13ab
+  - timber-wall: 01a28368-662a-714a-9eae-5747d426653e
+- Next after validation: windows, corners, floors, beams, stairs, ladders, pitched and flat roof sections, ridge, bunker hatch, tunnel walls.
+- Current gameplay baseline v0.14.6-hud6 at 04f51ddef95aa2067da8a40ed70f7bbf7ce2d1e7; Pages run 50016875750 succeeded. BW-27 foundry and rooftop stretch not committed; visible bunker entrance not implemented. Do not report as live. Preserve BW-20 through BW-26 and reconcile Codex BW-03/BW-04 without overwriting main.

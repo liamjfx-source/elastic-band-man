@@ -9,6 +9,10 @@
 ## Read this first
 Continue the existing real-time 3D WebGL game. Do not restart, replace the renderer, revert to a flat demo, or overwrite the current Pages build with archived versions. The user has approved development and publishing of this browser game to its existing GitHub Pages address. Read AGENTS.md for enduring requirements; this brief supersedes its old v0.4 immediate-task priority. The next development priority is browser regression, followed by missions 9–10 power and industrial progression. Read the Codex resume brief in HANDOVER.md; do not redo the implemented construction catalogue. Inspect the latest main and any unsaved Codex workspace changes before editing; reconcile conflicts instead of force-pushing.
 
+## BW-28 — Modular architecture pilot (development only)
+- Three Meshy geometry previews submitted. Standard and task IDs in MODULAR_ASSETS.md. No gameplay or asset replacement in this documentation update.
+- BW-27 foundry/roof and visible bunker hatch remain outstanding. Latest live gameplay is hud6.
+
 ## v0.14.6-hud6 — Tap and Bag
 - Tap visible NPCs, nodes, salvage, loot, evidence, machines or doors within 14m to approach and perform exact interaction. Gather repeats every .75s while node has resources; stops at depletion, failed action, manual movement, new tap, combat selection, menu, jump, zone change or obstruction. Short direct approach samples collisions and hazards; no full pathfinding. Existing range, costs, XP, combat and save rules retained.
 - Visual bag and base storage tabs with vector item symbols, quantities, band count and actual tool tiers. Existing transfers and building access retained. Twelve focused mocked walk checks, static inventory hooks and game/loader parse passed. Real WebGL/touch testing pending.

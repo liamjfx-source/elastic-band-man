@@ -85,3 +85,6 @@ Owner requested colour-coded interactions and direct door entry with small door 
 
 ## BW-26 — Tap and Bag
 Owner approved next priorities: walk-to-interact and visual inventory. Branch ai/chatgpt/bw-26-tap-and-bag from e2cbab186918541a1d968a6bf2ad07f55eed4997. Bounded transient task state, repeated gathering, direct safe approach, cancellation; original inventory and storage counters exposed as visual cards, no save changes. 12 mocked walk checks and syntax passed, actual browser/device testing outstanding. No full obstacle pathfinding. Preserve pending Codex changes and reconcile shared files.
+
+## BW-28 — Modular architecture
+Owner approved reusable components. Read MODULAR_ASSETS.md for Meshy task IDs and exact grid/collision rules. No import yet. BW-27 foundry/roof and bunker hatch remain pending. Keep existing assets, saves and recent HUD/gameplay updates. Codex: validate one modular prototype and reconcile pending branches; Grok: plan story around original industrial setting and reusable components.

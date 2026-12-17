@@ -33,3 +33,6 @@ BW-24 | ChatGPT | Simple Play UI implemented, browser/child playtest pending; pr
 BW-25 | ChatGPT | Interaction Icons implemented; real browser/device validation pending.
 
 BW-26 | ChatGPT | Tap and Bag implemented; actual device testing pending.
+
+BW-27 | Foundry, roof stretch and visible bunker entry | Pending, not deployed.
+BW-28 | Meshy modular pilot | Three preview tasks submitted; geometry validation, texturing and integration pending. MODULAR_ASSETS.md.
