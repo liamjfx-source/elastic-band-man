@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.12 Deep Chemical Pools
+**Current source release:** 0.15.13 Street Lighting
+
+## 0.15.13 · Street Lighting
+- Street lamps give nearby walls a warmer glow at night. Both lighting and wet-road reflections now follow the moved fixtures rather than their old positions.
+- In daylight, the visible player casts a soft directional shadow on open ground. It stays out of interiors, construction mode and roofs. The original character appearance, controls, saves and game rules are unchanged.
 
 ## 0.15.12 · Deep Chemical Pools
 - Lab, cave and annex OZ-13 pools are recessed. Fall about 2.45 m below the edge; move towards a bank, Grab it and Climb back onto dry ground. Walking, bouncing and stretching do not take you out of the pool.
