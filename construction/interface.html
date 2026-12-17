@@ -7,14 +7,14 @@
  <div id="planTools"><button id="planCancel">Done</button><button id="planUndo">Undo</button><button id="planRotate">Rotate</button><button id="planPlace">Place</button></div>
 </section>
 <dialog id="inventory" aria-labelledby="invTitle">
- <header><div><span id="bagTitle">FIELD SUPPLIES</span><h2 id="invTitle">Inventory</h2></div><button id="invClose" aria-label="Close inventory">Close</button></header>
+ <header><div><span id="bagTitle">FIELD SUPPLIES</span><h2 id="invTitle">My bag</h2></div><button id="invClose" aria-label="Close inventory">Close</button></header>
  <div id="invBody">
-  <table><thead><tr><th>Supply</th><th>Carried</th><th>Stored</th><th>Usable</th></tr></thead><tbody id="invRows"></tbody></table>
+  <table><thead><tr><th>Supply</th><th>Bag</th><th>Base</th><th>Use</th></tr></thead><tbody id="invRows"></tbody></table>
   <div id="invGear"></div>
   <p id="storageInfo" role="status"></p>
  </div>
- <footer><button id="storeAll">Store all</button><button id="takeAll">Take all</button><button id="invBuild">Build</button></footer>
+ <footer><button id="storeAll">Store items</button><button id="takeAll">Take items</button><button id="invBuild">Build</button></footer>
 </dialog>
 
-<section id="missionTracker" aria-label="Current mission objectives" hidden><div id="missionTrackerHeader"><button type="button" id="missionTrackerTitle" title="Open mission journal"></button><button type="button" id="missionTrackerToggle" aria-expanded="true" aria-controls="missionTrackerGoals" aria-label="Minimise mission objectives">−</button></div><ul id="missionTrackerGoals"></ul><div id="missionTrackerRoute"></div></section>
+<section id="missionTracker" aria-label="Current mission objectives" hidden><div id="missionTrackerHeader"><button type="button" id="missionTrackerTitle" title="Open mission journal"></button><button type="button" id="missionTrackerToggle" aria-expanded="true" aria-controls="missionTrackerGoals" aria-label="Minimise mission objectives">−</button></div><p id="missionTrackerNext" hidden></p><ul id="missionTrackerGoals"></ul><div id="missionTrackerRoute"></div></section>
 <div id="storySigns" aria-hidden="true" hidden></div><dialog id="storyDialog" aria-labelledby="storyTitle"><header><h2 id="storyTitle">Mission journal</h2><button id="storyClose">Close</button></header><nav id="storyTabs"><button id="storyJournalTab">Missions</button><button id="storyCraftTab">Crafting</button></nav><div id="storyBody"></div></dialog>

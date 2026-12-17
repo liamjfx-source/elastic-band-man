@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.14.6-hud3 Direct Combat</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.14.6-hud4 Simple Play</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#e8e7d6;font:14px system-ui,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;top:14px;left:16px;right:16px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;text-shadow:0 2px 4px black}#health{width:min(260px,48vw)}.bar{height:12px;background:#291c1b;border:1px solid #827a61;margin:5px 0}.fill{height:100%;background:#d8b36a;transition:width .15s}#zone{text-align:right;max-width:45vw}small{color:#aab1a4}#notice{position:absolute;top:20%;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none;color:#d8eaaa}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d1cfad;opacity:.5;pointer-events:none}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 4px #000;pointer-events:none;color:#bfc6b6;font-size:12px}#overlay{position:absolute;inset:0;background:radial-gradient(ellipse,#0a1111d9,#030505f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:4}h1{font-size:clamp(28px,7vw,68px);letter-spacing:.12em;margin:0;color:#dfd0a5;text-shadow:2px 4px #3d3325}h2{font-size:13px;letter-spacing:.3em;color:#97be62;margin:10px 0 22px}p{max-width:530px;line-height:1.5;color:#b8bdb4;margin:8px 0}button{font:inherit;color:#e9e7d4;background:#26322a;border:1px solid #788568;border-radius:7px;padding:12px 20px;font-weight:700;touch-action:none}#start{margin-top:20px;letter-spacing:.15em}#mobile{display:none;position:absolute;inset:0;pointer-events:none}#stick{position:absolute;bottom:22px;left:22px;width:110px;height:110px;border:1px solid #b9c4a555;background:#0005;border-radius:50%;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#c5c6ad88;border:1px solid #ddd}#actions{position:absolute;bottom:20px;right:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#actions button{padding:14px 12px;background:#111b19bb}#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px 20px #9bdf00;opacity:0}#error{display:none;color:#f9b3a4} @media(pointer:coarse){#mobile{display:block}#hint{bottom:6px;font-size:10px}#cross{display:none}}@media(max-height:440px){#overlay h2{margin:4px 0 8px}#overlay p{font-size:12px;margin:3px}#start{margin-top:8px}}
 #survival{position:absolute;left:16px;top:85px;max-width:65vw;pointer-events:none;text-shadow:0 2px 5px #000;font-size:12px;color:#e5e3cd}#survivalActions{position:absolute;right:12px;top:83px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:42vw}#survivalActions button{padding:7px 9px;font-size:11px;background:#111b19dd}#panel{position:absolute;inset:0;background:#080d0ded;z-index:3;display:none;align-items:center;justify-content:center}#panel article{max-width:550px;width:92%;max-height:90%;overflow:auto;padding:15px;border:1px solid #6c7765;background:#151d1a}#panel button{padding:9px;margin:3px}#panel p{font-size:12px} @media(max-height:440px){#survival{top:61px;font-size:10px}#survivalActions{top:59px}#actions button{padding:9px}#stick{width:90px;height:90px}#knob{top:25px;left:25px}}
 @@ASSET_0@@
@@ -73,9 +73,9 @@ body.simple #actions #smart.engaged{background:#fac47c;border:2px solid #ffe1bf;
 #developerCredit{margin:0 0 12px;padding:9px 18px;border-block:1px solid #bca675;color:#f4dca5;text-align:center;background:#101c19b8;max-width:94vw}#developerCredit span{display:block;font:bold 11px system-ui;letter-spacing:.24em;color:#c4b693}#developerCredit strong{display:block;font-size:clamp(20px,4.5vw,30px);margin-top:4px}#worldPrompts{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}#worldPrompts[hidden],#worldPrompts button[hidden]{display:none!important}#worldPrompts button{position:absolute;transform:translate(-50%,-100%);padding:7px 10px;font-size:12px;line-height:1.2;background:#101e1ce8;color:#fff2d2;border:1px solid #bbd3ae;border-radius:7px;box-shadow:0 2px 8px #000a;white-space:nowrap;pointer-events:auto;touch-action:none}#worldPrompts button small{display:block;font-size:10px;color:#cadbc9}#worldPrompts button:active{background:#416455}#mobile,#survivalActions{z-index:2}@media(max-height:440px){#developerCredit{padding:4px 12px;margin:0 0 4px}#developerCredit strong{font-size:18px}}@media(pointer:coarse){body.simple #actions #grapple{display:flex;align-items:center;justify-content:center;position:absolute;bottom:calc(100% + 9px);right:0;width:76px;height:52px;border-radius:13px;padding:0;background:#123233ee;border:1px solid #91c7bb;color:#e1fff5;font:bold 12px system-ui;touch-action:none}body.simple #actions #grapple[data-holding="true"]{background:#7e4b23;color:white}#worldPrompts button{min-height:39px;font-size:12px}}
 
 @@CSS@@
-</style></head><body><canvas id="game"></canvas><div id="hurt"></div><div id="hud"><div id="health"><b>ELASTIC INTEGRITY <span id="hp">100</span>%</b><div class="bar"><div class="fill" id="fill" style="width:100%"></div></div><div id="growth"></div><small id="bands">Bands recovered: 0 · Stretch: 100%</small><div class="bar" style="height:5px"><div class="fill" id="charge" style="width:0%;background:#a4c9c2"></div></div></div><div id="zone"><b id="area">LABORATORY A</b><br><small id="objective">Find the exit into the caves</small></div></div><aside hidden id="encounter"><div><span id="foeName"></span><span id="foeTell"></span></div><div id="foeRail"><div id="foeLife"></div></div></aside><div id="notice"></div><div id="cross">+</div><div id="enemyBars" aria-hidden="true" hidden></div><div id="worldPrompts" aria-label="Nearby world interactions" hidden></div><div id="hint">WASD move · Drag to look · Space bounce · E stretch · I inventory · B build · K kit</div><div id="mobile"><div id="stick"><div id="knob"></div></div><div id="actions"><button id="bounce">BOUNCE</button><button id="smart">Attack</button><button id="grapple">GRAB</button><button id="attack" style="grid-column:span 2">LASH ATTACK</button><button id="stretch" style="grid-column:span 2">HOLD / RELEASE STRETCH</button></div></div><div id="survival"></div><div id="context"></div><dialog id="atlas" aria-label="Area map"><header><strong id="mapArea"></strong><button id="closeMap">CLOSE ×</button></header><canvas id="chart"></canvas><div id="legend">▲ You · Gold dots are bands · Orange pin is your waypoint</div><footer><span id="pinText"></span><button id="clearPin">CLEAR</button></footer></dialog><div id="time"></div><div id="survivalActions"><button id="use">USE / GATHER</button><button id="buildQuick">Build</button><button id="inventoryQuick">Inventory</button><button id="menu">Kit</button><button id="mapToggle">MAP</button><button id="mini" aria-label="Open area map"><canvas id="radar"></canvas><span id="distance">MAP</span></button></div>
+</style></head><body><canvas id="game"></canvas><div id="hurt"></div><div id="hud"><div id="health"><b>ELASTIC INTEGRITY <span id="hp">100</span>%</b><div class="bar"><div class="fill" id="fill" style="width:100%"></div></div><div id="growth"></div><small id="bands">Bands recovered: 0 · Stretch: 100%</small><div class="bar" style="height:5px"><div class="fill" id="charge" style="width:0%;background:#a4c9c2"></div></div></div><div id="zone"><b id="area">LABORATORY A</b><br><small id="objective">Find the exit into the caves</small></div></div><aside hidden id="encounter"><div><span id="foeName"></span><span id="foeTell"></span></div><div id="foeRail"><div id="foeLife"></div></div></aside><div id="notice"></div><div id="cross">+</div><div id="enemyBars" aria-hidden="true" hidden></div><div id="worldPrompts" aria-label="Nearby world interactions" hidden></div><div id="hint">WASD move · Drag to look · Space bounce · E stretch · I inventory · B build · K kit</div><div id="mobile"><div id="stick"><div id="knob"></div></div><div id="actions"><button id="bounce">BOUNCE</button><button id="smart">Attack</button><button id="grapple">GRAB</button><button id="attack" style="grid-column:span 2">LASH ATTACK</button><button id="stretch" style="grid-column:span 2">HOLD / RELEASE STRETCH</button></div></div><div id="survival"></div><div id="context"></div><dialog id="atlas" aria-label="Area map"><header><strong id="mapArea"></strong><button id="closeMap">CLOSE ×</button></header><canvas id="chart"></canvas><div id="legend">▲ You · Gold dots are bands · Orange pin is your waypoint</div><footer><span id="pinText"></span><button id="clearPin">CLEAR</button></footer></dialog><div id="time"></div><div id="survivalActions"><button id="use">USE / GATHER</button><button id="buildQuick">Build</button><button id="inventoryQuick">Inventory</button><button id="menu">Menu</button><button id="mapToggle">MAP</button><button id="mini" aria-label="Open area map"><canvas id="radar"></canvas><span id="distance">MAP</span></button></div>
 @@UI@@
-<div id="panel"><article><div id="kitHead"><div><b>Field kit</b><p id="details"></p></div><button id="closePanel">Resume</button></div><div id="kitTabs"><button data-tab="quick">Quick</button><button data-tab="build">Build</button><button data-tab="base">Base</button><button data-tab="controls">Controls</button></div><div id="kitBody"><p id="stock"></p><p id="stats"></p><p id="guide">Drag to look. Pinch to zoom. Tap doors and supplies. Tap Bounce to spring up or climb. Hold the scene, aim and release to Stretch. Tap Grab to hang, then Drop to let go.&#10;Tap an enemy to engage it; attacks repeat within 3.5 m. Move to disengage. X also attacks. Interrupt attacks or dodge the glowing circles. Claim a base for shelter.&#10;Keyboard · WASD move · Space bounce · E stretch · F grab · X attack · Q use · M map · B build · I inventory · K kit</p><div id="viewOptions"><label>Camera speed <select id="speed"><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label> <label><input type="checkbox" id="reverse"> Reverse left/right</label> <button id="centerView">Center camera</button></div><div id="panelButtons"></div></div></article></div><div id="overlay"><h1 id="heading">ELASTIC BAND MAN</h1><h2 id="sub">BLACKWATER · 0.14.6-hud3</h2><div id="developerCredit"><span>DEVELOPED BY</span><strong>Frankie Little and his Dad</strong></div><p id="intro">You escaped containment. Recover your bands, find the Resistance, and learn why Blackwater is hunting you. Speak to Mara near the starting road.</p><p id="controls">Drag to look. Pinch to zoom. Tap doors and supplies. Tap enemies to fight. Double-tap to bounce. Hold the scene to stretch. Tap Build to plan or Inventory to see supplies.</p><label style="padding:8px"><input id="sandbox" type="checkbox"> Sandbox (unlimited materials and health)</label><label>Graphics <select id="quality"><option value="0.65">Mobile adaptive</option><option value="0.8">Performance</option><option value="1.2">Balanced</option><option value="1.5">High</option></select></label><button id="start">PLAY</button><button id="newWorld" style="margin-top:7px;padding:7px 12px;font-size:11px">CLEAR SELECTED MODE SAVE</button><p id="error"></p></div>
+<div id="panel"><article><div id="kitHead"><div><b>Game menu</b><p id="details"></p></div><button id="closePanel">Play</button></div><div id="kitTabs"><button data-tab="quick">Play</button><button data-tab="base">My base</button><button data-tab="controls">Settings</button></div><div id="kitBody"><p id="stock"></p><p id="stats"></p><p id="guide">Drag to look. Pinch to zoom. Tap doors and supplies. Tap Bounce to spring up or climb. Hold the scene, aim and release to Stretch. Tap Grab to hang, then Drop to let go.&#10;Tap an enemy to engage it; attacks repeat within 3.5 m. Move to disengage. X also attacks. Interrupt attacks or dodge the glowing circles. Claim a base for shelter.&#10;Keyboard · WASD move · Space bounce · E stretch · F grab · X attack · Q use · M map · B build · I inventory · K kit</p><div id="viewOptions"><label>Camera speed <select id="speed"><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label> <label><input type="checkbox" id="reverse"> Reverse left/right</label> <button id="centerView">Center camera</button></div><div id="panelButtons"></div></div></article></div><div id="overlay"><h1 id="heading">ELASTIC BAND MAN</h1><h2 id="sub">BLACKWATER · 0.14.6-hud4</h2><div id="developerCredit"><span>DEVELOPED BY</span><strong>Frankie Little and his Dad</strong></div><p id="intro">You escaped containment. Recover your bands, find the Resistance, and learn why Blackwater is hunting you. Speak to Mara near the starting road.</p><p id="controls">Drag to look. Pinch to zoom. Tap doors and supplies. Tap enemies to fight. Double-tap to bounce. Hold the scene to stretch. Tap Build to plan or Inventory to see supplies.</p><label style="padding:8px"><input id="sandbox" type="checkbox"> Sandbox (unlimited materials and health)</label><label>Graphics <select id="quality"><option value="0.65">Mobile adaptive</option><option value="0.8">Performance</option><option value="1.2">Balanced</option><option value="1.5">High</option></select></label><button id="start">PLAY</button><button id="newWorld" style="margin-top:7px;padding:7px 12px;font-size:11px">CLEAR SELECTED MODE SAVE</button><p id="error"></p></div>
 <script>
 'use strict';const canvas=document.getElementById('game'),gl=canvas.getContext('webgl',{antialias:false,alpha:false});const $=id=>document.getElementById(id);if(!gl){$('error').style.display='block';$('error').textContent='This device or preview does not support WebGL. Open this file in a WebGL-enabled browser.';throw Error('WebGL unavailable')}
 // Material codes travel in the upper bits of the blue channel so the static
@@ -2663,7 +2663,7 @@ let simple=matchMedia('(pointer:coarse)').matches;
 const bounceButton=$('bounce'),smart=$('smart');
 function setControls(){
  document.body.classList.toggle('simple',simple);smart.style.removeProperty('display');
- bounceButton.innerHTML=simple?'Bounce<small>Hold to stretch</small>':'BOUNCE';
+ bounceButton.innerHTML=simple?'Jump<small>Hold to stretch</small>':'BOUNCE';
 }
 setControls();
 function benchNearby(){
@@ -2676,17 +2676,20 @@ function useBench(){
  else upgrade();
 }
 function action(){
- if(grip)return simple?['',()=>{}]:['Drop',grapple];
+ if(grip)return ['Let go',grapple];
  if(storyEvidenceNearby())return ['Collect',()=>storyCollectEvidence(storyEvidenceNearby())];
 
  if(!underground&&p.z<=14&&p.y<.17&&!onTier()&&!dryFooting(p.x,p.z))return ['Escape',unstick];
  const surface=p.z>14;
  if(storyNearby())return ['Talk',()=>storyTalk(storyNearby())];
- const table=benchNearby();if(table)return [table.plot===base?.name?'Upgrade':'Claim',useBench];
+ if(simple&&cabinDoorNearby())return ['Door',enterExitCabin];
+ const table=benchNearby();if(table)return [table.plot===base?.name?'Make':'Claim',useBench];
  if(!underground){
-  if(surface&&nearest(sites,4))return ['',()=>{}];
+  if(surface&&nearest(sites,4))return ['Enter',()=>interactSite()];
   if(!surface&&nearExit())return ['Exit',gather];
  }
+ const machine=nearest(furniture.filter(b=>!!b.dungeon===underground&&['workbench','furnace','research_station'].includes(b.kind)),2.5);
+ if(machine)return ['Use',()=>storyOpen(machine.kind==='research_station'?'journal':'craft')];
  const item=nearest(furniture.filter(b=>b.dungeon===underground),underground?3:2);
  const resource=!underground&&nearest(nodes.filter(n=>n.n>0),4);
  const wall=!underground&&nearest(structures.filter(q=>q.n>0),3);
@@ -2697,11 +2700,14 @@ function action(){
  if(!simple&&findGrip())return ['Grab',grapple];
  return ['',()=>{}];
 }
+let simpleGripAt=-Infinity,simpleGripReady=false;
 function syncAction(){
- const [label]=action();
+ let [label]=action();
+ if(simple&&!grip&&!label&&now-simpleGripAt>=.25){simpleGripAt=now;simpleGripReady=!!findGrip()}
+ if(simple&&!label&&simpleGripReady)label='Grab';
  if(bouncePointer===null&&bounceButton.dataset.mode!==(grip?'climb':'bounce')){
   bounceButton.dataset.mode=grip?'climb':'bounce';
-  bounceButton.innerHTML=grip?'Climb':'Bounce<small>Hold to stretch</small>';
+  bounceButton.innerHTML=grip?'Climb':'Jump<small>Hold to stretch</small>';
  }
  smart.style.setProperty('display',label?'flex':'none','important');
  smart.classList.toggle('engaged',label==='Attack'&&!!lashTarget());
@@ -2710,7 +2716,8 @@ function syncAction(){
 smart.onpointerdown=e=>{
  e.preventDefault();
  if(!playing)return;
- const [,run]=action();
+ const [label,run]=action();
+ if(simple&&!label&&simpleGripReady){grapple();return}
  if(run===lash)attackPress(e);else run();
 };
 function kitButton(tab,title,fn,sub=''){
@@ -2720,32 +2727,25 @@ function kitButton(tab,title,fn,sub=''){
  $('panelButtons').append(b);
 }
 for(const tab of $('kitTabs').children)tab.onclick=()=>showTab(tab.dataset.tab);
-kitButton('quick','Inventory',()=>{$('closePanel').click();openInventory()});
-kitButton('quick','Map',toggleAtlas);
-kitButton('quick','Missions',()=>{$('closePanel').click();storyOpen('journal')});
-kitButton('quick','Crafting',()=>{$('closePanel').click();storyOpen('craft')});
-kitButton('quick','Save',()=>{saveWorld();note('WORLD SAVED')});
-kitButton('quick','Center camera',centerView);
-kitButton('quick','Unstick',unstick);
-kitButton('quick','Claim building',claim);
-kitButton('quick','Craft equipment',upgrade);
-kitButton('base','Store supplies',()=>deposit());
-kitButton('base','Take supplies',()=>deposit(true));
-kitButton('base','Claim building',claim);
-kitButton('base','Repair bands',recover,'2 wood · 2 metal');
-kitButton('base','Craft equipment',upgrade);
-kitButton('base','Enter / exit dungeon',enterDungeon);
-for(const [kind,title,cost] of [
- ['wall','Wall','3 wood · 1 stone'],['floor','Floor','2 wood'],['crate','Storage crate','3 wood'],
- ['light','Lamp','1 wood · 2 metal'],['barricade','Barricade','2 wood · 2 metal']])
- kitButton('build',title,()=>{$('closePanel').click();openPlanner(kind)},cost);
-kitButton('build','Dig room',()=>{$('closePanel').click();openPlanner('dig')},'2 wood · 3 stone');
-kitButton('build','Machines & workstations',()=>{$('closePanel').click();openPlanner('workbench')},'Workbench · Furnace · Research station');
+kitButton('quick','Bag',()=>{$('closePanel').click();openInventory()},'Your items');
+kitButton('quick','Map',toggleAtlas,'Find your way');
+kitButton('quick','Missions',()=>{$('closePanel').click();storyOpen('journal')},'What to do next');
+kitButton('quick','Make things',()=>{$('closePanel').click();storyOpen('craft')},'Tools and machines');
+kitButton('quick','Build',()=>{$('closePanel').click();openPlanner()},'Make your base');
+kitButton('quick','Save game',()=>{saveWorld();note('GAME SAVED')});
+kitButton('base','Claim building',claim,'Choose your home');
+kitButton('base','Store items',()=>deposit());
+kitButton('base','Take items',()=>deposit(true));
+kitButton('base','Heal',recover,'2 wood + 2 metal');
+kitButton('base','Go underground / return',enterDungeon);
+kitButton('base','Build',()=>{$('closePanel').click();openPlanner()});
+kitButton('controls','Reset camera',centerView);
+kitButton('controls','Help, I am stuck',unstick);
 kitButton('controls','Meshy library',()=>$('meshImport').click());
 if(matchMedia('(pointer:coarse)').matches){
  const toggle=document.createElement('button');toggle.dataset.tab='controls';
- toggle.textContent='Show all controls';
- toggle.onclick=()=>{simple=!simple;setControls();toggle.textContent=simple?'Show all controls':'Use simple controls';$('closePanel').click()};
+ toggle.textContent='Advanced controls';
+ toggle.onclick=()=>{simple=!simple;setControls();toggle.textContent=simple?'Advanced controls':'Simple controls';$('closePanel').click()};
  $('panelButtons').append(toggle);
 }
 $('use').onclick=()=>gather();
@@ -3635,7 +3635,23 @@ function project(x,y,z){
  if(w<.1)return null;
  return {x:(1+row(0)/w)*canvas.clientWidth/2,y:(1-row(1)/w)*canvas.clientHeight/2,unit:canvas.clientHeight*.866*zoom/w};
 }
+// Direct tap uses the same range checks and interactions as contextual buttons.
+function pickNearbyThing(x,y){
+ let best=null,score=Infinity;
+ function add(o,h,range,run){
+  if(Math.hypot(o.x-p.x,o.z-p.z)>range)return;
+  const pt=project(o.x,h,o.z);if(!pt)return;
+  const d=Math.hypot(x-pt.x,y-pt.y)/Math.max(22,pt.unit*.65);
+  if(d<=1&&d<score){score=d;best=run}
+ }
+ if(!underground&&p.z>14)for(const n of storyContacts)add(n,1.2,3.5,()=>storyTalk(n));
+ const evidence=storyActiveEvidence();if(storyEvidenceHere(evidence))add(evidence,.45,2.5,()=>storyCollectEvidence(evidence));
+ if(!underground)for(const b of pickups)if(!b.taken&&(b.z>14)===(p.z>14)&&Math.abs(b.y-p.y)<2)add(b,b.y,2,()=>bwTapCollect(b));
+ for(const b of furniture)if(!!b.dungeon===underground&&['workbench','furnace','research_station'].includes(b.kind))add(b,b.h*.7,2.5,()=>{if(Math.hypot(b.x-p.x,b.z-p.z)<=2.5)storyOpen(b.kind==='research_station'?'journal':'craft')});
+ return best;
+}
 function pick(x,y){if(grip)return null;
+ const easy=pickNearbyThing(x,y);if(easy)return easy;
  if(underground)return null;
  // Intersect the tap ray with the actual entrance plane.
  function onDoor(door,halfWidth,height){
@@ -3692,7 +3708,7 @@ function bwPrompts(){
  const layer=$('worldPrompts');layer.hidden=!!blueprint||!playing||!!flight||charging;if(layer.hidden)return;
  if(now-bwPromptAt<.15)return;bwPromptAt=now;
  const W=canvas.clientWidth,H=canvas.clientHeight,items=[],dist=o=>Math.hypot(o.x-p.x,o.z-p.z);
- function add(o,y,label,range,run,priority=0){const d=dist(o);if(d>Math.max(range+2,7))return;const pt=project(o.x,y,o.z);if(!pt||pt.x<60||pt.x>W-60||pt.y<85||pt.y>H-(simple?135:45))return;items.push({x:pt.x,y:pt.y,label,sub:d<=range?'Tap to use':Math.ceil(d)+' m · move closer',score:d-priority,run:()=>{if(dist(o)<=range)run();else note('MOVE CLOSER · '+label)}});}
+ function add(o,y,label,range,run,priority=0){const d=dist(o);if(d>(simple?range+.35:Math.max(range+2,7)))return;const pt=project(o.x,y,o.z);if(!pt||pt.x<60||pt.x>W-60||pt.y<85||pt.y>H-(simple?135:45))return;items.push({x:pt.x,y:pt.y,label,sub:d<=range?(simple?'':'Tap to use'):(simple?'Move closer':Math.ceil(d)+' m · move closer'),score:d-priority,run:()=>{if(dist(o)<=range)run();else note('MOVE CLOSER · '+label)}});}
  const evidence=storyActiveEvidence();if(!grip&&storyEvidenceHere(evidence))add(evidence,.75,'Collect '+evidence.name,2.5,()=>storyCollectEvidence(evidence),20);
  if(grip){add({x:grip.x,z:grip.z},grip.h,'Climb',3,bounce,10);}
  else if(!underground){
@@ -3700,7 +3716,7 @@ function bwPrompts(){
  for(const n of storyContacts)add(n,2.2,'Talk · '+n.name,3.5,()=>storyTalk(n),12);
  for(const site of sites)add(site,1.8,'Enter '+site.name,4,()=>{if(nearest(sites,4)===site)interactSite()},3);
  for(const b of plots){const door=b===cabinPlot&&cabinActive()?cabinDoor():{x:b.x,z:b.z+4};if(p.y<.6)add(door,1.75,(interior===b?'Exit ':'Enter ')+b.name,3.8,()=>{if(b===cabinPlot&&cabinActive())return enterExitCabin();const end=door.z+(p.z>=door.z?-1.15:1.15);for(let i=1;i<=24;i++)if(blocked(p.x+(door.x-p.x)*i/24,p.z+(end-p.z)*i/24,p.y))return note('DOORWAY BLOCKED');p.x=door.x;p.z=end;p.vx=p.vz=0;},3);
- if(dist(b)<=maxReach()+5&&p.y<topAt(b.x,b.z)-.4){const pt=project(b.x,topAt(b.x,b.z)+.5,b.z);if(pt&&pt.x>65&&pt.x<W-65&&pt.y>85&&pt.y<H-125)items.push({x:pt.x,y:pt.y,label:'Grab roof',sub:'Tap to latch',score:dist(b)-3,run:()=>{const a=bwRoofGrip(b);if(!a)return note('MOVE CLOSER TO A CLEAR ROOF EDGE');grip=a;p.vx=p.vy=p.vz=0;note('HOLDING · TAP CLIMB');}});}
+ if(!simple&&dist(b)<=maxReach()+5&&p.y<topAt(b.x,b.z)-.4){const pt=project(b.x,topAt(b.x,b.z)+.5,b.z);if(pt&&pt.x>65&&pt.x<W-65&&pt.y>85&&pt.y<H-125)items.push({x:pt.x,y:pt.y,label:'Grab roof',sub:'Tap to latch',score:dist(b)-3,run:()=>{const a=bwRoofGrip(b);if(!a)return note('MOVE CLOSER TO A CLEAR ROOF EDGE');grip=a;p.vx=p.vy=p.vz=0;note('HOLDING · TAP CLIMB');}});}
  }
  for(const n of nodes)if(n.n>0&&p.y<2)add(n,n.type==='wood'&&!cutLogs.has(n)?2.2:.85,'Gather '+n.type,4,()=>gather(n));
  for(const q of structures)if(q.n>0&&q.kind!=='bench'&&Math.abs(p.y-(q.y||0))<2)add(q,(q.y||0)+Math.min(1.3,q.h*.6),'Salvage '+q.mat,3,()=>gather(q),-1);
@@ -3710,7 +3726,7 @@ function bwPrompts(){
  for(const b of pickups)if(!b.taken&&((b.z>14)===(p.z>14))&&Math.abs(b.y-p.y)<3)add(b,b.y+.35,b.material?'Collect '+b.material:'Recover bands',2,()=>bwTapCollect(b),2);
  }else for(const f of furniture)if(f.dungeon)add(f,f.h+.2,['workbench','furnace','research_station'].includes(f.kind)?'Use '+f.kind:'Reclaim '+f.kind,2.5,()=>{if(['workbench','furnace','research_station'].includes(f.kind))return storyOpen(f.kind==='research_station'?'journal':'craft');if(nearest(furniture.filter(b=>b.dungeon),3)===f)gather();else note('MOVE CLOSER');});
  items.sort((a,b)=>a.score-b.score);
- const chosen=[];for(const q of items){if(chosen.some(a=>Math.abs(a.x-q.x)<135&&Math.abs(a.y-q.y)<46))continue;chosen.push(q);if(chosen.length>=(simple?5:8))break;}
+ const chosen=[];for(const q of items){if(chosen.some(a=>Math.abs(a.x-q.x)<135&&Math.abs(a.y-q.y)<46))continue;chosen.push(q);if(chosen.length>=(simple?1:8))break;}
  for(let i=0;i<chosen.length;i++){const q=chosen[i];let b=bwPromptButtons[i];if(!b){b=document.createElement('button');b.type='button';const label=document.createElement('span'),sub=document.createElement('small');b.append(label,sub);b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();bwInteract(b.run);});b.addEventListener('click',e=>{if(e.detail===0)bwInteract(b.run)});layer.append(b);bwPromptButtons.push(b);}b.hidden=false;b.style.left=q.x+'px';b.style.top=q.y+'px';b.firstChild.textContent=q.label;b.lastChild.textContent=q.sub;b.run=q.run;}
  for(let i=chosen.length;i<bwPromptButtons.length;i++)bwPromptButtons[i].hidden=true;
 }
@@ -3820,7 +3836,7 @@ window.addEventListener('blur',cancelScene);
 let stick=$('stick'),knob=$('knob'),sid=null;function stickMove(e){let r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,m=Math.max(1,Math.hypot(x,y)/36);joy=[x/m/36,y/m/36];knob.style.transform=`translate(${joy[0]*36}px,${joy[1]*36}px)`}stick.onpointerdown=e=>{sid=e.pointerId;stick.setPointerCapture(sid);stickMove(e)};stick.onpointermove=e=>{if(sid===e.pointerId)stickMove(e)};for(let ev of ['pointerup','pointercancel'])stick.addEventListener(ev,e=>{if(sid===e.pointerId){sid=null;joy=[0,0];knob.style.transform='none'}});let bouncePointer=null,holdTimer;
 function cancelHold(){clearFoeSelection();attackPointer=null;
  clearTimeout(holdTimer);bouncePointer=null;charging=false;charge=0;
- if(simple)bounceButton.dataset.mode='';if(simple)bounceButton.innerHTML='Bounce<small>Hold to stretch</small>';
+ if(simple)bounceButton.dataset.mode='';if(simple)bounceButton.innerHTML='Jump<small>Hold to stretch</small>';
 }
 bounceButton.onpointerdown=e=>{
  e.preventDefault();

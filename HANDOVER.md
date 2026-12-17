@@ -76,3 +76,6 @@ Owner reported inability to attack in construction. Branch ai/chatgpt/bw-22-buil
 
 ## BW-23 — Direct combat and protected construction
 Owner requests RuneScape-like direct enemy clicks and overhead health bars, then explicitly removes build attack button. Branch ai/chatgpt/bw-23-direct-combat from 02fa1b0665f1e79002b3e3b3a25ca27503c9215a. No hostile strikes or attacks by player while planner active; normal menus pause. Existing melee cooldown, rewards, target range and collision retained. Direct short approach, no obstacle routing; manual input cancels. No save change. 13 mock checks; no real device test. Integrate with pending Codex branches without reverting current HUD.
+
+## BW-24 — Simple Play
+Audience 7–11, owner requested massive simplification. Branch ai/chatgpt/bw-24-simple-play from a80a533fdde237f75777ae32f9321ae43e945ccb. Three menu tabs, six primary actions, contextual mobile Grab/Let go, one nearby prompt, direct object taps, next objective by default, unlocked crafting recipes with locked details, preserve advanced controls and progression. Ten static checks and syntax passed; actual mobile/browser not tested. Reconcile Codex branches; do not revert direct combat or protected build.

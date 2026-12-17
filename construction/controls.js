@@ -99,7 +99,7 @@ function syncPlanner(){
   error||(digging?'Excavate room '+(rooms+1):moving?'Release to move':'Ready to place '+partsForBuild[kind][0]));
  const set=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v};
  set('planGuide',claimFirst?(claimable?'Claim this building to start':'Build near a claimed building'):
-   digging?'Adds a room below your base':moving?'Release to move · snap matching edges':'Drag pieces · drag empty ground to look');
+   digging?'Add a room under your base':moving?'Let go to move':'Tap ground to choose a spot');
  set('planInfo',hint);set('planCost',cost);
  set('planRotate','Rotate 90°');
  const direction='Facing '+turn*90+'°';

@@ -246,3 +246,39 @@ body.planning #missionTracker{top:83px;max-width:35vw}
 
 /* Direct enemy selection: lightweight overhead HP bars, no attack popup. */
 #enemyBars{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}#enemyBars[hidden],#enemyBars .enemyBar[hidden]{display:none!important}.enemyBar{position:absolute;height:7px;transform:translate(-50%,-100%);background:#a63232;border:1px solid #171d17;box-shadow:0 1px 3px #0009;overflow:hidden}.enemyBar i{display:block;height:100%;background:#43d35d}.enemyBar.selected{border-color:#ffe294;box-shadow:0 0 0 1px #201d15}.enemyBar.danger{border-color:#ffb16b}#encounter{display:none!important}
+
+/* BW-24: simple play, large readable targets, advanced features inside menus. */
+#missionTrackerNext{margin:1px 0 3px;font-size:12px;color:#f4eedf;line-height:1.25}
+#missionTrackerNext[hidden]{display:none!important}
+#panelButtons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#panelButtons button{min-height:54px;margin:0;font-size:16px;line-height:1.15;text-align:left;padding:9px 12px;background:#203a34;border-color:#668f80}
+#panelButtons small{font-size:11px}
+#kitHead b{font-size:20px;letter-spacing:0}
+#kitHead #details{display:none}
+#kitTabs button{font-size:14px;min-height:44px}
+#closePanel{background:#eacb87;color:#182821;min-width:70px;min-height:44px}
+#storyBody details{border-top:1px solid #51665d;padding:10px 0;touch-action:pan-y}
+#storyBody summary{cursor:pointer;color:#f1d794;font-weight:700}
+#storyBody details p{margin:8px 0}
+#storyDialog #storyBody button{min-height:44px}
+#storyDialog.talkMode #storyBody button{min-height:38px}
+#planner #planGuide{font-size:11px}
+@media(pointer:coarse){
+ body.simple:not(.planning) #survivalActions #inventoryQuick{display:none!important}
+ body.simple:not(.planning) #survivalActions #menu{min-width:56px;font-size:12px}
+ body.simple:not(.planning) #actions #grapple{display:none!important}
+ body.simple:not(.planning) #actions #smart{width:64px;height:64px;margin:0;box-shadow:none;font-size:12px}
+ body.simple:not(.planning) #actions #bounce{width:66px;height:66px;margin:0;font-size:13px}
+ body.simple:not(.planning) #actions #bounce small{font-size:9px}
+ body.simple:not(.planning) #worldPrompts button small:empty{display:none}
+ body.simple:not(.planning) #worldPrompts button{padding:6px 9px;min-height:36px;background:#0b1719c4}
+ body.simple:not(.planning) #missionTracker{width:min(245px,calc(100vw - 110px))}
+ body.simple:not(.planning) #missionTrackerTitle{font-size:12px}
+ body.simple:not(.planning) #missionTrackerToggle{min-height:36px;width:36px}
+ body.simple:not(.planning) #missionTrackerRoute{font-size:10px}
+}
+@media(pointer:coarse) and (orientation:landscape){
+ body.simple:not(.planning) #missionTracker{max-width:35vw}
+ body.simple:not(.planning) #actions{gap:7px}
+}
+@media(max-height:450px){#panelButtons button{min-height:46px;font-size:14px;padding:6px 10px}#kitTabs button{min-height:38px}#panelButtons small{font-size:10px}}

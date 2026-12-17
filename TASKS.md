@@ -27,3 +27,5 @@ BW-20 | ChatGPT | Compact portrait HUD (owner-requested hotfix); merge/reconcile
 BW-22 | ChatGPT | Build defense implemented; actual mobile combat verification pending. Preserve when integrating Codex releases.
 
 BW-23 | ChatGPT | Direct enemy selection, overhead health bars, protected build mode; supersedes BW-22 button. Browser testing pending.
+
+BW-24 | ChatGPT | Simple Play UI implemented, browser/child playtest pending; preserve in next release.

@@ -4,10 +4,15 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.14.6-hud3 Direct Combat
+**Current source release:** 0.14.6-hud4 Simple Play
 
 ## Read this first
 Continue the existing real-time 3D WebGL game. Do not restart, replace the renderer, revert to a flat demo, or overwrite the current Pages build with archived versions. The user has approved development and publishing of this browser game to its existing GitHub Pages address. Read AGENTS.md for enduring requirements; this brief supersedes its old v0.4 immediate-task priority. The next development priority is browser regression, followed by missions 9–10 power and industrial progression. Read the Codex resume brief in HANDOVER.md; do not redo the implemented construction catalogue. Inspect the latest main and any unsaved Codex workspace changes before editing; reconcile conflicts instead of force-pushing.
+
+## v0.14.6-hud4 — Simple Play
+- Owner identified audience ages 7–11. Mobile: joystick, Jump (hold to stretch), contextual action, Build, Menu, minimap. Bag moved into menu; separate Grab hidden in simple controls, contextual Grab/Let go retained; at most one nearby prompt. Direct NPC, evidence, pickup and machine tap hooks preserve range checks.
+- Menu has Play, My base, Settings; six main actions, no duplicate crafting or second build catalogue. Mission HUD defaults to next unfinished step with full checklist expandable. Journal hides planned content; completed missions collapsible. Crafting shows unlocked recipes, locked list expandable. Simple names and larger menu buttons. All mission/recipe gates, direct combat, protected building, save format retained.
+- Ten static integration assertions and game/loader parse passed. No actual browser or child playtest; check contextual Grab, small-phone layout, crafting, direct taps and mission journal. Pending Codex BW-03/BW-04 need rebase/reconciliation.
 
 ## v0.14.6-hud3 — Direct Combat
 - Owner superseded build attack button: removed it, deter enemy aggression and cancel windups during construction; attacks disabled while planning, modal menus still pause. Ordinary combat resumes after closing. Chemical/environmental hazards unchanged.

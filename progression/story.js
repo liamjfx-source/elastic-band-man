@@ -149,6 +149,7 @@ function storyHud(){
  if(key===storyHudKey)return;storyHudKey=key;
  $('missionTrackerTitle').textContent=summary.title;
  $('missionTrackerRoute').textContent=summary.route;
+ const next=summary.rows.find(([done])=>!done);$('missionTrackerNext').textContent=next?next[1]:'All missions complete';
  const list=$('missionTrackerGoals');list.replaceChildren();
  for(const [done,label] of summary.rows){const row=document.createElement('li');row.className=done?'done':'';row.textContent=(done?'✓ ':'○ ')+label;list.append(row)}
 }
