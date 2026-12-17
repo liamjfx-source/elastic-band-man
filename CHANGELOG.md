@@ -9,6 +9,9 @@
 ## Read this first
 Continue the existing real-time 3D WebGL game. Do not restart, replace the renderer, revert to a flat demo, or overwrite the current Pages build with archived versions. The user has approved development and publishing of this browser game to its existing GitHub Pages address. Read AGENTS.md for enduring requirements; this brief supersedes its old v0.4 immediate-task priority. The next development priority is narrative progression and crafting, not another standalone graphical demo. Inspect the latest main and any unsaved Codex workspace changes before editing; reconcile conflicts instead of force-pushing.
 
+## v0.14.4 — Loader hotfix (17 December 2026)
+- Fixed unresolved asset filename in generated Pages launchers. Previously the loader requested ./@@BASE@@ and offered a misleading old-version fallback; this prevented the current game loading despite successful Pages deployment. Both current and version-specific URLs fixed; retry replaces fallback, and assembly asserts resolved donor path. Local Chromium test with actual donor bytes, mocked fetch and WebGL confirmed loader requested correct donor, started mission 1, displayed Mara 4 m away, and drew NPC map legend. No physical device or live network verification. Existing saves unchanged.
+
 ## v0.14.4 — Mission Tracker
 - Persistent objective checklist, live material/tool progress, current mission, turn-in contact and route distance during active play, independent of location and combat hints. Same objective rows used by journal. Optional sandbox mission tracking. Tap title to open journal when safe. No save format changes. Logic and assembled syntax tests run; mobile layout and browser playthrough remain unverified.
 

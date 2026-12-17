@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Blackwater 0.14.4 · Mission Tracker</title><link rel="icon" href="data:,">
 <style>body{margin:0;display:grid;min-height:100svh;place-items:center;background:#080e0c;color:#efdbaf;font:16px system-ui;text-align:center}main{padding:20px}a{color:#b7e2c9}</style></head>
-<body><main><h1>BLACKWATER</h1><p>Developed by Frankie Little and his Dad</p><p id="status">Loading game and models…</p><a href="./@@BASE@@">Previous version</a></main>
+<body><main><h1>BLACKWATER</h1><p>Developed by Frankie Little and his Dad</p><p id="status">Loading game and models…</p><button type="button" onclick="location.reload()">Retry loading</button></main>
 <script id="game-source" type="text/plain">@@GAME@@</script>
 <script>
 (async()=>{
@@ -18,6 +18,6 @@
   if(assets.length!==4)throw Error('Incomplete assets');
   const text=document.getElementById('game-source').textContent.replace('@@ENDSCRIPT@@','<\/script>').replace(/@@ASSET_(\d+)@@/g,(_,i)=>assets[i]);
   document.open();document.write(text);document.close();
- }catch(e){document.getElementById('status').textContent=e.message+'. Refresh or try the previous version.'}
+ }catch(e){document.getElementById('status').textContent=e.message+'. The current build did not start. Retry loading; your save has not been changed.'}
 })();
 </script></body></html>
