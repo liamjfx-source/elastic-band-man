@@ -61,7 +61,7 @@ ok(/return \[-14,14,-96,12\]/.test(lim)&&F.z0>12&&Math.abs(F.x0)<=+sb[1],'facili
 // ---------- C. course schema ----------
 ok(pure.bwTutValidateCourse(C,id=>!!ANC[id]).length===0,'course schema valid: '+pure.bwTutValidateCourse(C,id=>!!ANC[id]).join(';'));
 ok(C.phases.length===6&&C.phases.every((ph,i)=>ph.bay===i+1),'one phase per bay, in bay order');
-ok(steps.length===15&&steps.every(s=>s.text.length<=70&&s.title.length<=24&&/^[A-Z]/.test(s.text)),'15 steps with short instructions for ages 7-11');
+ok(steps.length===17&&steps.every(s=>s.text.length<=70&&s.title.length<=24&&/^[A-Z]/.test(s.text)),'17 steps with short instructions for ages 7-11');
 ok(steps.every((s,i)=>i===0?s.requires.length===0:s.requires[0]===steps[i-1].id),'implicit sequential prerequisites');
 ok(steps.some(s=>s.target&&s.target.type==='ui')&&steps.some(s=>s.success.type==='event')&&steps.some(s=>s.success.type==='look'),'UI objectives distinguished from spatial targets; look/reach/event predicates all used');
 const bad=JSON.parse(JSON.stringify(C));bad.phases[0].steps[1].id='b1-look';bad.phases[1].steps[1].target.anchor='nowhere';bad.phases[2].steps[0].requires=['ghost'];bad.phases[3].steps[0].hints=[{after:5,text:'a'},{after:2,text:'b'}];
@@ -70,14 +70,17 @@ const be=pure.bwTutValidateCourse(bad,id=>!!ANC[id]);ok(be.some(e=>/duplicate/.t
 // ---------- D. objective state machine ----------
 const changes=[];const mk=()=>pure.bwTutCreateEngine(C,{anchors:ANC,onChange:(k,i)=>changes.push(k)});
 let e=mk();const at=(id)=>({x:ANC[id].x,z:ANC[id].z,y:0,air:0,yaw:0});
-ok(e.current().id==='b1-look'&&e.progress().done===0&&e.progress().total===15&&e.progress().bay===1,'fresh engine at Bay 1 step 1');
+ok(e.current().id==='b1-look'&&e.progress().done===0&&e.progress().total===17&&e.progress().bay===1,'fresh engine at Bay 1 step 1');
 ok(e.event('map-open')===false&&e.event('jump')===false&&e.state.ignored===2,'wrong action events ignored and counted');
 ok(e.tick(.1,at('b2-pad'))===false&&e.current().id==='b1-look','standing on a later target does not complete an earlier step (out-of-order)');
 for(let i=0;i<5;i++)e.tick(.1,{x:0,z:461,air:0,yaw:i*.2});ok(e.current().id==='b1-look','0.8 rad of camera turn is not enough');
 e.tick(.1,{x:0,z:461,air:0,yaw:1.25});ok(e.current().id==='b1-walk','camera turn >= 1.2 rad completes look step');
 ok(e.tick(.1,{x:0,z:458,air:0,yaw:0})===false,'outside ring radius: not complete');
 ok(e.tick(.1,at('b2-pad'))===false&&e.current().id==='b1-walk','reaching a future target still ignored');
-ok(e.tick(.1,{x:.5,z:455.8,air:0,yaw:0})===true&&e.current().id==='b1-map','entering ring completes walk step');
+ok(e.tick(.1,{x:.5,z:455.8,air:0,yaw:0})===true&&e.current().id==='b1-run','entering ring completes walk step');
+ok(e.tick(.1,{x:6.1,z:457,air:0,yaw:0,running:false})===false&&e.current().id==='b1-run','walking to console without running does not complete run step');
+ok(e.tick(.1,{x:6.1,z:457,air:0,yaw:0,running:true})===true&&e.current().id==='b1-bands','running to highlighted console completes run step');
+ok(e.event('bands-heal')===true&&e.current().id==='b1-map','collecting bands & healing completes bands step');
 ok(e.tick(.1,{x:0,z:455,air:.9,yaw:0})===false,'a jump does not complete the map step');
 ok(e.event('map-open')===true&&e.current().id==='b1-gate','real map-open event completes UI step');
 ok(e.event('map-open')===false&&e.current().id==='b1-gate','double tap / repeated event is idempotent');
@@ -91,17 +94,17 @@ ok(changes.includes('phase')&&changes.includes('hint')&&changes.includes('step')
 e.fail();ok(e.state.hintLevel===1&&e.state.failures===1,'failure escalates hint');
 ok(e.tick(.1,{x:4.5,z:444,air:.3,yaw:0})===false&&e.tick(.1,{x:4.5,z:444,air:.7,yaw:0})===true&&e.current().id==='b2-pad','jump result (air > 0.55 m) completes jump step');
 ok(e.tick(1,{x:-3,z:441,air:0,yaw:0})&&e.current().id==='b2-gate','pad reached');
-const snapA=e.snapshot();ok(snapA.step==='b2-gate'&&snapA.done.join()==='b1-look,b1-walk,b1-map,b2-jump,b2-pad'&&snapA.skipped.join()==='b1-gate'&&snapA.checkpoint==='bay2','snapshot: '+JSON.stringify(snapA));
+const snapA=e.snapshot();ok(snapA.step==='b2-gate'&&snapA.done.join()==='b1-look,b1-walk,b1-run,b1-bands,b1-map,b2-jump,b2-pad'&&snapA.skipped.join()==='b1-gate'&&snapA.checkpoint==='bay2','snapshot: '+JSON.stringify(snapA));
 ok(e.replayPhase('bay1')&&e.current().id==='b1-look'&&!e.state.skipped.has('b1-gate')&&e.state.done.has('b2-jump'),'replay phase resets only Bay 1');
-e.tick(.1,{yaw:0,x:0,z:461});e.tick(.1,{yaw:1.3,x:0,z:461});e.tick(.1,at('b1-ring'));e.event('map-open');e.tick(.1,at('gate-1'));
+e.tick(.1,{yaw:0,x:0,z:461});e.tick(.1,{yaw:1.3,x:0,z:461});e.tick(.1,at('b1-ring'));e.tick(.1,{...at('b1-console'),running:true});e.event('bands-heal');e.event('map-open');e.tick(.1,at('gate-1'));
 ok(e.current().id==='b2-gate','after replaying Bay 1, engine skips already-done steps and resumes at b2-gate');
 ok(e.replayPhase('nope')===false,'unknown phase replay refused');
-const finishAll=en=>{let guard=0;while(en.current()&&guard++<40){const s=en.current();if(s.success.type==='look'){en.tick(.1,{yaw:0,x:0,z:0});en.tick(.1,{yaw:1.3,x:0,z:0})}else if(s.success.type==='event'){if(s.success.event==='jump')en.tick(.1,{x:0,z:0,air:1,yaw:0});else en.event(s.success.event)}else en.tick(.1,at(s.target.anchor))}};
-finishAll(e);ok(e.state.status==='complete'&&e.current()===null&&e.progress().done===15&&changes.includes('course-complete'),'course completes end-to-end through real predicates');
+const finishAll=en=>{let guard=0;while(en.current()&&guard++<40){const s=en.current();if(s.success.type==='look'){en.tick(.1,{yaw:0,x:0,z:0});en.tick(.1,{yaw:1.3,x:0,z:0})}else if(s.success.type==='event'){if(s.success.event==='jump')en.tick(.1,{x:0,z:0,air:1,yaw:0});else en.event(s.success.event)}else if(s.success.type==='run-reach')en.tick(.1,{...at(s.target.anchor),running:true});else en.tick(.1,at(s.target.anchor))}};
+finishAll(e);ok(e.state.status==='complete'&&e.current()===null&&e.progress().done===17&&changes.includes('course-complete'),'course completes end-to-end through real predicates');
 ok(e.event('map-open')===false&&e.tick(1,at('exit'))===false&&e.skipStep()===false,'events/skip after completion are no-ops');
 ok(e.snapshot().status==='complete','completed snapshot');
 ok(e.replayTutorial()&&e.current().id==='b1-look'&&e.progress().done===0,'replay whole tutorial');
-ok(e.skipTutorial()&&e.state.status==='skipped'&&e.progress().done===15&&e.skipTutorial()===false,'skip tutorial marks all steps skipped (once)');
+ok(e.skipTutorial()&&e.state.status==='skipped'&&e.progress().done===17&&e.skipTutorial()===false,'skip tutorial marks all steps skipped (once)');
 ok(e.restart()&&e.current().id==='b1-look'&&e.state.status==='active','restart gives fresh engine');
 const r1=mk();ok(r1.restore(snapA).recovered===null&&r1.current().id==='b2-gate'&&r1.state.skipped.has('b1-gate'),'restore round-trip');
 const cases=[['garbage string','corrupt','b1-look'],[[1,2],'corrupt','b1-look'],[{v:2},'corrupt','b1-look'],[{...snapA,course:'old-course'},'course','b1-look'],
@@ -133,10 +136,10 @@ ok(g.run('bwFacilityOn()')===false&&g.run("bwTrainingTag()").training===undefine
 ok(g.run('bwEnterTraining()')===true&&g.run('bwFacilityOn()&&bwFac.engine.current().id')==='b1-look'&&g.run('bwFacilityBayAt(p.x,p.z)')===1,'enter: facility on, fresh engine, spawned in Bay 1');
 ok(g.run('inv.wood===0&&!story.flags.mainOnly&&sandbox===false'),'training world isolated from main inventory/story');
 g.run("for(let i=0;i<5;i++){yaw=i*.4;bwTrainingTick(.04)}");ok(g.run("bwFac.engine.current().id")==='b1-walk','tick drives look step from real yaw');
-g.run("p.x=0;p.z=455;bwTrainingTick(.04)");ok(g.run("bwFac.engine.current().id")==='b1-map','tick drives reach step from real position');
-const t1=JSON.parse(g.run("localStorage.getItem('"+K.t+"')"));ok(t1.training===true&&t1.tutorial&&t1.tutorial.step==='b1-map'&&t1.tutorial.checkpoint==='bay1','step completion checkpoints into ebm-blackwater-03-training: '+JSON.stringify(t1.tutorial));
+g.run("p.x=0;p.z=455;bwTrainingTick(.04)");ok(g.run("bwFac.engine.current().id")==='b1-run','tick drives reach step from real position');
+const t1=JSON.parse(g.run("localStorage.getItem('"+K.t+"')"));ok(t1.training===true&&t1.tutorial&&t1.tutorial.step==='b1-run'&&t1.tutorial.checkpoint==='bay1','step completion checkpoints into ebm-blackwater-03-training: '+JSON.stringify(t1.tutorial));
 ok(dump(g)===main0,'main saves byte-identical after objective checkpoints');
-g.run("bwTutEvent('map-open');bwTutEvent('map-open')");ok(g.run("bwFac.engine.current().id")==='b1-gate','bwTutEvent idempotent');
+g.run("p.x=6.1;p.z=457;keys.ShiftLeft=true;bwTrainingTick(.04);keys.ShiftLeft=false;bwTrainingTick(.04);p.x=-3.2;p.z=454;bwTrainingTick(.04);bwTutEvent('map-open');bwTutEvent('map-open')");ok(g.run("bwFac.engine.current().id")==='b1-gate','bwTutEvent idempotent');
 g.run("p.x=0;p.z=30;p.y=0;bwTrainingTick(.04)");ok(g.run("bwFacilityContains(p.x,p.z)&&bwFacilityBayAt(p.x,p.z)===1&&bwFac.spawns===2"),'escaping to a main-world coordinate (e.g. R-reset) respawns at the training checkpoint');
 g.run("bwTutSkipStep()");ok(g.run("bwFac.engine.current().id==='b2-jump'&&bwFacilityBayAt(p.x,p.z)===2"),'skip into next bay moves player to Bay 2 checkpoint');
 g.run("inv.wood=55;story.flags.trainingOnly=true;saveWorld()");
@@ -159,9 +162,9 @@ ok(g.run('bwEnterTraining()')&&g.run("bwFac.loadRecovered")==='corrupt'&&g.run("
 g.run("bwTutLeave()");g.run("localStorage.setItem('"+K.t+"','{not json')");
 ok(g.run('bwEnterTraining()')&&g.run("bwFac.engine.current().id")==='b1-look'&&g.run("bwTraining.corruptCount")>=1&&g.run("inv.wood===0"),'corrupt whole training payload -> clean training session (BW-TUT-01 validator)');
 ok(dump(g)===main1,'main saves byte-identical through corrupt-recovery flows');
-g.run("p.x=0;p.z=455;for(let i=0;i<3;i++){yaw=i*.7;bwTrainingTick(.04)}bwTrainingTick(.04)");ok(g.run("bwFac.engine.current().id")==='b1-map','progress before restart');
+g.run("p.x=0;p.z=455;for(let i=0;i<3;i++){yaw=i*.7;bwTrainingTick(.04)}bwTrainingTick(.04)");ok(g.run("bwFac.engine.current().id")==='b1-run','progress before restart');
 ok(g.run("bwTutReplayAll()&&bwFac.engine.current().id==='b1-look'&&bwFacilityBayAt(p.x,p.z)===1"),'replay whole training respawns Bay 1');
-g.run("bwTutSkipStep();bwTutSkipStep();bwTutSkipStep();bwTutSkipStep()");ok(g.run("bwTutReplayPhase()&&bwFac.engine.current().id==='b2-jump'"),'replay current bay');
+g.run("for(let i=0;i<6;i++)bwTutSkipStep()");ok(g.run("bwTutReplayPhase()&&bwFac.engine.current().id==='b2-jump'"),'replay current bay');
 g.run("inv.wood=9;saveWorld()");ok(g.run("bwTutRestart()")===true&&g.run("bwFac.engine.current().id==='b1-look'&&inv.wood===0&&bwTraining.active&&localStorage.getItem('"+K.t+"')===null"),'restart erases training key + world and respawns Bay 1');
 g.run("bwTutSkipStep();saveWorld()");ok(g.run("bwTutLeave({discard:true})").unchanged===true&&g.run("localStorage.getItem('"+K.t+"')===null"),'leave + discard removes only the training key');
 ok(dump(g)===main1,'main saves byte-identical after restart/discard');

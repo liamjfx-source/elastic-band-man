@@ -1,4 +1,4 @@
-// BW-TUT-02 — Blackwater Training Facility: six connected bays in their own coordinate block.
+// BW-TUT-02 / BW-TUT-03 — Blackwater Training Facility: six connected bays in their own coordinate block.
 // The block (x -9..9, z 380..464) is >240 m beyond the surface (z<=138) and >155 m beyond the dungeon (z<=224),
 // i.e. past the 125 m camera far plane, so no main-world geometry is visible. While training is active the
 // source.html hooks (limits/blocked/region/renderSurvival/plotMap/scenery key/update) route to this module;
@@ -17,6 +17,8 @@ const BW_FAC_BAYS=Object.freeze([
  spawn:i===0?{x:0,z:BW_FAC.z1-3,yaw:0}:{x:BW_FAC_GATES[i-1],z:BW_FAC.z1-i*BW_FAC.bayDepth-6,yaw:0}})));
 const BW_FAC_ANCHORS=Object.freeze({
  'b1-ring':{x:0,z:455,label:'RING'},
+ 'b1-console':{x:6.1,z:457,label:'CONSOLE'},
+ 'b1-bands':{x:-3.2,z:454,label:'BANDS'},
  'gate-1':{x:4.5,z:448.4,label:'DOOR'},
  'b2-pad':{x:-3,z:441,label:'PAD'},
  'gate-2':{x:-4.5,z:434.4,label:'DOOR'},
@@ -43,7 +45,7 @@ const BW_FAC_SOLIDS=(()=>{const s=[],{x0,x1,z0,z1,wallH:h,gateW}=BW_FAC,t=.5;
  for(const [x,z] of [[4,399],[7,399],[4,402.5],[7,402.5]])prop(x,z,.35,.35,3.4,'post');
  prop(-7.5,385,1.5,1.5,3.6,'tank');prop(-7.5,388.5,1.5,1.5,3.6,'tank');prop(7.6,387,1,2.6,1.3,'console');prop(7.6,383,1,1.4,2.2,'generator');
  return Object.freeze(s.map(Object.freeze))})();
-const bwFac={on:true,engine:null,spawns:0,lastBay:0,ui:null,loadRecovered:null,keyCache:'',dirty:true};
+const bwFac={on:true,engine:null,spawns:0,lastBay:0,ui:null,loadRecovered:null,keyCache:'',dirty:true,bandDemoArmed:false,bandsCollected:false};
 function bwFacilityOn(){return typeof bwTraining!=='undefined'&&bwTraining.active&&bwFac.on}
 function bwFacilityLimits(){return [BW_FAC.x0,BW_FAC.x1,BW_FAC.z0,BW_FAC.z1]}
 function bwFacilityContains(x,z,pad=0){return x>=BW_FAC.x0-pad&&x<=BW_FAC.x1+pad&&z>=BW_FAC.z0-pad&&z<=BW_FAC.z1+pad}
@@ -63,24 +65,26 @@ function bwFacilityRoute(x,z,tx,tz){
  pts.push({x:tx,z:tz});return pts}
 function bwFacilityRouteLength(pts){let d=0;for(let i=1;i<pts.length;i++)d+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].z-pts[i-1].z);return d}
 function bwTutTarget(){const e=bwFac.engine;if(!e)return null;const s=e.current();if(!s||!s.target)return null;
- if(s.target.type==='spot'){const a=BW_FAC_ANCHORS[s.target.anchor];return a?{kind:'spot',x:a.x,z:a.z,label:a.label,id:s.id}:null}
+ if(s.target.type==='spot'){const a=BW_FAC_ANCHORS[s.target.anchor];return a?{kind:'spot',anchor:s.target.anchor,x:a.x,z:a.z,label:a.label,id:s.id}:null}
  return {kind:'ui',el:s.target.el,id:s.id}}
-function bwFacilityKey(){if(!bwFacilityOn())return '';const e=bwFac.engine,s=e&&e.current();return 'fac:'+(s?s.id:'-')+':'+(e?e.state.status:'')}
+function bwFacilityKey(){if(!bwFacilityOn())return '';const e=bwFac.engine,s=e&&e.current();return 'fac:'+(s?s.id:'-')+':'+(e?e.state.status:'')+(bwFac.bandsCollected?':bc':'')}
 // Scenery batch (rebuilt only when the scenery key changes): industrial shell, bay identity props, gates,
-// world highlight on the exact target, and floor chevrons routing to it. Uses the game's own box/ring/oriented.
+// highlighted equipment, interactive Bay 1 elastic bands, world highlight on target, and floor chevrons.
 function bwRenderFacility(){
  const {x0,x1,z0,z1,wallH}=BW_FAC,cx=(x0+x1)/2,cz=(z0+z1)/2;
- const floor=[.15,.17,.17],wall=[.29,.31,.30],trim=[.20,.22,.22],steel=[.42,.44,.45],dark=[.08,.09,.09];
+ const floor=[.15,.17,.17],wall=[.29,.31,.30],trim=[.20,.22,.22],steel=[.42,.44,.45],dark=[.08,.09,.09],gold=[2.4,1.9,.45],cyan=[.4,2.2,1.6];
+ const t=bwTutTarget();
  box(cx,-.3,cz,x1-x0+1,.6,z1-z0+1,floor);
  for(let z=z0+2;z<z1;z+=4)box(cx,.005,z,x1-x0,.01,.06,[.11,.12,.12]);
  for(let x=x0+3;x<x1;x+=3)box(x,.005,cz,.06,.01,z1-z0,[.11,.12,.12]);
  for(const b of BW_FAC_SOLIDS){
   if(b.kind==='wall'||b.kind==='divider'){box(b.x,b.h/2,b.z,b.w,b.h,b.d,wall);box(b.x,.35,b.z,b.w+.04,.7,b.d+.04,trim);box(b.x,b.h-.15,b.z,b.w+.06,.3,b.d+.06,steel);continue}
   const bay=BW_FAC_BAYS[bwFacilityBayAt(b.x,b.z)-1]||BW_FAC_BAYS[0];
+  const isHi=t&&t.kind==='spot'&&((t.anchor==='b1-console'&&b.kind==='console'&&b.z>450)||(t.anchor==='b4-bench'&&b.kind==='bench')||(t.anchor==='b6-console'&&b.kind==='console'&&b.z<395));
   if(b.kind==='pod'){box(b.x,.2,b.z,b.w,.4,b.d,steel);box(b.x,1.6,b.z,b.w*.86,2.4,b.d*.86,[.12,.26,.25]);box(b.x,2.95,b.z,b.w,.3,b.d,steel);box(b.x+.75,1.6,b.z,.05,2,.4,bay.accent)}
-  else if(b.kind==='console'){box(b.x,b.h/2,b.z,b.w,b.h,b.d,[.22,.24,.25]);box(b.x-b.w/2-.01,b.h*.8,b.z,.03,.35,b.d*.7,bay.accent)}
+  else if(b.kind==='console'){box(b.x,b.h/2,b.z,b.w,b.h,b.d,isHi?[.34,.36,.24]:[.22,.24,.25]);box(b.x-b.w/2-.01,b.h*.8,b.z,.04,.4,b.d*.75,isHi?gold:bay.accent);if(isHi)box(b.x,b.h+.08,b.z,b.w+.16,.08,b.d+.16,gold)}
   else if(b.kind==='barrel'||b.kind==='tank'){box(b.x,b.h/2,b.z,b.w,b.h,b.d,b.kind==='tank'?[.30,.36,.38]:[.33,.42,.16]);box(b.x,b.h*.6,b.z,b.w+.04,.12,b.d+.04,[1.6,1.35,.25])}
-  else if(b.kind==='bench'){box(b.x,b.h-.06,b.z,b.w,.12,b.d,[.42,.30,.17]);for(const s of [-1,1])box(b.x,b.h/2-.06,b.z+s*(b.d/2-.12),b.w-.1,b.h-.12,.12,steel)}
+  else if(b.kind==='bench'){box(b.x,b.h-.06,b.z,b.w,.12,b.d,isHi?[.62,.48,.22]:[.42,.30,.17]);for(const s of [-1,1])box(b.x,b.h/2-.06,b.z+s*(b.d/2-.12),b.w-.1,b.h-.12,.12,steel);if(isHi)box(b.x,b.h+.06,b.z,b.w+.14,.06,b.d+.14,gold)}
   else if(b.kind==='post'){box(b.x,b.h/2,b.z,b.w,b.h,b.d,[1.1,.85,.2])}
   else if(b.kind==='furnace'){box(b.x,b.h/2,b.z,b.w,b.h,b.d,[.25,.20,.18]);box(b.x-b.w/2-.01,.6,b.z,.03,.4,.7,[2.2,.8,.2])}
   else box(b.x,b.h/2,b.z,b.w,b.h,b.d,b.kind==='crate'?[.40,.31,.18]:b.kind==='generator'?[.30,.33,.22]:steel);
@@ -95,16 +99,22 @@ function bwRenderFacility(){
  // Bay identity accent strips on the side walls and painted bay numbers (bars = bay number).
  for(const bay of BW_FAC_BAYS){const z=(bay.zMin+bay.zMax)/2;for(const s of [-1,1])box(s*(x1-.02),2.4,z,.04,.12,bay.zMax-bay.zMin-2,bay.accent);
   for(let i=0;i<bay.bay;i++)box(-1.5+i*.6- (bay.bay-1)*.3+1.5,.012,bay.zMax-1.2,.32,.012,.9,[1.3,1.3,1.1])}
+ // Bay 1 interactive elastic band cluster (visible during b1-bands before pickup).
+ if(!bwFac.bandsCollected&&t&&t.anchor==='b1-bands'){const ba=BW_FAC_ANCHORS['b1-bands'];
+  for(const [dx,dz] of [[0,0],[-.55,.45],[.55,-.4]]){
+   ring([ba.x+dx,.35,ba.z+dz],.32,.32,[[1,0,0],[0,0,1]],gold,.09,18);
+   box(ba.x+dx,.18,ba.z+dz,.22,.22,.22,[2.5,2.0,.4]);
+  }
+ }
  // Bay 3 practice hazard: painted, non-damaging (real OZ-13 behaviour is taught in BW-TUT-05).
  box(-2,.012,425.5,4,.012,3,[.45,1.5,.25]);box(3,1.1,428.6,.12,2.2,.12,steel);box(3,2.15,428.6,.9,.7,.08,[1.8,1.5,.2]);
  box(-4,.02,398,1.6,.04,1.6,[.36,.38,.40]);box(-4,.05,398,1.2,.02,1.2,[.24,.25,.27]);
  box(-3,.02,441,2,.04,2,[.5,.4,1.6]);
  box(0,1.8,BW_FAC.z0+.05,3,3.6,.1,[.06,.07,.07]);box(0,3.75,BW_FAC.z0+.08,3.4,.25,.12,[.35,1.6,1.25]);
  // Active objective: beacon + floor ring on the exact target and chevrons along the routed path.
- const t=bwTutTarget();if(t&&t.kind==='spot'&&typeof p!=='undefined'){
-  const gold=[2.4,1.9,.45];
-  ring([t.x,.06,t.z],1.25,1.25,[[1,0,0],[0,0,1]],gold,.07,28);ring([t.x,.08,t.z],.8,.8,[[1,0,0],[0,0,1]],[.4,2.2,1.6],.05,24);
-  box(t.x,2.6,t.z,.12,5.2,.12,[.4,2.2,1.6]);
+ if(t&&t.kind==='spot'&&typeof p!=='undefined'){
+  ring([t.x,.06,t.z],1.25,1.25,[[1,0,0],[0,0,1]],gold,.07,28);ring([t.x,.08,t.z],.8,.8,[[1,0,0],[0,0,1]],cyan,.05,24);
+  box(t.x,2.6,t.z,.12,5.2,.12,cyan);
   const pts=bwFacilityRoute(Math.round(p.x),Math.round(p.z),t.x,t.z);let carry=1.6;
   for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],L=Math.hypot(b.x-a.x,b.z-a.z);if(L<.01)continue;const fx=(b.x-a.x)/L,fz=(b.z-a.z)/L;
    for(let d=carry;d<L-(i===pts.length-1?1.4:0);d+=2.2){const c=[a.x+fx*d,.03,a.z+fz*d];
@@ -137,21 +147,32 @@ function bwTutNewEngine(){return bwTutCreateEngine(BW_TUT_COURSE,{anchors:BW_FAC
 function bwTutorialSnapshot(){return bwFac.engine?bwFac.engine.snapshot():null}
 function bwTutReadSaved(){try{const raw=bwSaveRead(BW_TRAINING_KEY);if(!raw)return null;const a=JSON.parse(raw);return a&&a.training===true?(a.tutorial===undefined?null:a.tutorial):null}catch(e){return {corrupt:true}}}
 // Lifecycle hooks called from tutorial/training.js (guarded by typeof so BW-TUT-01 harnesses are unaffected).
-function bwFacilityEnter(resumed){bwFac.on=true;bwFac.engine=bwTutNewEngine();
+function bwFacilityEnter(resumed){bwFac.on=true;bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFac.engine=bwTutNewEngine();
  const res=bwFac.engine.restore(resumed?bwTutReadSaved():null);bwFac.loadRecovered=res.recovered;
  worldTime=typeof dayLength!=='undefined'?dayLength*.04:0;
  if(!(resumed&&bwFacilityContains(p.x,p.z,-.4)&&!bwFacilityBlocked(p.x,p.z,0)))bwFacilitySpawn(bwFac.engine.checkpoint());
  if(typeof sceneryKey!=='undefined')sceneryKey=null;bwFac.dirty=true;
  if(typeof bwGuidanceShow==='function')bwGuidanceShow(true)}
-function bwFacilityExit(){if(typeof bwGuidanceShow==='function')bwGuidanceShow(false);bwFac.engine=null;if(typeof sceneryKey!=='undefined')sceneryKey=null}
-function bwFacilityReset(){bwFac.engine=bwTutNewEngine();bwFac.loadRecovered=null;worldTime=typeof dayLength!=='undefined'?dayLength*.04:0;bwFacilitySpawn('bay1');bwFac.dirty=true;if(typeof bwGuidanceShow==='function')bwGuidanceShow(true)}
+function bwFacilityExit(){if(typeof bwGuidanceShow==='function')bwGuidanceShow(false);bwFac.engine=null;bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;if(typeof sceneryKey!=='undefined')sceneryKey=null}
+function bwFacilityReset(){bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFac.engine=bwTutNewEngine();bwFac.loadRecovered=null;worldTime=typeof dayLength!=='undefined'?dayLength*.04:0;bwFacilitySpawn('bay1');bwFac.dirty=true;if(typeof bwGuidanceShow==='function')bwGuidanceShow(true)}
 // Per-update hook (first line of update()): keep the player inside the facility, fixed indoor daylight,
-// evaluate the active objective against real state, and refresh guidance with bounded DOM updates.
+// evaluate the active objective against real state, handle Bay 1 Awakening band/heal demo, and refresh guidance.
 function bwTrainingTick(dt){if(!bwFacilityOn()||!bwFac.engine)return;
  if(!bwFacilityContains(p.x,p.z)||!Number.isFinite(p.x)||!Number.isFinite(p.z))bwFacilitySpawn(bwFac.engine.checkpoint());
  worldTime=typeof dayLength!=='undefined'?dayLength*.04:0;
  const ground=typeof walkHeight==='function'?walkHeight(p.x,p.z,p.y):0;
- bwFac.engine.tick(dt,{x:p.x,z:p.z,y:p.y,air:p.y-ground,yaw});
+ const cur=bwFac.engine.current();
+ if(cur&&cur.id==='b1-bands'){
+  if(!bwFac.bandDemoArmed){bwFac.bandDemoArmed=true;bwFac.bandsCollected=false;if(p.hp>72){p.hp=72;if(typeof sync==='function')sync();if(typeof note==='function')note('TEST ZAP! Walk over the glowing yellow bands to heal.')}}
+  const ba=BW_FAC_ANCHORS['b1-bands'];
+  if(!bwFac.bandsCollected&&Math.hypot(p.x-ba.x,p.z-ba.z)<=1.65){
+   bwFac.bandsCollected=true;p.bands=(p.bands||0)+3;p.hp=100;if(typeof sync==='function')sync();
+   if(typeof note==='function')note('BANDS RECOVERED! Integrity 100% · Elastic reach boosted.');
+   bwFac.engine.event('bands-heal');
+  }
+ }else{bwFac.bandDemoArmed=false}
+ const running=!!((typeof keys!=='undefined'&&(keys.ShiftLeft||keys.ShiftRight))||(typeof touchRun!=='undefined'&&touchRun));
+ bwFac.engine.tick(dt,{x:p.x,z:p.z,y:p.y,air:p.y-ground,yaw,running});
  const bay=bwFacilityBayAt(p.x,p.z);if(bay!==bwFac.lastBay){bwFac.lastBay=bay;bwFac.dirty=true}
  if(typeof bwGuidanceFrame==='function')bwGuidanceFrame()}
 function bwTutEvent(name){return bwFacilityOn()&&bwFac.engine?bwFac.engine.event(name):false}
@@ -160,6 +181,6 @@ function bwTutLeave(opts={}){if(!bwTraining.active)return null;const resume=opts
  return bwExitTraining({discard:!!opts.discard,resume})}
 function bwTutSkipStep(){return bwFac.engine?bwFac.engine.skipStep():false}
 function bwTutSkipTraining(){if(!bwFac.engine)return null;bwFac.engine.skipTutorial();return bwTutLeave({resume:true})}
-function bwTutReplayPhase(id){const e=bwFac.engine;if(!e)return false;const ph=id||(e.current()||e.steps[e.steps.length-1]).phase;if(!e.replayPhase(ph))return false;bwFacilitySpawn(ph);saveWorld();return true}
-function bwTutReplayAll(){const e=bwFac.engine;if(!e)return false;e.replayTutorial();bwFacilitySpawn('bay1');saveWorld();return true}
+function bwTutReplayPhase(id){const e=bwFac.engine;if(!e)return false;const ph=id||(e.current()||e.steps[e.steps.length-1]).phase;if(!e.replayPhase(ph))return false;bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFacilitySpawn(ph);saveWorld();return true}
+function bwTutReplayAll(){const e=bwFac.engine;if(!e)return false;e.replayTutorial();bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFacilitySpawn('bay1');saveWorld();return true}
 function bwTutRestart(){return bwResetTraining()}
