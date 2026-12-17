@@ -39,3 +39,5 @@ BW-28 | Meshy modular pilot | Three preview tasks submitted; geometry validation
 
 ## Coordination gate — applies to every task
 Before claiming, check latest main, existing branches/PRs, private log or sanitized mirror, handover revision and previous work. Record claim with task ID, owner, base SHA, branch, scoped files, status and UTC timestamp via a guarded commit. An active claim must be resolved or explicitly handed over before overlapping work begins. No duplicate or speculative tasks. ChatGPT/Dot is sole integration coordinator while Codex is unavailable. Grok design/review only. This is a documented protocol, not an enforced distributed lock outside GitHub.
+
+BW-27A | ChatGPT | CLAIMED 2026-12-17 10:06 UTC | Roof targeting and safe high arcs; source.html, loader, generated game, focused tests, handover/changelog | base b083dd43450d3319d4018e41ba9741aaa7cba0e3 | branch ai/chatgpt/bw-27-roof | Foundry and hatch remain separate pending tasks.
