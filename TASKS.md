@@ -164,3 +164,5 @@ BW-42 / BW-43 | DEPLOYED | 0.15.11 a36844407510f407e6953019cc2fe7293e23efd7. Pub
 BW-44 | RELEASE CANDIDATE | 0.15.12 Deep Chemical Pools. Recessed 2.45 m below the rim, land in OZ-13, reach a bank/step, Grab and Climb. Keep safe vs hazard save recovery. Full integrated WebGL and Pages verification required.
 
 BW-44 | DEPLOYED | 0.15.12 8e1001f42492f8d98ba439e77d9d417047bdcde4, Pages run 50107418499. Public loader and launcher matched. Real Chromium lab keyboard and cave touch: fall/damage, blocked walking and jump/stretch, bank Grab/Climb, camera, stepping stones, legacy saves and all missions passed. All 23 footprints covered by bank checks. No human task or credits.
+
+BW-39R | ChatGPT | CLAIMED 2026-12-17 | Recover BW-39 reviewed lighting from 990298b9218a0a061e4ea7e4af0050a43a45d285 onto 4115de8a6f88abf52d0d210bc9cdc09eaef4e19c (0.15.12). Branch ai/chatgpt/bw-39-reviewed-lighting. Address Grok's R1–R4 safe fallback, indoor/roof exclusion, attached ellipse and bounded math; preserve BW-40–44 and original rig. World shader/render-only, no generated build until browser gate. NPC grounding separate after review. No paid assets.
