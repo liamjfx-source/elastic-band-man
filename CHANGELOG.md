@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.17 Smoother Movement
+**Current source release:** 0.15.18 Training Awakening
+
+## 0.15.18 · Training Awakening
+- Title-screen **PLAY TUTORIAL** launches the real 3D Training Facility (Bay 1 Awakening): look, walk, run, heal with bands, open the map, reach the bay exit. Separate training save key; survival and sandbox saves stay byte-identical.
+- Six-bay facility shell and guidance UI are present; only Bay 1 is a full playable lesson. Bays 2–6 remain orientation stubs. Field Guide stays as the text reference. Grok continues BW-TUT-04+.
 
 ## 0.15.17 · Smoother Movement
 - Elastic Band Man transitions more smoothly between standing, walking and running, and settles to idle against a wall. Movement speed and controls are unchanged.
