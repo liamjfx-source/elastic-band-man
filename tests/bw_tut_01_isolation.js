@@ -45,24 +45,35 @@ function makeStorageClass(){return class Storage{constructor(){this._m=new Map()
  getItem(k){k=String(k);return this._m.has(k)?this._m.get(k):null}setItem(k,v){this._m.set(String(k),String(v))}removeItem(k){this._m.delete(String(k))}clear(){this._m.clear()}}}
 const STUBS=String.raw`
 let sandbox=false,inv,store,xp,tool,story,rooms=0,base=null,structures=[],furniture=[],worldTime=0,discoveries=new Set(),zoneEntry='lab',enemyHP=100,enemySurface={x:30,z:75,hp:100},hostiles=[],p,yaw=0,pitch=.38,arm=6.6,charge=0,charging=false,flash=0,keys={},joy=[0,0],touchRun=false,fightLift=0,grip=null,flight=null,aimPoint=null,underground=false,checkpoint=false,playing=false,lastMini=0,dead=false,mapOn=false,now=0,ac=null,pins={};
+let bwWalkTask=null,selectedFoe=null,selectedArea='',attackPointer=null,runPointer=null,drag=null,pendingTap=null,pinch=null,sid=null,blueprint=null,storyDialogue=[],storySpeaker=null,gridSelected=null,gridMessage='',gridConfirm=false;
+const knob={style:{transform:''}},sceneTouches=new Map();
 const pickups=[],notes=[],els={};
-const $=id=>els[id]||(els[id]={id,style:{display:id==='overlay'?'flex':''},checked:false,open:false,textContent:'',setAttribute(){},click(){if(this.onclick)this.onclick()}});
+const $=id=>els[id]||(els[id]={id,style:{display:id==='overlay'?'flex':''},checked:false,open:false,hidden:false,textContent:'',setAttribute(){},close(){this.open=false},showModal(){this.open=true},click(){if(this.onclick)this.onclick()}});
 const document={exitPointerLock(){}},window={},confirm=()=>true;
 const plots=[{name:'Pump House',x:6,z:42,owned:false},{name:'Depot',x:-22,z:64,owned:false}];
 const initialNodes=[6,6,4],nodes=initialNodes.map(v=>({n:v,max:v,type:'wood'}));
 const initialStructures=[{plot:'Pump House',kind:'wall',x:6,z:42}],additions=[],surfaceBounds={half:100,end:220};
 const initialPickups=[{x:1,z:31,taken:false},{x:3,z:33,taken:false,material:'wood'},{cache:1,x:120,z:80,material:'metal',taken:false}];
 const storyContacts=[{x:4,z:20}];
-function note(s){notes.push(s)}function tone(){}function storyHud(){}function closePlanner(){}function showOpponent(){}function cancelScene(){}function cancelHold(){}function bwResetMotion(){}function bwStock(){}function fitRooms(){}
+function note(s){notes.push(s)}function tone(){}function storyHud(){}function closePlanner(){blueprint=null}function showOpponent(){}
+function clearWalkTask(){bwWalkTask=null}function clearFoeSelection(){selectedFoe=null;selectedArea=''}
+function cancelScene(){pendingTap=null;drag=null;charging=false;charge=0}
+function cancelHold(){clearWalkTask();clearFoeSelection();attackPointer=null;charging=false;charge=0}
+function clearTouches(){pinch=null;sceneTouches.clear()}
+function stopInput(){cancelScene();cancelHold();clearTouches();keys={};joy=[0,0];sid=null;knob.style.transform=''}
+function bwResetMotion(){}function bwStock(){}function fitRooms(){}
 function walkHeight(){return 0}function blocked(){return false}function chemicalAt(){return false}function unstick(){}function gridInit(){}
 function storyReset(){story={step:0,accepted:false,flags:{}}}function storyLoad(a){story=JSON.parse(JSON.stringify(a.story||{step:0,accepted:false,flags:{}}))}
 function resetEncounters(h){hostiles=[{id:'crawler',hp:(h&&h.crawler)??60},{id:'stalker',hp:(h&&h.stalker)??80}]}
+function menu(){if(blueprint||$('inventory').open)return;if(!playing||flight)return;cancelScene();cancelHold();playing=false;keys={};joy=[0,0];sid=null;knob.style.transform='';$('panel').style.display='flex'}
 `;
-function makeGame(seed={}){
- const Storage=makeStorageClass(),localStorage=new Storage();for(const [k,v] of Object.entries(seed))localStorage.setItem(k,v);
+function makeGame(seed={},opts={}){
+ const Storage=makeStorageClass(),localStorage=new Storage(),sessionStorage=new Storage();
+ for(const [k,v] of Object.entries(seed))localStorage.setItem(k,v);
+ if(opts.prepareStorage)opts.prepareStorage(Storage,localStorage,sessionStorage);
  const body=STUBS+trainingSrc+'\n'+resetSrc+'\n'+resetWorldSrc+'\n'+saveLoadSrc+'\n'+origSave+'\n'+finishSrc+'\n'+startSrc+'\n'+activeSrc+
-  '\nfunction autosaveTo(t1,dt){for(let t=now;t<t1-1e-9;){t+=dt;now=t;'+auto[0]+'}}\nreset();resetWorld();\nreturn {run:code=>eval(code),Storage,localStorage};';
- return new Function('Storage','localStorage',body)(Storage,localStorage);
+  '\nfunction autosaveTo(t1,dt){for(let t=now;t<t1-1e-9;){t+=dt;now=t;'+auto[0]+'}}\nreset();resetWorld();\nreturn {run:code=>eval(code),Storage,localStorage,sessionStorage};';
+ return new Function('Storage','localStorage','sessionStorage',body)(Storage,localStorage,sessionStorage);
 }
 const K={s:'ebm-blackwater-03-survival',x:'ebm-blackwater-03-sandbox',t:'ebm-blackwater-03-training'};
 const dump=g=>{const o={};const L=g.localStorage;for(let i=0;i<L.length;i++){const k=L.key(i);o[k]=L.getItem(k)}return o};
@@ -142,6 +153,165 @@ ok(Object.keys(dump(results.empty.g)).filter(k=>k!==K.t).length===0,'empty profi
 
 // ---------- F. determinism ----------
 const r1=trainingSession(FIX,'determinism-a').training,r2=trainingSession(FIX,'determinism-b').training;ok(r1===r2,'identical scripted training produces identical training payload '+sha(r1));
+
+
+// ---------- G. Fix (1): title sandbox vs active game mode & explicit checkbox restoration ----------
+{
+ // Title sandbox selected BEFORE first Start (sandbox var is still false!)
+ const g=makeGame(FIX);
+ g.run("$('sandbox').checked=true");
+ ok(g.run("sandbox===false && $('overlay').style.display==='flex'"),'G1: pre-start title has sandbox var false, checkbox true');
+ g.run('bwEnterTraining()');
+ ok(g.run("bwTraining.active && sandbox===false && bwTraining.fromTitle===true && bwTraining.titleSandbox===true && bwTraining.activeSandbox===false && bwTraining.resumeSandbox===true"),'G1: captured titleSandbox=true separately from activeSandbox=false');
+ g.run('bwExitTraining({resume:true})');
+ ok(g.run("playing && !bwTraining.active && sandbox===true && $('sandbox').checked===true && inv.wood===40 && story.flags.sandboxOnly===true"),'G1: exit resume starts/resumes Sandbox mode');
+ ok(g.run("localStorage.getItem('ebm-blackwater-03-sandbox')")===FIX[K.x],'G1: sandbox save byte-identical');
+}
+{
+ // Title sandbox selected before first Start, checkbox flipped to false during training
+ const g=makeGame(FIX);
+ g.run("$('sandbox').checked=true;bwEnterTraining();$('sandbox').checked=false;bwExitTraining({resume:true})");
+ ok(g.run("playing && sandbox===true && $('sandbox').checked===true && inv.wood===40 && story.flags.sandboxOnly===true"),'G2: checkbox restored to true despite flip during training');
+}
+{
+ // Title survival selected before first Start, checkbox flipped to true during training
+ const g=makeGame(FIX);
+ g.run("$('sandbox').checked=false;bwEnterTraining();$('sandbox').checked=true;bwExitTraining({resume:true})");
+ ok(g.run("playing && sandbox===false && $('sandbox').checked===false && inv.wood===7 && story.flags.mainOnly===true"),'G3: checkbox restored to false despite flip during training');
+}
+{
+ // Active Survival game -> checkbox flipped to true during training -> resume stays Survival
+ const g=makeGame(FIX);
+ g.run("$('sandbox').checked=false;$('start').click();bwEnterTraining();$('sandbox').checked=true;bwExitTraining({resume:true})");
+ ok(g.run("playing && sandbox===false && $('sandbox').checked===false && inv.wood===7 && story.flags.mainOnly===true"),'G4: active survival ignores checkbox flip during training');
+}
+{
+ // Active Sandbox game -> checkbox flipped to false during training -> resume stays Sandbox
+ const g=makeGame(FIX);
+ g.run("$('sandbox').checked=true;$('start').click();bwEnterTraining();$('sandbox').checked=false;bwExitTraining({resume:true})");
+ ok(g.run("playing && sandbox===true && $('sandbox').checked===true && inv.wood===40 && story.flags.sandboxOnly===true"),'G5: active sandbox ignores checkbox flip during training');
+}
+{
+ // Exit without resume still restores checkbox to original selection
+ const g=makeGame(FIX);
+ g.run("$('sandbox').checked=true;bwEnterTraining();$('sandbox').checked=false;bwExitTraining()");
+ ok(g.run("!playing && !bwTraining.active && sandbox===true && $('sandbox').checked===true && $('overlay').style.display==='flex'"),'G6: exit-without-resume restores checkbox explicitly');
+}
+
+// ---------- H. Fix (2): overlays/paused menu/walk/attack/gesture cleared; pagehide after exit-without-resume ----------
+{
+ // Real paused menu entry & exit-without-resume + immediate pagehide
+ const g=makeGame(FIX);
+ g.run("$('sandbox').checked=false;$('start').click();inv.wood=12;menu()");
+ ok(g.run("!playing && $('panel').style.display==='flex'"),'H1: real paused menu opened');
+ g.run('bwEnterTraining()');
+ ok(g.run("bwTraining.active && playing && $('panel').style.display==='none' && bwTraining.fromTitle===false && bwTraining.activeSandbox===false"),'H1: paused menu closed on entry and in-game mode captured');
+ const savedBeforeExit=g.run("localStorage.getItem('ebm-blackwater-03-survival')");
+ ok(JSON.parse(savedBeforeExit).inv.wood===12,'H1: paused main game was saved before entering training');
+ g.run("inv.wood=88;menu()");
+ ok(g.run("!playing && $('panel').style.display==='flex'"),'H2: real paused menu opened inside training');
+ g.run('bwExitTraining()');
+ ok(g.run("!bwTraining.active && !playing && $('panel').style.display==='none' && inv.wood===0"),'H2: exit-without-resume closed paused menu and wiped globals');
+ g.run('saveActiveSession()'); // simulates immediate pagehide / visibilitychange
+ ok(g.run("localStorage.getItem('ebm-blackwater-03-survival')")===savedBeforeExit,'H2: pagehide immediately after paused exit-without-resume cannot serialize reset globals into main key');
+}
+{
+ // Every save-triggering overlay (mapOn/atlas, storyDialog, inventory, fieldGuide, blueprint) + walk/attack/gesture state
+ for(const [ovName,openCode,closedCheck] of [
+  ['map',"mapOn=true;$('atlas').showModal();playing=false","!mapOn && !$('atlas').open"],
+  ['storyDialog',"$('storyDialog').showModal();storyDialogue=[{speaker:'npc',text:'hi'}];storySpeaker={id:'mara'};playing=false","!$('storyDialog').open && storyDialogue.length===0 && storySpeaker===null"],
+  ['inventory',"$('inventory').showModal();playing=false","!$('inventory').open"],
+  ['fieldGuide',"$('fieldGuide').showModal();playing=false","!$('fieldGuide').open"],
+  ['panel',"$('panel').style.display='flex';playing=false","$('panel').style.display==='none'"],
+  ['blueprint',"blueprint={kind:'wall'};playing=true","blueprint===null"],
+ ]){
+  const g=makeGame(FIX);
+  g.run("$('sandbox').checked=false;$('start').click()");
+  g.run("bwWalkTask={o:{x:1,z:1}};selectedFoe={id:'c'};selectedArea='s';attackPointer=3;runPointer=4;drag={id:5};pendingTap={x:1};pinch={span:10};sid=6;keys={KeyW:true};joy=[1,0];charging=true;charge=1;touchRun=true");
+  g.run(openCode);
+  g.run('bwEnterTraining()');
+  ok(g.run(closedCheck),'H3('+ovName+'): overlay closed on entry');
+  ok(g.run("bwWalkTask===null&&selectedFoe===null&&attackPointer===null&&runPointer===null&&drag===null&&pendingTap===null&&pinch===null&&sid===null&&!charging&&charge===0&&!touchRun&&Object.keys(keys).length===0&&joy[0]===0&&joy[1]===0"),'H3('+ovName+'): walk/attack/gesture state cleared on entry');
+  const mainBefore=g.run("localStorage.getItem('ebm-blackwater-03-survival')");
+  g.run("inv.wood=77;bwWalkTask={o:{x:2,z:2}};selectedFoe={id:'s'};attackPointer=9;runPointer=8;drag={id:7};pendingTap={x:2};pinch={span:20};sid=5;keys={KeyA:true};joy=[0,1];charging=true;charge=2;touchRun=true");
+  g.run(openCode);
+  g.run('bwExitTraining()');
+  ok(g.run(closedCheck),'H4('+ovName+'): overlay closed on exit');
+  ok(g.run("bwWalkTask===null&&selectedFoe===null&&attackPointer===null&&runPointer===null&&drag===null&&pendingTap===null&&pinch===null&&sid===null&&!charging&&charge===0&&!touchRun&&Object.keys(keys).length===0&&joy[0]===0&&joy[1]===0"),'H4('+ovName+'): walk/attack/gesture state cleared on exit');
+  g.run('saveActiveSession()'); // immediate pagehide
+  ok(g.run("localStorage.getItem('ebm-blackwater-03-survival')")===mainBefore,'H4('+ovName+'): pagehide immediately after exit-without-resume leaves main save byte-identical');
+ }
+}
+
+// ---------- I. Fix (3): localStorage-only guard, non-writable proto rollback, post-exit ops, corrupt training ----------
+{
+ // sessionStorage is NOT intercepted during training or after exit; localStorage works normally after exit
+ const g=makeGame(FIX);
+ g.run('bwEnterTraining()');
+ g.run("sessionStorage.setItem('ebm-blackwater-03-survival','ss-ok');sessionStorage.setItem('other','1')");
+ ok(g.run("sessionStorage.getItem('ebm-blackwater-03-survival')==='ss-ok'"),'I1: sessionStorage.setItem not blocked during training');
+ g.run("sessionStorage.removeItem('ebm-blackwater-03-survival')");
+ ok(g.run("sessionStorage.getItem('ebm-blackwater-03-survival')===null"),'I1: sessionStorage.removeItem not blocked during training');
+ g.run("sessionStorage.clear()");
+ ok(g.run("sessionStorage.length===0"),'I1: sessionStorage.clear not blocked during training');
+ g.run('bwExitTraining()');
+ // Normal localStorage operations after exit
+ g.run("localStorage.setItem('ebm-test-normal','v1')");
+ ok(g.run("localStorage.getItem('ebm-test-normal')==='v1'"),'I2: localStorage.setItem works normally after exit');
+ g.run("localStorage.removeItem('ebm-test-normal')");
+ ok(g.run("localStorage.getItem('ebm-test-normal')===null"),'I2: localStorage.removeItem works normally after exit');
+ g.run("localStorage.setItem('ebm-blackwater-03-survival','main-updated')");
+ ok(g.run("localStorage.getItem('ebm-blackwater-03-survival')==='main-updated'"),'I2: main key writable normally after exit');
+ g.run("localStorage.clear()");
+ ok(g.run("localStorage.length===0"),'I2: localStorage.clear works normally after exit');
+}
+{
+ // Frozen Storage.prototype: no crash, guarded=false, guardError set, primary scoped API still isolates
+ const g=makeGame(FIX,{prepareStorage(S){Object.freeze(S.prototype)}});
+ ok(g.run('bwEnterTraining()===true'),'I3: training enters cleanly even when Storage.prototype is frozen');
+ ok(g.run("bwTraining.guarded===false && bwTraining.guardError==='non-writable-proto'"),'I3: guard failure recorded explicitly, not silent');
+ ok(g.run("bwSaveWrite(bwMainSaveKey(false),'NO')===false && bwSaveRemove(bwMainSaveKey(false))===false && bwSaveRead(bwMainSaveKey(false))===null"),'I3: primary scoped API still refuses main keys without prototype guard');
+ g.run("inv.wood=33;saveWorld();$('newWorld').click()");
+ const audit=g.run('bwExitTraining()');
+ ok(audit&&audit.unchanged===true,'I3: main saves byte-identical using primary scoped API alone');
+ ok(g.run("localStorage.getItem('ebm-blackwater-03-survival')")===FIX[K.s],'I3: survival key unchanged');
+}
+{
+ // Partially non-writable Storage.prototype (setItem writable, removeItem non-writable): NO partial init
+ let origSet;
+ const g=makeGame(FIX,{prepareStorage(S){
+  origSet=S.prototype.setItem;
+  Object.defineProperty(S.prototype,'removeItem',{value:S.prototype.removeItem,writable:false,configurable:false});
+ }});
+ ok(g.run('bwEnterTraining()===true'),'I4: training enters cleanly with partially non-writable Storage.prototype');
+ ok(g.run("bwTraining.guarded===false && bwTraining.guardError==='non-writable-proto'"),'I4: partial prototype flagged cleanly');
+ ok(g.Storage.prototype.setItem===origSet,'I4: setItem was NOT mutated (zero silent partial initialization)');
+ ok(g.run("bwSaveWrite(bwMainSaveKey(false),'NO')===false"),'I4: primary scoped API still isolates');
+ g.run('bwExitTraining()');
+ ok(g.run("localStorage.getItem('ebm-blackwater-03-survival')")===FIX[K.s],'I4: survival key unchanged');
+}
+{
+ // Corrupt training payloads handled safely without touching main load path or half-mutating globals
+ const badPayloads=[
+  '{broken json',
+  'null',
+  '123',
+  '[]',
+  JSON.stringify({training:true,sandbox:false,inv:{wood:99},store:{wood:99},xp:{},tool:9,rooms:5,underground:true,nodes:null,structures:'bad',p:null}),
+  JSON.stringify({training:true,sandbox:true,inv:{wood:99},store:{},xp:{},nodes:[],structures:[],p:{x:0,z:0,hp:100,bands:0}}),
+  JSON.stringify({training:false,sandbox:false,inv:{wood:99},store:{},xp:{},nodes:[],structures:[],p:{x:0,z:0,hp:100,bands:0}}),
+ ];
+ for(let i=0;i<badPayloads.length;i++){
+  const g=makeGame({[K.s]:FIX[K.s],[K.t]:badPayloads[i]});
+  ok(g.run('bwEnterTraining()===true'),'I5['+i+']: enter training succeeds with corrupt training payload');
+  ok(g.run('bwTraining.corruptCount===1 && inv.wood===0 && rooms===0 && underground===false && story.step===0 && p.hp===100'),'I5['+i+']: corrupt training payload rejected before mutating globals; clean fresh training started');
+  g.run('bwExitTraining()');
+  ok(g.run("localStorage.getItem('ebm-blackwater-03-survival')")===FIX[K.s],'I5['+i+']: main save untouched');
+ }
+ // Main load path remains unchanged: valid main save loads normally after corrupt training test
+ const gm=makeGame(FIX);gm.run("$('sandbox').checked=false;$('start').click()");
+ ok(gm.run("inv.wood===7 && story.flags.mainOnly===true && bwTraining.corruptCount===0"),'I6: main load path unaffected by training payload validation');
+}
 
 console.log('BW-TUT-01 isolation: saveWorld call sites',JSON.stringify(saveSites));
 console.log('BW-TUT-01 isolation: fixtures survival',sha(FIX[K.s]),FIX[K.s].length+'B','sandbox',sha(FIX[K.x]),FIX[K.x].length+'B','legacy',sha(LEGACY),LEGACY.length+'B');
