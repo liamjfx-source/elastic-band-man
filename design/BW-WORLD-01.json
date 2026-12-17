@@ -1,0 +1,507 @@
+{
+  "status": "DESIGN ONLY; not runtime-ready",
+  "sourceCommit": "3f694dc276afd95673ba0abb5339a845e9532e2b",
+  "coordinateConvention": "x east; increasing z north on this proposed diagram only; existing map orientation unchanged",
+  "surface": {
+    "existing": [
+      -67,
+      67,
+      15,
+      138
+    ],
+    "proposed": [
+      -201,
+      201,
+      15,
+      261
+    ],
+    "baselineFootprintM2": 16482,
+    "targetFootprintM2": 98892,
+    "actualTraversableArea": "not measured; require collision sampling and reachable route audit"
+  },
+  "protected": {
+    "plots": [
+      [
+        "FORESTER CABIN",
+        -13,
+        36
+      ],
+      [
+        "PUMP STATION",
+        15,
+        47
+      ],
+      [
+        "WORKSHOP",
+        -17,
+        65
+      ],
+      [
+        "RANGER OUTPOST",
+        24,
+        30
+      ],
+      [
+        "BLACKWATER FARM",
+        10,
+        76
+      ],
+      [
+        "SAWMILL",
+        -50,
+        58
+      ],
+      [
+        "DEPOT",
+        52,
+        32
+      ],
+      [
+        "RIVER POST",
+        -33,
+        90
+      ],
+      [
+        "RADIO",
+        21,
+        90
+      ],
+      [
+        "LODGE",
+        -18,
+        117
+      ],
+      [
+        "SUBSTATION",
+        32,
+        117
+      ]
+    ],
+    "sites": [
+      [
+        "RESEARCH BUNKER",
+        0,
+        18,
+        0,
+        8
+      ],
+      [
+        "QUARRY SHAFT",
+        30,
+        69,
+        9,
+        -32
+      ],
+      [
+        "FROST LAB",
+        -59,
+        38,
+        140,
+        6
+      ],
+      [
+        "ECHO GROTTO",
+        56,
+        60,
+        192,
+        6
+      ],
+      [
+        "SALT CAVERN",
+        -54,
+        119,
+        244,
+        6
+      ],
+      [
+        "RELAY LAB",
+        51,
+        123,
+        296,
+        6
+      ]
+    ],
+    "mainLabBounds": [
+      -14,
+      14,
+      -96,
+      12
+    ],
+    "annexCenters": [
+      140,
+      192,
+      244,
+      296
+    ],
+    "annexBoundsRelative": [
+      -9.6,
+      9.6,
+      -24.4,
+      8.4
+    ],
+    "dungeonBounds": {
+      "x": [
+        -4.54,
+        4.54
+      ],
+      "z": "219-rooms*6 to 224; up to 12 rooms"
+    },
+    "trainingBounds": [
+      -9,
+      9,
+      380,
+      464
+    ],
+    "keepOriginalNodesOrder": true,
+    "keepOriginalCacheIds": true,
+    "keepOriginalPlotNames": true
+  },
+  "zones": [
+    {
+      "id": "core",
+      "name": "Old Blackwater",
+      "bounds": [
+        -67,
+        67,
+        15,
+        138
+      ],
+      "existing": true,
+      "buildings": 11,
+      "theme": "existing forest, bunker, farm, quarry and utility sites"
+    },
+    {
+      "id": "west",
+      "name": "Ashwick",
+      "bounds": [
+        -201,
+        -67,
+        15,
+        138
+      ],
+      "buildings": 22,
+      "theme": "terraced streets, boarded shops, school, workshops, neglected gardens",
+      "landmarks": [
+        [
+          "Market Hall",
+          -119,
+          79
+        ],
+        [
+          "Ashwick School",
+          -176,
+          35
+        ],
+        [
+          "Fire Station",
+          -93,
+          112
+        ]
+      ],
+      "routes": [
+        "residential streets",
+        "service alleys",
+        "roof traversal"
+      ]
+    },
+    {
+      "id": "east",
+      "name": "Ironworks",
+      "bounds": [
+        67,
+        201,
+        15,
+        138
+      ],
+      "buildings": 15,
+      "theme": "brick factories, loading yards, rail sheds, foundry and chemical processing",
+      "landmarks": [
+        [
+          "Rail Shed",
+          115,
+          35
+        ],
+        [
+          "Foundry",
+          165,
+          84
+        ],
+        [
+          "Dispatch Warehouse",
+          100,
+          118
+        ]
+      ],
+      "routes": [
+        "loading lanes",
+        "gantries",
+        "ventilation tunnels"
+      ]
+    },
+    {
+      "id": "northwest",
+      "name": "Greyfen Woods",
+      "bounds": [
+        -201,
+        -67,
+        138,
+        261
+      ],
+      "buildings": 12,
+      "theme": "dense woods, flooded hollows, ranger cabins and abandoned research outposts",
+      "landmarks": [
+        [
+          "Ranger Lodge",
+          -163,
+          174
+        ],
+        [
+          "Old Waterworks",
+          -100,
+          209
+        ],
+        [
+          "Fire Lookout",
+          -174,
+          227
+        ]
+      ],
+      "routes": [
+        "forest trails",
+        "boardwalks",
+        "rock ledges"
+      ]
+    },
+    {
+      "id": "north",
+      "name": "Hollowgate",
+      "bounds": [
+        -67,
+        67,
+        138,
+        261
+      ],
+      "buildings": 18,
+      "theme": "civic district, clinic, apartment blocks, records offices and station",
+      "landmarks": [
+        [
+          "Civic Hall",
+          -31,
+          173
+        ],
+        [
+          "Clinic",
+          39,
+          192
+        ],
+        [
+          "Station",
+          -26,
+          241
+        ]
+      ],
+      "routes": [
+        "boulevards",
+        "courtyards",
+        "pedestrian cut-throughs"
+      ]
+    },
+    {
+      "id": "northeast",
+      "name": "The Quarantine Belt",
+      "bounds": [
+        67,
+        201,
+        138,
+        261
+      ],
+      "buildings": 13,
+      "theme": "containment perimeter, drainage channels, experimental laboratories and ruined substations",
+      "landmarks": [
+        [
+          "Containment Gate",
+          96,
+          158
+        ],
+        [
+          "Treatment Plant",
+          158,
+          212
+        ],
+        [
+          "Control Tower",
+          181,
+          228
+        ]
+      ],
+      "routes": [
+        "service roads",
+        "inspection decks",
+        "drain access"
+      ]
+    }
+  ],
+  "roads": [
+    {
+      "id": "west_link",
+      "from": [
+        -67,
+        97
+      ],
+      "to": [
+        -201,
+        97
+      ],
+      "width": 6,
+      "kind": "primary"
+    },
+    {
+      "id": "east_link",
+      "from": [
+        67,
+        97
+      ],
+      "to": [
+        201,
+        97
+      ],
+      "width": 6,
+      "kind": "primary"
+    },
+    {
+      "id": "north_link",
+      "from": [
+        0,
+        138
+      ],
+      "to": [
+        0,
+        261
+      ],
+      "width": 7,
+      "kind": "primary"
+    },
+    {
+      "id": "north_cross",
+      "from": [
+        -201,
+        198
+      ],
+      "to": [
+        201,
+        198
+      ],
+      "width": 6,
+      "kind": "primary"
+    },
+    {
+      "id": "west_spine",
+      "from": [
+        -134,
+        25
+      ],
+      "to": [
+        -134,
+        252
+      ],
+      "width": 5,
+      "kind": "secondary"
+    },
+    {
+      "id": "east_spine",
+      "from": [
+        134,
+        25
+      ],
+      "to": [
+        134,
+        252
+      ],
+      "width": 5,
+      "kind": "secondary"
+    },
+    {
+      "id": "south_west_cross",
+      "from": [
+        -196,
+        48
+      ],
+      "to": [
+        -75,
+        48
+      ],
+      "width": 4,
+      "kind": "secondary"
+    },
+    {
+      "id": "south_east_cross",
+      "from": [
+        75,
+        48
+      ],
+      "to": [
+        196,
+        48
+      ],
+      "width": 5,
+      "kind": "secondary"
+    },
+    {
+      "id": "north_west_cross",
+      "from": [
+        -195,
+        239
+      ],
+      "to": [
+        -75,
+        239
+      ],
+      "width": 3,
+      "kind": "trail"
+    },
+    {
+      "id": "north_east_cross",
+      "from": [
+        75,
+        239
+      ],
+      "to": [
+        196,
+        239
+      ],
+      "width": 4,
+      "kind": "secondary"
+    },
+    {
+      "id": "civic_cross",
+      "from": [
+        -61,
+        228
+      ],
+      "to": [
+        61,
+        228
+      ],
+      "width": 4,
+      "kind": "secondary"
+    }
+  ],
+  "proposedBudgets": {
+    "chunkSizeM": 32,
+    "mobileNearRadiusM": 40,
+    "mobileMidRadiusM": 72,
+    "farClipM": 125,
+    "activeChunkCap": "profile before deciding; initial ≤25 near/mid detailed chunks and bounded distant proxy ring",
+    "wallTrianglesTarget": 500,
+    "textureRuntimePx": 512,
+    "doorClearanceM": [
+      1.2,
+      2.4
+    ],
+    "newAssetJobsAuthorized": 0
+  },
+  "checks": {
+    "designAssertions": 88,
+    "scope": "rectangle bounds, non-overlap, known landmark retention, road endpoints and planned building count; not collision or rendering tests"
+  }
+}
