@@ -77,6 +77,7 @@ function buildIssue(b,moving=null){
     if(pickups.some(r=>!r.taken && r.y<h+.6 && inside(b,r.x,r.z,.28)))return 'Collect supplies first';
    }
    if(blocks.some(overlaps))return 'Space occupied';
+   if(bwRoadUtilities.poles.some(overlaps))return 'Keep utility pole clear';
    for(const q of structures){
     if(q===moving || q.n<=0 || (floor && (bwWallFamily(q.kind)||q.kind==='barricade')))continue;
     const part=cabinCollider(q);

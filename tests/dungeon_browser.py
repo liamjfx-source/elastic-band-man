@@ -56,6 +56,11 @@ with sync_playwright() as pw:
             tap(point['x'],point['y'])
         page.wait_for_function("underground",timeout=5000)
         assert ev("bwDungeonHeight===16&&!blocked(0,220,12)&&blocked(0,220,14)")
+        assert ev("""() => {
+          bounce();let highest=p.y;
+          for(let i=0;i<60;i++){now+=.02;update(.02);highest=Math.max(highest,p.y)}
+          return highest>1.17&&highest<4&&p.y===0;
+        }"""),"Dungeon bounce still hits the old invisible ceiling"
         ev("now++;update(0);render()")
         page.tap('#buildQuick')
         assert ev("blueprint.kind==='dig'&&$('planPlace').textContent==='Expand'")

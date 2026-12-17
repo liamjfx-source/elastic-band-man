@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blackwater 0.15.9 · Dungeon Building</title><link rel="icon" href="data:,">
+<title>Blackwater 0.15.10 · Asset Clearance</title><link rel="icon" href="data:,">
 <style>body{margin:0;display:grid;min-height:100svh;place-items:center;background:#080e0c;color:#efdbaf;font:16px system-ui;text-align:center}main{padding:20px}a{color:#b7e2c9}</style></head>
 <body><main><h1>BLACKWATER</h1><p>Developed by Frankie Little and his Dad</p><p id="status">Loading game and models…</p><button type="button" onclick="location.reload()">Retry loading</button></main>
-<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.15.9 Dungeon Building</title><style>
+<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.15.10 Asset Clearance</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#e8e7d6;font:14px system-ui,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;top:14px;left:16px;right:16px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;text-shadow:0 2px 4px black}#health{width:min(260px,48vw)}.bar{height:12px;background:#291c1b;border:1px solid #827a61;margin:5px 0}.fill{height:100%;background:#d8b36a;transition:width .15s}#zone{text-align:right;max-width:45vw}small{color:#aab1a4}#notice{position:absolute;top:20%;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none;color:#d8eaaa}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d1cfad;opacity:.5;pointer-events:none}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 4px #000;pointer-events:none;color:#bfc6b6;font-size:12px}#overlay{position:absolute;inset:0;background:radial-gradient(ellipse,#0a1111d9,#030505f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:4}h1{font-size:clamp(28px,7vw,68px);letter-spacing:.12em;margin:0;color:#dfd0a5;text-shadow:2px 4px #3d3325}h2{font-size:13px;letter-spacing:.3em;color:#97be62;margin:10px 0 22px}p{max-width:530px;line-height:1.5;color:#b8bdb4;margin:8px 0}button{font:inherit;color:#e9e7d4;background:#26322a;border:1px solid #788568;border-radius:7px;padding:12px 20px;font-weight:700;touch-action:none}#start{margin-top:20px;letter-spacing:.15em}#mobile{display:none;position:absolute;inset:0;pointer-events:none}#stick{position:absolute;bottom:22px;left:22px;width:110px;height:110px;border:1px solid #b9c4a555;background:#0005;border-radius:50%;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#c5c6ad88;border:1px solid #ddd}#actions{position:absolute;bottom:20px;right:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#actions button{padding:14px 12px;background:#111b19bb}#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px 20px #9bdf00;opacity:0}#error{display:none;color:#f9b3a4} @media(pointer:coarse){#mobile{display:block}#hint{bottom:6px;font-size:10px}#cross{display:none}}@media(max-height:440px){#overlay h2{margin:4px 0 8px}#overlay p{font-size:12px;margin:3px}#start{margin-top:8px}}
 #survival{position:absolute;left:16px;top:85px;max-width:65vw;pointer-events:none;text-shadow:0 2px 5px #000;font-size:12px;color:#e5e3cd}#survivalActions{position:absolute;right:12px;top:83px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:42vw}#survivalActions button{padding:7px 9px;font-size:11px;background:#111b19dd}#panel{position:absolute;inset:0;background:#080d0ded;z-index:3;display:none;align-items:center;justify-content:center}#panel article{max-width:550px;width:92%;max-height:90%;overflow:auto;padding:15px;border:1px solid #6c7765;background:#151d1a}#panel button{padding:9px;margin:3px}#panel p{font-size:12px} @media(max-height:440px){#survival{top:61px;font-size:10px}#survivalActions{top:59px}#actions button{padding:9px}#stick{width:90px;height:90px}#knob{top:25px;left:25px}}
 @@ASSET_0@@
@@ -482,7 +482,7 @@ body.planning #missionTrackerNext{display:none}
 <section id="missionTracker" aria-label="Current mission objectives" hidden><div id="missionTrackerHeader"><button type="button" id="missionTrackerTitle" title="Open mission journal"></button><button type="button" id="missionTrackerToggle" aria-expanded="true" aria-controls="missionTrackerGoals" aria-label="Minimise mission objectives">−</button></div><p id="missionTrackerNext" hidden></p><ul id="missionTrackerGoals"></ul><div id="missionTrackerRoute"></div></section>
 <div id="storySigns" aria-hidden="true" hidden></div><dialog id="storyDialog" aria-labelledby="storyTitle"><header><h2 id="storyTitle">Mission journal</h2><button id="storyClose">Close</button></header><nav id="storyTabs"><button id="storyJournalTab">Missions</button><button id="storyCraftTab">Crafting</button><button id="storyGridTab">Power</button></nav><div id="storyBody"></div></dialog>
 
-<div id="panel"><article><div id="kitHead"><div><b>Game menu</b><p id="details"></p></div><button id="closePanel">Play</button></div><div id="kitTabs"><button data-tab="quick">Play</button><button data-tab="base">My base</button><button data-tab="controls">Settings</button></div><div id="kitBody"><p id="stock"></p><p id="stats"></p><p id="guide">Drag to look. Pinch to zoom. Tap doors and supplies. Tap Bounce to spring up or climb. Hold the scene, aim and release to Stretch. Tap Grab to hang, then Drop to let go.&#10;Tap an enemy to engage it; attacks repeat within 3.5 m. Move to disengage. X also attacks. Interrupt attacks or dodge the glowing circles. Claim a base for shelter.&#10;Keyboard · WASD move · Space bounce · E stretch · F grab · X attack · Q use · M map · B build · I inventory · K kit</p><div id="viewOptions"><label>Camera speed <select id="speed"><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label> <label><input type="checkbox" id="reverse"> Reverse left/right</label> <button id="centerView">Center camera</button></div><div id="panelButtons"></div></div></article></div><div id="overlay"><h1 id="heading">ELASTIC BAND MAN</h1><h2 id="sub">BLACKWATER · 0.15.9</h2><div id="developerCredit"><span>DEVELOPED BY</span><strong>Frankie Little and his Dad</strong></div><p id="intro">You escaped containment. Recover your bands, find the Resistance, and learn why Blackwater is hunting you. Speak to Mara near the starting road.</p><p id="controls">Drag to look. Pinch to zoom. Tap doors and supplies. Tap enemies to fight. Double-tap to bounce. Hold the scene to stretch. Tap Build to plan or Inventory to see supplies.</p><label style="padding:8px"><input id="sandbox" type="checkbox"> Sandbox (unlimited materials and health)</label><label>Graphics <select id="quality"><option value="0.65">Mobile adaptive</option><option value="0.8">Performance</option><option value="1.2">Balanced</option><option value="1.5">High</option></select></label><div class="fg-launchers"><button id="start" type="button">PLAY</button><button id="tutorialLaunch" type="button">TUTORIAL</button></div><button id="newWorld" style="margin-top:7px;padding:7px 12px;font-size:11px">CLEAR SELECTED MODE SAVE</button><p id="error"></p></div>
+<div id="panel"><article><div id="kitHead"><div><b>Game menu</b><p id="details"></p></div><button id="closePanel">Play</button></div><div id="kitTabs"><button data-tab="quick">Play</button><button data-tab="base">My base</button><button data-tab="controls">Settings</button></div><div id="kitBody"><p id="stock"></p><p id="stats"></p><p id="guide">Drag to look. Pinch to zoom. Tap doors and supplies. Tap Bounce to spring up or climb. Hold the scene, aim and release to Stretch. Tap Grab to hang, then Drop to let go.&#10;Tap an enemy to engage it; attacks repeat within 3.5 m. Move to disengage. X also attacks. Interrupt attacks or dodge the glowing circles. Claim a base for shelter.&#10;Keyboard · WASD move · Space bounce · E stretch · F grab · X attack · Q use · M map · B build · I inventory · K kit</p><div id="viewOptions"><label>Camera speed <select id="speed"><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label> <label><input type="checkbox" id="reverse"> Reverse left/right</label> <button id="centerView">Center camera</button></div><div id="panelButtons"></div></div></article></div><div id="overlay"><h1 id="heading">ELASTIC BAND MAN</h1><h2 id="sub">BLACKWATER · 0.15.10</h2><div id="developerCredit"><span>DEVELOPED BY</span><strong>Frankie Little and his Dad</strong></div><p id="intro">You escaped containment. Recover your bands, find the Resistance, and learn why Blackwater is hunting you. Speak to Mara near the starting road.</p><p id="controls">Drag to look. Pinch to zoom. Tap doors and supplies. Tap enemies to fight. Double-tap to bounce. Hold the scene to stretch. Tap Build to plan or Inventory to see supplies.</p><label style="padding:8px"><input id="sandbox" type="checkbox"> Sandbox (unlimited materials and health)</label><label>Graphics <select id="quality"><option value="0.65">Mobile adaptive</option><option value="0.8">Performance</option><option value="1.2">Balanced</option><option value="1.5">High</option></select></label><div class="fg-launchers"><button id="start" type="button">PLAY</button><button id="tutorialLaunch" type="button">TUTORIAL</button></div><button id="newWorld" style="margin-top:7px;padding:7px 12px;font-size:11px">CLEAR SELECTED MODE SAVE</button><p id="error"></p></div>
 <dialog id="fieldGuide" aria-labelledby="fieldGuideTitle">
   <header class="fg-head">
     <div><small>BLACKWATER · FIELD GUIDE</small><h2 id="fieldGuideTitle">How to play</h2></div>
@@ -812,7 +812,7 @@ let rooms=0,underground=false,sandbox=false,inv={wood:0,stone:0,metal:0},store={
 const sites=[{name:'RESEARCH BUNKER',x:0,z:18,to:[0,8],kind:'lab'},{name:'QUARRY SHAFT',x:30,z:69,to:[9,-32],kind:'cave'}];
 const discoveries=new Set();let worldTime=0,enemyHP=100,attackAt=-99,lastAttack=-99,enemySurface={x:30,z:75,hp:100},buildKind='wall',selectedTool='axe',mapOn=false,pins={},zoneEntry='lab',furniture=[],dayLength=220,dead=false;
 // Road shoulders, gravel, rocks, abandoned utility poles, forest litter, quarry.
-for(let z=17;z<84;z+=2){for(let side of [-1,1]){box(side*4.1,.015,z,1.2,.035,1.95,[.30,.29,.23]);if(z%8===1){rod([side*5.2,0,z],[side*5.2,4.5,z],.105,[.28,.25,.19]);box(side*5.2,4.3,z,1.2,.12,.15,metal);if(z<75)rod([side*5.2,4.2,z],[side*5.2,4.2,z+8],.018,dark);}}}
+for(let z=17;z<84;z+=2)for(const side of [-1,1])box(side*4.1,.015,z,1.2,.035,1.95,[.30,.29,.23]);
 for(let i=0;i<210;i++){let x=(rand()-.5)*81,z=16+rand()*68;if(Math.abs(x)<5||plots.some(b=>Math.hypot(x-b.x,z-b.z)<5))continue;let a=.15+rand()*.20;box(x,.02,z,.12+rand()*.4,.035+rand()*.06,.12+rand()*.5,[a,a*.94,a*.72]);}
 for(let i=0;i<14;i++){let x=25+rand()*12,z=64+rand()*16;if(Math.hypot(x-30,z-69)<3)continue;rand();rand();rand();node('stone',x,z,6);}
 for(let site of sites){box(site.x,.06,site.z,4,.12,3.5,[.32,.35,.30]);for(let side of [-1,1])box(site.x+side*1.8,1.5,site.z,.45,3,.8,stone);box(site.x,2.9,site.z,4,.5,.8,metal);box(site.x,2.6,site.z+.43,1.5,.2,.06,amber);}
@@ -857,6 +857,36 @@ function progress(){
 for(const t of tiers)t.need=t.level===3?8:t.level===2?3:0;
 const towers=[[-8,32,14,3],[8,51,23,8],[-8,69,36,15]].map(([x,z,h,need])=>({x,z,h,need,w:4,d:4,tower:true}));
 caches.push(...tiers,...towers,...additions.map(b=>({x:b.x+1,z:b.z+1.65,h:3.34,roof:b.name})));
+// BW-40: street utilities respect the full footprint of parkour decks, not
+// just a pole's centre. Keep the original deck heights, rewards and route.
+const bwRoadClearance=[...perches,...towers,...plots.map(q=>({...q,w:8.8,d:9.2})),
+ ...sites.map(q=>({...q,w:5.5,d:4.8}))];
+function bwRoadBoundsClear(x,z,w,d){
+ return !bwRoadClearance.some(q=>Math.abs(q.x-x)<(q.w+w)/2&&Math.abs(q.z-z)<(q.d+d)/2);
+}
+const bwRoadUtilities=(()=>{
+ const poles=[],spans=[];
+ for(const side of [-1,1]){
+  const x=side*5.2, row=[];
+  for(let nominal=17;nominal<=81;nominal+=8){
+   // Reserve the complete width of the crossbar and head, plus clearance.
+   const z=[0,-2.25,2.25,-3.25,3.25].map(i=>nominal+i)
+    .find(candidate=>bwRoadBoundsClear(x,candidate,1.64,.94)&&
+     row.every(q=>Math.abs(candidate-q.z)>3.5));
+   if(z!=null){const q={x,z,side,nominal,w:.32,d:.32};poles.push(q);row.push(q)}
+  }
+  for(let i=1;i<row.length;i++){
+   const a=row[i-1],b=row[i];
+   if(b.nominal!==a.nominal+8)continue; // no unsupported span across a missing pole
+   for(const lane of [-1,1]){
+    const x=a.x+lane*.44;
+    if(bwRoadBoundsClear(x,(a.z+b.z)/2,.33,b.z-a.z+.30))spans.push({x,a:a.z,b:b.z});
+   }
+  }
+ }
+ return {poles,spans};
+})();
+
 for(const {to:[x],cave,sign} of annexes){
  for(let j=0;j<3;j++)pickups.push({x:x+sign*(j%2?-2:2),z:-2-j*8,y:1,taken:false,material:cave?'stone':'metal'});
  pickup(x,-22);
@@ -1055,19 +1085,6 @@ function detailWilds(){
   if(i%2===0)tuft(x+.56,z-.34,h*.67,dry);
   if(i%9===0)crag(x-.42,-.04,z+.3,.42,.24,.3,[.307,.327,.26]);
  }
- // Weathered utility poles: insulators, iron straps and curved lamp hoods.
- for(let z=17;z<=81;z+=8)for(const side of [-1,1]){
-  const x=side*5.2;
-  for(const s of [-1,1]){
-   box(x+s*.44,4.46,z,.095,.26,.095,slate);
-   box(x+s*.44,4.5,z,.18,.078,.18,[.36,.48,.45]);
-  }
-  rod([x,3.68,z],[x-side*.46,4.28,z],.04,galvanized);
-  box(x-side*.4,4.265,z,.54,.09,.42,slate);
-  box(x,1.46,z,.255,.078,.255,galvanized);
-  box(x,1.09,z,.27,.31,.27,slate);
-  for(const s of [-1,1])box(x,1.25,z+s*.14,.19,.13,.016,[1.25,.426,.09]);
- }
  // Flaked asphalt along both shoulders. Each branching fissure is a thin
  // tapered strip, drawn just above the pavement and beneath the markings.
  for(let i=0;i<86;i++){
@@ -1157,9 +1174,25 @@ for(let i=0;i<3800;i++){
   tri([a,0,b],[a+.06,0,b+.028],[a+noise()*.38-.19,h*noise()+.082,b+.12],col);
  }
 }
-for(let z=17;z<=81;z+=8)for(let s of [-1,1]){
- box(s*4.8,4.15,z,.4,.1,.32,[2,.98,.32]);
- for(let i=0;i<4;i++)box(s*5.2,.8+i*.2,z,.225,.095,.225,amber);
+// The crossbar, lamps and both sagging wires share a single placement list.
+for(const {x,z,side} of bwRoadUtilities.poles){
+ rod([x,0,z],[x,4.52,z],.105,[.28,.25,.19]);
+ box(x,4.3,z,1.2,.12,.15,metal);
+ for(const s of [-1,1]){
+  box(x+s*.44,4.46,z,.095,.26,.095,dark);
+  box(x+s*.44,4.5,z,.18,.078,.18,[.36,.48,.45]);
+ }
+ rod([x,3.68,z],[x-side*.46,4.28,z],.04,metal);
+ box(x-side*.4,4.265,z,.54,.09,.42,dark);
+ box(x-side*.4,4.15,z,.4,.10,.32,[2,.98,.32]);
+ box(x,1.46,z,.255,.078,.255,metal);
+ box(x,1.09,z,.27,.31,.27,dark);
+ for(const s of [-1,1])box(x,1.25,z+s*.14,.19,.13,.016,[1.25,.426,.09]);
+ for(let i=0;i<4;i++)box(x,.8+i*.2,z,.225,.095,.225,amber);
+}
+for(const {x,a,b} of bwRoadUtilities.spans){
+ const wire=i=>[x,4.53-.48*Math.sin(i*Math.PI/8),a+(b-a)*i/8];
+ for(let j=0;j<8;j++)rod(wire(j),wire(j+1),.017,dark);
 }
 for(let z=16;z<83;z+=.9)for(let s of [-1,1])box(3.26*s,.021,z,.083,.012,.88,[.53,.51,.4]);
 // Recessed double doors with illuminated jambs and center grips.
@@ -1188,12 +1221,7 @@ for(let side of [-1,1]){
   for(let y of [.35,1.5,2.87])box(x,y,18.3,.19,.092,.19,dark);
  }
  for(let j=0;j<10;j++)box(side*1.86,.2+j*.26,18.45,.28,.12,.05,j%2?amber:dark);
- for(let z=17;z<74;z+=8){
-  for(let j=0;j<8;j++){
-   const wire=i=>[side*4.73,4.28-.49*Math.sin(i*Math.PI/8),z+i];
-   rod(wire(j),wire(j+1),.017,dark);
-  }
- }
+
 }
 box(0,3.7,17,8,.65,2.7,stone);
 box(0,3.55,18.41,3.36,.48,.08,dark);
@@ -2137,6 +2165,16 @@ cast(baked.getContext('2d'),mesh);mesh=[];
 // trees in the entry path of plots added later.
 const cutLogs=new Set(nodes.filter(n=>n.type==='wood'&&[...plots,...sites].some(b=>
  Math.abs(n.x-b.x)<4.4&&n.z>=b.z-4.4&&n.z<=b.z+13)));
+// Keep the original log classification, ID and stock. Saves only store each
+// resource's quantity by index; shift two verified wall-clipping anchors.
+for(const [id,fromX,fromZ,x,z] of [
+ [14,13.38,79.30,12.35,78.30], // Blackwater Farm eastern/front wall
+ [30,20.48,32.27,21.55,31.00]  // Ranger Outpost western wall
+]){
+ const n=nodes[id];
+ if(n&&cutLogs.has(n)&&Math.hypot(n.x-fromX,n.z-fromZ)<.08)Object.assign(n,{x,z});
+}
+
 function timberStack(n,f){
  const start=mesh.length;
  for(let j=0;j<Math.ceil(f*5);j++){
@@ -2227,7 +2265,7 @@ function bwRoofAim(x,y){
 }
 function bwArcClear(plan){
  const steps=Math.max(1,Math.ceil((plan.dist+2*plan.height+Math.abs(plan.end-plan.y))/.13));
- for(let i=1;i<=steps;i++){const [x,y,z]=arcPoint(plan,i/steps);if(blocked(x,z,y)||y+.03<ground(x,z)||underground&&y>1.02)return false}
+ for(let i=1;i<=steps;i++){const [x,y,z]=arcPoint(plan,i/steps);if(blocked(x,z,y)||y+.03<ground(x,z))return false}
  return true;
 }
 function aimAt(x,y){
@@ -2500,7 +2538,7 @@ function moveBody(dt){
   if(tryStep(p.x,nz))p.z=nz;else p.vz=0;
   const top=walkHeight(p.x,p.z,p.y);
   const ny=Math.max(top,p.y+p.vy*step);
-  if(blocked(p.x,p.z,ny)||underground&&ny>1.02){p.vy=0;continue}
+  if(blocked(p.x,p.z,ny)){p.vy=0;continue}
   p.y=ny;
   if((ny<=ground(p.x,p.z)||ny===top)&&p.vy<0){bwLand(-p.vy);p.vy=0;}
  }
@@ -2918,8 +2956,8 @@ function drawHaze(eye,target){
  }
  if(!underground&&p.z>14){
   if(!interior){
-   for(let z=17;z<83;z+=8)for(let s of [-1,1]){
-    const x=s*4.8;
+   for(const pole of bwRoadUtilities.poles){
+    const x=pole.x-pole.side*.4,z=pole.z;
     halo(x,4.07,z,orange,1.72,.45);
     mist(x,2.8,z,1.31,2.6,orange,.069);
    }
@@ -2995,7 +3033,30 @@ function createMeshyRenderer(data,rigged){
    ${rigged?'mat4 skin=aWeights.x*uBones[int(aJoints.x)]+aWeights.y*uBones[int(aJoints.y)]+aWeights.z*uBones[int(aJoints.z)]+aWeights.w*uBones[int(aJoints.w)];q=(skin*vec4(q,1.)).xyz;n=normalize(mat3(skin)*n);q*=1.34*uSize;vec3 elasticScale=vec3(1.+uLanding*.5,1.-uLanding,1.+uLanding*.5);q*=elasticScale;n=normalize(n/elasticScale);':data.genericStatic?'q*=uSize;':'q=vec3(q.x*4.22,((q.y+.8899076)*2.55-.51)*1.46,q.z*4.45);n=normalize(n/vec3(4.22,3.723,4.45));'}
    vec3 w=vec3(-uFacing.y*q.x+uFacing.x*q.z,q.y,-uFacing.x*q.x-uFacing.y*q.z)+uOrigin;vPos=w;vMat=2.0;vNormal=normalize(vec3(-uFacing.y*n.x+uFacing.x*n.z,n.y,-uFacing.x*n.x-uFacing.y*n.z));vUV=aUV;gl_Position=uVP*vec4(w,1.0);}`;
    let clips={},pose=new Float32Array(26*16),previousPose=new Float32Array(26*16),lastClip='',clipTime=0,lastTime=0,blendStart=-1,drawSquash=0;
-   function animate(time,speed,work){let name=grip?'grabHold':flight?.visualMantle?'mantle':charging?'stretchCharge':work?'toolStroke':((flight&&(!flight.high||bwRigStretch()))||bwBounceAir)?'jump':speed>6.5?'run':speed>.25?'walk':'idle';if(name!==lastClip){previousPose.set(pose);blendStart=lastClip?time:-1;lastClip=name;clipTime=0;}else clipTime+=Math.max(0,Math.min(.08,time-lastTime))*(name==='walk'?Math.max(.45,Math.min(1.35,speed/5.8)):1);lastTime=time;let c=clips[['grabHold','mantle','stretchCharge','toolStroke'].includes(name)?'jump':name],phase=name==='grabHold'?.42:name==='mantle'?.42+.58*clamp(flight.time/flight.duration,0,1):name==='stretchCharge'?.18*charge:name==='toolStroke'?(.10+.42*work.lift+.14*work.impact):name==='jump'?(flight?Math.min(1,flight.time/flight.duration):bwBouncePhase()):(clipTime%c.duration)/c.duration;let f=phase*(c.count-1),i=Math.floor(f),j=Math.min(i+1,c.count-1),mix=f-i,b=blendStart<0?1:Math.max(0,Math.min(1,(time-blendStart)/.12));for(let k=0;k<pose.length;k++){let v=c.data[i*pose.length+k]*(1-mix)+c.data[j*pose.length+k]*mix;pose[k]=previousPose[k]*(1-b)+v*b;}gl.uniformMatrix4fv(locations.uBones,false,pose);}
+   // Aim both weighted arm chains at the existing lip without moving the body.
+   // The shoulder pivots are in the original asset's bind coordinates.
+   function poseGrab(blend){
+    if(!grip||blend<=0)return;
+    const c=Math.cos(p.face),s=Math.sin(p.face),scale=1.34*(.84+.067*stage());
+    const point=(i,[x,y,z])=>{const a=i*16;return [pose[a]*x+pose[a+4]*y+pose[a+8]*z+pose[a+12],pose[a+1]*x+pose[a+5]*y+pose[a+9]*z+pose[a+13],pose[a+2]*x+pose[a+6]*y+pose[a+10]*z+pose[a+14]];};
+    for(const side of [-1,1]){
+     const first=side<0?6:11,pivot=point(first,[-side*.28,1.55,-.16]);
+     const wrist=point(first+2,[-side*.59375,.60117,.26719]);
+     const dx=grip.x+side*.28*c-p.x,dz=grip.z+side*.28*s-p.z;
+     const target=[(-c*dx-s*dz)/scale,(grip.h+.04-p.y)/scale,(s*dx-c*dz)/scale];
+     const u=norm(sub(wrist,pivot)),v=norm(sub(target,pivot)),a=cross(u,v),sin=Math.hypot(...a);
+     if(sin<1e-4)continue;
+     const axis=mul(a,1/sin),angle=Math.atan2(sin,u[0]*v[0]+u[1]*v[1]+u[2]*v[2])*blend,k=Math.cos(angle),h=Math.sin(angle);
+     const rotate=w=>add(add(mul(w,k),mul(cross(axis,w),h)),mul(axis,(1-k)*(axis[0]*w[0]+axis[1]*w[1]+axis[2]*w[2])));
+     for(let bone=first;bone<=first+3;bone++){
+      for(let col=0;col<4;col++){
+       const q=bone*16+col*4,w=[pose[q],pose[q+1],pose[q+2]];
+       pose.set(col===3?add(pivot,rotate(sub(w,pivot))):rotate(w),q);
+      }
+     }
+    }
+   }
+   function animate(time,speed,work){let name=grip?'grabHold':flight?.visualMantle?'mantle':charging?'stretchCharge':work?'toolStroke':((flight&&(!flight.high||bwRigStretch()))||bwBounceAir)?'jump':speed>6.5?'run':speed>.25?'walk':'idle';if(name!==lastClip){previousPose.set(pose);blendStart=lastClip?time:-1;lastClip=name;clipTime=0;}else clipTime+=Math.max(0,Math.min(.08,time-lastTime))*(name==='walk'?Math.max(.45,Math.min(1.35,speed/5.8)):1);lastTime=time;let c=clips[name==='grabHold'?'idle':['mantle','stretchCharge','toolStroke'].includes(name)?'jump':name],phase=name==='grabHold'?0:name==='mantle'?.42+.58*clamp(flight.time/flight.duration,0,1):name==='stretchCharge'?.18*charge:name==='toolStroke'?(.10+.42*work.lift+.14*work.impact):name==='jump'?(flight?Math.min(1,flight.time/flight.duration):bwBouncePhase()):(clipTime%c.duration)/c.duration;let f=phase*(c.count-1),i=Math.floor(f),j=Math.min(i+1,c.count-1),mix=f-i,b=blendStart<0?1:Math.max(0,Math.min(1,(time-blendStart)/.12));for(let k=0;k<pose.length;k++){let v=c.data[i*pose.length+k]*(1-mix)+c.data[j*pose.length+k]*mix;pose[k]=previousPose[k]*(1-b)+v*b;}if(name==='grabHold')poseGrab(b);gl.uniformMatrix4fv(locations.uBones,false,pose);}
   const ext=gl.getExtension('OES_standard_derivatives');
   const originalFragment=fs;
   const meshFragment=originalFragment
@@ -3079,7 +3140,7 @@ function bwSpawnLoot(){bwStock();for(let i=0;i<bwLootKeys.length;i++){const k=bw
 const bwSceneRules=[['dead-tree',-7,1,4.7],['bush-cluster',7,1,1.35],['brambles',-7,3,1.3],['mushrooms',7,3,.65],['roots',-7,-2,1.3],['tree-stump',7,-2,1.15],['broken-fence',-6,-6,2.2],['rusted-barrel',6,-5,1.1],['warning-sign',-6,5,1.8],['pallet-stack',6,5,1.25],['cable-reel',-6,-3,1.25],['crate-stack',6,-3,1.2],['road-barrier',-8,6,2.0],['sandbags',8,6,1.7],['utility-pole',-8,-5,4.5],['chemical-barrels',8,-5,1.3],['lab-crate',-8,-1,1.3],['sample-canister',8,-1,.7],['monitor-terminal',-8,2,1.4],['pipe-section',8,2,1.4],['metal-locker',-8,4,1.9],['hazard-cones',8,4,.85],['biohazard-sign',-8,8,1.6]];
 let bwScenePlacements=null;
 function bwRectNear(x,z,r,q){return Math.abs(x-q.x)<(q.w||0)/2+r&&Math.abs(z-q.z)<(q.d||0)/2+r;}
-function bwPlanDecor(){const result=[];for(let i=0;i<bwSceneRules.length;i++){let [n,dx,dz,size]=bwSceneRules[i],b=plots[1+i%(plots.length-1)];const candidates=[[b.x+dx,b.z+dz]];for(let r=7;r<=18;r++)for(let a=0;a<24;a++){let t=(a+i*.618)*Math.PI/12;candidates.push([b.x+r*Math.cos(t),b.z+r*Math.sin(t)]);}for(let [x,z] of candidates){const radius=Math.max(.4,size*.71)+.25;if(Math.abs(x)>surfaceBounds.half-radius-1||z<17+radius||z>surfaceBounds.end-radius-1||plots.some(q=>Math.abs(x-q.x)<4.6+radius&&Math.abs(z-q.z)<4.6+radius)||roads.some(([a,c,w,d])=>Math.abs(x-a)<w/2+radius+.8&&Math.abs(z-c)<d/2+radius+.8)||sites.some(q=>Math.hypot(x-q.x,z-q.z)<3.5+radius)||nodes.some(q=>Math.hypot(x-q.x,z-q.z)<radius+(q.type==='wood'?1.45:.95))||thickets.some(q=>Math.hypot(x-q.x,z-q.z)<radius+Math.max(.7,q.h*.18))||platforms.some(q=>q.z>14&&bwRectNear(x,z,radius+.5,q))||pickups.some(q=>q.z>14&&Math.hypot(x-q.x,z-q.z)<radius+.8)||structures.some(q=>q.n>0&&bwRectNear(x,z,radius+.2,q))||furniture.some(q=>!q.dungeon&&bwRectNear(x,z,radius+.2,q))||result.some(q=>Math.hypot(x-q.x,z-q.z)<radius+q.radius+.35)||blocked(x,z,0))continue;result.push({n,x,z,size,radius,angle:i*.81});break;}}return result;}
+function bwPlanDecor(){const result=[];for(let i=0;i<bwSceneRules.length;i++){let [n,dx,dz,size]=bwSceneRules[i],b=plots[1+i%(plots.length-1)];const candidates=[[b.x+dx,b.z+dz]];for(let r=7;r<=18;r++)for(let a=0;a<24;a++){let t=(a+i*.618)*Math.PI/12;candidates.push([b.x+r*Math.cos(t),b.z+r*Math.sin(t)]);}for(let [x,z] of candidates){const radius=Math.max(.4,size*.71)+.25;if(Math.abs(x)>surfaceBounds.half-radius-1||z<17+radius||z>surfaceBounds.end-radius-1||plots.some(q=>Math.abs(x-q.x)<4.6+radius&&Math.abs(z-q.z)<4.6+radius)||roads.some(([a,c,w,d])=>Math.abs(x-a)<w/2+radius+.8&&Math.abs(z-c)<d/2+radius+.8)||sites.some(q=>Math.hypot(x-q.x,z-q.z)<3.5+radius)||nodes.some(q=>Math.hypot(x-q.x,z-q.z)<radius+(q.type==='wood'?1.45:.95))||thickets.some(q=>Math.hypot(x-q.x,z-q.z)<radius+Math.max(.7,q.h*.18))||platforms.some(q=>q.z>14&&bwRectNear(x,z,radius+.5,q))||pickups.some(q=>q.z>14&&Math.hypot(x-q.x,z-q.z)<radius+.8)||structures.some(q=>q.n>0&&bwRectNear(x,z,radius+.2,q))||furniture.some(q=>!q.dungeon&&bwRectNear(x,z,radius+.2,q))||bwRoadUtilities.poles.some(q=>bwRectNear(x,z,radius+.18,q))||blocks.some(q=>bwRectNear(x,z,radius,q))||result.some(q=>Math.hypot(x-q.x,z-q.z)<radius+q.radius+.35)||blocked(x,z,0))continue;result.push({n,x,z,size,radius,angle:i*.81});break;}}return result;}
 function bwDecor(eye){if(underground||p.z<=14)return;if(!bwScenePlacements)bwScenePlacements=bwPlanDecor();for(const q of bwScenePlacements)if(bwReady(q.n)&&Math.hypot(q.x-p.x,q.z-p.z)<(bwFast()?25:42)&&!furniture.some(f=>!f.dungeon&&bwRectNear(q.x,q.z,q.radius,f))&&!structures.some(f=>f.n>0&&bwRectNear(q.x,q.z,q.radius,f)))bwDrawAsset(q.n,eye,q.x,0,q.z,q.size,q.angle);}
 // Gear is drawn in the player's local frame. It is a visual attachment; no new animation clips are claimed.
 function bwDrawEquipment(eye,show,work=null){if(!show)return;const f=work?.face??p.face,size=.84+.067*stage(),origin=[p.x,p.y,p.z],joint=(i,v)=>meshyPlayer.jointPoint(i,v,origin,f,size),n=work?.kind||selectedTool;const hand=joint(13,[-.59375,.60117,.26719]);if(hand&&!bwRigClimb()&&!bwRigStretch()&&bwReady(n))bwDrawAsset(n,eye,hand[0],hand[1]-.19,hand[2],n==='pickaxe'?1.02:.85,Math.PI+f);const pack=joint(3,[.02227,1.44727,-.46]);if(pack&&bwReady('backpack'))bwDrawAsset('backpack',eye,pack[0],pack[1]-.36,pack[2],.72*size,Math.PI+f);if(!bwRigClimb()&&bwReady('torch')&&n!=='torch'&&daylight()<.45){const left=joint(8,[.59375,.60117,.26719]);if(left)bwDrawAsset('torch',eye,left[0],left[1]-.08,left[2],.35,Math.PI+f);}}
@@ -3194,16 +3255,19 @@ function useMeshyPose(work=bwWorkPose()){
 // Draw the elastic grip strands from the current skinned wrists to the
 // existing world-space hold points. Keep the body on the original textured rig.
 function bwDrawRigGrip(){
- if(!grip)return;
+ if(!grip?.ready)return;
  const face=p.face,origin=[p.x,p.y,p.z],size=.84+.067*stage(),rx=Math.cos(face),rz=Math.sin(face);
+ const hands=[-1,1].map(side=>({
+  from:meshyPlayer.jointPoint(side===-1?8:13,[side*-.59375,.60117,.26719],origin,face,size),
+  to:[grip.x+side*.28*rx,grip.h+.04,grip.z+side*.28*rz]
+ }));
+ // Only show short contact bridges, as a pair. Never tether an arm from its knee to the ledge.
+ if(hands.some(({from,to})=>!from||Math.hypot(from[0]-to[0],from[1]-to[1],from[2]-to[2])>.52))return;
  const previous=mesh;mesh=[];
- for(const side of [-1,1]){
-  const from=meshyPlayer.jointPoint(side===-1?8:13,[side*-.59375,.60117,.26719],origin,face,size);
-  if(!from)continue;
-  const to=[grip.x+side*.28*rx,grip.h+.04,grip.z+side*.28*rz];
+ for(const {from,to} of hands){
   if(Math.hypot(from[0]-to[0],from[1]-to[1],from[2]-to[2])<.025)continue;
-  for(const offset of [-.045,0,.045]){
-   rod([from[0]+rx*offset,from[1],from[2]+rz*offset],[to[0]+rx*offset,to[1],to[2]+rz*offset],.027,[.32,.24,.17]);
+  for(const offset of [-.035,0,.035]){
+   rod([from[0]+rx*offset,from[1],from[2]+rz*offset],[to[0]+rx*offset,to[1],to[2]+rz*offset],.022,[.32,.24,.17]);
   }
  }
  const strands=new Float32Array(mesh);mesh=previous;
@@ -3670,6 +3734,7 @@ function buildIssue(b,moving=null){
     if(pickups.some(r=>!r.taken && r.y<h+.6 && inside(b,r.x,r.z,.28)))return 'Collect supplies first';
    }
    if(blocks.some(overlaps))return 'Space occupied';
+   if(bwRoadUtilities.poles.some(overlaps))return 'Keep utility pole clear';
    for(const q of structures){
     if(q===moving || q.n<=0 || (floor && (bwWallFamily(q.kind)||q.kind==='barricade')))continue;
     const part=cabinCollider(q);

@@ -143,4 +143,8 @@ BW-40 | Dot | CLAIMED 2026-12-17 16:34 UTC | Investigate photographed street uti
 
 BW-41 | Dot | CLAIMED 2026-12-17 16:37 UTC | Owner shows long diagonal fake wrist strand while hanging in cave after a pickup. Check pickup and grip paths independently; correct render-only ledge pose without palette or physics change. Base 71961de95d55e42d9b3b7c88792db2209e878c15; integration branch ai/chatgpt/bw-40-asset-overlap. No paid asset work.
 
+BW-40 | RELEASE CANDIDATE | 0.15.10 Asset Clearance. Fixed street poles/wires through parkour decks, two confirmed wall-clipping logs, and the legacy invisible dungeon jump cap. Verify Pages separately.
+
+BW-41 | RELEASE CANDIDATE | Included in 0.15.10: balanced current rig during cave ledge holds, capped contact strands, and touch cave-cache/explicit Grab regression. Verify Pages separately.
+
 BW-39 | REVIEW-READY (source-only, NOT deployed) | ai/chatgpt/bw-39-surface-lighting: source 91f4411db82c972e659a2d38be68cba727961188, test 990298b9218a0a061e4ea7e4af0050a43a45d285. Surface-only directional ground shadow and warm vertical lamp pools; original Meshy shader byte-identical. Four render-only edits verified by reversing diff against base 5aa559f188c6d175c3071c2e685cdfcf530f66df. Isolated EGL/GLES2 compile/link and pixel probe of added GLSL passed; Chromium WebGL unavailable, GitHub clone DNS failed, no assembled game, mobile frame time, full regression or Pages deployment tested. Preserve BW-40; reconcile current main, rebuild and run full browser tests before release. Grok reviews patch and plans NPC grounding; all other graphics slices pending. No assets, save changes or spend.
