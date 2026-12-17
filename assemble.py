@@ -23,7 +23,7 @@ def build(standalone):
     story='\n'.join(read(ROOT/'progression'/file) for file in ['story.js','power.js','grid.js','interface.js','map.js'])
     game=read(ROOT/'source.html').replace('@@BUILD@@',js).replace('@@PROGRESSION@@',story)
     game=game.replace('@@CSS@@',read(SRC/'build.css')).replace('@@UI@@',read(SRC/'interface.html'))
-    for key,file in [('@@GUIDE_HTML@@','guide.html'),('@@GUIDE_CSS@@','guide.css'),('@@GUIDE_JS@@','guide.js')]:
+    for key,file in [('@@GUIDE_HTML@@','guide.html'),('@@GUIDE_CSS@@','guide.css'),('@@GUIDE_JS@@','guide.js'),('@@TRAINING_JS@@','training.js')]:
         assert game.count(key)==1
         game=game.replace(key,read(ROOT/'tutorial'/file))
     offline=game
