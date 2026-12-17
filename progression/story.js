@@ -29,6 +29,7 @@ const storyRecipes=[
  {id:'steel',name:'Refine steel × 2',step:4,station:'furnace',output:{steel:2},cost:{metal:2,wood:1},desc:'Manual smelting; wood is fuel.'},
  {id:'steel_axe',name:'Steel axe',step:4,gear:'axe',tier:3,station:'workbench',cost:{steel:2,wood:1},desc:'Harvest three wood per action.'},
  {id:'steel_pickaxe',name:'Steel pickaxe',step:4,gear:'pickaxe',tier:3,station:'workbench',cost:{steel:2,wood:1},desc:'Mine three stone per action.'},
+ {id:'parts',name:'Salvage parts × 3',step:4,station:'workbench',output:{parts:3},cost:{metal:1},desc:'Strip scrap metal for machine components. Spare parts also lie outside the Workshop.'},
  {id:'research_station',name:'Research station',step:6,machine:'research_station',station:'workbench',cost:{wood:4,steel:2,parts:1},desc:'A placeable station for analysing recovered Blackwater records.'},
  {id:'steel_shovel',name:'Steel shovel',step:7,gear:'shovel',tier:3,station:'workbench',cost:{steel:2,wood:1},desc:'Reinforced excavation tool required for Beneath the Streets.'}
 ];

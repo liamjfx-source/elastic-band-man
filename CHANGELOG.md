@@ -4,7 +4,12 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.14.6-hud6.3 Modular Build
+**Current source release:** 0.14.7 Field Supplies
+
+## 0.14.7 · Field Supplies
+- Restored all six field supplies when optional pickup meshes are unavailable. A workbench can turn 1 metal into 3 parts from Mission 5, so the research station can be made more than once.
+- Restored progress before moving an unsafe lab save to dry ground. Unset stock keys count as zero. Kept the modular building controls, visual bag and one-step tracker.
+- Corrected three outdated tests for tap-to-walk cancellation, eight structural items and the current tracker preference.
 
 ## v0.14.6-hud6.1 — Fixed Placards
 - All six protest slogans use the existing world-space sign atlas, correct front/back orientation, no floating labels. 34 focused checks plus isolated Chromium WebGL checks passed; full-game mobile verification outstanding. No gameplay/save changes. BW-27A remains separate.
