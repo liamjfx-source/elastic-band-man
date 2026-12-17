@@ -1,0 +1,22 @@
+// Run node tests/bw46_hit_recovery.js; exercises actual source helpers without WebGL.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const src=fs.readFileSync(path.join(__dirname,'..','source.html'),'utf8');
+const a=src.indexOf('// BW-46 render-only hit/recovery'),z=src.indexOf('function bwResetMotion()',a);
+assert(a>=0&&z>a);
+const {bwNewHurtVisual,bwHurtStep,bwComposeHurtShape}=new Function(src.slice(a,z)+';return {bwNewHurtVisual,bwHurtStep,bwComposeHurtShape};')();
+let n=0;const ok=(x,m)=>{assert(x,m);n++},close=(a,b)=>Math.abs(a-b)<1e-8;
+const p={hp:100,x:2,y:0,z:30,vx:1},s=bwNewHurtVisual();
+const step=(t,g=0,eligible=true)=>bwHurtStep(s,p,t,g,eligible);
+ok(step(0)===0,'spawn');p.hp=90;ok(step(1,.72)===0,'start');
+ok(close(step(1+.48*.18,.62),.10),'peak');ok(step(1.25,.45)>0,'recovery');
+ok(step(1.49,.23)===0,'finished');ok(step(1.55,.17)===0,'guard no repeat');
+p.hp=72;ok(step(2,.72)===0,'new hit');ok(close(step(2+.48*.18,.62),.12),'capped peak');
+ok(step(2.1,.6,false)===0,'interruption');ok(step(2.2,.5)===0,'no delayed replay');
+p.hp=71.7;ok(step(2.23,.47)>0&&s.strain<1,'hazard strain');ok(step(2.3,.4)<=.035,'strain cap');
+p.hp=99;ok(step(2.4,.3)===0,'healing clears');p.hp=89;ok(step(3,0)===0,'large nonguard loss not a hit');
+ok(step(3.1,0)===0,'no hazard falsely triggered');p.hp=79;ok(step(4,.72)===0,'new hit');
+ok(step(4.1,.62)>0,'recoil');ok(bwHurtStep(s,{...p},4.2,.5,true)===0,'replacement player resets');
+ok(bwComposeHurtShape(.21,.12)===.24,'composition cap');ok(bwComposeHurtShape(-.14,0)===-.14,'old stretch exact');
+ok(bwComposeHurtShape(.265,0)===.265,'old landing/work exact');ok(close(bwComposeHurtShape(.08,.1),.18),'composition');
+ok(p.x===2&&p.y===0&&p.z===30&&p.vx===1&&p.hp===79,'no world writes');ok(step(5,0,false)===0,'defeat suppression');
+console.log('BW-46 hit/recovery:',n,'assertions passed');

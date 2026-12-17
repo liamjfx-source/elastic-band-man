@@ -4,7 +4,10 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.14 NPC Shadows
+**Current source release:** 0.15.15 Hit Recovery
+
+## 0.15.15 · Hit Recovery
+- Elastic Band Man briefly recoils and springs back after an enemy hit, using his original character model. Damage, movement, controls and saves are unchanged.
 
 ## 0.15.14 · NPC Shadows
 - Mara, the other six story contacts and all six protesters have soft shadows under their feet in daylight and at night. Shadows remain on outdoor ground and don't stack darker over enemy shadows.
