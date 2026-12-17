@@ -14,7 +14,7 @@ function storyPaint(){
  if(storyView==='talk'){
   const n=storySpeaker;
   storyElement('p',storyLine||(m?.npc===n.id?m.intro:story.flags[n.id]?'Good to see you again.':'You are not alone in Blackwater.'),root,'storySpeech');
-  for(const [question,answer] of n.lines)storyButton(question,()=>{story.flags[n.id]=true;saveWorld();storyLine=answer;storyPaint()},root);
+  for(const [question,answer] of (m?.npc===n.id&&m.lines?m.lines:n.lines))storyButton(question,()=>{story.flags[n.id]=true;saveWorld();storyLine=answer;storyPaint()},root);
   if(m?.npc===n.id){
    storyElement('h3',m.name,root);storyElement('p',m.objective,root);
    storyButton(!story.accepted?'Accept mission':m.need()?'Complete mission':'Requirements not met',()=>{
@@ -26,13 +26,16 @@ function storyPaint(){
  if(storyView==='journal'){
   storyElement('p','Resistance support: '+story.rep+' · '+(sandbox?'Sandbox: blueprints unlocked':'Survival'),root,'storySpeech');
   if(m){
-   storyElement('h3','CURRENT · '+m.name,root);storyElement('p',story.accepted?m.objective:'Speak to '+storyTarget().name+' to accept this mission.',root);
+   storyElement('h3','CURRENT · '+m.name,root);storyElement('p',story.accepted?m.objective:'Speak to '+storyContact().name+' to accept this mission.',root);
    if(story.step===0)storyElement('p','Bands: '+Math.min(p.bands,3)+' / 3',root);
    if(story.step===2)storyElement('p','Base: '+(base?.name||'Not claimed')+' · Wood '+storyOwned('wood')+'/4 · Stone '+storyOwned('stone')+'/3',root);
    if(story.step===3)storyElement('p','Starter tools: '+['axe','pickaxe','hammer','shovel'].filter(k=>story.gear[k]).length+'/4 · Workbench: '+(storyMachineExists('workbench')?'Built':'Not built'),root);
    if(story.step===4)storyElement('p','Furnace: '+(storyMachineExists('furnace')?'Built':'Not built')+' · Steel tools: '+['axe','pickaxe'].filter(k=>story.gear[k]>=3).length+'/2',root);
-   storyButton('Track '+storyTarget().name+' on map',()=>{storyTrack();storyClose();note('MISSION CONTACT MARKED')},root);
-  }else storyElement('p','First chapter complete. Speak to Nia for a preview of the next investigation.',root);
+   for(const [done,label] of storyEvidenceChecklist())storyElement('p',(done?'✓ ':'○ ')+label,root);
+   if(story.step===6&&story.accepted&&story.flags.bw2Notebook&&!story.flags.bw2Analysed)storyButton('Analyse notebook at research station',()=>{storyAnalyse();storyPaint()},root,!storyStation('research_station'));
+   for(const e of storyEvidence)if(story.flags[e.id])storyElement('p',e.name+' · '+e.record,root,'storySpeech');
+   const target=storyTarget(region())||storyTarget();storyButton('Track '+target.name+' on map',()=>{storyTrack();storyClose();note('MISSION TARGET MARKED')},root);
+  }else storyElement('p','The excavation chapter is complete. Powering Up is the next planned mission.',root);
   storyButton('Crafting & blueprints',()=>{storyView='craft';storyPaint()},root);
   storyElement('h3','Completed missions',root);for(const q of storyMissions.slice(0,story.step))storyElement('p','✓ '+q.name,root);if(!story.step)storyElement('p','None yet',root);
   storyElement('h3','Upcoming chapters',root);for(const q of storyMissions.slice(story.step+1))storyElement('p',q.name,root,'storyLocked');for(const q of storyFuture)storyElement('p',q+' · planned',root,'storyLocked');return;
@@ -58,7 +61,7 @@ function drawStoryHuman(n,protest=false){
  for(const side of [-1,1]){rod([x+side*.27,1.32,z],[x+side*.34,protest?1.49:.93,z+.09],.075,c);rod([x+side*.34,protest?1.49:.93,z+.09],[x+side*.30,protest?1.82:.75,z+.18],.055,skin)}
  if(protest){rod([x+.3,1.62,z+.18],[x+.3,2.65,z+.18],.025,[.35,.27,.15]);box(x+.3,2.35,z+.18,1.05,.6,.055,[.74,.66,.48])}
 }
-function drawStoryWorld(){if(underground||p.z<=14)return;for(const n of storyContacts)if(Math.hypot(n.x-p.x,n.z-p.z)<32)drawStoryHuman(n);for(const n of storyProtesters)if(Math.hypot(n.x-p.x,n.z-p.z)<25)drawStoryHuman(n,true)}
+function drawStoryWorld(){const e=storyActiveEvidence();if(storyEvidenceHere(e)&&Math.hypot(e.x-p.x,e.z-p.z)<25){box(e.x,.25,e.z,.7,.5,.44,[.32,.35,.33]);box(e.x,.51,e.z,.69,.06,.42,[.91,.9,.76]);box(e.x,.27,e.z+.23,.2,.11,.03,[1.8,1.35,.3]);}if(underground||p.z<=14)return;for(const n of storyContacts)if(Math.hypot(n.x-p.x,n.z-p.z)<32)drawStoryHuman(n);for(const n of storyProtesters)if(Math.hypot(n.x-p.x,n.z-p.z)<25)drawStoryHuman(n,true)}
 function storyPlacards(){
  const root=$('storySigns');root.hidden=underground||p.z<=14||!playing||!!blueprint;if(root.hidden)return;
  for(let i=0;i<storyProtesters.length;i++){const n=storyProtesters[i],el=root.children[i],pt=project(n.x+.3,2.35,n.z+.18);
