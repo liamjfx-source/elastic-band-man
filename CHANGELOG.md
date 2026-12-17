@@ -10,6 +10,7 @@
 - Roadside poles and overhead wires no longer run through parkour decks. Exact platform heights, landing surfaces and routes are unchanged.
 - Moved two fallen-log piles clear of walls at Blackwater Farm and Ranger Outpost. Their saved quantities and collection behaviour are unchanged. Decorative placements and new construction leave clearance around street fixtures.
 - Removed the old invisible jump cap in the taller personal dungeon; movement now uses its actual ceiling.
+- Both arms now reach for the ledge when hanging, without the long diagonal strap. Picking up a cave cache still collects it once without triggering Grab.
 
 ## 0.15.9 · Dungeon Building
 - Build and position a visible hatch or ladder at your claimed base. Tap it to enter and use the gold exit ladder below to return to the same place.

@@ -3033,7 +3033,30 @@ function createMeshyRenderer(data,rigged){
    ${rigged?'mat4 skin=aWeights.x*uBones[int(aJoints.x)]+aWeights.y*uBones[int(aJoints.y)]+aWeights.z*uBones[int(aJoints.z)]+aWeights.w*uBones[int(aJoints.w)];q=(skin*vec4(q,1.)).xyz;n=normalize(mat3(skin)*n);q*=1.34*uSize;vec3 elasticScale=vec3(1.+uLanding*.5,1.-uLanding,1.+uLanding*.5);q*=elasticScale;n=normalize(n/elasticScale);':data.genericStatic?'q*=uSize;':'q=vec3(q.x*4.22,((q.y+.8899076)*2.55-.51)*1.46,q.z*4.45);n=normalize(n/vec3(4.22,3.723,4.45));'}
    vec3 w=vec3(-uFacing.y*q.x+uFacing.x*q.z,q.y,-uFacing.x*q.x-uFacing.y*q.z)+uOrigin;vPos=w;vMat=2.0;vNormal=normalize(vec3(-uFacing.y*n.x+uFacing.x*n.z,n.y,-uFacing.x*n.x-uFacing.y*n.z));vUV=aUV;gl_Position=uVP*vec4(w,1.0);}`;
    let clips={},pose=new Float32Array(26*16),previousPose=new Float32Array(26*16),lastClip='',clipTime=0,lastTime=0,blendStart=-1,drawSquash=0;
-   function animate(time,speed,work){let name=grip?'grabHold':flight?.visualMantle?'mantle':charging?'stretchCharge':work?'toolStroke':((flight&&(!flight.high||bwRigStretch()))||bwBounceAir)?'jump':speed>6.5?'run':speed>.25?'walk':'idle';if(name!==lastClip){previousPose.set(pose);blendStart=lastClip?time:-1;lastClip=name;clipTime=0;}else clipTime+=Math.max(0,Math.min(.08,time-lastTime))*(name==='walk'?Math.max(.45,Math.min(1.35,speed/5.8)):1);lastTime=time;let c=clips[['grabHold','mantle','stretchCharge','toolStroke'].includes(name)?'jump':name],phase=name==='grabHold'?.42:name==='mantle'?.42+.58*clamp(flight.time/flight.duration,0,1):name==='stretchCharge'?.18*charge:name==='toolStroke'?(.10+.42*work.lift+.14*work.impact):name==='jump'?(flight?Math.min(1,flight.time/flight.duration):bwBouncePhase()):(clipTime%c.duration)/c.duration;let f=phase*(c.count-1),i=Math.floor(f),j=Math.min(i+1,c.count-1),mix=f-i,b=blendStart<0?1:Math.max(0,Math.min(1,(time-blendStart)/.12));for(let k=0;k<pose.length;k++){let v=c.data[i*pose.length+k]*(1-mix)+c.data[j*pose.length+k]*mix;pose[k]=previousPose[k]*(1-b)+v*b;}gl.uniformMatrix4fv(locations.uBones,false,pose);}
+   // Aim both weighted arm chains at the existing lip without moving the body.
+   // The shoulder pivots are in the original asset's bind coordinates.
+   function poseGrab(blend){
+    if(!grip||blend<=0)return;
+    const c=Math.cos(p.face),s=Math.sin(p.face),scale=1.34*(.84+.067*stage());
+    const point=(i,[x,y,z])=>{const a=i*16;return [pose[a]*x+pose[a+4]*y+pose[a+8]*z+pose[a+12],pose[a+1]*x+pose[a+5]*y+pose[a+9]*z+pose[a+13],pose[a+2]*x+pose[a+6]*y+pose[a+10]*z+pose[a+14]];};
+    for(const side of [-1,1]){
+     const first=side<0?6:11,pivot=point(first,[-side*.28,1.55,-.16]);
+     const wrist=point(first+2,[-side*.59375,.60117,.26719]);
+     const dx=grip.x+side*.28*c-p.x,dz=grip.z+side*.28*s-p.z;
+     const target=[(-c*dx-s*dz)/scale,(grip.h+.04-p.y)/scale,(s*dx-c*dz)/scale];
+     const u=norm(sub(wrist,pivot)),v=norm(sub(target,pivot)),a=cross(u,v),sin=Math.hypot(...a);
+     if(sin<1e-4)continue;
+     const axis=mul(a,1/sin),angle=Math.atan2(sin,u[0]*v[0]+u[1]*v[1]+u[2]*v[2])*blend,k=Math.cos(angle),h=Math.sin(angle);
+     const rotate=w=>add(add(mul(w,k),mul(cross(axis,w),h)),mul(axis,(1-k)*(axis[0]*w[0]+axis[1]*w[1]+axis[2]*w[2])));
+     for(let bone=first;bone<=first+3;bone++){
+      for(let col=0;col<4;col++){
+       const q=bone*16+col*4,w=[pose[q],pose[q+1],pose[q+2]];
+       pose.set(col===3?add(pivot,rotate(sub(w,pivot))):rotate(w),q);
+      }
+     }
+    }
+   }
+   function animate(time,speed,work){let name=grip?'grabHold':flight?.visualMantle?'mantle':charging?'stretchCharge':work?'toolStroke':((flight&&(!flight.high||bwRigStretch()))||bwBounceAir)?'jump':speed>6.5?'run':speed>.25?'walk':'idle';if(name!==lastClip){previousPose.set(pose);blendStart=lastClip?time:-1;lastClip=name;clipTime=0;}else clipTime+=Math.max(0,Math.min(.08,time-lastTime))*(name==='walk'?Math.max(.45,Math.min(1.35,speed/5.8)):1);lastTime=time;let c=clips[name==='grabHold'?'idle':['mantle','stretchCharge','toolStroke'].includes(name)?'jump':name],phase=name==='grabHold'?0:name==='mantle'?.42+.58*clamp(flight.time/flight.duration,0,1):name==='stretchCharge'?.18*charge:name==='toolStroke'?(.10+.42*work.lift+.14*work.impact):name==='jump'?(flight?Math.min(1,flight.time/flight.duration):bwBouncePhase()):(clipTime%c.duration)/c.duration;let f=phase*(c.count-1),i=Math.floor(f),j=Math.min(i+1,c.count-1),mix=f-i,b=blendStart<0?1:Math.max(0,Math.min(1,(time-blendStart)/.12));for(let k=0;k<pose.length;k++){let v=c.data[i*pose.length+k]*(1-mix)+c.data[j*pose.length+k]*mix;pose[k]=previousPose[k]*(1-b)+v*b;}if(name==='grabHold')poseGrab(b);gl.uniformMatrix4fv(locations.uBones,false,pose);}
   const ext=gl.getExtension('OES_standard_derivatives');
   const originalFragment=fs;
   const meshFragment=originalFragment
@@ -3232,16 +3255,19 @@ function useMeshyPose(work=bwWorkPose()){
 // Draw the elastic grip strands from the current skinned wrists to the
 // existing world-space hold points. Keep the body on the original textured rig.
 function bwDrawRigGrip(){
- if(!grip)return;
+ if(!grip?.ready)return;
  const face=p.face,origin=[p.x,p.y,p.z],size=.84+.067*stage(),rx=Math.cos(face),rz=Math.sin(face);
+ const hands=[-1,1].map(side=>({
+  from:meshyPlayer.jointPoint(side===-1?8:13,[side*-.59375,.60117,.26719],origin,face,size),
+  to:[grip.x+side*.28*rx,grip.h+.04,grip.z+side*.28*rz]
+ }));
+ // Only show short contact bridges, as a pair. Never tether an arm from its knee to the ledge.
+ if(hands.some(({from,to})=>!from||Math.hypot(from[0]-to[0],from[1]-to[1],from[2]-to[2])>.52))return;
  const previous=mesh;mesh=[];
- for(const side of [-1,1]){
-  const from=meshyPlayer.jointPoint(side===-1?8:13,[side*-.59375,.60117,.26719],origin,face,size);
-  if(!from)continue;
-  const to=[grip.x+side*.28*rx,grip.h+.04,grip.z+side*.28*rz];
+ for(const {from,to} of hands){
   if(Math.hypot(from[0]-to[0],from[1]-to[1],from[2]-to[2])<.025)continue;
-  for(const offset of [-.045,0,.045]){
-   rod([from[0]+rx*offset,from[1],from[2]+rz*offset],[to[0]+rx*offset,to[1],to[2]+rz*offset],.027,[.32,.24,.17]);
+  for(const offset of [-.035,0,.035]){
+   rod([from[0]+rx*offset,from[1],from[2]+rz*offset],[to[0]+rx*offset,to[1],to[2]+rz*offset],.022,[.32,.24,.17]);
   }
  }
  const strands=new Float32Array(mesh);mesh=previous;
