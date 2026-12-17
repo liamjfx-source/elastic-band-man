@@ -2872,7 +2872,33 @@ function createMeshyRenderer(data,rigged){
      }
     }
    }
-   function animate(time,speed,work,origin,face,size){const gait=bwLocomotionStep(bwGait,speed,time,p,origin);let name=grip?'grabHold':flight?.visualMantle?'mantle':charging?'stretchCharge':work?'toolStroke':((flight&&(!flight.high||bwRigStretch()))||bwBounceAir)?'jump':gait;if(name!==lastClip){previousPose.set(pose);blendStart=lastClip?time:-1;const blend=bwLocomotionBlend(lastClip,name);bwGaitBlend=blend.duration;bwGaitEase=blend.ease;clipTime=bwLocomotionCarry(lastClip,name,clipTime,clips);lastClip=name;}else clipTime+=Math.max(0,Math.min(.08,time-lastTime))*(name==='walk'?Math.max(.45,Math.min(1.35,speed/5.8)):1);lastTime=time;let c=clips[name==='grabHold'?'idle':['mantle','stretchCharge','toolStroke'].includes(name)?'jump':name],phase=name==='grabHold'?0:name==='mantle'?.42+.58*clamp(flight.time/flight.duration,0,1):name==='stretchCharge'?.18*charge:name==='toolStroke'?(.10+.42*work.lift+.14*work.impact):name==='jump'?(flight?Math.min(1,flight.time/flight.duration):bwBouncePhase()):(clipTime%c.duration)/c.duration;let f=phase*(c.count-1),i=Math.floor(f),j=Math.min(i+1,c.count-1),mix=f-i,b=blendStart<0?1:bwLocomotionWeight(time-blendStart,bwGaitBlend,bwGaitEase);for(let k=0;k<pose.length;k++){let v=c.data[i*pose.length+k]*(1-mix)+c.data[j*pose.length+k]*mix;pose[k]=previousPose[k]*(1-b)+v*b;}if(name==='grabHold')poseGrab(b,origin,face,size);gl.uniformMatrix4fv(locations.uBones,false,pose);}
+   // BW-54: a fall is a render state, never a physics or save flag.
+   let bwFallState={player:null,time:0,x:0,y:0,z:0,since:null,spentBounce:false};
+   function bwAirClip(state,player,time,gait,action,bounce,supported,submerged,active){
+    if(state.player!==player||!Number.isFinite(time)||time<state.time||time-state.time>.25||Math.hypot(player.x-state.x,player.y-state.y,player.z-state.z)>3){
+     state.since=null;state.spentBounce=false;
+    }
+    state.player=player;state.time=time;state.x=player.x;state.y=player.y;state.z=player.z;
+    if(!bounce||player.vy>0)state.spentBounce=false;
+    else if(supported)state.spentBounce=true;
+    if(action){state.since=null;return action;}
+    if(bounce&&!state.spentBounce&&(player.vy>0||!supported)){state.since=null;return 'jump';}
+    if(!active||supported||submerged||!Number.isFinite(player.vy)||player.vy>=-1||!Number.isFinite(time)){state.since=null;return gait;}
+    if(state.since===null)state.since=time;
+    return time-state.since>=.06-1e-9?'fall':gait;
+   }
+   function bwAirPose(gait,work){
+    const action=grip?'grabHold':flight?(flight.visualMantle?'mantle':(!flight.high||bwRigStretch())?'jump':gait):charging?'stretchCharge':work?'toolStroke':null;
+    // Preserve work/charge precedence over an ordinary flight, exactly as before.
+    const selected=grip?'grabHold':flight?.visualMantle?'mantle':charging?'stretchCharge':work?'toolStroke':action;
+    const probe=!selected&&(bwBounceAir||p.vy<-1);
+    const supported=probe&&(p.y<=walkHeight(p.x,p.z,p.y)+.05||blocked(p.x,p.z,p.y-.18));
+    const submerged=probe&&p.y<bwPoolSurface+.14&&!!bwPoolShaft(p.x,p.z);
+    return bwAirClip(bwFallState,p,worldTime,gait,selected,bwBounceAir,supported,submerged,playing);
+   }
+   // Sample the late recovery of the existing jump, not the inverted tuck.
+   function bwFallPhase(vy){return .78+.14*clamp((-vy-1)/8,0,1);}
+   function animate(time,speed,work,origin,face,size){const gait=bwLocomotionStep(bwGait,speed,time,p,origin);let name=bwAirPose(gait,work);if(name!==lastClip){previousPose.set(pose);blendStart=lastClip?time:-1;const blend=name==='fall'?{duration:.18,ease:true}:lastClip==='fall'&&bwLocomotionName(name)?{duration:.16,ease:true}:bwLocomotionBlend(lastClip,name);bwGaitBlend=blend.duration;bwGaitEase=blend.ease;clipTime=bwLocomotionCarry(lastClip,name,clipTime,clips);lastClip=name;}else clipTime+=Math.max(0,Math.min(.08,time-lastTime))*(name==='walk'?Math.max(.45,Math.min(1.35,speed/5.8)):1);lastTime=time;let c=clips[name==='grabHold'?'idle':['mantle','stretchCharge','toolStroke','fall'].includes(name)?'jump':name],phase=name==='grabHold'?0:name==='mantle'?.42+.58*clamp(flight.time/flight.duration,0,1):name==='stretchCharge'?.18*charge:name==='toolStroke'?(.10+.42*work.lift+.14*work.impact):name==='fall'?bwFallPhase(p.vy):name==='jump'?(flight?Math.min(1,flight.time/flight.duration):bwBouncePhase()):(clipTime%c.duration)/c.duration;let f=phase*(c.count-1),i=Math.floor(f),j=Math.min(i+1,c.count-1),mix=f-i,b=blendStart<0?1:bwLocomotionWeight(time-blendStart,bwGaitBlend,bwGaitEase);for(let k=0;k<pose.length;k++){let v=c.data[i*pose.length+k]*(1-mix)+c.data[j*pose.length+k]*mix;pose[k]=previousPose[k]*(1-b)+v*b;}if(name==='grabHold')poseGrab(b,origin,face,size);gl.uniformMatrix4fv(locations.uBones,false,pose);}
   const ext=gl.getExtension('OES_standard_derivatives');
   const originalFragment=fs;
   const meshFragment=originalFragment
