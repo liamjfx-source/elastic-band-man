@@ -15,6 +15,9 @@ TASKS = json.loads((ROOT / "scripts/meshy-bw28-tasks.json").read_text())
 OUT = ROOT / "assets/modular"
 MAX_BYTES = 90 * 1024 * 1024
 
+class ValidationError(ValueError):
+    """Messages are fixed strings and safe to print."""
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
@@ -28,31 +31,33 @@ def get_task(task_id, key):
     with opener.open(request, timeout=60) as response:
         task = json.load(response)
     if task.get("status") != "SUCCEEDED":
-        raise ValueError("Task is not SUCCEEDED")
-    url = (task.get("output") or {}).get("model_urls", {}).get("glb")
+        raise ValidationError("Task is not SUCCEEDED")
+    output = task.get("output") or {}
+    url = (output.get("model_urls") or task.get("model_urls") or {}).get("glb")
     if not url:
-        raise ValueError("No completed GLB URL returned")
+        raise ValidationError("No completed GLB URL returned by task API")
+    print("Task API returned completed GLB link (URL withheld).")
     parsed = urllib.parse.urlsplit(url)
     if parsed.scheme != "https" or parsed.hostname != "assets.meshy.ai" or parsed.username or parsed.password:
-        raise ValueError("Unexpected asset host")
+        raise ValidationError("Unexpected asset host")
     return url
 
 def validate_glb(data):
     if len(data) < 20 or len(data) > MAX_BYTES:
-        raise ValueError("Unexpected GLB size")
+        raise ValidationError("Unexpected GLB size")
     magic, version, total = struct.unpack_from("<4sII", data)
     if magic != b"glTF" or version != 2 or total != len(data):
-        raise ValueError("Invalid GLB header")
+        raise ValidationError("Invalid GLB header")
     size, kind = struct.unpack_from("<I4s", data, 12)
     if kind != b"JSON" or size % 4 or 20 + size > len(data):
-        raise ValueError("Invalid GLB JSON chunk")
+        raise ValidationError("Invalid GLB JSON chunk")
     model = json.loads(data[20:20+size])
     if not model.get("meshes") or not model.get("images") or not model.get("textures"):
-        raise ValueError("GLB lacks geometry or textures")
+        raise ValidationError("GLB lacks geometry or textures")
     for entry in model.get("buffers", []) + model.get("images", []):
         uri = entry.get("uri")
         if uri is not None and not uri.startswith("data:"):
-            raise ValueError("GLB requires an external file")
+            raise ValidationError("GLB requires an external file")
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(),
             "meshes": len(model["meshes"]), "textures": len(model["textures"])}
 
@@ -76,9 +81,13 @@ def main():
             try:
                 url = get_task(item["task_id"], key)
                 data = download(url)
+                print(f"{name}: received {len(data)} bytes; checking GLB header and embedded textures.")
                 metadata = validate_glb(data)
             except urllib.error.HTTPError as exc:
                 print(f"{name}: HTTP {exc.code}; check API account, task ownership and URL expiry.", file=sys.stderr)
+                return 1
+            except ValidationError as exc:
+                print(f"{name}: {exc}", file=sys.stderr)
                 return 1
             except (OSError, ValueError, KeyError, TypeError) as exc:
                 # Do not print exceptions containing signed URLs or credentials.

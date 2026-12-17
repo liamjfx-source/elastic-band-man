@@ -1,6 +1,9 @@
 name: Import completed Meshy modular assets
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/import_meshy_bw28.py']
 permissions:
   contents: write
 concurrency:
