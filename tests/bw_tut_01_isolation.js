@@ -22,7 +22,7 @@ const saveSites={};for(const [f,t] of Object.entries(files)){const c=(t.match(/\
 ok(Object.keys(saveSites).length>=6,'saveWorld call-site inventory found');
 ok(src.includes('function saveWorld(){try{bwSaveWrite(bwSaveKey(sandbox),JSON.stringify({expanded:true,'),'saveWorld writes only via bwSaveWrite(bwSaveKey(sandbox))');
 ok(src.includes('pickups:pickups.map(b=>({...b})),...bwTrainingTag()}))}catch(e){}}'),'saveWorld tags only training payloads');
-ok(src.includes('function loadWorld(){try{let raw=bwSaveRead(bwSaveKey(sandbox));if(!raw)return false;let a=JSON.parse(raw);if(a.sandbox!==sandbox||!bwSaveMatches(a))return false;'),'loadWorld reads only via bwSaveRead and rejects cross-mode payloads');
+ok(src.includes('function loadWorld(){bwClearReleaseVisual();try{let raw=bwSaveRead(bwSaveKey(sandbox));if(!raw)return false;let a=JSON.parse(raw);if(a.sandbox!==sandbox||!bwSaveMatches(a))return false;')||src.includes('function loadWorld(){try{let raw=bwSaveRead(bwSaveKey(sandbox));if(!raw)return false;let a=JSON.parse(raw);if(a.sandbox!==sandbox||!bwSaveMatches(a))return false;'),'loadWorld reads only via bwSaveRead and rejects cross-mode payloads');
 ok(src.includes("if(!bwSaveRemove(bwMainSaveKey($('sandbox').checked)))"),'title Erase Save routed through bwSaveRemove');
 ok(src.includes("sandbox=bwTraining.active?false:$('sandbox').checked;"),'Start keeps sandbox off inside training');
 ok(src.split('@@TRAINING_JS@@').length===2,'single training assembly hook');
@@ -61,7 +61,7 @@ function cancelScene(){pendingTap=null;drag=null;charging=false;charge=0}
 function cancelHold(){clearWalkTask();clearFoeSelection();attackPointer=null;charging=false;charge=0}
 function clearTouches(){pinch=null;sceneTouches.clear()}
 function stopInput(){cancelScene();cancelHold();clearTouches();keys={};joy=[0,0];sid=null;knob.style.transform=''}
-function bwResetMotion(){}function bwStock(){}function fitRooms(){}
+function bwResetMotion(){}function bwClearReleaseVisual(){}function bwStock(){}function fitRooms(){}
 function walkHeight(){return 0}function blocked(){return false}function chemicalAt(){return false}function unstick(){}function gridInit(){}
 function storyReset(){story={step:0,accepted:false,flags:{}}}function storyLoad(a){story=JSON.parse(JSON.stringify(a.story||{step:0,accepted:false,flags:{}}))}
 function resetEncounters(h){hostiles=[{id:'crawler',hp:(h&&h.crawler)??60},{id:'stalker',hp:(h&&h.stalker)??80}]}

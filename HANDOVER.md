@@ -233,3 +233,9 @@ Tests: bw_tut_01_isolation 289/289; bw_tut_02_engine 171/171; bw_tut_03_playable
 
 ## BW-TUT-CANON-UI — Compact guidance panel · 17 December 2026
 Owner feedback on PR #12: oversized training card. Dot claimed BW-TUT-CANON-UI on cursor/bw-tut-canonical-2509. Compacted tutorial/guidance.js CSS (narrower card, height clamp, 2-line instruction, portrait/landscape breakpoints) while keeping ≥44px Hint/Skip/Menu. Added T2b-compact browser assertion. Tests: bw_tut_03_browser 11/11 both phone layouts; playable 21. Preview packaging unchanged. No BW-TUT-04+.
+
+## BW-TUT-CANON — DEPLOYED 0.15.18 · 17 December 2026 22:34 UTC
+PR #12 merged to main as `d81f68d5a271b263b61a8a41674cced556f94872`. Pages run 50174120545 succeeded. Live `Blackwater.html` and `index.html` matched tip byte-for-byte (sha256 `52d82f9b7644f3620781d08bd41f3ba2b2ab17234a95615d19eb0a69878e9bee` / `5932a30d9edd2a5d6f6c6a71167a86ce37e61ecb7869cd6ce38b19f81868b3a5`). Compact guidance CSS and PLAY TUTORIAL confirmed on public build. Drive developer log appended. Next Dot claim: BW-53R.
+
+## BW-53R — Ledge release integration · 17 December 2026
+Claimed by Dot on `cursor/bw-53-release-2509` from main `d81f68d5a271b263b61a8a41674cced556f94872`. Reapplied ChatGPT BW-53 source `c8ae7aca0b541f04fe9e21bf3a915a949bf75ee8` onto post-tutorial main (manual reconcile so `loadWorld`/`finish` keep `bwSaveRead`/`bwTraining` hooks). Tests: `tests/bw53_ledge_release.js` (2718) and new `tests/bw53_ledge_release_browser.py` (both phone layouts, zero same-frame lookY pop, pause freeze, training hooks). Also `grab_climb_browser.py` both layouts; tutorial isolation 289, engine 171, playable 21. Candidate version 0.15.19 Ledge Continuity. No BW-TUT-04+, no BW-50/51/52.
