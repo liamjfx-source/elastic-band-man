@@ -154,3 +154,5 @@ BW-40 / BW-41 | DEPLOYED | 0.15.10 eba1f2e0aac4008be83fea821125f6f0763b5c61, Pag
 BW-42 | Dot | CLAIMED 2026-12-17 16:49 UTC | Restore visible, genuinely elastic arms on the current rig during Grab. Keep the original palette, no diagonal strand, no physics/save changes. Base fe5a47453d8852e3e39c7c9a073390d66c08e78d; branch ai/chatgpt/bw-42-43-grab-and-run.
 
 BW-43 | Dot | CLAIMED 2026-12-17 16:49 UTC | Add a discoverable touch Run control and verify/help existing Shift keyboard running. Same source baseline fe5a47453d8852e3e39c7c9a073390d66c08e78d, independent review and sibling changes for ai/chatgpt/bw-42-43-grab-and-run. No paid assets.
+
+BW-44 | Dot | CLAIMED 2026-12-17 16:51 UTC | Make green pools actual deep basins and require Grab/Climb from inside; retain stepping stones and safe recovery. Pool-only geometry and traversal; no change to personal dungeon, level routes or unrelated controls. Initial base f8232b990cde345400c0b07aa2955cad8c65601e; branch ai/chatgpt/bw-44-deep-pools.
