@@ -24,7 +24,7 @@ const hooks=[
  ["function blocked(x,z,y){\n if(typeof bwFacilityOn=='function'&&bwFacilityOn())return bwFacilityBlocked(x,z,y);",'blocked'],
  ["try{if(typeof bwFacilityOn=='function'&&bwFacilityOn())return bwFacilityChemical(x,z,pad)}catch(e){}",'chemicalAt'],
  ["try{if(typeof bwFacilityOn=='function'&&bwFacilityOn())return bwFacilityPoolShaft(x,z)}catch(e){}",'bwPoolShaft'],
- ["function atBase(){if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityWorkshopBase==='function'&&bwFacilityWorkshopBase())return true;",'atBase'],
+ ["function atBase(){if(typeof bwFacilityOn=='function'&&bwFacilityOn()){if(typeof bwFacilityWorkshopBase==='function'&&bwFacilityWorkshopBase())return true;if(typeof bwFacilityTrainingBase==='function'&&bwFacilityTrainingBase())return true}",'atBase'],
  ["if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnClaim==='function')bwFacilityOnClaim();",'claim'],
  ["if(!take&&typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnStore==='function')bwFacilityOnStore();",'deposit'],
  ["function region(){return typeof bwFacilityOn=='function'&&bwFacilityOn()?'Training Facility':underground?",'region'],
@@ -34,9 +34,10 @@ const hooks=[
  ["const [left,right,top,bottom]=fac?bwFacilityLimits():underground?",'plotMap bounds'],
  ["if(fac)bwFacilityPlot(full,rect,dot,label,X,Y,g);\n else if(surface){",'plotMap draw']];
 for(const [h,name] of hooks)ok(src.split(h).length===2,'source hook present once and typeof-guarded: '+name);
-ok((src.match(/bwFacility|bwTrainingTick|bwRenderFacility/g)||[]).length===45,'no other source.html references to the facility module ('+(src.match(/bwFacility|bwTrainingTick|bwRenderFacility/g)||[]).length+')');
+ok((src.match(/bwFacility|bwTrainingTick|bwRenderFacility/g)||[]).length===47,'PLACEHOLDER');
 
 ok(rd('progression/story.js').includes("bwFacilityKnownRecipe"),'storyKnown allows starter recipes while training');
+ok(rd('progression/story.js').includes('bwFacilityOnCraft'),'storyCraft emits training craft events');
 ok(rd('construction/controls.js').includes('bwFacilityOnPlanOpen')&&rd('construction/controls.js').includes('bwFacilityOnPlace'),'planner/placeBuild training events hooked');
 ok(src.includes("bwFacilityDeath")&&src.includes("typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityDeath==='function'"),'training death intercepts finish(false)');
 for(const h of ["if(typeof bwFacilityEnter==='function')bwFacilityEnter(resumed);","if(typeof bwFacilityExit==='function')bwFacilityExit();","if(typeof bwFacilityReset==='function')bwFacilityReset();","typeof bwTutorialSnapshot==='function'?bwTutorialSnapshot():null"])ok(trainingSrc.includes(h),'training.js hook guarded: '+h.slice(0,40));
@@ -70,7 +71,7 @@ ok(/return \[-14,14,-96,12\]/.test(lim)&&F.z0>12&&Math.abs(F.x0)<=+sb[1],'facili
 // ---------- C. course schema ----------
 ok(pure.bwTutValidateCourse(C,id=>!!ANC[id]).length===0,'course schema valid: '+pure.bwTutValidateCourse(C,id=>!!ANC[id]).join(';'));
 ok(C.phases.length===6&&C.phases.every((ph,i)=>ph.bay===i+1),'one phase per bay, in bay order');
-ok(steps.length===32&&steps.every(s=>s.text.length<=70&&s.title.length<=24&&/^[A-Z]/.test(s.text)),'32 steps with short instructions for ages 7-11');
+ok(steps.length===36&&steps.every(s=>s.text.length<=70&&s.title.length<=24&&/^[A-Z]/.test(s.text)),'32 steps with short instructions for ages 7-11');
 ok(steps.every((s,i)=>i===0?s.requires.length===0:s.requires[0]===steps[i-1].id),'implicit sequential prerequisites');
 ok(steps.some(s=>s.target&&s.target.type==='ui')&&steps.some(s=>s.success.type==='event')&&steps.some(s=>s.success.type==='look'),'UI objectives distinguished from spatial targets; look/reach/event predicates all used');
 const bad=JSON.parse(JSON.stringify(C));bad.phases[0].steps[1].id='b1-look';bad.phases[1].steps[1].target.anchor='nowhere';bad.phases[2].steps[0].requires=['ghost'];bad.phases[3].steps[0].hints=[{after:5,text:'a'},{after:2,text:'b'}];
@@ -79,7 +80,7 @@ const be=pure.bwTutValidateCourse(bad,id=>!!ANC[id]);ok(be.some(e=>/duplicate/.t
 // ---------- D. objective state machine ----------
 const changes=[];const mk=()=>pure.bwTutCreateEngine(C,{anchors:ANC,onChange:(k,i)=>changes.push(k)});
 let e=mk();const at=(id)=>({x:ANC[id].x,z:ANC[id].z,y:0,air:0,yaw:0});
-ok(e.current().id==='b1-look'&&e.progress().done===0&&e.progress().total===32&&e.progress().bay===1,'fresh engine at Bay 1 step 1');
+ok(e.current().id==='b1-look'&&e.progress().done===0&&e.progress().total===36&&e.progress().bay===1,'fresh engine at Bay 1 step 1');
 ok(e.event('map-open')===false&&e.event('jump')===false&&e.state.ignored===2,'wrong action events ignored and counted');
 ok(e.tick(.1,at('b2-pad'))===false&&e.current().id==='b1-look','standing on a later target does not complete an earlier step (out-of-order)');
 for(let i=0;i<5;i++)e.tick(.1,{x:0,z:461,air:0,yaw:i*.2});ok(e.current().id==='b1-look','0.8 rad of camera turn is not enough');
@@ -112,11 +113,11 @@ e.tick(.1,{yaw:0,x:0,z:461});e.tick(.1,{yaw:1.3,x:0,z:461});e.tick(.1,at('b1-rin
 ok(e.current().id==='b2-gate','after replaying Bay 1, engine skips already-done Bay 2 steps and resumes at b2-gate');
 ok(e.replayPhase('nope')===false,'unknown phase replay refused');
 const finishAll=en=>{let guard=0;while(en.current()&&guard++<50){const s=en.current();if(s.success.type==='look'){en.tick(.1,{yaw:0,x:0,z:0});en.tick(.1,{yaw:1.3,x:0,z:0})}else if(s.success.type==='event'){if(s.success.event==='jump')en.tick(.1,{x:0,z:0,air:1,yaw:0});else en.event(s.success.event)}else if(s.success.type==='run-reach')en.tick(.1,{...at(s.target.anchor),running:true});else en.tick(.1,at(s.target.anchor))}};
-finishAll(e);ok(e.state.status==='complete'&&e.current()===null&&e.progress().done===32&&changes.includes('course-complete'),'course completes end-to-end through real predicates');
+finishAll(e);ok(e.state.status==='complete'&&e.current()===null&&e.progress().done===36&&changes.includes('course-complete'),'course completes end-to-end through real predicates');
 ok(e.event('map-open')===false&&e.tick(1,at('exit'))===false&&e.skipStep()===false,'events/skip after completion are no-ops');
 ok(e.snapshot().status==='complete','completed snapshot');
 ok(e.replayTutorial()&&e.current().id==='b1-look'&&e.progress().done===0,'replay whole tutorial');
-ok(e.skipTutorial()&&e.state.status==='skipped'&&e.progress().done===32&&e.skipTutorial()===false,'skip tutorial marks all steps skipped (once)');
+ok(e.skipTutorial()&&e.state.status==='skipped'&&e.progress().done===36&&e.skipTutorial()===false,'skip tutorial marks all steps skipped (once)');
 ok(e.restart()&&e.current().id==='b1-look'&&e.state.status==='active','restart gives fresh engine');
 const r1=mk();ok(r1.restore(snapA).recovered===null&&r1.current().id==='b2-gate'&&r1.state.skipped.has('b1-gate'),'restore round-trip');
 const cases=[['garbage string','corrupt','b1-look'],[[1,2],'corrupt','b1-look'],[{v:2},'corrupt','b1-look'],[{...snapA,course:'old-course'},'course','b1-look'],

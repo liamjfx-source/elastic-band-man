@@ -317,6 +317,8 @@ BW-TUT-07 | Dot | RELEASE CANDIDATE 0.15.23 Training Construction | cursor/bw-tu
 
 BW-TUT-08 | Dot | CLAIMED 2026-12-17 23:04 UTC | Bay 6 stations — place workbench + furnace, refine steel, steel axe, console, exit. Base tut-07 tip 9eeda44f1b41a10dc31eb0c09eb9ace5728ff1bf; branch cursor/bw-tut-08-2509 (stacked on #19). Scope: Bay 6 objectives, station placement events, recipe/base gates, tests. Preserve TUT-07. No BW-TUT-09+ yet. No paid assets.
 
+BW-TUT-08 | Dot | RELEASE CANDIDATE 0.15.24 Training Stations | cursor/bw-tut-08-2509 stacked on #19. Bay 6: workbench, furnace, steel, steel axe, console, exit. Tests: stations node + engine 36-step + browser both layouts. No BW-TUT-09+ in this PR. No paid assets.
+
 
 BW-WORLD-01 | ChatGPT | CLAIMED | Base 3f694dc276afd95673ba0abb5339a845e9532e2b; branch ai/chatgpt/bw-world-01-design; design-only world audit, coordinate manifest, reusable asset catalogue and phased implementation gates under BW-DISPATCH-01. Scope design/BW-WORLD-01.md and design/BW-WORLD-01.json only (plus coordination records). Preserve current tutorial/animation/other active tasks, no runtime changes, no spending. Existing surface bounds 134 x 123m; target sixfold footprint, actual traversable area measured later. Latest Dot log reports owner reassignment of tutorial to Dot; do not make conflicting tutorial claim or instruct Build to duplicate. Verify actual accepted ownership before further dispatch.
 

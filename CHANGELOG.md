@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.23 Training Construction (candidate on cursor/bw-tut-07-2509; live Pages remains 0.15.19 until stacked tut PRs merge)
+**Current source release:** 0.15.24 Training Stations (candidate on cursor/bw-tut-08-2509; live Pages remains 0.15.19 until stacked tut PRs merge)
+
+## 0.15.24 · Training Stations
+- Bay 6 teaches stations: place a Workbench and Furnace, refine steel, craft a Steel axe, check the lab console, then finish training at the exit.
+- Training hut counts as base anywhere in the facility; starter + steel recipes unlock for the lesson only. Bay 1–5 lessons and save isolation are unchanged.
 
 ## 0.15.23 · Training Construction
 - Bay 5 teaches base building: claim the TRAINING HUT, open Build, place a real wooden wall, store leftover supplies, check the hatch teaser, then exit to Bay 6.

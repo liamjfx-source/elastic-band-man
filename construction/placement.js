@@ -54,7 +54,11 @@ function buildIssue(b,moving=null){
   if(!Number.isFinite(x)||!Number.isFinite(z))return 'Tap the ground';
   if(moving&&!gridCanMove(moving,x,z))return 'Cable limit 10 m · disconnect first';
   if(Math.hypot(x-p.x,z-p.z)>7)return 'Move closer';
-  if(!sandbox && !underground && Math.hypot(x-base.x,z-base.z)>12)return 'Outside base';
+  // Training Bay 6 stations sit beyond the usual 12 m hut radius; claimed training hut covers the whole facility.
+  if(!sandbox && !underground){
+   const trainYard=typeof bwFacilityOn=='function'&&bwFacilityOn()&&base&&base.bwFac&&typeof bwFacilityContains==='function'&&bwFacilityContains(x,z);
+   if(!trainYard && Math.hypot(x-base.x,z-base.z)>12)return 'Outside base';
+  }
   if(outside(x-w/2,z-d/2)||outside(x+w/2,z+d/2))return 'Outside boundary';
   // Flush edges are legal. A floor and the objects above it occupy different layers.
   const overlaps=q=>Math.abs(x-q.x)<(w+q.w)/2-.001 && Math.abs(z-q.z)<(d+q.d)/2-.001;

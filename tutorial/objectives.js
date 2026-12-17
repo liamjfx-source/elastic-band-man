@@ -76,6 +76,14 @@ const BW_TUT_COURSE=Object.freeze({id:'bw-tut-orientation-r1',version:1,phases:[
    target:{type:'spot',anchor:'gate-5'},success:{type:'reach',r:1.8},hints:[{after:10,text:'Follow the arrows around the yellow scaffolding.'},{after:30,text:'Tap SKIP to move on.',offerSkip:true}]}
  ]},
  {id:'bay6',bay:6,title:'Bay 6 · Lab',steps:[
+  {id:'b6-bench',title:'Place a workbench',text:'Open Build and place a Workbench on the floor.',keys:'Open Build (B) and place a Workbench.',
+   target:{type:'spot',anchor:'b6-bench'},success:{type:'event',event:'place-workbench'},hints:[{after:8,text:'In Build, open Machines and choose Workbench.'},{after:20,text:'Place it near the gold pad. It costs 4 wood · 2 stone.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b6-furnace',title:'Place a furnace',text:'Place a Furnace next to your workbench.',keys:'Place a Furnace next to your workbench.',
+   target:{type:'spot',anchor:'b6-furnace'},success:{type:'event',event:'place-furnace'},hints:[{after:8,text:'Choose Furnace in Machines. Costs 6 stone · 2 metal.'},{after:20,text:'Stand close, then Place.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b6-steel',title:'Refine steel',text:'Stand by the furnace and craft Refine steel.',keys:'Stand by the furnace. Kit → Crafting → Refine steel × 2.',
+   target:{type:'spot',anchor:'b6-furnace'},success:{type:'event',event:'craft-steel'},hints:[{after:8,text:'Open Kit → Crafting. Pick Refine steel × 2.'},{after:20,text:'Stay within 5 m of the furnace. Needs 2 metal · 1 wood.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b6-axe',title:'Craft a steel axe',text:'At the workbench, craft a Steel axe.',keys:'At the workbench, craft a Steel axe (Kit → Crafting).',
+   target:{type:'spot',anchor:'b6-bench'},success:{type:'event',event:'craft-steel-axe'},hints:[{after:8,text:'Stand near the workbench. Craft Steel axe.'},{after:20,text:'Needs 2 steel · 1 wood.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
   {id:'b6-console',title:'Check the lab console',text:'Walk over to the glowing blue console.',keys:'Walk over to the glowing blue console.',
    target:{type:'spot',anchor:'b6-console'},success:{type:'reach',r:1.8},hints:[{after:10,text:'The blue console is on the right wall.'},{after:30,text:'Tap SKIP to move on.',offerSkip:true}]},
   {id:'b6-exit',title:'Finish training',text:'Walk to the exit door to complete training!',keys:'Walk to the exit door to complete training!',
