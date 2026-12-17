@@ -10,9 +10,10 @@ const partsForBuild={
 };
 partsForBuild.workbench=['Workbench',1.6,.85,1.05,{wood:4,stone:2},'M3 7h18v4H3z M5 11v9m14-9v9'];
 partsForBuild.furnace=['Furnace',1.15,1.15,1.45,{stone:6,metal:2},'M5 3h14v18H5z M8 10h8v7H8z'];
+partsForBuild.research_station=['Research station',1.45,.8,1.2,{wood:4,steel:2,parts:1},'M3 6h18v9H3z M5 15v6m14-6v6 M8 10h8'];
 let blueprint=null;
 for(const [kind,[title,,,,,icon]] of Object.entries(partsForBuild)){
- if(kind==='workbench'||kind==='furnace')continue;
+ if(['workbench','furnace','research_station'].includes(kind))continue;
  const b=document.createElement('button');b.dataset.piece=kind;
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="'+icon+'"/></svg>'+title;
  b.onclick=()=>{if(!blueprint||blueprint.moving)return;blueprint.kind=kind;syncPlanner()};

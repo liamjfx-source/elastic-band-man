@@ -1,13 +1,17 @@
 # BLACKWATER — Changelog & Codex continuation brief
-**Updated:** 16 December 2026 (UK)  
+**Updated:** 17 December 2026 (UK)  
 **Owner:** Liam; game created by Frankie Little and his Dad  
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.14.1 Mission Navigation (verify deployment)
+**Current source release:** 0.14.2 The Truth Beneath (preview; verify deployment)
 
 ## Read this first
 Continue the existing real-time 3D WebGL game. Do not restart, replace the renderer, revert to a flat demo, or overwrite the current Pages build with archived versions. The user has approved development and publishing of this browser game to its existing GitHub Pages address. Read AGENTS.md for enduring requirements; this brief supersedes its old v0.4 immediate-task priority. The next development priority is narrative progression and crafting, not another standalone graphical demo. Inspect the latest main and any unsaved Codex workspace changes before editing; reconcile conflicts instead of force-pushing.
+
+## v0.14.2 — The Truth Beneath (preview)
+- Missions 6–8: Buried Evidence, The Missing Scientist and Beneath the Streets. New dialogue, physical quest records, mission checklists, evidence and exit tracking, research station, steel shovel and excavation progression. Existing save format retained; completed Chapter I saves can continue.
+- 32 new Chapter II checks, 23 previous progression checks and eight map checks passed in a JS harness. Final assembled JavaScript syntax checked; all four donor placeholders preserved. Python assembler and real browser/device smoke tests not run. Entrance-adjacent evidence positions require playtesting. Missions 9–10 and experimental graphics remain separate. Owner requested preview publication.
 
 ## v0.14.1 — Mission Navigation
 - Blue person markers and names for all NPCs; gold diamond and ! for current mission contact; automatic dashed guidance and a clamped off-screen minimap arrow. Shows destination name and distance; tap any NPC marker to track them. Completing a mission clears its contact waypoint so the next objective is highlighted automatically.

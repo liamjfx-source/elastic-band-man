@@ -13,7 +13,10 @@ const storyMissions=[
  {name:'A Friendly Face',npc:'mara',intro:'The Resistance needs you alive. Will you work with us?',objective:'Join the Resistance by speaking to Mara.',need:()=>true,reply:'Find Arthur at the workshop. He will help you establish a base.'},
  {name:'Somewhere Safe',npc:'arthur',intro:'Claim any building as your base. Gather four wood and three stone.',objective:'Claim any base and gather 4 wood and 3 stone.',need:()=>!!base&&storyOwned('wood')>=4&&storyOwned('stone')>=3,reply:'Good. Now I can teach you how to make your own tools.'},
  {name:'Tools of Survival',npc:'arthur',intro:'Here are starter blueprints, not equipment. Craft an axe, pickaxe, hammer and shovel. Place a workbench at your base.',objective:'Craft 4 starter tools and place a workbench.',need:()=>['axe','pickaxe','hammer','shovel'].every(k=>!!story.gear[k])&&storyMachineExists('workbench'),reply:'Speak to Ellis near the pump station about metalworking.'},
- {name:'Strength in Steel',npc:'ellis',intro:'Learn furnace and steel-tool plans. Build a furnace, refine steel and craft a steel axe and pickaxe.',objective:'Place a furnace and craft steel axe and pickaxe.',need:()=>storyMachineExists('furnace')&&story.gear.axe>=3&&story.gear.pickaxe>=3,reply:'You have the tools to build a future. Nia is searching for evidence. More chapters are coming.'}
+ {name:'Strength in Steel',npc:'ellis',intro:'Learn furnace and steel-tool plans. Build a furnace, refine steel and craft a steel axe and pickaxe.',objective:'Place a furnace and craft steel axe and pickaxe.',need:()=>storyMachineExists('furnace')&&story.gear.axe>=3&&story.gear.pickaxe>=3,reply:'You have the tools to build a future. Nia is searching for evidence. Find her near the depot.'},
+ {name:'Buried Evidence',npc:'nia',intro:"They say you escaped because the doors failed. That's a lie. Someone opened them deliberately.",objective:'Recover the archive report at the depot, then return to Nia.',need:()=>!!story.flags.bw2Report,reply:'This signature belongs to Dr Vale. Find him. Remember he helped build that place.',lines:[['Who let me out?','The name was redacted. The original report is in the depot.'],['Why are they hunting me?',"You're living evidence. If people learn the truth, Blackwater loses everything."],["I'll find it.",'Look for the white-striped archive case outside the depot. Bring the report back.']]},
+ {name:'The Missing Scientist',npc:'vale',intro:"I did open the door. I thought you would die before reaching the surface. I was wrong.",objective:'Recover Vale’s notebook in the bunker. Build a research station, analyse the notebook, then return to Vale.',need:()=>!!story.flags.bw2Notebook&&!!story.flags.bw2Analysed&&storyMachineExists('research_station'),reply:"The annex isn't on the official plans. Ellis knows the quarry tunnels.",lines:[['Why did you make me?','We wanted material that could repair itself. Then it began to think. The directors refused to stop.'],['Are there others?','They said you were the only survivor. I no longer trust their records.'],['Can you stop the chemicals?','Find my notebook near the bunker entrance. We need a research station to study OZ-13.']]},
+ {name:'Beneath the Streets',npc:'ellis',intro:'When people started asking questions, Blackwater moved underground.',objective:'Recover the quarry survey, craft a steel shovel, excavate a room at your base, then return to Ellis.',need:()=>!!story.flags.bw2Survey&&story.gear.shovel>=3&&storyExcavationDone(),reply:"You've found the tunnels. Next we need a power grid. I'll contact Rowan when the equipment plans are ready.",lines:[['How do I get in?','Find the survey plate near the quarry shaft entrance. It shows where the old tunnels begin.'],['Can I build underground?','Make a steel shovel. Excavate a room under your own base.']]}
 ];
 const storyRecipes=[
  {id:'stone_axe',name:'Stone axe',step:3,gear:'axe',tier:2,cost:{wood:1,stone:2},desc:'Harvest wood twice as quickly.'},
@@ -24,9 +27,11 @@ const storyRecipes=[
  {id:'furnace',name:'Furnace',step:4,machine:'furnace',station:'workbench',cost:{stone:6,metal:2},desc:'A placeable furnace for refining metal.'},
  {id:'steel',name:'Refine steel × 2',step:4,station:'furnace',output:{steel:2},cost:{metal:2,wood:1},desc:'Manual smelting; wood is fuel.'},
  {id:'steel_axe',name:'Steel axe',step:4,gear:'axe',tier:3,station:'workbench',cost:{steel:2,wood:1},desc:'Harvest three wood per action.'},
- {id:'steel_pickaxe',name:'Steel pickaxe',step:4,gear:'pickaxe',tier:3,station:'workbench',cost:{steel:2,wood:1},desc:'Mine three stone per action.'}
+ {id:'steel_pickaxe',name:'Steel pickaxe',step:4,gear:'pickaxe',tier:3,station:'workbench',cost:{steel:2,wood:1},desc:'Mine three stone per action.'},
+ {id:'research_station',name:'Research station',step:6,machine:'research_station',station:'workbench',cost:{wood:4,steel:2,parts:1},desc:'A placeable station for analysing recovered Blackwater records.'},
+ {id:'steel_shovel',name:'Steel shovel',step:7,gear:'shovel',tier:3,station:'workbench',cost:{steel:2,wood:1},desc:'Reinforced excavation tool required for Beneath the Streets.'}
 ];
-const storyFuture=['Buried Evidence','The Missing Scientist','Beneath the Streets','Powering Up','Industrial Revolution','Toxic Truth','The Other Experiments','The Uprising','Project Blackwater','The Final Experiment'];
+const storyFuture=['Powering Up','Industrial Revolution','Toxic Truth','The Other Experiments','The Uprising','Project Blackwater','The Final Experiment'];
 function storyFresh(){return {version:1,step:0,accepted:true,gear:{},flags:{},rep:0,legacyTier:1,legacyBuild:false}}
 let story=storyFresh();
 function storyResources(){inv.steel??=0;store.steel??=0;xp.crafting??=0}
@@ -61,7 +66,7 @@ function storyCraft(id){
  if(!pay(r.cost))return false;
  if(r.gear)story.gear[r.gear]=Math.max(story.gear[r.gear]||0,r.tier);
  if(r.output)for(const [k,n] of Object.entries(r.output))inv[k]=(inv[k]||0)+n;
- xp.crafting+=20;storyUpdateTool();saveWorld();note('CRAFTED '+r.name.toUpperCase());return true;
+ xp.crafting+=20;storyUpdateTool();if(story.step===7&&r.id==='steel_shovel')storyClearTracking();saveWorld();note('CRAFTED '+r.name.toUpperCase());return true;
 }
 function storyBuildIssue(kind,moving){
  if(sandbox||moving)return '';
@@ -72,15 +77,42 @@ function storyBuildIssue(kind,moving){
 }
 function storyQuestAction(id){
  const m=storyMissions[story.step];if(!m||m.npc!==id)return false;
- if(!story.accepted){story.accepted=true;saveWorld();note('MISSION ACCEPTED: '+m.name);return true}
+ if(!story.accepted){story.accepted=true;if(story.step===7)story.flags.bw2RoomsAtAccept=rooms;storyClearTracking();if(typeof pins!=='undefined'&&pins.Blackwater?.npc===id)delete pins.Blackwater;saveWorld();note('MISSION ACCEPTED: '+m.name);return true}
  if(!m.need())return false;
- story.step++;story.accepted=false;story.rep+=10;
+ storyClearTracking();story.step++;story.accepted=false;story.rep+=10;
  // Clear a waypoint to the completed contact; leave unrelated exploration pins alone.
  if(typeof pins!=='undefined'&&pins.Blackwater?.npc===id){delete pins.Blackwater;lastMini=-1}
  saveWorld();note('MISSION COMPLETE: '+m.name,3);return true;
 }
-function storyTarget(){const m=storyMissions[story.step];return storyContacts.find(n=>n.id===(m?.npc||'nia'))}
-function storyTrack(){const n=storyTarget();if(n){pins.Blackwater={x:n.x,z:n.z,npc:n.id};lastMini=-1}}
+// Chapter II evidence is persistent quest data, not ordinary consumable loot.
+const storyEvidence=[
+ {step:5,id:'bw2Report',name:'Archive report',x:52,z:38,zone:'surface',record:'Manual containment override. Subject E-01: recover alive. Civilian disclosure prohibited. Further records transferred to Research Annex.'},
+ {step:6,id:'bw2Notebook',name:'Vale’s notebook',x:0,z:8,zone:'lab',entrance:'lab',record:'Self-repairing elastic tissue became conscious. OZ-13 damages its structure. Research Annex holds further records.'},
+ {step:7,id:'bw2Survey',name:'Quarry survey',x:9,z:-32,zone:'cave',entrance:'cave',record:'Unofficial tunnels run below the quarry. Independent excavation and electrical supply required.'}
+];
+function storyActiveEvidence(){return !sandbox&&story.accepted?storyEvidence.find(e=>e.step===story.step&&!story.flags[e.id]):null}
+function storyEvidenceHere(e){return !!e&&!underground&&(e.zone==='surface'?p.z>14:p.z<=14&&zoneEntry===e.zone)}
+function storyEvidenceNearby(){const e=storyActiveEvidence();return storyEvidenceHere(e)&&p.y<2&&Math.hypot(e.x-p.x,e.z-p.z)<=2.5?e:null}
+function storyClearTracking(){if(typeof pins==='undefined')return;for(const k of Object.keys(pins))if(pins[k]?.quest)delete pins[k];lastMini=-1}
+function storyCollectEvidence(e){if(!e||e!==storyEvidenceNearby())return false;story.flags[e.id]=true;storyClearTracking();saveWorld();note('RECOVERED: '+e.name,3);return true}
+function storyAnalyse(){if(sandbox||story.step!==6||!story.accepted||!story.flags.bw2Notebook||story.flags.bw2Analysed||!storyStation('research_station'))return false;story.flags.bw2Analysed=true;storyClearTracking();saveWorld();note('NOTEBOOK ANALYSED',3);return true}
+function storyExcavationDone(){const start=Number(story.flags.bw2RoomsAtAccept)||0;return rooms>start||start>=12&&rooms>=12}
+function storyContact(){const m=storyMissions[story.step];return storyContacts.find(n=>n.id===(m?.npc||'nia'))}
+function storyTarget(area='Blackwater'){
+ const e=storyActiveEvidence();
+ if(e){
+  if(area==='Blackwater'){if(e.zone==='surface')return {...e,id:e.id,quest:true};const site=sites.find(s=>s.kind===e.entrance);if(site)return {...site,id:e.id,name:'Enter '+site.name,quest:true}}
+  if(area==='Lab & caves'&&storyEvidenceHere(e))return {...e,id:e.id,quest:true};
+ }
+ if(area!=='Blackwater'){
+  if(story.step>=5&&area==='Lab & caves'&&!underground){const [x,z]=exitPoint();return {id:'quest-exit',name:'Exit to surface',x,z,quest:true}}
+  return null;
+ }
+ if(story.accepted&&base&&((story.step===6&&(!story.flags.bw2Analysed||!storyMachineExists('research_station')))||(story.step===7&&(!(story.gear.shovel>=3)||!storyExcavationDone()))))return {id:'quest-base',name:'Base · '+base.name,x:base.x,z:base.z,quest:true};
+ return storyContact();
+}
+function storyTrack(){const area=typeof region==='function'?region():'Blackwater';const local=storyTarget(area);const n=local||storyTarget();if(n){const key=local?area:'Blackwater';pins[key]={x:n.x,z:n.z,...(n.quest?{quest:true}:{npc:n.id})};lastMini=-1}}
+function storyEvidenceChecklist(){if(!story.accepted)return [];if(story.step===5)return [[!!story.flags.bw2Report,'Recover archive report']];if(story.step===6)return [[!!story.flags.bw2Notebook,'Recover notebook'],[storyMachineExists('research_station'),'Build research station'],[!!story.flags.bw2Analysed,'Analyse notebook']];if(story.step===7)return [[!!story.flags.bw2Survey,'Recover quarry survey'],[story.gear.shovel>=3,'Craft steel shovel'],[storyExcavationDone(),'Excavate room (or use full existing dungeon)']];return []}
 function storyNearby(){return !underground&&p.z>14&&p.y<1.8?nearest(storyContacts,3.5):null}
 function storySafe(x,z){return z>14&&storyContacts.some(n=>Math.hypot(x-n.x,z-n.z)<5.2)}
-function storyHud(){if(!story||sandbox||grip||underground||p.z<=14)return;const m=storyMissions[story.step];if(m)$('objective').textContent=m.name+' · '+(story.accepted?m.objective:'Speak to '+storyTarget().name)}
+function storyHud(){if(!story||sandbox||grip)return;if((underground||p.z<=14)&&story.step<5)return;const m=storyMissions[story.step];if(m)$('objective').textContent=m.name+' · '+(story.accepted?m.objective:'Speak to '+storyContact().name)}
