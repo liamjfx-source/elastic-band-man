@@ -1,0 +1,59 @@
+<dialog id="fieldGuide" aria-labelledby="fieldGuideTitle">
+  <header class="fg-head">
+    <div><small>BLACKWATER · FIELD GUIDE</small><h2 id="fieldGuideTitle">How to play</h2></div>
+    <button id="fieldGuideClose" type="button">Back</button>
+  </header>
+  <nav class="fg-tabs" aria-label="Tutorial sections">
+    <button type="button" data-fg-tab="start" aria-pressed="true" aria-controls="fgStart">First steps</button>
+    <button type="button" data-fg-tab="controls" aria-pressed="false" aria-controls="fgControls">Controls</button>
+    <button type="button" data-fg-tab="resources" aria-pressed="false" aria-controls="fgResources">Resources</button>
+  </nav>
+  <div id="fieldGuideScroll" tabindex="0" aria-label="Field guide pages">
+    <section id="fgStart" data-fg-page="start" aria-labelledby="fgStartTitle">
+      <h3 id="fgStartTitle">Your first trip into Blackwater</h3>
+      <ol class="fg-steps">
+        <li><strong>Get your bands back.</strong> Walk through glowing elastic bands to collect them. They heal you and help you stretch farther. Gather three, then talk to Mara near the starting road.</li>
+        <li><strong>Follow the gold marker.</strong> Tap the minimap to open the map. The gold marker shows where to go next. Tap the mission title to read your objectives.</li>
+        <li><strong>Choose a base.</strong> Meet Arthur by the Workshop. Walk up to an old building, tap <b>Build</b>, then <b>Claim</b>. Gather four wood and three stone for the mission.</li>
+        <li><strong>Make tools and build.</strong> Open <b>Menu → Make things</b>. Learn more blueprints from missions, make your starter tools, then place a workbench. Use <b>Build</b> to pick a piece, tap clear ground and press <b>Place</b>.</li>
+      </ol>
+      <p class="fg-note">Want to practise first? Choose <b>Sandbox</b> on the start screen for unlimited materials and health. It has a separate save.</p>
+      <button type="button" data-fg-jump="resources">Show me the resource map</button>
+    </section>
+    <section id="fgControls" data-fg-page="controls" aria-labelledby="fgControlsTitle" hidden>
+      <h3 id="fgControlsTitle">Move, jump and stretch</h3>
+      <table class="fg-controls"><thead><tr><th scope="col">Action</th><th scope="col">Touch</th><th scope="col">Keyboard &amp; mouse</th></tr></thead><tbody>
+        <tr><th scope="row">Move / look</th><td>Left stick / drag the scene</td><td>WASD or arrows / drag the scene</td></tr>
+        <tr><th scope="row">Jump</th><td>Tap <b>Jump</b></td><td>Space</td></tr>
+        <tr><th scope="row">Stretch</th><td>Hold a clear spot or roof, then let go. Or hold <b>Jump</b> to stretch ahead.</td><td>Hold <kbd>E</kbd>, aim with the mouse, then release</td></tr>
+        <tr><th scope="row">Grab / climb</th><td>Near a ledge, tap <b>Grab</b>, then <b>Climb</b></td><td><kbd>F</kbd> then Space</td></tr>
+        <tr><th scope="row">Use / gather</th><td>Tap an object or its action prompt</td><td>Click it or press <kbd>Q</kbd> when close</td></tr>
+        <tr><th scope="row">Fight</th><td>Tap a target. Move away to stop.</td><td>Click a target or use <kbd>X</kbd> nearby</td></tr>
+        <tr><th scope="row">Map / build / bag</th><td>Minimap / <b>Build</b> / <b>Menu → Bag</b></td><td><kbd>M</kbd> / <kbd>B</kbd> / <kbd>I</kbd></td></tr>
+      </tbody></table>
+      <p class="fg-note">Glowing green OZ-13 damages your bands. Jump or stretch across it. If a roof is too far away or blocked, move closer and try a clear edge.</p>
+    </section>
+    <section id="fgResources" data-fg-page="resources" aria-labelledby="fgResourcesTitle" hidden>
+      <h3 id="fgResourcesTitle">Where to find supplies</h3>
+      <p>Pick a resource to highlight its spots. Tap what you find in the world to gather it.</p>
+      <div id="fgFilters" class="fg-filters" aria-label="Resource map filters">
+        <button type="button" data-fg-resource="all" aria-pressed="true">All</button>
+        <button type="button" data-fg-resource="wood" aria-pressed="false"><i></i>Wood</button>
+        <button type="button" data-fg-resource="stone" aria-pressed="false"><i></i>Stone</button>
+        <button type="button" data-fg-resource="metal" aria-pressed="false"><i></i>Scrap metal</button>
+        <button type="button" data-fg-resource="parts" aria-pressed="false"><i></i>Parts</button>
+      </div>
+      <svg id="fgMap" viewBox="0 0 360 302" role="img" aria-labelledby="fgMapTitle fgMapDesc" xmlns="http://www.w3.org/2000/svg">
+        <title id="fgMapTitle">Blackwater surface resource map</title>
+        <desc id="fgMapDesc">Map of gatherable wood, stone, scrap metal, and parts around the starting road, Workshop and Quarry Shaft.</desc>
+        <g id="fgMapDrawing"></g>
+      </svg>
+      <p id="fgMapNote" class="fg-map-note"></p>
+      <p id="fgResourceTip" class="fg-note" aria-live="polite"></p>
+      <details class="fg-details"><summary>What about ore, steel and other supplies?</summary>
+        <p>Stone and scrap metal are the basic mineral supplies. There are no separate iron or copper ore items to mine. After meeting Ellis and unlocking a furnace, refine scrap metal using wood fuel to make steel.</p>
+        <p>Look outside the Workshop for a parts pickup, or use a workbench to strip one scrap metal into three parts once its recipe is unlocked. Planks and aggregate come from powered machines later in the story.</p>
+      </details>
+    </section>
+  </div>
+</dialog>

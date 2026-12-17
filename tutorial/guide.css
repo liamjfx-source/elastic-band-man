@@ -1,0 +1,44 @@
+/* BW-31: scrollable field guide on both title and pause screens. */
+#overlay .fg-launchers{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+#overlay .fg-launchers button{min-width:132px;min-height:44px;margin:0;padding:8px 16px}
+#overlay #tutorialLaunch{background:#263b35;border-color:#b6a171;color:#fff0c7;font-weight:700}
+#overlay #controls{display:none}
+#fieldGuide{border:1px solid #9a8761;border-radius:12px;padding:0;background:#101c19;color:#f2eee0;width:min(610px,calc(100% - 16px));max-width:none;max-height:calc(100dvh - 16px);margin:auto;box-shadow:0 18px 56px #000a;overflow:hidden;text-align:left}
+#fieldGuide[open]{display:flex;flex-direction:column}
+#fieldGuide::backdrop{background:#040b0bce}
+#fieldGuide .fg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 8px;background:#192a23}
+#fieldGuide .fg-head small{font-weight:750;font-size:10px;letter-spacing:.13em;color:#e4c58d}
+#fieldGuide h2{margin:3px 0 0;font-size:23px}
+#fieldGuide h3{font-size:19px;margin:4px 0 8px}
+#fieldGuide p{margin:7px 0 10px;line-height:1.48}
+#fieldGuide button{border:1px solid #718277;background:#233a31;color:#f7f1df;min-height:44px;border-radius:6px;padding:4px 9px;margin:0;font-weight:650;touch-action:manipulation}
+#fieldGuide button:focus-visible,#fieldGuide summary:focus-visible,#fieldGuideScroll:focus-visible{outline:2px solid #f5d685;outline-offset:-3px}
+#fieldGuide button[aria-pressed=true]{background:#e8cc8d;color:#152218;border-color:#f5dda1}
+#fieldGuideClose{min-width:64px}
+#fieldGuide .fg-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px 10px 8px;background:#192a23;border-bottom:1px solid #435448}
+#fieldGuideScroll{padding:11px 14px 15px;overflow-y:auto;min-height:0;overscroll-behavior:contain;touch-action:pan-y}
+#fieldGuide [hidden]{display:none!important}
+#fieldGuide .fg-steps{padding-left:24px;margin:8px 0 14px;line-height:1.5}
+#fieldGuide .fg-steps li{padding:4px 0 9px 3px}
+#fieldGuide .fg-steps strong{color:#f6d393}
+#fieldGuide .fg-note{border-left:3px solid #b5965e;padding:7px 10px;background:#20332a}
+#fieldGuide .fg-controls{border-collapse:collapse;width:100%;table-layout:fixed;text-align:left;line-height:1.45;font-size:13px}
+#fieldGuide .fg-controls td,#fieldGuide .fg-controls th{padding:7px 5px;border-bottom:1px solid #546256;vertical-align:top;overflow-wrap:anywhere}
+#fieldGuide .fg-controls th:first-child{width:23%;color:#f2d197}
+#fieldGuide kbd{font:inherit;background:#263b33;padding:0 3px}
+#fieldGuide .fg-filters{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+#fieldGuide .fg-filters button{display:flex;gap:5px;align-items:center}
+#fieldGuide .fg-filters i{width:9px;height:9px;border:1px solid #17251c;border-radius:50%;background:var(--fg-color)}
+#fgMap{display:block;width:100%;max-height:290px;background:#172b22;border:1px solid #5e7466;border-radius:6px}
+#fgMap text{font:700 11px system-ui;paint-order:stroke;stroke:#102219;stroke-width:3;stroke-linejoin:round;fill:#f6e0af}
+#fgMap .fg-marker{stroke:#102219;stroke-width:1.1}
+#fieldGuide .fg-map-note{font-size:12px;color:#d2d9cf}
+#fieldGuide .fg-details summary{color:#f2d197;font-weight:700;padding:9px 0;cursor:pointer}
+@media(max-height:400px){
+ #overlay{padding:7px;overflow:auto;touch-action:pan-y}
+ #overlay h1{font-size:clamp(22px,6vw,42px);margin:0}
+ #fieldGuide .fg-head{padding:5px 10px}
+ #fieldGuide h2{font-size:19px}
+ #fieldGuide .fg-tabs{padding:4px 7px}
+ #fieldGuideScroll{padding:6px 10px 10px}
+}

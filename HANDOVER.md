@@ -140,3 +140,6 @@ Ported the traversal block from 7f6e73187ce7a8f3030715fc3b353fa64407d581 and the
 
 ### Verified Pages handoff
 0.15.2 3afbee2ff1ee92aedc3c15611b76cab39fc683cf, Pages run 50085033615 successful; the live game loader matched the exact tested build. The original Codex branch remains at 58f6761. Start next work on current main after reading task claims. Foundry and visible hatch are separate from roof traversal; missions 11–15 remain in design review. No changes to save keys or old modular building prices, no new owner actions.
+
+## BW-31 — Field Guide · 17 December 2026
+Start-screen and pause-menu tutorial, plus a direct launcher shortcut. Use tutorial/guide.html, guide.css and guide.js; assemble.py injects these into the same Pages and standalone game. Sections: First steps, Controls and Resources. The map uses actual surface nodes, landmarks and the Workshop parts source; the title screen shows starting-world locations, the in-game map of the guide omits depleted spots and marks the player on the surface. Distinguish stone, scrap metal, found parts and refined steel; no unsupported ore items. Native dialog traps focus, allows touch scrolling, returns to the opener and leaves the game/save state alone. No new dependencies or Meshy spend. Browser follow-up remains optional on physical devices.

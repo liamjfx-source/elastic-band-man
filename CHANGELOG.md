@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.2 Rooftops and Action Motion
+**Current source release:** 0.15.3 Field Guide
+
+## 0.15.3 · Field Guide
+- Tutorial opens from the launcher, start screen or pause menu. Learn the opening missions, keyboard and touch controls, gathering, crafting and claiming a base.
+- Map filters show actual locations for wood, stone, scrap metal and workshop parts. The pause-menu version reflects remaining supplies. Opening or closing the guide does not start a game, change inventory, or touch saved progress.
 
 ## 0.15.2 · Rooftops and Action Motion
 - Aim a held stretch at a reachable roof, or hold toward it. Eligible forward landings prefer a point farther from the rim. Reach, band requirements and collision still apply.
