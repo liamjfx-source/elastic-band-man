@@ -4,10 +4,14 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.14.6-hud1 Compact HUD
+**Current source release:** 0.14.6-hud2 Build Defense
 
 ## Read this first
 Continue the existing real-time 3D WebGL game. Do not restart, replace the renderer, revert to a flat demo, or overwrite the current Pages build with archived versions. The user has approved development and publishing of this browser game to its existing GitHub Pages address. Read AGENTS.md for enduring requirements; this brief supersedes its old v0.4 immediate-task priority. The next development priority is browser regression, followed by missions 9–10 power and industrial progression. Read the Codex resume brief in HANDOVER.md; do not redo the implemented construction catalogue. Inspect the latest main and any unsaved Codex workspace changes before editing; reconcile conflicts instead of force-pushing.
+
+## v0.14.6-hud2 — Build Defense
+- Owner reported enemies can attack during building while combat controls are hidden. Added dedicated Attack in planner header, using existing tap/hold attack and normal cooldown/range. X works in planner; Space still places. Starting an attack cancels an in-progress drag safely; placed pieces, current planner and undo history remain. Closing planner clears held attack. No enemy immunity or damage rebalance.
+- Ten focused mocked interaction checks passed; game/loader syntax and resolved donor path checked. Actual touch and combat in WebGL not tested. Reconcile with Codex's pending BW-03 and BW-04 branches.
 
 ## v0.14.6-hud1 — Compact HUD
 - Owner reported portrait view too crowded. Slim health/form strip, compact Build/Bag/Kit toolbar, 82px map, reduced mission panel, 94px joystick and smaller action controls. Duplicate location panel hidden only while mission tracker is visible. Full objectives remain expandable; map, inventory, construction and all controls retained. Landscape, desktop, and planner unaffected. CSS-only gameplay UI change; save format unchanged.

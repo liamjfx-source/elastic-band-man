@@ -70,3 +70,6 @@ Grok BW-09/BW-10 accepted as design references only. BW-16 natural dialogue pack
 
 ## BW-20 — Compact HUD (17 December 2026)
 Owner requested less crowded portrait gameplay. ChatGPT branch ai/chatgpt/bw-20-compact-hud from 9587a4f668f321b50285458cfd1d9c2fc2e4e421. Scoped to final portrait touch CSS in construction/build.css, version strings, generated launcher and docs. Preserve the block when rebasing BW-03/BW-04; do not overwrite field supplies or power changes. No progression or control logic modified. No real device test yet. BW-19 movement work remains separate and unimplemented.
+
+## BW-22 — Build Defense
+Owner reported inability to attack in construction. Branch ai/chatgpt/bw-22-build-defense from 930c761199aaf6e69777725531d02368f6af54f8. Added Attack button in construction header; existing tap/hold lash and X work while planning. Cancel active drag safely, preserve undo/placed pieces, clear held attack on planner close. Ten focused mock checks passed; real handset/WebGL untested. Reconcile with pending Codex work; no progression changes.

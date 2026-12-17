@@ -23,3 +23,5 @@ This board is a coordination plan, not evidence that work is running. Only Liam 
 Use one feature branch per task (e.g. ai/grok/bw-01, ai/codex/bw-03). Grok without repository access creates uniquely named Drive handovers; ChatGPT retrieves and replies in the private master log. Codex or ChatGPT imports on an integration branch; do not paste entire replacement HTML over main. Any task touching source.html, assemble.py or generated output needs integration-owner coordination.
 
 BW-20 | ChatGPT | Compact portrait HUD (owner-requested hotfix); merge/reconcile with BW-03 before subsequent release. BW-19 movement branch contains no new movement implementation yet.
+
+BW-22 | ChatGPT | Build defense implemented; actual mobile combat verification pending. Preserve when integrating Codex releases.

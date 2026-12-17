@@ -242,3 +242,7 @@ body.planning #missionTracker{top:83px;max-width:35vw}
  body.simple:not(.planning) #actions #grapple{bottom:calc(100% + 4px);right:0;width:54px;height:44px;border-radius:8px;font-size:10px;background:#123233c7}
  body.simple:not(.planning) #hint{display:none}
 }
+
+/* BW-22: combat remains usable during construction, without extra HUD overlays. */
+#planner #planAttack{flex:none;min-width:58px;min-height:44px;padding:5px 8px;font-size:12px;color:#ffdfac;background:#603827;border-color:#dba16c;touch-action:none}
+#planner #planAttack:active{background:#a46038}
