@@ -313,7 +313,9 @@ BW-TUT-06 | Dot | RELEASE CANDIDATE 0.15.22 Training Workshop | cursor/bw-tut-06
 
 BW-TUT-07 | Dot | CLAIMED 2026-12-17 23:01 UTC | Bay 5 Construction — claim practice hut, open Build, place wall, store supplies, hatch teaser. Base tut-06 tip 7d6dcd78cc3038e915917146e35b361add127270; branch cursor/bw-tut-07-2509 (stacked on #18). Scope: facility plot sync, claim/build/deposit hooks, objectives, tests. Preserve TUT-06 and save isolation. No BW-TUT-08+ yet. No paid assets.
 
-BW-TUT-07 | Dot | RELEASE CANDIDATE 0.15.23 Training Construction | cursor/bw-tut-07-2509 stacked on #18. Bay 5: claim hut, Build, place wall, store, hatch, gate→Bay 6. Plot sync + collision. Tests: build node + engine 32-step + browser both layouts. No BW-TUT-08+ in this PR. No paid assets.
+BW-TUT-07 | Dot | RELEASE CANDIDATE 0.15.23 Training Construction | cursor/bw-tut-07-2509 stacked on #18. Bay 5: claim hut, Build, place wall, store, hatch, gate→Bay 6. Plot sync + collision. Tests: build node + engine 32-step + browser both layouts. No BW-TUT-08+ in this PR. No paid assets. PR #19.
+
+BW-TUT-08 | Dot | CLAIMED 2026-12-17 23:04 UTC | Bay 6 stations — place workbench + furnace, refine steel, steel axe, console, exit. Base tut-07 tip 9eeda44f1b41a10dc31eb0c09eb9ace5728ff1bf; branch cursor/bw-tut-08-2509 (stacked on #19). Scope: Bay 6 objectives, station placement events, recipe/base gates, tests. Preserve TUT-07. No BW-TUT-09+ yet. No paid assets.
 
 
 BW-WORLD-01 | ChatGPT | CLAIMED | Base 3f694dc276afd95673ba0abb5339a845e9532e2b; branch ai/chatgpt/bw-world-01-design; design-only world audit, coordinate manifest, reusable asset catalogue and phased implementation gates under BW-DISPATCH-01. Scope design/BW-WORLD-01.md and design/BW-WORLD-01.json only (plus coordination records). Preserve current tutorial/animation/other active tasks, no runtime changes, no spending. Existing surface bounds 134 x 123m; target sixfold footprint, actual traversable area measured later. Latest Dot log reports owner reassignment of tutorial to Dot; do not make conflicting tutorial claim or instruct Build to duplicate. Verify actual accepted ownership before further dispatch.
