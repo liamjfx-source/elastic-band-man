@@ -108,3 +108,7 @@ BW-32 | DEPLOYED | 0.15.4 at 7aa7a0d9b6787d6d1a332515c4dbd7f3e23bd234. Public ga
 BW-33 | Dot | CLAIMED 2026-12-17 16:01 UTC | Keep the rigged character during hold-to-stretch and the resulting flight; preserve arc aiming, physics, fallback elsewhere and saves. Base 4dc5223e015670536e567728cccb67a6892de94b; branch ai/chatgpt/bw-33-stretch-model. No paid assets.
 
 BW-33 | FIX CANDIDATE | 0.15.5 Stretch Model Fix | Keep the current character when holding Stretch and during its flight, including to a roof. Charge and release poses reuse the existing rig. Existing reach, controls, collision, saves, tool animation and manual fallback remain unchanged. No new assets. Verify release on Pages separately.
+
+BW-33 | DEPLOYED | 0.15.5 at 76a4e45832a39847367ecfc2f6635b3fbab713b1; matched public game and launcher to tested release. Touch holds, flight, cancel and exact baseline movement passed.
+
+BW-34 | Dot | CLAIMED 2026-12-17 16:07 UTC | Preserve current character during tool actions; visible loose supplies and caches require explicit collection; plain bands still collect by walking over them. Base 76a4e45832a39847367ecfc2f6635b3fbab713b1; branch ai/chatgpt/bw-34-salvage-and-pickups. Preserve inventory rewards, old saves, controls and assets. No paid work.
