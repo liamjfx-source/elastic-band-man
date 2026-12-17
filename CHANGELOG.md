@@ -4,7 +4,10 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.3 Field Guide
+**Current source release:** 0.15.4 Elastic Landings
+
+## 0.15.4 · Elastic Landings
+- Normal jumps play the character’s airborne pose. Harder landings briefly compress the elastic body and ease it back to normal, including after stretching onto a roof. Jump physics, controls and saves are unchanged.
 
 ## 0.15.3 · Field Guide
 - Tutorial opens from the launcher, start screen or pause menu. Learn the opening missions, keyboard and touch controls, gathering, crafting and claiming a base.
