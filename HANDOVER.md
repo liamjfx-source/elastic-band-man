@@ -91,3 +91,6 @@ Owner approved reusable components. Read MODULAR_ASSETS.md for Meshy task IDs an
 
 ## Shared coordination rule
 All agents must read current AGENTS.md, AI-HUB.md, TASKS.md, HANDOVER.md, CHANGELOG.md and MODULAR_ASSETS.md plus the authorized private developer log if accessible. GitHub provides a sanitized fallback for agents lacking Drive. Claim one scoped task before edits, check existing work and processed handovers, use expected-head updates, then report exact results. No redundant work or additional spending. Codex is currently unavailable; ChatGPT/Dot integrates, Grok designs/reviews. See AGENTS.md for the controlling protocol.
+
+## BW-27A — Roof Traversal
+Scoped branch ai/chatgpt/bw-27-roof, based on 783f7081546c4c7e09e6cc36d640445b42fb6143. Roof selection and safe high trajectories implemented. Eight focused mocked checks and syntax passed. Review actual roof aim and WebGL on mobile/desktop before deploying; no collision bypass. No foundry or bunker change.

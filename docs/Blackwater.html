@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blackwater 0.14.6-hud6 · Tap and Bag</title><link rel="icon" href="data:,">
+<title>Blackwater 0.14.6-hud7 · Roof Traversal</title><link rel="icon" href="data:,">
 <style>body{margin:0;display:grid;min-height:100svh;place-items:center;background:#080e0c;color:#efdbaf;font:16px system-ui;text-align:center}main{padding:20px}a{color:#b7e2c9}</style></head>
 <body><main><h1>BLACKWATER</h1><p>Developed by Frankie Little and his Dad</p><p id="status">Loading game and models…</p><button type="button" onclick="location.reload()">Retry loading</button></main>
 <script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.14.6-hud6 Tap and Bag</title><style>
@@ -1995,6 +1995,36 @@ function finish(won){closePlanner();showOpponent(null);cancelScene();cancelHold(
  charging=true;chargeStart=performance.now();charge=0;aimPoint=null;
  if(Number.isFinite(x))aimAt(x,y);
 }
+// BW-27A: use actual surviving rooftop surfaces, not the ground behind them.
+function bwRoofHeight(x,z){
+ if(underground||p.z<=14)return 0;
+ const roof=structures.find(q=>q.kind==='roof'&&q.n>0&&inside(cabinCollider(q,x),x,z,-.06));
+ if(!roof)return 0;
+ const h=topAt(x,z);return h>0&&!blocked(x,z,h)?h:0;
+}
+function bwRoofAim(x,y){
+ if(underground||p.z<=14||!cameraMatrix)return null;
+ const m=cameraMatrix,u=2*x/canvas.clientWidth-1,v=1-2*y/canvas.clientHeight;
+ const a=m[0]-u*m[3],b=m[8]-u*m[11],d=m[1]-v*m[3],e=m[9]-v*m[11],det=a*e-b*d;
+ if(Math.abs(det)<1e-6)return null;
+ function atHeight(h){const c=u*m[15]-m[12]-(m[4]-u*m[7])*h,f=v*m[15]-m[13]-(m[5]-v*m[7])*h;return [(c*e-b*f)/det,(a*f-c*d)/det]}
+ let best=null,depth=-Infinity;
+ for(const q of structures){
+  if(q.kind!=='roof'||q.n<=0||Math.hypot(q.x-p.x,q.z-p.z)>maxReach()+12)continue;
+  const h0=topAt(q.x,q.z);if(!h0)continue;
+  let h=h0,X,Z;
+  for(let i=0;i<12;i++){[X,Z]=atHeight(h);const next=bwRoofHeight(X,Z);if(!next)break;if(Math.abs(next-h)<.015){h=next;break}h=next}
+  if(!inside(cabinCollider(q,X),X,Z,-.06)||Math.abs(bwRoofHeight(X,Z)-h)>.04)continue;
+  const pt=project(X,h,Z);if(!pt||Math.hypot(x-pt.x,y-pt.y)>8||pt.unit<=depth)continue;
+  best=[X,Z,h,0];depth=pt.unit;
+ }
+ return best;
+}
+function bwArcClear(plan){
+ const steps=Math.max(1,Math.ceil((plan.dist+2*plan.height+Math.abs(plan.end-plan.y))/.13));
+ for(let i=1;i<=steps;i++){const [x,y,z]=arcPoint(plan,i/steps);if(blocked(x,z,y)||y+.03<ground(x,z)||underground&&y>1.02)return false}
+ return true;
+}
 function aimAt(x,y){
  const m=cameraMatrix;
  if(!m)return;
@@ -2009,6 +2039,7 @@ function aimAt(x,y){
   if(r<closest){selected=[b.x,b.z,height,b.need||0];closest=r}
  }
  if(selected){aimPoint=selected;return}
+ const rooftop=bwRoofAim(x,y);if(rooftop){aimPoint=rooftop;return}
  const u=2*x/canvas.clientWidth-1,v=1-2*y/canvas.clientHeight;
  const a=m[0]-u*m[3],b=m[8]-u*m[11],c=u*m[15]-m[12];
  const d=m[1]-v*m[3],e=m[9]-v*m[11],f=v*m[15]-m[13];
@@ -2019,16 +2050,22 @@ function aimAt(x,y){
 }
 function arcPoint(plan,t){
  // A high latch pulls vertically first, then carries the body over the rim.
- const travel=plan.high?t*t:t,rise=plan.high?1-Math.pow(1-t,3):plan.end<plan.y-.6?t*t*t:t;
+ const travel=plan.roofLaunch?t*t*t:plan.high?t*t:t,rise=plan.roofLaunch?1-Math.pow(1-t,5):plan.high?1-Math.pow(1-t,3):plan.end<plan.y-.6?t*t*t:t;
  return [plan.x+plan.dx*travel,plan.y+(plan.end-plan.y)*rise+4*plan.height*t*(1-t),plan.z+plan.dz*travel];
 }
 function route(){
  const reach=maxReach()*(.32+.68*charge);
  let dx=aimPoint?aimPoint[0]-p.x:Math.sin(yaw)*reach;
  let dz=aimPoint?aimPoint[1]-p.z:-Math.cos(yaw)*reach;
+ if(!aimPoint&&!underground&&p.z>14&&!interior&&reach>=3){
+  for(let d=1.25;d<=reach;d+=.25){
+   const x=p.x+Math.sin(yaw)*d,z=p.z-Math.cos(yaw)*d,h=bwRoofHeight(x,z);
+   if(h>p.y+.6&&Math.hypot(d,h-p.y)<=reach){dx=x-p.x;dz=z-p.z;break}
+  }
+ }
  const wanted=Math.hypot(dx,dz),dist=Math.min(wanted,reach);
  dx*=dist/(wanted||1);dz*=dist/(wanted||1);
- const X=p.x+dx,Z=p.z+dz,end=aimPoint?.[2]||ground(X,Z);
+ const X=p.x+dx,Z=p.z+dz,roof=bwRoofHeight(X,Z),end=aimPoint?.[2]||roof||ground(X,Z);
  const h=Math.min((underground||interior)? .68:3.4,.46+dist*.21);
  const plan={x:p.x,y:p.y,z:p.z,dx,dz,end,height:h,time:0,duration:Math.sqrt(8*h/19),dist};
  plan.bad=dist<1?'CANCEL':outside(X,Z)?'OUT OF BOUNDS':'';
@@ -2037,16 +2074,21 @@ function route(){
   plan.height=Math.min(1.08,plan.height);
   plan.duration=.42+.04*Math.hypot(dist,end-p.y);
  }
- if(aimPoint?.[2]&&Math.hypot(wanted,end-p.y)>reach)plan.bad=charge<1?'HOLD FOR REACH':'MOVE CLOSER';
+ if((aimPoint?.[2]||roof)&&Math.hypot(wanted,end-p.y)>reach)plan.bad=charge<1?'HOLD FOR REACH':'MOVE CLOSER';
  // Resolve the requirement from the world as well as the pointer selection.
  const required=caches.find(b=>b.need&&b.x===X&&b.z===Z&&b.h===end)?.need||aimPoint?.[3]||0;
  if(required>p.bands&&!sandbox)plan.bad='NEED '+required+' BANDS • '+p.bands+' FOUND';
  plan.dist=Math.hypot(dist,end-p.y);
- const steps=Math.ceil((dist+2*h+Math.abs(end-p.y))/.13);
- for(let i=1;!plan.bad&&i<=steps;i++){
-  const [x,y,z]=arcPoint(plan,i/steps);
-  if(blocked(x,z,y)||y+.03<ground(x,z)||underground&&y>1.02)plan.bad='BLOCKED';
- }
+ const roofLanding=roof&&Math.abs(roof-end)<.08&&plan.high&&!interior;
+ if(!plan.bad&&roofLanding){
+  plan.roofLaunch=true;
+  let clear=false;
+  for(const height of [1.45,2.3,3.4]){
+   plan.height=height;plan.duration=Math.max(plan.duration,.6+height*.12);
+   if(bwArcClear(plan)){clear=true;break}
+  }
+  if(!clear)plan.bad='BLOCKED — TRY ANOTHER ROOF EDGE';
+ }else if(!plan.bad&&!bwArcClear(plan))plan.bad='BLOCKED';
  plan.hazard=end<.17&&(chemicalAt(X,Z)||beams.some(b=>Math.abs(X-b.x)<.8&&Math.abs(Z-b.z)<1.1));
  return plan;
 }
@@ -2077,7 +2119,7 @@ function previewStretch(){
  }
  end[1]+=.14;
  for(const r of [.46,.65+.07*Math.sin(now*7)])ring(end,r,r,[[1,0,0],[0,0,1]],col,.028,28);
- const label=plan.bad||(plan.hazard?'OZ-13':plan.high?'LATCH':'RELEASE')+' · '+plan.dist.toFixed(1)+' m';
+ const label=plan.bad||(plan.hazard?'OZ-13':plan.roofLaunch?'ROOF LANDING':plan.high?'LATCH':'RELEASE')+' · '+plan.dist.toFixed(1)+' m';
  $('notice').textContent=label;noteUntil=now+.05;
 }
 // Latch to the exposed lip, never to a point in empty space.

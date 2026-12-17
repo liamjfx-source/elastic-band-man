@@ -9,6 +9,9 @@
 ## Read this first
 Continue the existing real-time 3D WebGL game. Do not restart, replace the renderer, revert to a flat demo, or overwrite the current Pages build with archived versions. The user has approved development and publishing of this browser game to its existing GitHub Pages address. Read AGENTS.md for enduring requirements; this brief supersedes its old v0.4 immediate-task priority. The next development priority is browser regression, followed by missions 9–10 power and industrial progression. Read the Codex resume brief in HANDOVER.md; do not redo the implemented construction catalogue. Inspect the latest main and any unsaved Codex workspace changes before editing; reconcile conflicts instead of force-pushing.
 
+## BW-27A — Roof Traversal (review branch, not deployed)
+- Roof aiming resolves surviving roof collision geometry, with a forward hold choosing a reachable roof in its path. High arcs lift early and test the entire path; normal collision, reach and band gates retained. 8 mocked route checks and game/loader syntax passed; real WebGL and mobile testing pending. No save schema change. Foundry and bunker remain pending.
+
 ## BW-28 — Modular architecture pilot (development only)
 - Three Meshy geometry previews submitted. Standard and task IDs in MODULAR_ASSETS.md. No gameplay or asset replacement in this documentation update.
 - BW-27 foundry/roof and visible bunker hatch remain outstanding. Latest live gameplay is hud6.
