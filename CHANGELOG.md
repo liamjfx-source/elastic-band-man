@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.10 Asset Clearance
+**Current source release:** 0.15.11 Elastic Grab and Run
+
+## 0.15.11 · Elastic Grab and Run
+- Both arms visibly stretch to the ledge while the current character hangs. No separate ropes, changes to colours, or changes to Grab and Climb physics.
+- Tap Run next to the left stick, then move the stick to run. Tap again to walk. Both Shift keys work on desktop; the tutorial now shows both controls.
 
 ## 0.15.10 · Asset Clearance
 - Roadside poles and overhead wires no longer run through parkour decks. Exact platform heights, landing surfaces and routes are unchanged.

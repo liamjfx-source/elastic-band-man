@@ -1,5 +1,6 @@
 """Baseline/candidate cave cache and grab/Climb comparison in real Chromium."""
 import os,shutil,sys
+from math import dist
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from regression import start_game
@@ -42,13 +43,15 @@ setup="""() => {
 }"""
 capture="""() => {
   const rig=meshyPlayer.draw,legacy=model,r=rod,contacts=[];
-  let rigDraw=0,legacyDraw=0;
-  meshyPlayer.draw=(...a)=>{rigDraw++;return rig(...a)};
+  let rigDraw=0,legacyDraw=0,origin;
+  meshyPlayer.draw=(...a)=>{rigDraw++;origin=a[2];return rig(...a)};
   model=(...a)=>{if(!a[6])legacyDraw++;return legacy(...a)};
   rod=(...a)=>{if(a[3]?.[0]===.32&&a[3]?.[1]===.24&&a[3]?.[2]===.17)contacts.push(Math.hypot(...a[0].map((v,k)=>v-a[1][k])));return r(...a)};
-  try {render();const f=p.face,o=[p.x,p.y,p.z],s=.84+.067*stage();
+  try {render();const f=p.face,o=origin,s=.84+.067*stage();
     const hands=[8,13].map((b,i)=>meshyPlayer.jointPoint(b,[i?-.59375:.59375,.60117,.26719],o,f,s));
-    return {rigDraw,legacyDraw,clip:meshyPlayer.clip,hands,contacts,gl:gl.getError(),hip:p.y,ledge:grip?.h};
+    const shoulders=[6,11].map((b,i)=>meshyPlayer.jointPoint(b,[i?-.28:.28,1.55,-.16],o,f,s));
+    const targets=grip&&[-1,1].map(i=>[grip.x+i*.28*Math.cos(f),grip.h+.04,grip.z+i*.28*Math.sin(f)]);
+    return {rigDraw,legacyDraw,clip:meshyPlayer.clip,hands,shoulders,targets,contacts,gl:gl.getError(),hip:p.y,lookY:o[1]};
   } finally {meshyPlayer.draw=rig;model=legacy;rod=r}
 }"""
 
@@ -75,11 +78,11 @@ def run(browser,w,h,patched):
   d=ev(capture)
   assert d['rigDraw']==1 and d['legacyDraw']==0 and d['clip']=='grabHold' and d['gl']==0,d
   gap=abs(d['hands'][0][1]-d['hands'][1][1])
+  lengths=[dist(h,s) for h,s in zip(d['hands'],d['shoulders'])]
   if patched:
-    assert gap<.20 and min(a[1] for a in d['hands'])>d['hip']+1.75,d
-    assert all(l<=.53 for l in d['contacts']),d
-  else:
-    assert gap>1.0 and any(l>1.0 for l in d['contacts']),d
+    assert max(dist(h,t) for h,t in zip(d['hands'],d['targets']))<.08,d
+    assert d['hip']-d['lookY']>.4 and not d['contacts'],d
+    assert gap<.08 and min(lengths)>1.45,(d,lengths)
   if os.getenv('BW40_SCREENSHOTS'):pg.screenshot(path=f'{os.getenv("BW40_SCREENSHOTS")}/{w}-{"new" if patched else "old"}.png')
   held=ev("({p:{...p},grip:{...grip},bands:p.bands})")
   pg.tap('#bounce')
@@ -99,13 +102,16 @@ def run(browser,w,h,patched):
   assert not errors,errors
   pg.close()
   print(f'{w}x{h} {"candidate" if patched else "baseline"}: {chosen}, wrist gap {gap:.2f} m, contact lengths {d["contacts"]}',flush=True)
-  return held,state,final,drop
+  return (held,state,final,drop),lengths
 
 with sync_playwright() as p:
   b=p.chromium.launch(executable_path=shutil.which('chromium'),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
   for w,h in [(390,844),(844,390)]:
     base=run(b,w,h,False) if baseline_url else None
     candidate=run(b,w,h,True)
-    if baseline_url: assert base==candidate,(base,candidate)
+    if baseline_url:
+      assert base[0]==candidate[0],(base[0],candidate[0])
+      assert all(after>before*1.17 for before,after in zip(base[1],candidate[1])),(base[1],candidate[1])
+      print(f"Same rig, arm lengths {base[1]} → {candidate[1]}",flush=True)
     print(f'{w}x{h}: real cave cache tap, hold, climb and drop passed; baseline compared={bool(baseline_url)}',flush=True)
   b.close()
