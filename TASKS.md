@@ -172,3 +172,5 @@ BW-39R | REVIEW-READY (source-only; NOT deployed) | ai/chatgpt/bw-39-reviewed-li
 BW-39R | Dot | R5 INTEGRATION CLAIM 2026-12-17 17:08 UTC | Reuse reviewed 992943712444d25c3e65bfd7e26a4b6c2a783625; perform assembled WebGL, visibility, alignment with shifted streetlamps, before/after timing and save/movement regressions. Character textures untouched; no NPC or paid asset work. Base 1097440e058739c0b948f9c6a784a6ac9c588a5f; branch ai/chatgpt/bw-39-r5-browser.
 
 BW-39R | 0.15.13 RELEASE CANDIDATE | Reuse reviewed shader, align light/reflections to exact moved lamp positions; daylight world-only player shadow and original rig. R5 browser/timing and actual Pages verification required. NPC shadows remain separate.
+
+BW-39R | DEPLOYED | 0.15.13 be27bf19b20731a36b2c0d61345d7ab7576d03da; Pages 50112017286, public bytes verified. Full Chromium R5 passed: original character pixels exact against 0.15.8; paired day/night screenshots, shifted lamp and shadow gates, 0.23%/1.77% median timing change in portrait/landscape software WebGL. Current missions, movement, Run, pools and legacy saves passed. No paid assets or human task. NPC contact shadows remain separate.
