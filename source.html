@@ -2790,14 +2790,14 @@ function createMeshyRenderer(data,rigged){
    function bwLocomotionStep(state,speed,time,player,origin){
     speed=Math.max(0,speed);
     if(state.player!==player||time<state.time||time-state.time>.25||Math.hypot(origin[0]-state.x,origin[2]-state.z)>3){
-     state.player=player;state.speed=speed;state.name=speed>6.8?'run':speed>.35?'walk':'idle';state.at=time;
+     state.player=player;state.speed=speed;state.name=speed>6.8?'run':speed>.44?'walk':'idle';state.at=time;
     }else{
      const dt=Math.min(.08,Math.max(0,time-state.time));
      state.speed+=(speed-state.speed)*(1-Math.exp(-dt/.08));
      if(time-state.at>=.12){
-      const next=state.name==='run'?(state.speed<6.2?(state.speed<.15?'idle':'walk'):'run'):
-       state.name==='walk'?(state.speed>6.8?'run':state.speed<.15?'idle':'walk'):
-       state.speed>6.8?'run':state.speed>.35?'walk':'idle';
+      const next=state.name==='run'?(state.speed<6.2?(state.speed<.36?'idle':'walk'):'run'):
+       state.name==='walk'?(state.speed>6.8?'run':state.speed<.36?'idle':'walk'):
+       state.speed>6.8?'run':state.speed>.44?'walk':'idle';
       if(next!==state.name){state.name=next;state.at=time;}
      }
     }
