@@ -2788,12 +2788,13 @@ function createMeshyRenderer(data,rigged){
    let bwGait={player:null,speed:0,name:'idle',at:0,time:0,x:0,z:0},bwGaitBlend=.12,bwGaitEase=false;
    function bwLocomotionName(name){return name==='idle'||name==='walk'||name==='run'}
    function bwLocomotionStep(state,speed,time,player,origin){
-    speed=Math.max(0,speed);
+    speed=Number.isFinite(speed)?Math.max(0,speed):0;
+    const prev=state.raw??speed,held=Math.min(speed,prev);state.raw=speed;
     if(state.player!==player||time<state.time||time-state.time>.25||Math.hypot(origin[0]-state.x,origin[2]-state.z)>3){
      state.player=player;state.speed=speed;state.name=speed>6.8?'run':speed>.44?'walk':'idle';state.at=time;
     }else{
      const dt=Math.min(.08,Math.max(0,time-state.time));
-     state.speed+=(speed-state.speed)*(1-Math.exp(-dt/.08));
+     state.speed=prev===0&&speed===0?0:state.speed+(held-state.speed)*(1-Math.exp(-dt/.08));
      if(time-state.at>=.12){
       const next=state.name==='run'?(state.speed<6.2?(state.speed<.36?'idle':'walk'):'run'):
        state.name==='walk'?(state.speed>6.8?'run':state.speed<.36?'idle':'walk'):
