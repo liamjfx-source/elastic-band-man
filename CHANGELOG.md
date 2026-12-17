@@ -4,12 +4,17 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.14.6-hud2 Build Defense
+**Current source release:** 0.14.6-hud3 Direct Combat
 
 ## Read this first
 Continue the existing real-time 3D WebGL game. Do not restart, replace the renderer, revert to a flat demo, or overwrite the current Pages build with archived versions. The user has approved development and publishing of this browser game to its existing GitHub Pages address. Read AGENTS.md for enduring requirements; this brief supersedes its old v0.4 immediate-task priority. The next development priority is browser regression, followed by missions 9–10 power and industrial progression. Read the Codex resume brief in HANDOVER.md; do not redo the implemented construction catalogue. Inspect the latest main and any unsaved Codex workspace changes before editing; reconcile conflicts instead of force-pushing.
 
-## v0.14.6-hud2 — Build Defense
+## v0.14.6-hud3 — Direct Combat
+- Owner superseded build attack button: removed it, deter enemy aggression and cancel windups during construction; attacks disabled while planning, modal menus still pause. Ordinary combat resumes after closing. Chemical/environmental hazards unchanged.
+- Tap visible enemy body to select, repeat existing lashes against that exact target, short collision-checked direct approach when out of range, manual movement cancels. No pathfinding around obstacles. Removed floating Attack prompt and contextual Attack button, replaced fixed enemy panel with overhead green/red health bars on selected or engaged enemies. X and full-controls fallback retained outside build. No save schema changes.
+- 13 focused mocked checks and generated game/loader syntax checks passed. Actual browser and physical touchscreen testing pending. Preserve this patch alongside BW-03/BW-04 pending integration.
+
+## v0.14.6-hud2 — Build Defense (superseded by hud3)
 - Owner reported enemies can attack during building while combat controls are hidden. Added dedicated Attack in planner header, using existing tap/hold attack and normal cooldown/range. X works in planner; Space still places. Starting an attack cancels an in-progress drag safely; placed pieces, current planner and undo history remain. Closing planner clears held attack. No enemy immunity or damage rebalance.
 - Ten focused mocked interaction checks passed; game/loader syntax and resolved donor path checked. Actual touch and combat in WebGL not tested. Reconcile with Codex's pending BW-03 and BW-04 branches.
 

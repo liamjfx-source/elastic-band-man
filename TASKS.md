@@ -25,3 +25,5 @@ Use one feature branch per task (e.g. ai/grok/bw-01, ai/codex/bw-03). Grok witho
 BW-20 | ChatGPT | Compact portrait HUD (owner-requested hotfix); merge/reconcile with BW-03 before subsequent release. BW-19 movement branch contains no new movement implementation yet.
 
 BW-22 | ChatGPT | Build defense implemented; actual mobile combat verification pending. Preserve when integrating Codex releases.
+
+BW-23 | ChatGPT | Direct enemy selection, overhead health bars, protected build mode; supersedes BW-22 button. Browser testing pending.

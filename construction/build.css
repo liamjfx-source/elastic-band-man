@@ -243,6 +243,6 @@ body.planning #missionTracker{top:83px;max-width:35vw}
  body.simple:not(.planning) #hint{display:none}
 }
 
-/* BW-22: combat remains usable during construction, without extra HUD overlays. */
-#planner #planAttack{flex:none;min-width:58px;min-height:44px;padding:5px 8px;font-size:12px;color:#ffdfac;background:#603827;border-color:#dba16c;touch-action:none}
-#planner #planAttack:active{background:#a46038}
+
+/* Direct enemy selection: lightweight overhead HP bars, no attack popup. */
+#enemyBars{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}#enemyBars[hidden],#enemyBars .enemyBar[hidden]{display:none!important}.enemyBar{position:absolute;height:7px;transform:translate(-50%,-100%);background:#a63232;border:1px solid #171d17;box-shadow:0 1px 3px #0009;overflow:hidden}.enemyBar i{display:block;height:100%;background:#43d35d}.enemyBar.selected{border-color:#ffe294;box-shadow:0 0 0 1px #201d15}.enemyBar.danger{border-color:#ffb16b}#encounter{display:none!important}

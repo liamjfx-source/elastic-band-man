@@ -183,8 +183,6 @@ $('planPlace').onclick=()=>{
 };
 function plannerKey(e){
  const key=e.code,actions={Escape:'planCancel',KeyB:'planCancel',KeyR:'planRotate',Enter:'planPlace',Space:'planPlace',KeyZ:'planUndo',KeyI:'planStock'};
- // Keep normal attack keydown/keyup and held-attack timing while planning.
- if(key==='KeyX'){if(!e.repeat)cancelScene();return false}
  if(['KeyA','KeyS','KeyD','KeyW','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft'].includes(key))return false;
  e.stopImmediatePropagation();e.preventDefault();
  if(!e.repeat){

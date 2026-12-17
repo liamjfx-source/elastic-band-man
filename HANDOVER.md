@@ -73,3 +73,6 @@ Owner requested less crowded portrait gameplay. ChatGPT branch ai/chatgpt/bw-20-
 
 ## BW-22 — Build Defense
 Owner reported inability to attack in construction. Branch ai/chatgpt/bw-22-build-defense from 930c761199aaf6e69777725531d02368f6af54f8. Added Attack button in construction header; existing tap/hold lash and X work while planning. Cancel active drag safely, preserve undo/placed pieces, clear held attack on planner close. Ten focused mock checks passed; real handset/WebGL untested. Reconcile with pending Codex work; no progression changes.
+
+## BW-23 — Direct combat and protected construction
+Owner requests RuneScape-like direct enemy clicks and overhead health bars, then explicitly removes build attack button. Branch ai/chatgpt/bw-23-direct-combat from 02fa1b0665f1e79002b3e3b3a25ca27503c9215a. No hostile strikes or attacks by player while planner active; normal menus pause. Existing melee cooldown, rewards, target range and collision retained. Direct short approach, no obstacle routing; manual input cancels. No save change. 13 mock checks; no real device test. Integrate with pending Codex branches without reverting current HUD.

@@ -1,26 +1,3 @@
-const fs=require('node:fs'),path=require('node:path');
-const src=fs.readFileSync(path.join(__dirname,'../source.html'),'utf8');
-const controls=fs.readFileSync(path.join(__dirname,'../construction/controls.js'),'utf8');
-const markup=fs.readFileSync(path.join(__dirname,'../construction/interface.html'),'utf8');
-const key=controls.slice(controls.indexOf('function plannerKey(e)'));
-const attack=src.slice(src.indexOf('function attackPress(ev)'),src.indexOf("window.addEventListener('blur',()=>{attackPointer=null})"));
-const setup=`let playing=true,blueprint={kind:'wall',undo:[1]},attackPointer=null,attacks=0,cancels=0,clicked=0,captured=null;
-const buttons={};const $=id=>buttons[id]??={addEventListener(n,f){this[n]=f},setPointerCapture(id){captured=id},click(){clicked++}};
-const smart=$('smart');function lash(){attacks++}function cancelScene(){cancels++}
-function check(v,m){if(!v)throw Error(m)}
-const event=(code,repeat=false)=>({code,repeat,preventDefault(){this.prevented=true},stopImmediatePropagation(){this.stopped=true}});`;
-const checks=`
-let x=event('KeyX');check(plannerKey(x)===false&&!x.stopped&&cancels===1,'X passes through');
-check(plannerKey(event('KeyX',true))===false&&cancels===1,'held X passes through');
-check(plannerKey(event('Space'))===true&&clicked===1,'Space still places');
-const p={pointerId:4,currentTarget:planAttack,preventDefault(){},stopPropagation(){}};
-planAttack.onpointerdown(p);check(attacks===1&&attackPointer===4&&captured===4,'tap attack');
-check(blueprint.kind==='wall'&&blueprint.undo.length===1,'planner stays open');
-planAttack.pointerup(p);check(attackPointer===null,'release stops repeat');
-planAttack.onpointerdown(p);planAttack.pointercancel(p);check(attackPointer===null,'cancel stops repeat');
-planAttack.onclick({detail:0});check(attacks===3,'keyboard activated button');
-playing=false;planAttack.onpointerdown(p);check(attacks===3,'paused guard');
-playing=true;blueprint=null;planAttack.onpointerdown(p);check(attacks===3,'closed guard');
-return '10 focused build-defense checks passed';`;
-if(!markup.includes('id="planAttack"'))throw Error('missing button');
-console.log(new Function(setup+key+attack+checks)());
+// Updated to reflect owner's replacement of build combat with enemy deterrence.
+const fs=require('node:fs'),path=require('node:path');const src=fs.readFileSync(path.join(__dirname,'../source.html'),'utf8');const a=src.slice(src.indexOf('function protectedPlayer(){'),src.indexOf('// Sample at less than'));const b=src.slice(src.indexOf('function lashTarget(){'),src.indexOf('function moveFoe(e,dx,dz){'));
+console.log(new Function("let playing=true,blueprint=null,underground=false,grip=null,flight=null,charging=false,p={x:0,y:0,z:30},selectedFoe=null,selectedArea='',foes=[],attacks=0,wall=false,acid=false,zone='surface';function combatArea(){return zone}function nearbyFoes(r){return foes.filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<=r)}function canFight(e){return !wall&&Math.abs(e.y-p.y)<1.78}function blocked(){return wall}function chemicalAt(){return acid}function shelter(){return false}function clearFoeSelection(){selectedFoe=null;selectedArea=''}function lash(){attacks++}function project(x,y,z){return {x:100+x*10,y:200-y*20,unit:20}}function check(v,m){if(!v)throw Error(m)}\n"+a+b+"let e={x:1,z:30,y:0,hp:40,kind:'doctor'},other={x:5,z:30,y:0,hp:40,kind:'crawler'};foes=[e,other];\ncheck(pickFoe(110,177)===e,'body picking');check(pickFoe(400,400)===null,'empty tap');check(selectFoe(e)&&attacks===1&&lashTarget()===e,'exact foe');check(selectedApproach(false)===null,'in range');check(selectFoe(other)&&attacks===1&&selectedApproach(false).dx===1,'approach selected foe');check(selectedApproach(true)===null&&!selectedFoe,'manual cancel');selectFoe(other);acid=true;check(selectedApproach(false)===null&&!selectedFoe,'hazard stop');acid=false;selectFoe(other);wall=true;check(selectedApproach(false)===null&&!selectedFoe,'wall stop');wall=false;selectFoe(other);other.hp=0;check(selectedApproach(false)===null&&!selectedFoe,'dead target clear');other.hp=40;selectFoe(other);zone='depths';check(selectedApproach(false)===null&&!selectedFoe,'zone clear');zone='surface';blueprint={};check(protectedPlayer()&&!selectFoe(e)&&pickFoe(110,177)===null&&lashTarget()===null,'build protection and no attack');blueprint=null;check(!protectedPlayer(),'normal danger resumes');playing=false;check(protectedPlayer()&&!selectFoe(e),'paused protection');return '13 focused direct-combat and menu-protection checks passed';")());
