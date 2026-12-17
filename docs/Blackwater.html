@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blackwater 0.15.24 · Training Stations</title><link rel="icon" href="data:,">
+<title>Blackwater 0.15.25 · Training Underground</title><link rel="icon" href="data:,">
 <style>body{margin:0;display:grid;min-height:100svh;place-items:center;background:#080e0c;color:#efdbaf;font:16px system-ui;text-align:center}main{padding:20px}a{color:#b7e2c9}</style></head>
 <body><main><h1>BLACKWATER</h1><p>Developed by Frankie Little and his Dad</p><p id="status">Loading game and models…</p><button type="button" onclick="location.reload()">Retry loading</button></main>
-<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.15.24 Training Stations</title><style>
+<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.15.25 Training Underground</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#e8e7d6;font:14px system-ui,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;top:14px;left:16px;right:16px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;text-shadow:0 2px 4px black}#health{width:min(260px,48vw)}.bar{height:12px;background:#291c1b;border:1px solid #827a61;margin:5px 0}.fill{height:100%;background:#d8b36a;transition:width .15s}#zone{text-align:right;max-width:45vw}small{color:#aab1a4}#notice{position:absolute;top:20%;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none;color:#d8eaaa}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d1cfad;opacity:.5;pointer-events:none}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 4px #000;pointer-events:none;color:#bfc6b6;font-size:12px}#overlay{position:absolute;inset:0;background:radial-gradient(ellipse,#0a1111d9,#030505f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:4}h1{font-size:clamp(28px,7vw,68px);letter-spacing:.12em;margin:0;color:#dfd0a5;text-shadow:2px 4px #3d3325}h2{font-size:13px;letter-spacing:.3em;color:#97be62;margin:10px 0 22px}p{max-width:530px;line-height:1.5;color:#b8bdb4;margin:8px 0}button{font:inherit;color:#e9e7d4;background:#26322a;border:1px solid #788568;border-radius:7px;padding:12px 20px;font-weight:700;touch-action:none}#start{margin-top:20px;letter-spacing:.15em}#mobile{display:none;position:absolute;inset:0;pointer-events:none}#stick{position:absolute;bottom:22px;left:22px;width:110px;height:110px;border:1px solid #b9c4a555;background:#0005;border-radius:50%;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#c5c6ad88;border:1px solid #ddd}#actions{position:absolute;bottom:20px;right:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#actions button{padding:14px 12px;background:#111b19bb}#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px 20px #9bdf00;opacity:0}#error{display:none;color:#f9b3a4} @media(pointer:coarse){#mobile{display:block}#hint{bottom:6px;font-size:10px}#cross{display:none}}@media(max-height:440px){#overlay h2{margin:4px 0 8px}#overlay p{font-size:12px;margin:3px}#start{margin-top:8px}}
 #survival{position:absolute;left:16px;top:85px;max-width:65vw;pointer-events:none;text-shadow:0 2px 5px #000;font-size:12px;color:#e5e3cd}#survivalActions{position:absolute;right:12px;top:83px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:42vw}#survivalActions button{padding:7px 9px;font-size:11px;background:#111b19dd}#panel{position:absolute;inset:0;background:#080d0ded;z-index:3;display:none;align-items:center;justify-content:center}#panel article{max-width:550px;width:92%;max-height:90%;overflow:auto;padding:15px;border:1px solid #6c7765;background:#151d1a}#panel button{padding:9px;margin:3px}#panel p{font-size:12px} @media(max-height:440px){#survival{top:61px;font-size:10px}#survivalActions{top:59px}#actions button{padding:9px}#stick{width:90px;height:90px}#knob{top:25px;left:25px}}
 @@ASSET_0@@
@@ -2676,7 +2676,7 @@ for(const side of [-1,1]){
 blocks.push({x:0,z:15.3,w:3.5,d:.1,h:3.25});
 // The same limits apply to walking, launches, climbing and current displacement.
 function limits(){
- if(typeof bwFacilityOn=='function'&&bwFacilityOn())return bwFacilityLimits();
+ if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&!underground)return bwFacilityLimits();
  if(underground)return [-4.54,4.54,219-rooms*6,224];
  if(p.z>14)return [-surfaceBounds.half,surfaceBounds.half,15,surfaceBounds.end];
  const site=annex();
@@ -2700,7 +2700,7 @@ for(const side of [-1,1]){
  for(let z=9;z>=-22;z-=6)blocks.push({x:14.3*side,z,w:.55,d:.6,h:4.8});
 }
 function ground(x,z){let g=0;for(let a of safe)if(inside(a,x,z))g=Math.max(g,a.h);return g}function blocked(x,z,y){
- if(typeof bwFacilityOn=='function'&&bwFacilityOn())return bwFacilityBlocked(x,z,y);
+ if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&!underground)return bwFacilityBlocked(x,z,y);
  if(outside(x,z))return true;
  if(underground)return y>bwDungeonHeight-2.25||furniture.some(b=>b.dungeon&&b.kind!=='floor'&&(b.kind==='doorway'?bwDoorBlocked(b,x,z,y,.25):inside(b,x,z,.25)&&y<b.h));
  if(y<-.11&&!bwPoolShaft(x,z))return true;
@@ -2713,12 +2713,12 @@ function ground(x,z){let g=0;for(let a of safe)if(inside(a,x,z))g=Math.max(g,a.h
 // Resolve shared pool seams once. Islands above the liquid are safe.
 function chemicalAt(x,z,pad=0){
  // bwFacilityOn is hoisted; catch TDZ until training consts finish initializing (early island()).
- try{if(typeof bwFacilityOn=='function'&&bwFacilityOn())return bwFacilityChemical(x,z,pad)}catch(e){}
+ try{if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&!underground)return bwFacilityChemical(x,z,pad)}catch(e){}
  return pools.find(a=>inside(a,x,z,pad));
 }
 // The pool uses the ordinary movement/ledge system; only its shaft can be entered below the lip.
 function bwPoolShaft(x,z){
- try{if(typeof bwFacilityOn=='function'&&bwFacilityOn())return bwFacilityPoolShaft(x,z)}catch(e){}
+ try{if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&!underground)return bwFacilityPoolShaft(x,z)}catch(e){}
  return !underground&&z<=14&&chemicalAt(x,z)&&!safe.some(a=>inside(a,x,z));
 }
 function bwPoolTrapped(){return p.y<-.11&&!!bwPoolShaft(p.x,p.z)}
@@ -3623,7 +3623,7 @@ function pay(cost){if(sandbox)return true;let useStorage=atBase();if(Object.entr
 function claim(){if(underground)return;let b=nearest(plots,8);if(!b){note('APPROACH A BUILDING');return}if(base&&base!==b){base.owned=false}base=b;b.owned=true;note('CLAIMED '+b.name);if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnClaim==='function')bwFacilityOnClaim();saveWorld()}
 function atBase(){if(typeof bwFacilityOn=='function'&&bwFacilityOn()){if(typeof bwFacilityWorkshopBase==='function'&&bwFacilityWorkshopBase())return true;if(typeof bwFacilityTrainingBase==='function'&&bwFacilityTrainingBase())return true}return !!base&&(underground||Math.hypot(p.x-base.x,p.z-base.z)<12)}
 function deposit(take=false){if(!atBase()){note('RETURN TO YOUR BASE');return}for(let k in inv){if(take){inv[k]+=store[k];store[k]=0}else{store[k]+=inv[k];inv[k]=0}}if(!take&&typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnStore==='function')bwFacilityOnStore();saveWorld();note(take?'SUPPLIES WITHDRAWN':'SUPPLIES STORED')}
-function dig(){selectedTool='shovel';if(storyBuildIssue('dig',null)){note(storyBuildIssue('dig',null));return}if(!atBase()){note('CLAIM A BASE FIRST');return}if(rooms>=12){note('ALL 12 ROOMS DUG');return}if(rooms&&!underground){note('GO UNDERGROUND TO EXPAND');return}if(!pay({wood:2,stone:3}))return;rooms++;xp.build+=50;bwStartWork('shovel',null);if(story.step===7&&story.accepted)storyClearTracking();saveWorld();note(rooms===1?'ROOM DUG · USE YOUR HATCH OR LADDER':'DUNGEON EXTENDED 6 M')}
+function dig(){selectedTool='shovel';if(storyBuildIssue('dig',null)){note(storyBuildIssue('dig',null));return}if(!atBase()){note('CLAIM A BASE FIRST');return}if(rooms>=12){note('ALL 12 ROOMS DUG');return}if(rooms&&!underground){note('GO UNDERGROUND TO EXPAND');return}if(!pay({wood:2,stone:3}))return;rooms++;xp.build+=50;bwStartWork('shovel',null);if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnDig==='function')bwFacilityOnDig(rooms);if(story.step===7&&story.accepted)storyClearTracking();saveWorld();note(rooms===1?'ROOM DUG · USE YOUR HATCH OR LADDER':'DUNGEON EXTENDED 6 M')}
 function bwDungeonEntrance(){
  return base&&furniture.find(b=>bwDungeonKind(b.kind)&&!b.dungeon&&b.plot===base.name);
 }
@@ -3658,6 +3658,7 @@ function enterDungeon(){
   underground=true;p.x=0;p.z=221;yaw=0;
  }
  p.face=yaw;pitch=.23;arm=6.6;armTime=now;lastMini=-1;sceneryKey=null;
+ if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnDungeon==='function')bwFacilityOnDungeon(exit?'exit':'enter');
  saveWorld();note(exit?'BACK AT THE SURFACE':'DUNGEON · BUILD TO EXPAND');
  return true;
 }
@@ -3903,8 +3904,16 @@ const BW_TUT_COURSE=Object.freeze({id:'bw-tut-orientation-r1',version:1,phases:[
    target:{type:'spot',anchor:'b5-build'},success:{type:'event',event:'place-wall'},hints:[{after:8,text:'Aim near the hut pad. Tap Place (costs 3 wood · 1 stone).'},{after:20,text:'If it says Outside base, move closer to the gold pad.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
   {id:'b5-store',title:'Store supplies',text:'Open Bag and Store All at your base.',keys:'Open Bag (I), then Store All to fill base storage.',
    target:{type:'ui',el:['inventoryQuick']},success:{type:'event',event:'store-supplies'},hints:[{after:8,text:'Open Inventory / Bag, then tap Store All.'},{after:20,text:'You must be at your claimed hut for storage.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
-  {id:'b5-hatch',title:'Check the hatch',text:'Walk to the metal hatch on the floor.',keys:'Walk to the metal hatch on the floor.',
-   target:{type:'spot',anchor:'b5-hatch'},success:{type:'reach',r:1.6},hints:[{after:8,text:'The hatch is on the left. Digging underground comes later.'},{after:22,text:'In Blackwater you dig rooms under your own base.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b5-hatch',title:'Place a hatch',text:'Open Build → Dungeon and place a Hatch by the pad.',keys:'Open Build (B) → Dungeon and place a Hatch by the pad.',
+   target:{type:'spot',anchor:'b5-hatch'},success:{type:'event',event:'place-hatch'},hints:[{after:8,text:'In Build, open Dungeon and choose Hatch. Costs 2 wood · 2 metal.'},{after:20,text:'Place it on the hatch pad left of the hut.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b5-dig',title:'Dig a room',text:'Dig your first underground room with the shovel.',keys:'Open Build → Dungeon → Dig room (needs shovel).',
+   target:{type:'spot',anchor:'b5-hut'},success:{type:'event',event:'dig-room'},hints:[{after:8,text:'Stay at your hut. Dig room costs 2 wood · 3 stone.'},{after:20,text:'You already have a practice shovel for this lesson.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b5-enter',title:'Go underground',text:'Stand on your hatch and enter the dungeon.',keys:'Stand on your hatch and press Q / Enter dungeon.',
+   target:{type:'spot',anchor:'b5-hatch'},success:{type:'event',event:'enter-dungeon'},hints:[{after:8,text:'Walk onto the hatch. Tap USE or Dungeon entrance.'},{after:22,text:'You drop into a dark practice tunnel.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b5-expand',title:'Expand the tunnel',text:'Underground, dig again to extend the tunnel.',keys:'Underground, Dig room again to extend 6 m.',
+   target:{type:'spot',anchor:'b5-hut'},success:{type:'event',event:'dig-expand'},hints:[{after:8,text:'Open Build → Dig room while underground.'},{after:20,text:'Each dig adds another bay. Costs 2 wood · 3 stone.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b5-surface',title:'Climb back up',text:'Follow the gold lights to the exit ladder and climb out.',keys:'Walk to the gold exit ladder and leave the dungeon.',
+   target:{type:'spot',anchor:'b5-hatch'},success:{type:'event',event:'exit-dungeon'},hints:[{after:8,text:'Look for the gold exit ladder at the north end.'},{after:20,text:'Stand under it and tap USE to return to the hut.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
   {id:'b5-gate',title:'Go to Bay 6',text:'Go through the last striped door.',keys:'Go through the last striped door.',
    target:{type:'spot',anchor:'gate-5'},success:{type:'reach',r:1.8},hints:[{after:10,text:'Follow the arrows around the yellow scaffolding.'},{after:30,text:'Tap SKIP to move on.',offerSkip:true}]}
  ]},
@@ -4121,8 +4130,8 @@ const bwFac={on:true,engine:null,spawns:0,lastBay:0,ui:null,loadRecovered:null,k
 function bwFacilityOn(){try{return !!(bwTraining&&bwTraining.active&&bwFac&&bwFac.on)}catch(e){return false}}
 // Bay 4 craft uses real recipes inside the isolated training world (starter blueprints only).
 function bwFacilityWorkshopBase(){return bwFacilityOn()&&bwFacilityBayAt(p.x,p.z)===4}
-// Claimed training hut counts as base anywhere inside the facility (Bay 6 stations stay in range).
-function bwFacilityTrainingBase(){return bwFacilityOn()&&typeof base!=='undefined'&&base&&base.bwFac&&bwFacilityContains(p.x,p.z)}
+// Claimed training hut counts as base anywhere inside the facility (Bay 6 stations) and while underground under that hut.
+function bwFacilityTrainingBase(){return bwFacilityOn()&&typeof base!=='undefined'&&base&&base.bwFac&&(!!underground||bwFacilityContains(p.x,p.z))}
 function bwFacilityKnownRecipe(r){return bwFacilityOn()&&!!r&&(r.step||0)<=4}
 function bwFacilityLimits(){return [BW_FAC.x0,BW_FAC.x1,BW_FAC.z0,BW_FAC.z1]}
 function bwFacilityContains(x,z,pad=0){return x>=BW_FAC.x0-pad&&x<=BW_FAC.x1+pad&&z>=BW_FAC.z0-pad&&z<=BW_FAC.z1+pad}
@@ -4185,7 +4194,9 @@ function bwFacilitySyncPlot(on){
 }
 function bwFacilitySeedBuildStock(){
  if(typeof inv==='undefined')return;
- inv.wood=Math.max(inv.wood||0,12);inv.stone=Math.max(inv.stone||0,6);inv.metal=Math.max(inv.metal||0,2);
+ // Wall + hatch + two digs: 3+2+2+2 wood, 1+3+3 stone, 2 metal; leave spare for mistakes.
+ inv.wood=Math.max(inv.wood||0,16);inv.stone=Math.max(inv.stone||0,12);inv.metal=Math.max(inv.metal||0,4);
+ if(typeof story!=='undefined'&&story){story.gear=story.gear||{};story.gear.shovel=Math.max(story.gear.shovel||0,2);if(typeof storyUpdateTool==='function')storyUpdateTool()}
  if(typeof store==='undefined')return;
  store.wood=store.wood||0;store.stone=store.stone||0;store.metal=store.metal||0;
 }
@@ -4208,12 +4219,23 @@ function bwFacilityOnPlace(kind){
  if(kind==='wall')bwFac.engine.event('place-wall');
  if(kind==='workbench')bwFac.engine.event('place-workbench');
  if(kind==='furnace')bwFac.engine.event('place-furnace');
+ if(kind==='dungeon_hatch'||kind==='dungeon_ladder')bwFac.engine.event('place-hatch');
 }
 function bwFacilityOnStore(){if(bwFacilityOn()&&bwFac.engine)bwFac.engine.event('store-supplies')}
 function bwFacilityOnCraft(id){
  if(!bwFacilityOn()||!bwFac.engine)return;
  if(id==='steel')bwFac.engine.event('craft-steel');
  if(id==='steel_axe')bwFac.engine.event('craft-steel-axe');
+}
+function bwFacilityOnDig(n){
+ if(!bwFacilityOn()||!bwFac.engine)return;
+ if(n===1)bwFac.engine.event('dig-room');
+ else if(n>=2)bwFac.engine.event('dig-expand');
+}
+function bwFacilityOnDungeon(kind){
+ if(!bwFacilityOn()||!bwFac.engine)return;
+ if(kind==='enter')bwFac.engine.event('enter-dungeon');
+ if(kind==='exit')bwFac.engine.event('exit-dungeon');
 }
 // Push Bay 3 pool + stones into the live pools/safe arrays so bwPoolGrip / ground / dryFooting reuse main-world climb-out rules.
 function bwFacilitySyncPools(on){
@@ -4378,8 +4400,8 @@ function bwFacilitySpawn(phaseId){const ph=BW_TUT_COURSE.phases.find(x=>x.id===p
  if(ph.bay===2&&(p.bands||0)<3){p.bands=3;if(typeof sync==='function')sync()}
  if(ph.bay===3)bwFacilitySyncFoe(true);
  if(ph.bay===4){bwFacilityResetNodes();if(typeof story!=='undefined'&&story&&story.gear){delete story.gear.axe;if(typeof storyUpdateTool==='function')storyUpdateTool()}}
- if(ph.bay===5){bwFacilitySyncPlot(true);bwFacilitySeedBuildStock();if(typeof base!=='undefined'&&base&&base.bwFac){base.owned=false;base=null}}
- if(ph.bay===6){bwFacilitySyncPlot(true);bwFacilitySeedStationStock()}
+ if(ph.bay===5){bwFacilitySyncPlot(true);bwFacilitySeedBuildStock();if(typeof rooms!=='undefined')rooms=0;if(typeof base!=='undefined'&&base&&base.bwFac){base.owned=false;base=null}}
+ if(ph.bay===6){bwFacilitySyncPlot(true);bwFacilitySeedStationStock();if(typeof rooms!=='undefined'&&rooms<1)rooms=0}
  if(typeof sceneryKey!=='undefined')sceneryKey=null;if(typeof lastMini!=='undefined')lastMini=-1}
 function bwFacilitySoftResetPad(){
  if(typeof bwResetMotion==='function')bwResetMotion();grip=null;flight=null;charging=false;charge=0;
@@ -4411,7 +4433,8 @@ function bwFacilityReset(){bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;
 // Per-update hook (first line of update()): keep the player inside the facility, fixed indoor daylight,
 // evaluate objectives from real state (bands, traversal, pool escape, practice foe), refresh guidance.
 function bwTrainingTick(dt){if(!bwFacilityOn()||!bwFac.engine)return;
- if(!bwFacilityContains(p.x,p.z)||!Number.isFinite(p.x)||!Number.isFinite(p.z))bwFacilitySpawn(bwFac.engine.checkpoint());
+ // While underground, real dungeon coords are outside the surface facility block — do not soft-reset.
+ if(!underground&&(!bwFacilityContains(p.x,p.z)||!Number.isFinite(p.x)||!Number.isFinite(p.z)))bwFacilitySpawn(bwFac.engine.checkpoint());
  worldTime=typeof dayLength!=='undefined'?dayLength*.04:0;
  const ground=typeof walkHeight==='function'?walkHeight(p.x,p.z,p.y):0;
  const cur=bwFac.engine.current();
@@ -4772,7 +4795,7 @@ window.addEventListener('keydown',e=>{
  if(e.code==='KeyI'){e.stopImmediatePropagation();openInventory()}
  if(e.code==='KeyB'){e.stopImmediatePropagation();openPlanner()}
 },true);
-function renderSurvival(hiddenTrees=[]){if(typeof bwFacilityOn=='function'&&bwFacilityOn()){bwRenderFacility();return}if(underground){
+function renderSurvival(hiddenTrees=[]){if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&!underground){bwRenderFacility();return}if(underground){
  dressDungeon();
  for(const z of [218.56-rooms*6,224.44]){
   box(0,bwDungeonHeight/2,z,10,bwDungeonHeight,.25,stone);
@@ -6994,9 +7017,9 @@ $('grapple').textContent=grip?'DROP':'GRAB';$('grapple').dataset.holding=String(
  if(simple)syncAction();$('use').hidden=!!site;let msg=site?'TAP THE DOOR · '+site.name:n?'USE · HARVEST '+n.type.toUpperCase():q?'USE · SALVAGE '+q.mat.toUpperCase():b===base&&b?'BASE · STORAGE CONNECTED':b?'FIELD KIT · CLAIM '+b.name:underground?'FIELD KIT · CONSTRUCT / EXIT':!isSurface&&nearExit()?'USE · EXIT TO SURFACE':'EXPLORE · FIND SUPPLIES';if(cabinDoorNearby()&&!grip){$('objective').textContent='Forester cabin · walk through doorway or press Q / USE';msg=p.z>=cabinDoor().z-.05?'Q / USE · ENTER CABIN':'Q / USE · EXIT CABIN';}$('context').textContent=grip?'SPACE · CLIMB    F · DROP':msg;if(now-lastMini>=(bwFast()?.3:.1)){$('mini').style.display='block';plotMap(false);lastMini=now}}
 const atlas=$('atlas');
 let chart=null,lastMini=-1;
-function region(){return typeof bwFacilityOn=='function'&&bwFacilityOn()?'Training Facility':underground?'Dungeon':p.z>14?'Blackwater':annex()?.name||'Lab & caves'}
+function region(){return underground?'Dungeon':typeof bwFacilityOn=='function'&&bwFacilityOn()?'Training Facility':p.z>14?'Blackwater':annex()?.name||'Lab & caves'}
 function plotMap(full){
- const area=region(),surface=area==='Blackwater',pin=pins[area],fac=typeof bwFacilityOn=='function'&&bwFacilityOn();
+ const area=region(),surface=area==='Blackwater',pin=pins[area],fac=typeof bwFacilityOn=='function'&&bwFacilityOn()&&!underground;
  const missionContact=story.step<storyMissions.length?storyTarget(area):null;
  const missionDistance=missionContact?Math.round(Math.hypot(missionContact.x-p.x,missionContact.z-p.z)):0;
  const c=$(full?'chart':'radar'),g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight;

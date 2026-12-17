@@ -274,4 +274,10 @@ Candidate 0.15.23 Training Construction on `cursor/bw-tut-07-2509` (stacked on P
 Dot claimed Bay 6 stations (workbench / furnace / steel) on `cursor/bw-tut-08-2509` stacked on tut-07 / #19. Base `9eeda44f1b41a10dc31eb0c09eb9ace5728ff1bf`. Continuous through BW-TUT-12. No BW-TUT-09+ yet.
 
 ## BW-TUT-08 · Bay 6 Stations RC · 2026-12-17 23:35 UTC
-Candidate 0.15.24 Training Stations on `cursor/bw-tut-08-2509` (stacked on PR #19). Place workbench/furnace, refine steel, steel axe, console, exit completes course. Dot retains Pages. No BW-TUT-09+ in this PR.
+Candidate 0.15.24 Training Stations on `cursor/bw-tut-08-2509` (stacked on PR #19). Place workbench/furnace, refine steel, steel axe, console, exit completes course. Dot retains Pages. No BW-TUT-09+ in this PR. PR #20.
+
+## BW-TUT-09 claimed · 2026-12-17 23:07 UTC
+Dot claimed underground dig/enter/expand on `cursor/bw-tut-09-2509` stacked on tut-08 / #20. Base `b819cba0733302ca92e1f89413cbfe5bef1ea71b`. Continuous through BW-TUT-12. No BW-TUT-10+ yet.
+
+## BW-TUT-09 · Underground RC · 2026-12-17 23:20 UTC
+Candidate 0.15.25 Training Underground on `cursor/bw-tut-09-2509` (stacked on PR #20). Place hatch, dig, enter, expand, climb out, then Bay 6. Dot retains Pages. No BW-TUT-10+ in this PR.
