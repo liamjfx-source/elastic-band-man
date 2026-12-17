@@ -256,4 +256,7 @@ Grok BW-TUT-QA-04 CHANGES REQUESTED on PR #14 (pinned f0e1c88). Fixed on tip: F1
 Dot claimed Bay 3 Hazard & Combat on `cursor/bw-tut-05-2509` stacked on tut-04. Owner directed continuous Bay 3 implementation (do not wait on CI). Note: main-world deep pools are gated to `z<=14`; facility needs typeof-guarded pool/enemy hooks so training OZ-13 and Grab/Climb escape work at z~420 without changing survival physics.
 
 ## BW-TUT-05 · Bay 3 Hazard & Combat RC · 2026-12-17 23:55 UTC
-Candidate 0.15.21 Training Hazards on `cursor/bw-tut-05-2509` (stacked on PR #14 / tut-04). Real Bay 3 OZ-13 pool + stones synced into `pools`/`safe`; pool-escape and foe-down from live state; training death soft-reset; assemble rebuild. Node hazards + engine 24-step; browser both phone layouts. Dot retains Pages deploy after merge. No BW-TUT-06+ in this PR.
+Candidate 0.15.21 Training Hazards on `cursor/bw-tut-05-2509` (stacked on PR #14 / tut-04). Real Bay 3 OZ-13 pool + stones synced into `pools`/`safe`; pool-escape and foe-down from live state; training death soft-reset; assemble rebuild. Node hazards + engine 24-step; browser both phone layouts. Dot retains Pages deploy after merge. No BW-TUT-06+ in this PR. PR #16.
+
+## BW-TUT-06 claimed · 2026-12-17 22:58 UTC
+Dot claimed Bay 4 Workshop (gather / Bag / craft tools) on `cursor/bw-tut-06-2509` stacked on tut-05 / #16. Base `2d59929580151b906f65f27eaaa0d36d941652bb`. Owner directed continuous tutorial stages without waiting on CI. No BW-TUT-07+ yet.
