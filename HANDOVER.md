@@ -67,3 +67,6 @@ Base 87ec3d71c79f6591206636df8f96319b22a5f30b; branch ai/chatgpt/bw-17-build-pal
 3. Rebuild with assemble.py, run all existing/new tests and actual startup smoke test. Open PR against latest main, include changes, tests, risks and exact base SHA. Publish only reviewed changes; confirm Pages deployment separately from gameplay verification.
 
 Grok BW-09/BW-10 accepted as design references only. BW-16 natural dialogue pack assigned. BW-01 PR 3 and BW-05 instrumentation not merged; do not introduce unverified graphics patches into progression work.
+
+## BW-20 — Compact HUD (17 December 2026)
+Owner requested less crowded portrait gameplay. ChatGPT branch ai/chatgpt/bw-20-compact-hud from 9587a4f668f321b50285458cfd1d9c2fc2e4e421. Scoped to final portrait touch CSS in construction/build.css, version strings, generated launcher and docs. Preserve the block when rebasing BW-03/BW-04; do not overwrite field supplies or power changes. No progression or control logic modified. No real device test yet. BW-19 movement work remains separate and unimplemented.

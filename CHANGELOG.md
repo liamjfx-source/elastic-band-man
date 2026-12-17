@@ -4,10 +4,14 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.14.6 Construction Catalogue (deployed successfully; device validation pending)
+**Current source release:** 0.14.6-hud1 Compact HUD
 
 ## Read this first
 Continue the existing real-time 3D WebGL game. Do not restart, replace the renderer, revert to a flat demo, or overwrite the current Pages build with archived versions. The user has approved development and publishing of this browser game to its existing GitHub Pages address. Read AGENTS.md for enduring requirements; this brief supersedes its old v0.4 immediate-task priority. The next development priority is browser regression, followed by missions 9–10 power and industrial progression. Read the Codex resume brief in HANDOVER.md; do not redo the implemented construction catalogue. Inspect the latest main and any unsaved Codex workspace changes before editing; reconcile conflicts instead of force-pushing.
+
+## v0.14.6-hud1 — Compact HUD
+- Owner reported portrait view too crowded. Slim health/form strip, compact Build/Bag/Kit toolbar, 82px map, reduced mission panel, 94px joystick and smaller action controls. Duplicate location panel hidden only while mission tracker is visible. Full objectives remain expandable; map, inventory, construction and all controls retained. Landscape, desktop, and planner unaffected. CSS-only gameplay UI change; save format unchanged.
+- Generated launcher parse and original donor path verified. Real phone test outstanding. Codex BW-03 field supplies branch is independent: reconcile this final CSS block before assembling its next release.
 
 ## v0.14.6 — Construction Catalogue
 - Build now has Structures and Machines palettes: all six original pieces plus workbench, furnace and research station. Locked blueprints stay visible and display requirements; survival costs, mission gates, and sandbox behavior preserved. Keyboard Tab switches category, digits select visible pieces. Moving, snapping, rotation, undo, and existing save format retained. Added direct Machines entry in Field Kit.

@@ -202,3 +202,43 @@ body.planning #missionTracker{top:83px;max-width:35vw}
 #planCost{white-space:normal;font-size:11px;text-align:right}
 @media(pointer:coarse) and (max-width:699px) and (min-height:496px){body.planning #stick{bottom:calc(225px + env(safe-area-inset-bottom))}}
 @media(max-height:495px){#planner #planCategories button{min-height:27px;font-size:11px}#planItems button[data-locked=true]::after{font-size:8px}}
+
+/* BW-20: portrait touch HUD. Preserve landscape/desktop and planner layouts. */
+@media (pointer:coarse) and (orientation:portrait){
+ body.simple:not(.planning) #hud{top:max(6px,env(safe-area-inset-top));left:8px;right:8px;gap:0}
+ body.simple:not(.planning) #health{width:min(150px,44vw);max-width:none;min-height:0;padding:4px 6px;border-radius:5px;background:#08171599;box-shadow:none;line-height:1.1}
+ body.simple:not(.planning) #health b{font-size:0}
+ body.simple:not(.planning) #health #hp{font:bold 13px system-ui}
+ body.simple:not(.planning) #health #hp::after{content:'% HP'}
+ body.simple:not(.planning) #health .bar{height:5px;margin:3px 0}
+ body.simple:not(.planning) #health .bar:last-child{height:3px!important;margin:2px 0 0}
+ body.simple:not(.planning) #growth{font-size:10px;line-height:12px;white-space:normal}
+ body.simple:not(.planning) #zone{position:absolute;top:52px;left:0;width:min(220px,calc(100vw - 100px));max-width:none;text-align:left;min-height:0;padding:4px 6px;font-size:11px;background:#081715a6;border-radius:5px}
+ body.simple:not(.planning):has(#missionTracker:not([hidden])) #zone{display:none}
+ body.simple:not(.planning) #survivalActions{top:max(6px,env(safe-area-inset-top));right:8px;max-width:none;gap:4px;flex-wrap:nowrap}
+ body.simple:not(.planning) #survivalActions button:not(#mini){min-width:44px;min-height:44px;height:44px;padding:3px 5px;border-radius:7px;font-size:10px;gap:3px;background:#0b191dc7;box-shadow:none}
+ body.simple:not(.planning) #survivalActions #buildQuick,
+ body.simple:not(.planning) #survivalActions #inventoryQuick{flex-direction:column;min-width:48px}
+ body.simple:not(.planning) #survivalActions #inventoryQuick{font-size:0}
+ body.simple:not(.planning) #survivalActions #inventoryQuick::after{content:'Bag';font:bold 10px system-ui}
+ body.simple:not(.planning) #survivalActions #menu{font-size:12px}
+ body.simple:not(.planning) #survivalActions .stockIcon{width:15px;height:15px}
+ body.simple:not(.planning) #survivalActions #mini{top:calc(100% + 7px);right:0;width:82px;border-width:1px;box-shadow:none;background:#091813d9}
+ body.simple:not(.planning) #distance{font-size:9px;bottom:1px}
+ body.simple:not(.planning) #missionTracker{top:calc(max(6px,env(safe-area-inset-top)) + 51px);left:8px;width:min(245px,calc(100vw - 112px));padding:3px 5px;background:#081715b8;border-radius:4px;font-size:11px}
+ body.simple:not(.planning) #missionTrackerHeader{gap:3px}
+ body.simple:not(.planning) #missionTrackerTitle{font-size:11px;padding:1px 0;min-height:40px}
+ body.simple:not(.planning) #missionTrackerToggle{width:40px;min-height:40px;font-size:17px;background:#1b2a23b0;border-color:#857650}
+ body.simple:not(.planning) #missionTrackerRoute{margin-top:0;padding-top:1px;border-top:0;font-size:10px}
+ body.simple:not(.planning) #missionTrackerGoals{gap:2px;margin:3px 0}
+ body.simple:not(.planning) #notice{top:24%;font-size:11px;max-width:90vw}
+ body.simple:not(.planning) #encounter{top:auto;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 112px);left:50%;transform:translateX(-50%);max-width:65vw;width:180px;font-size:11px}
+ body.simple:not(.planning) #stick{width:94px;height:94px;bottom:max(12px,env(safe-area-inset-bottom));left:10px}
+ body.simple:not(.planning) #knob{width:34px;height:34px;left:29px;top:29px}
+ body.simple:not(.planning) #actions{bottom:max(12px,env(safe-area-inset-bottom));right:10px;gap:6px;align-items:flex-end}
+ body.simple:not(.planning) #actions #bounce{width:62px;height:62px;font-size:12px;margin:0;box-shadow:none;background:#101b20bb}
+ body.simple:not(.planning) #actions #bounce small{font-size:9px;line-height:1.05;margin:2px 4px 0}
+ body.simple:not(.planning) #actions #smart{width:64px;height:64px;font-size:12px;margin:0 0 8px;box-shadow:none}
+ body.simple:not(.planning) #actions #grapple{bottom:calc(100% + 4px);right:0;width:54px;height:44px;border-radius:8px;font-size:10px;background:#123233c7}
+ body.simple:not(.planning) #hint{display:none}
+}
