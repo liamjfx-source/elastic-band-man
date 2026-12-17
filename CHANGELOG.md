@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.20 Training Traversal (candidate on cursor/bw-tut-04-2509; live Pages remains 0.15.19 until this PR merges)
+**Current source release:** 0.15.21 Training Hazards (candidate on cursor/bw-tut-05-2509; live Pages remains 0.15.19 until stacked tut PRs merge)
+
+## 0.15.21 · Training Hazards
+- Bay 3 of the Training Facility teaches real OZ-13: warning sign, stepping stones across a deep green pool, deliberate Grab/Climb escape, a practice crawler fight, band heal, then the door to Bay 4.
+- Facility pools and stones sync into the live `pools`/`safe` arrays so climb-out matches main-world rules. Training death soft-resets at the bay checkpoint instead of ending the run. Bay 1–2 lessons and save isolation are unchanged.
 
 ## 0.15.20 · Training Traversal
 - Bay 2 of the Training Facility is a full traversal lesson: bounce, stand on the launch pad, stretch across the trench onto the gold roof, grab the orange ledge, climb up, then exit to Bay 3.

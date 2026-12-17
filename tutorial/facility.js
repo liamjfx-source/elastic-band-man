@@ -29,7 +29,11 @@ const BW_FAC_ANCHORS=Object.freeze({
  'b2-ledge':{x:5.9,z:438.2,label:'LEDGE'},
  'b2-ledge-top':{x:7.4,z:438.2,label:'TOP'},
  'gate-2':{x:-4.5,z:434.4,label:'DOOR'},
- 'b3-sign':{x:3,z:428,label:'SIGN'},
+ 'b3-sign':{x:5.2,z:432.2,label:'SIGN'},
+ 'b3-far':{x:3.6,z:425.2,label:'STONE'},
+ 'b3-bank':{x:-5.4,z:427.2,label:'BANK'},
+ 'b3-foe':{x:-4.2,z:423.6,label:'FOE'},
+ 'b3-bands':{x:2.4,z:422.8,label:'BANDS'},
  'gate-3':{x:4.5,z:420.4,label:'DOOR'},
  'b4-bench':{x:-5.2,z:415,label:'BENCH'},
  'gate-4':{x:-4.5,z:406.4,label:'DOOR'},
@@ -46,6 +50,15 @@ const BW_FAC_DECKS=Object.freeze([
 ]);
 // Soft reset pad for missed stretch landings (also the Bay 2 launch pad).
 const BW_FAC_PAD=Object.freeze({x:-2.0,z:444.8});
+// Bay 3 deep OZ-13 pool + stepping stones / banks (same depth constants as main-world pools).
+const BW_FAC_POOLS=Object.freeze([Object.freeze({x:0,z:427.4,w:11.5,d:5.2,flow:0})]);
+const BW_FAC_SAFE=Object.freeze([
+ Object.freeze({x:-2.2,z:429.2,w:1.55,d:1.35,h:.28}),
+ Object.freeze({x:.4,z:427.5,w:1.55,d:1.35,h:.28}),
+ Object.freeze({x:3.6,z:425.2,w:1.7,d:1.45,h:.28}),
+ Object.freeze({x:-5.4,z:427.2,w:2.1,d:1.8,h:.28}),
+ Object.freeze({x:5.6,z:427.8,w:1.9,d:1.6,h:.28})
+]);
 // Solid colliders: perimeter, dividers with one door gap each, and bay props (kept clear of door lines).
 const BW_FAC_SOLIDS=(()=>{const s=[],{x0,x1,z0,z1,wallH:h,gateW}=BW_FAC,t=.5;
  s.push({x:x0-t/2,z:(z0+z1)/2,w:t,d:z1-z0+t*2,h,kind:'wall'},{x:x1+t/2,z:(z0+z1)/2,w:t,d:z1-z0+t*2,h,kind:'wall'});
@@ -59,13 +72,15 @@ const BW_FAC_SOLIDS=(()=>{const s=[],{x0,x1,z0,z1,wallH:h,gateW}=BW_FAC,t=.5;
  for(const z of [453,456.5,460])prop(-7.4,z,1.6,1.6,3.1,'pod');prop(7.6,457,1.2,2.6,1.2,'console');
  // Bay 2: keep launch corridor clear; light pillars frame the stretch/grab targets.
  prop(-7.6,449.85,1.2,1.1,1.1,'crate');prop(7.6,449.85,.9,.9,4.5,'pillar');
- prop(7.3,425.5,1,1,1.3,'barrel');prop(7.3,427,1,1,1.3,'barrel');prop(-7.6,431,1,1,4.5,'pillar');
+ // Bay 3: keep pool corridor clear; light props on dry ground south of the pool.
+ prop(7.4,431.2,1,1,4.5,'pillar');prop(-7.4,422.2,1,1,1.2,'crate');prop(7.2,422.5,1,1,1.3,'barrel');
  prop(-7.4,415,1.2,2.6,1.05,'bench');prop(7.5,412,1,3.2,2.6,'shelf');prop(7.5,417,1,2,1.6,'furnace');
  for(const [x,z] of [[4,399],[7,399],[4,402.5],[7,402.5]])prop(x,z,.35,.35,3.4,'post');
  prop(-7.5,385,1.5,1.5,3.6,'tank');prop(-7.5,388.5,1.5,1.5,3.6,'tank');prop(7.6,387,1,2.6,1.3,'console');prop(7.6,383,1,1.4,2.2,'generator');
  return Object.freeze(s.map(Object.freeze))})();
-const bwFac={on:true,engine:null,spawns:0,lastBay:0,ui:null,loadRecovered:null,keyCache:'',dirty:true,bandDemoArmed:false,bandsCollected:false,hadGrip:false,wasFlight:false,climbing:false,pitCool:0};
-function bwFacilityOn(){return typeof bwTraining!=='undefined'&&bwTraining.active&&bwFac.on}
+const bwFac={on:true,engine:null,spawns:0,lastBay:0,ui:null,loadRecovered:null,keyCache:'',dirty:true,bandDemoArmed:false,bandsCollected:false,hadGrip:false,wasFlight:false,climbing:false,pitCool:0,wasPool:false,foeId:'training-crawler'};
+// TDZ-safe: function decls hoist, but const bwTraining/bwFac do not — early island()/chemicalAt must not throw.
+function bwFacilityOn(){try{return !!(bwTraining&&bwTraining.active&&bwFac&&bwFac.on)}catch(e){return false}}
 function bwFacilityLimits(){return [BW_FAC.x0,BW_FAC.x1,BW_FAC.z0,BW_FAC.z1]}
 function bwFacilityContains(x,z,pad=0){return x>=BW_FAC.x0-pad&&x<=BW_FAC.x1+pad&&z>=BW_FAC.z0-pad&&z<=BW_FAC.z1+pad}
 function bwFacilityBayAt(x,z){if(!bwFacilityContains(x,z))return 0;return Math.max(1,Math.min(6,1+Math.floor((BW_FAC.z1-z)/BW_FAC.bayDepth)))}
@@ -78,6 +93,8 @@ function bwFacilityBlocked(x,z,y){
  for(const d of BW_FAC_DECKS)if(bwFacilityInside(d,x,z,.26)&&y<d.h-.025&&y+2.1>d.h-.22)return true;
  return false;
 }
+function bwFacilityChemical(x,z,pad=0){return BW_FAC_POOLS.find(a=>bwFacilityInside(a,x,z,pad))||null}
+function bwFacilityPoolShaft(x,z){return !!bwFacilityChemical(x,z)&&!BW_FAC_SAFE.some(a=>bwFacilityInside(a,x,z))}
 // Push Bay 2 decks into live platforms (findGrip / walkHeight / topAt) and the gold roof into caches
 // so aimAt() / route() snap to b2-roof the same way mouse and touch snap to world caches.
 function bwFacilitySyncPlatforms(on){
@@ -90,23 +107,56 @@ function bwFacilitySyncPlatforms(on){
   if(on){const roof=BW_FAC_DECKS.find(d=>d.id==='b2-roof');if(roof)caches.push({x:roof.x,z:roof.z,h:roof.h,w:roof.w,d:roof.d,need:0,bwFac:true,id:'b2-roof'})}
  }
 }
+// Push Bay 3 pool + stones into the live pools/safe arrays so bwPoolGrip / ground / dryFooting reuse main-world climb-out rules.
+function bwFacilitySyncPools(on){
+ if(typeof pools!=='undefined'&&Array.isArray(pools)){
+  for(let i=pools.length-1;i>=0;i--)if(pools[i]&&pools[i].bwFac)pools.splice(i,1);
+  if(on)for(const pl of BW_FAC_POOLS)pools.push({x:pl.x,z:pl.z,w:pl.w,d:pl.d,flow:pl.flow||0,bwFac:true});
+ }
+ if(typeof safe!=='undefined'&&Array.isArray(safe)){
+  for(let i=safe.length-1;i>=0;i--)if(safe[i]&&safe[i].bwFac)safe.splice(i,1);
+  if(on)for(const s of BW_FAC_SAFE)safe.push({x:s.x,z:s.z,w:s.w,d:s.d,h:s.h,bwFac:true});
+ }
+}
+// Training-only practice crawler on the surface combat channel (facility z>14 → combatArea surface).
+function bwFacilitySyncFoe(on){
+ if(typeof hostiles==='undefined'||!Array.isArray(hostiles)||typeof fighter!=='function')return;
+ for(let i=hostiles.length-1;i>=0;i--)if(hostiles[i]&&hostiles[i].bwFac)hostiles.splice(i,1);
+ if(!on)return;
+ const a=BW_FAC_ANCHORS['b3-foe'];
+ const e=fighter(bwFac.foeId,'crawler','surface',a.x,a.z,false,0);
+ e.bwFac=true;e.hp=(typeof species!=='undefined'&&species.crawler?species.crawler.hp:57);hostiles.push(e);
+}
+function bwFacilityDeath(){
+ if(typeof note==='function')note('TRAINING RESET · Try this bay again',2.4);
+ if(typeof tone==='function')tone(95,.18,.08);
+ if(typeof bwResetMotion==='function')bwResetMotion();
+ grip=null;flight=null;charging=false;charge=0;p.hp=100;p.vx=p.vy=p.vz=0;flash=0;
+ bwFac.wasPool=false;bwFac.bandsCollected=false;bwFac.bandDemoArmed=false;
+ if(bwFac.engine)bwFacilitySpawn(bwFac.engine.checkpoint());
+ bwFacilitySyncFoe(true);
+ if(typeof sync==='function')sync();
+}
 // Waypoint route through the door gaps (rooms are convex rectangles; props sit clear of door lines).
-// Bay 2 trench: detour via the open side lanes so floor arrows never ask the player to walk through the gap.
+// Bay 2 trench / Bay 3 pool: detour via open side lanes so floor arrows never ask the player to walk through hazards.
 function bwFacilityRoute(x,z,tx,tz){
  const from=bwFacilityBayAt(x,z)||1,to=bwFacilityBayAt(tx,tz)||1,pts=[{x,z}];
  const step=to>from?1:-1;
  for(let b=from;b!==to;b+=step){const k=step>0?b:b-1,dz=BW_FAC.z1-k*BW_FAC.bayDepth,gx=BW_FAC_GATES[k-1];
   pts.push({x:gx,z:dz+step*1.2},{x:gx,z:dz-step*1.2})}
  pts.push({x:tx,z:tz});
- const trench=BW_FAC_SOLIDS.find(b=>b.kind==='trench');
- if(!trench)return pts;
+ const hazards=[...BW_FAC_SOLIDS.filter(b=>b.kind==='trench'),...BW_FAC_POOLS];
  const out=[{x:pts[0].x,z:pts[0].z}];
  for(let i=1;i<pts.length;i++){
   const a=out[out.length-1],b=pts[i];
-  const crosses=(a.z-trench.z)*(b.z-trench.z)<0||(Math.min(a.z,b.z)<=trench.z+trench.d/2&&Math.max(a.z,b.z)>=trench.z-trench.d/2&&Math.abs(((a.x+b.x)/2)-trench.x)<trench.w/2);
-  if(crosses){const side=(a.x+b.x)>=0?1:-1;const sx=side*(trench.w/2+.55);
-   const az=trench.z+Math.sign(a.z-trench.z||1)*(trench.d/2+.4),bz=trench.z+Math.sign(b.z-trench.z||-1)*(trench.d/2+.4);
-   out.push({x:sx,z:a.z},{x:sx,z:az},{x:sx,z:bz},{x:b.x,z:bz})}
+  let detoured=false;
+  for(const hz of hazards){
+   const crosses=(a.z-hz.z)*(b.z-hz.z)<0||(Math.min(a.z,b.z)<=hz.z+hz.d/2&&Math.max(a.z,b.z)>=hz.z-hz.d/2&&Math.abs(((a.x+b.x)/2)-hz.x)<hz.w/2);
+   if(!crosses)continue;
+   const side=(a.x+b.x)>=0?1:-1;const sx=side*(hz.w/2+.55);
+   const az=hz.z+Math.sign(a.z-hz.z||1)*(hz.d/2+.4),bz=hz.z+Math.sign(b.z-hz.z||-1)*(hz.d/2+.4);
+   out.push({x:sx,z:a.z},{x:sx,z:az},{x:sx,z:bz},{x:b.x,z:bz});detoured=true;break;
+  }
   out.push({x:b.x,z:b.z});
  }
  return out}
@@ -161,8 +211,16 @@ function bwRenderFacility(){
  box(roof.x,roof.h/2,roof.z,roof.w,roof.h,roof.d,[.34,.32,.28]);box(roof.x,roof.h+.06,roof.z,roof.w+.1,.12,roof.d+.1,t&&t.anchor==='b2-roof'?gold:[1.35,1.05,.35]);
  box(roof.x,roof.h+.16,roof.z,1.2,.08,1.2,t&&t.anchor==='b2-roof'?[2.6,2.1,.5]:[1.6,1.25,.4]);
  box(ledge.x,ledge.h/2,ledge.z,ledge.w,ledge.h,ledge.d,[.38,.28,.20]);box(ledge.x,ledge.h+.05,ledge.z,ledge.w+.08,.1,ledge.d+.08,t&&(t.anchor==='b2-ledge'||t.anchor==='b2-ledge-top')?[2.2,.85,.25]:[1.55,.55,.22]);
- // Bay 3 practice hazard: painted, non-damaging (real OZ-13 behaviour is taught in BW-TUT-05).
- box(-2,.012,425.5,4,.012,3,[.45,1.5,.25]);box(3,1.1,428.6,.12,2.2,.12,steel);box(3,2.15,428.6,.9,.7,.08,[1.8,1.5,.2]);
+ // Bay 3 real OZ-13 pool, stepping stones / banks, and warning sign (damage via facility pool hooks).
+ const oz=[.39,.65,.075],poolY=typeof bwPoolBottom==='number'?bwPoolBottom:-2.45,surfY=typeof bwPoolSurface==='number'?bwPoolSurface:-1.08;
+ for(const pl of BW_FAC_POOLS){
+  box(pl.x,(poolY-.05)/2,pl.z,pl.w,-poolY+.1,pl.d,[.10,.12,.09]);
+  box(pl.x,surfY,pl.z,pl.w,.08,pl.d,oz);box(pl.x,.03,pl.z,pl.w+.15,.06,pl.d+.15,[.55,.85,.2]);
+ }
+ for(const s of BW_FAC_SAFE){const y=bwFacilityChemical(s.x,s.z)?poolY:0;box(s.x,(s.h+y)/2,s.z,s.w,s.h-y,s.d,[.37,.37,.31]);box(s.x,s.h+.02,s.z,s.w*.92,.04,s.d*.92,[.48,.48,.40])}
+ const sg=BW_FAC_ANCHORS['b3-sign'];box(sg.x,1.1,sg.z,.12,2.2,.12,steel);box(sg.x,2.15,sg.z,.9,.7,.08,t&&t.anchor==='b3-sign'?gold:[1.8,1.5,.2]);
+ if(!bwFac.bandsCollected&&t&&t.anchor==='b3-bands'){const ba=BW_FAC_ANCHORS['b3-bands'];
+  for(const [dx,dz] of [[0,0],[-.5,.4],[.5,-.35]]){ring([ba.x+dx,.35,ba.z+dz],.3,.3,[[1,0,0],[0,0,1]],gold,.08,16);box(ba.x+dx,.16,ba.z+dz,.2,.2,.2,[2.5,2.0,.4])}}
  box(-4,.02,398,1.6,.04,1.6,[.36,.38,.40]);box(-4,.05,398,1.2,.02,1.2,[.24,.25,.27]);
  box(0,1.8,BW_FAC.z0+.05,3,3.6,.1,[.06,.07,.07]);box(0,3.75,BW_FAC.z0+.08,3.4,.25,.12,[.35,1.6,1.25]);
  // Active objective: beacon + floor ring on the exact target and chevrons along the routed path.
@@ -180,6 +238,8 @@ function bwRenderFacility(){
 function bwFacilityPlot(full,rect,dot,label,X,Y,g){
  const {x0,x1,z0,z1}=BW_FAC;rect(0,(z0+z1)/2,x1-x0,z1-z0,'#26343a');
  for(const b of BW_FAC_SOLIDS)rect(b.x,b.z,Math.max(b.w,.4),Math.max(b.d,.4),b.kind==='wall'||b.kind==='divider'?'#9fb3b3':b.kind==='trench'?'#7a3a28':'#5a6b6b');
+ for(const pl of BW_FAC_POOLS)rect(pl.x,pl.z,pl.w,pl.d,'#5f9a28');
+ for(const s of BW_FAC_SAFE)rect(s.x,s.z,s.w,s.d,'#8a8a7a');
  for(const d of BW_FAC_DECKS)rect(d.x,d.z,d.w,d.d,d.id==='b2-roof'?'#d4a84a':'#c46a32');
  rect(BW_FAC_PAD.x,BW_FAC_PAD.z,2.2,2.2,'#6aa0ff');
  BW_FAC_GATES.forEach((gx,k)=>rect(gx,z1-(k+1)*BW_FAC.bayDepth,BW_FAC.gateW,.7,'#f2c14e'));
@@ -191,9 +251,10 @@ function bwFacilityPlot(full,rect,dot,label,X,Y,g){
 function bwFacilitySpawn(phaseId){const ph=BW_TUT_COURSE.phases.find(x=>x.id===phaseId)||BW_TUT_COURSE.phases[0],bay=BW_FAC_BAYS[ph.bay-1];
  if(typeof bwResetMotion==='function')bwResetMotion();grip=null;flight=null;charging=false;charge=0;
  p.x=bay.spawn.x;p.z=bay.spawn.z;p.y=0;p.vx=p.vy=p.vz=0;yaw=bay.spawn.yaw;p.face=yaw;pitch=.38;underground=false;bwFac.spawns++;
- bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.pitCool=0;
+ bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.pitCool=0;bwFac.wasPool=false;
  // Bay 2 stretch must work after skipping Bay 1 bands or replaying bay2 alone (Stage-0 reach is 10 m).
  if(ph.bay===2&&(p.bands||0)<3){p.bands=3;if(typeof sync==='function')sync()}
+ if(ph.bay===3)bwFacilitySyncFoe(true);
  if(typeof sceneryKey!=='undefined')sceneryKey=null;if(typeof lastMini!=='undefined')lastMini=-1}
 function bwFacilitySoftResetPad(){
  if(typeof bwResetMotion==='function')bwResetMotion();grip=null;flight=null;charging=false;charge=0;
@@ -212,26 +273,27 @@ function bwTutNewEngine(){return bwTutCreateEngine(BW_TUT_COURSE,{anchors:BW_FAC
 function bwTutorialSnapshot(){return bwFac.engine?bwFac.engine.snapshot():null}
 function bwTutReadSaved(){try{const raw=bwSaveRead(BW_TRAINING_KEY);if(!raw)return null;const a=JSON.parse(raw);return a&&a.training===true?(a.tutorial===undefined?null:a.tutorial):null}catch(e){return {corrupt:true}}}
 // Lifecycle hooks called from tutorial/training.js (guarded by typeof so BW-TUT-01 harnesses are unaffected).
-function bwFacilityEnter(resumed){bwFac.on=true;bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.pitCool=0;bwFac.engine=bwTutNewEngine();
+function bwFacilityEnter(resumed){bwFac.on=true;bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.pitCool=0;bwFac.wasPool=false;bwFac.engine=bwTutNewEngine();
  const res=bwFac.engine.restore(resumed?bwTutReadSaved():null);bwFac.loadRecovered=res.recovered;
  worldTime=typeof dayLength!=='undefined'?dayLength*.04:0;
- bwFacilitySyncPlatforms(true);
+ bwFacilitySyncPlatforms(true);bwFacilitySyncPools(true);bwFacilitySyncFoe(true);
  if(!(resumed&&bwFacilityContains(p.x,p.z,-.4)&&!bwFacilityBlocked(p.x,p.z,0)))bwFacilitySpawn(bwFac.engine.checkpoint());
  if(typeof sceneryKey!=='undefined')sceneryKey=null;bwFac.dirty=true;
  if(typeof bwGuidanceShow==='function')bwGuidanceShow(true)}
-function bwFacilityExit(){if(typeof bwGuidanceShow==='function')bwGuidanceShow(false);bwFacilitySyncPlatforms(false);bwFac.engine=null;bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;if(typeof sceneryKey!=='undefined')sceneryKey=null}
-function bwFacilityReset(){bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.pitCool=0;bwFac.engine=bwTutNewEngine();bwFac.loadRecovered=null;worldTime=typeof dayLength!=='undefined'?dayLength*.04:0;bwFacilitySyncPlatforms(true);bwFacilitySpawn('bay1');bwFac.dirty=true;if(typeof bwGuidanceShow==='function')bwGuidanceShow(true)}
+function bwFacilityExit(){if(typeof bwGuidanceShow==='function')bwGuidanceShow(false);bwFacilitySyncPlatforms(false);bwFacilitySyncPools(false);bwFacilitySyncFoe(false);bwFac.engine=null;bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.wasPool=false;if(typeof sceneryKey!=='undefined')sceneryKey=null}
+function bwFacilityReset(){bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.pitCool=0;bwFac.wasPool=false;bwFac.engine=bwTutNewEngine();bwFac.loadRecovered=null;worldTime=typeof dayLength!=='undefined'?dayLength*.04:0;bwFacilitySyncPlatforms(true);bwFacilitySyncPools(true);bwFacilitySyncFoe(true);bwFacilitySpawn('bay1');bwFac.dirty=true;if(typeof bwGuidanceShow==='function')bwGuidanceShow(true)}
 // Per-update hook (first line of update()): keep the player inside the facility, fixed indoor daylight,
-// evaluate the active objective against real state, handle Bay 1 Awakening band/heal demo, Bay 2 traversal
-// events from real grip/flight/landing, and refresh guidance.
+// evaluate objectives from real state (bands, traversal, pool escape, practice foe), refresh guidance.
 function bwTrainingTick(dt){if(!bwFacilityOn()||!bwFac.engine)return;
  if(!bwFacilityContains(p.x,p.z)||!Number.isFinite(p.x)||!Number.isFinite(p.z))bwFacilitySpawn(bwFac.engine.checkpoint());
  worldTime=typeof dayLength!=='undefined'?dayLength*.04:0;
  const ground=typeof walkHeight==='function'?walkHeight(p.x,p.z,p.y):0;
  const cur=bwFac.engine.current();
- if(cur&&cur.id==='b1-bands'){
-  if(!bwFac.bandDemoArmed){bwFac.bandDemoArmed=true;bwFac.bandsCollected=false;if(p.hp>72){p.hp=72;if(typeof sync==='function')sync();if(typeof note==='function')note('TEST ZAP! Walk over the glowing yellow bands to heal.')}}
-  const ba=BW_FAC_ANCHORS['b1-bands'];
+ const bandStep=cur&&(cur.id==='b1-bands'||cur.id==='b3-bands');
+ if(bandStep){
+  const ba=BW_FAC_ANCHORS[cur.id==='b3-bands'?'b3-bands':'b1-bands'];
+  if(!bwFac.bandDemoArmed){bwFac.bandDemoArmed=true;bwFac.bandsCollected=false;if(cur.id==='b1-bands'&&p.hp>72){p.hp=72;if(typeof sync==='function')sync();if(typeof note==='function')note('TEST ZAP! Walk over the glowing yellow bands to heal.')}
+   else if(cur.id==='b3-bands'&&p.hp>80){p.hp=Math.min(p.hp,78);if(typeof sync==='function')sync();if(typeof note==='function')note('Walk over the glowing bands to heal after the fight.')}}
   if(!bwFac.bandsCollected&&Math.hypot(p.x-ba.x,p.z-ba.z)<=1.65){
    bwFac.bandsCollected=true;p.bands=(p.bands||0)+3;p.hp=100;if(typeof sync==='function')sync();
    if(typeof note==='function')note('BANDS RECOVERED! Integrity 100% · Elastic reach boosted.');
@@ -253,9 +315,14 @@ function bwTrainingTick(dt){if(!bwFacilityOn()||!bwFac.engine)return;
   bwFac.climbing=false;
  }
  bwFac.hadGrip=holding;bwFac.wasFlight=inFlight;
+ // Bay 3: deep-pool escape and practice crawler defeat from real combat/pool state.
+ const trapped=typeof bwPoolTrapped==='function'?bwPoolTrapped():false;
+ if(trapped)bwFac.wasPool=true;
+ if(bwFac.wasPool&&!trapped&&p.y>=-.05){bwFac.engine.event('pool-escape');bwFac.wasPool=false}
+ if(typeof hostiles!=='undefined'){const foe=hostiles.find(e=>e&&e.bwFac&&e.id===bwFac.foeId);if(foe&&foe.hp<=0)bwFac.engine.event('foe-down')}
  const running=!!((typeof keys!=='undefined'&&(keys.ShiftLeft||keys.ShiftRight))||(typeof touchRun!=='undefined'&&touchRun));
  bwFac.engine.tick(dt,{x:p.x,z:p.z,y:p.y,air:p.y-ground,yaw,running});
- const bay=bwFacilityBayAt(p.x,p.z);if(bay!==bwFac.lastBay){bwFac.lastBay=bay;bwFac.dirty=true}
+ const bay=bwFacilityBayAt(p.x,p.z);if(bay!==bwFac.lastBay){bwFac.lastBay=bay;bwFac.dirty=true;if(bay===3)bwFacilitySyncFoe(true)}
  if(typeof bwGuidanceFrame==='function')bwGuidanceFrame()}
 function bwTutEvent(name){return bwFacilityOn()&&bwFac.engine?bwFac.engine.event(name):false}
 // Player-facing actions (used by the guidance UI and the ?test hook).

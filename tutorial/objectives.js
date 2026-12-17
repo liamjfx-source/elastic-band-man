@@ -34,8 +34,16 @@ const BW_TUT_COURSE=Object.freeze({id:'bw-tut-orientation-r1',version:1,phases:[
    target:{type:'spot',anchor:'gate-2'},success:{type:'reach',r:1.8},hints:[{after:10,text:'Walk off the ledge carefully, then follow the yellow arrows.'},{after:25,text:'The door is on the far side of this bay.'},{after:45,text:'Tap SKIP to jump ahead.',offerSkip:true}]}
  ]},
  {id:'bay3',bay:3,title:'Bay 3 · Hazards',steps:[
-  {id:'b3-sign',title:'Find the warning sign',text:'Green goo is dangerous. Walk to the yellow sign.',keys:'Green goo is dangerous. Walk to the yellow sign.',
-   target:{type:'spot',anchor:'b3-sign'},success:{type:'reach',r:1.6},hints:[{after:10,text:'Go around the green patch, not through it.'},{after:25,text:'This practice goo is painted on. Real goo hurts!'},{after:45,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b3-sign',title:'Read the warning',text:'Walk to the yellow OZ-13 warning sign.',keys:'Walk to the yellow OZ-13 warning sign.',
+   target:{type:'spot',anchor:'b3-sign'},success:{type:'reach',r:1.6},hints:[{after:8,text:'The sign is near the green pool. Stay on dry floor for now.'},{after:20,text:'OZ-13 melts rubber bands. Use stones and Grab to stay safe.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b3-stones',title:'Cross the stones',text:'Hop the grey stepping stones across the green pool.',keys:'Hop the grey stepping stones across the green pool.',
+   target:{type:'spot',anchor:'b3-far'},success:{type:'reach',r:1.5},hints:[{after:8,text:'Walk onto each stone. Do not step in the glowing green liquid.'},{after:20,text:'If you fall in, move to a bank, tap GRAB, then BOUNCE to climb.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b3-escape',title:'Climb out of OZ-13',text:'Step into the green pool, then GRAB a bank and climb out.',keys:'Step into the green pool, then press F and Space to climb out.',
+   target:{type:'spot',anchor:'b3-bank'},success:{type:'event',event:'pool-escape'},hints:[{after:6,text:'Walk off a stone into the green liquid on purpose.'},{after:16,text:'Face a grey bank. Tap GRAB, then BOUNCE to climb up.'},{after:35,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b3-fight',title:'Lash the crawler',text:'Tap the practice crawler and LASH until it falls.',keys:'Click the practice crawler and press X until it falls.',
+   target:{type:'spot',anchor:'b3-foe'},success:{type:'event',event:'foe-down'},hints:[{after:8,text:'Tap the crawler (or press X close by) to Lash.'},{after:18,text:'When the ground glows, Bounce clear, then attack again.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b3-bands',title:'Heal with bands',text:'Walk over the glowing bands to heal after the fight.',keys:'Walk over the glowing bands to heal after the fight.',
+   target:{type:'spot',anchor:'b3-bands'},success:{type:'event',event:'bands-heal'},hints:[{after:8,text:'Follow the yellow arrows to the glowing yellow bands.'},{after:22,text:'Walk right over them to restore integrity.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
   {id:'b3-gate',title:'Go to Bay 4',text:'Head through the door to the workshop.',keys:'Head through the door to the workshop.',
    target:{type:'spot',anchor:'gate-3'},success:{type:'reach',r:1.8},hints:[{after:10,text:'Follow the floor arrows to the striped door.'},{after:30,text:'Tap SKIP to move on.',offerSkip:true}]}
  ]},
