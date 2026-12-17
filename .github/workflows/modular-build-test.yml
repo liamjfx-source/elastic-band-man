@@ -1,0 +1,27 @@
+name: Modular build browser validation
+on:
+  push:
+    branches: ['ai/chatgpt/bw-28-modular-build']
+    paths:
+      - 'tests/modular_browser.cjs'
+      - 'tests/modular_build_logic.js'
+      - 'source.html'
+      - 'construction/**'
+      - 'docs/Blackwater.html'
+      - 'docs/assets/modular/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Focused module geometry tests
+        run: node tests/modular_build_logic.js
+      - name: Browser smoke test
+        run: node tests/modular_browser.cjs
