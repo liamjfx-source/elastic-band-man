@@ -31,3 +31,5 @@ BW-23 | ChatGPT | Direct enemy selection, overhead health bars, protected build 
 BW-24 | ChatGPT | Simple Play UI implemented, browser/child playtest pending; preserve in next release.
 
 BW-25 | ChatGPT | Interaction Icons implemented; real browser/device validation pending.
+
+BW-26 | ChatGPT | Tap and Bag implemented; actual device testing pending.

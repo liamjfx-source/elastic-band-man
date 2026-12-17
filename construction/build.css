@@ -296,3 +296,15 @@ body.planning #missionTracker{top:83px;max-width:35vw}
 #worldPrompts button[data-kind=door] svg{width:22px;height:22px}
 #worldPrompts button[data-kind]:active{filter:brightness(1.35)}
 @media(pointer:coarse){#worldPrompts button[data-kind]{min-height:40px}#worldPrompts button[data-kind=door]{width:44px;height:44px;padding:2px;gap:1px}}
+
+/* BW-26 visual inventory; item quantity and actual earned tool tier, not extra slots. */
+#bagTabs{display:flex;gap:6px;margin:3px 0 12px}#bagTabs button{flex:1}
+#bagTabs button[aria-pressed=true]{background:#e7ca8a;color:#192d25;border-color:#f7dba0}
+#invRows,#invGear{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:0}
+#bagToolsTitle{font-size:14px;color:#e8dfc5;margin:13px 0 7px}
+.bagSlot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:7px 3px;background:linear-gradient(155deg,#314740,#172723);border:1px solid #58766b;border-radius:7px;color:#e8dfbd;text-align:center}
+.bagSlot svg{width:32px;height:32px;color:#d6b180}.bagSlot[data-item=stone] svg{color:#a9b8bf}.bagSlot[data-item=metal] svg,.bagSlot[data-item=steel] svg{color:#cbd6da}.bagSlot[data-item=bands] svg{color:#eccf83}.bagSlot[data-item=chemical] svg,.bagSlot[data-item=seeds] svg{color:#9cdc8c}.bagSlot[data-item=fuel] svg{color:#f3ad76}
+.bagSlot .bagName{font-size:11px;color:#e7eee7}.bagSlot .bagQty{font-size:16px;line-height:1.1;color:#ffdfa1}.bagSlot small{font-size:9px;color:#b8c7b9}.bagSlot.empty{opacity:.6}
+#invGear .bagSlot{min-height:73px}#invGear .bagQty{font-size:11px}
+@media(max-width:365px){#invRows,#invGear{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-height:450px){.bagSlot{min-height:62px}.bagSlot svg{width:24px;height:24px}#invGear .bagSlot{min-height:59px}}

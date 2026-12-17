@@ -9,8 +9,9 @@
 <dialog id="inventory" aria-labelledby="invTitle">
  <header><div><span id="bagTitle">FIELD SUPPLIES</span><h2 id="invTitle">My bag</h2></div><button id="invClose" aria-label="Close inventory">Close</button></header>
  <div id="invBody">
-  <table><thead><tr><th>Supply</th><th>Bag</th><th>Base</th><th>Use</th></tr></thead><tbody id="invRows"></tbody></table>
-  <div id="invGear"></div>
+  <nav id="bagTabs" aria-label="Inventory views"><button id="bagTab" type="button" aria-pressed="true">My bag</button><button id="baseTab" type="button" aria-pressed="false">Base storage</button></nav>
+  <div id="invRows" aria-label="Items"></div>
+  <h3 id="bagToolsTitle">My tools</h3><div id="invGear" aria-label="Tools"></div>
   <p id="storageInfo" role="status"></p>
  </div>
  <footer><button id="storeAll">Store items</button><button id="takeAll">Take items</button><button id="invBuild">Build</button></footer>

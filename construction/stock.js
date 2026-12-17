@@ -20,34 +20,44 @@ function stockBar(){
   if(el.textContent!==value)el.textContent=value;
  }
 }
+// Read-only visual cards: all costs/transfers still use original inv/store counters.
+let bagView='bag';
+const bagPictures={wood:'M4 6h13v11H4z M17 6a5 5 0 0 1 0 11 M4 6a5 5 0 0 0 0 11 M4 9a2 2 0 1 0 0 5M8 8h7M8 14h7',stone:materialPaths.stone,metal:materialPaths.metal,steel:'M3 9l6-5h9l3 5-5 11H6z M3 9h18M9 4l-3 5m12-5 3 5',rope:'M5 9a7 7 0 1 1 14 0 7 7 0 0 1-14 0m4 0a3 3 0 1 0 6 0 3 3 0 0 0-6 0M5 14l-2 7 8-5',cloth:'M4 4h15v16H4z M4 9l15 6M4 14l15-5',fuel:'M6 6h13v15H6z M9 6V3h7v3M8 9l9 9m0-9-9 9',chemical:'M9 3h6m-5 0v7l-5 8 1 3h12l1-3-5-8V3M7 16h10',parts:'M8 4h8v4h4v8h-4v4H8v-4H4V8h4z M9 9h6v6H9z',seeds:'M12 20V7m0 6C4 13 3 7 3 5c6 0 9 3 9 8m0 3c7 0 9-5 9-8-6 0-9 4-9 8',bands:'M4 12c0-8 16-8 16 0s-16 8-16 0Zm3-5c8-5 13 5 10 10M7 17c-3-5 2-15 10-10',axe:'M4 21 17 5M12 4l6-2 4 7-5 5-5-10',pickaxe:'M3 21 16 8M4 6Q14 1 21 12L16 8 4 6',hammer:'M5 21 15 9M9 4h12v6H9z',shovel:'M4 21 15 9M15 9l3-6 4 4-3 6z'};
+function bagIcon(key){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+(bagPictures[key]||materialPaths.box)+'"/></svg>'}
+function bagCard(parent,k,label,count,extra='',empty=false){
+ const card=document.createElement('div');card.className='bagSlot'+(empty?' empty':'');card.dataset.item=k;
+ card.innerHTML=bagIcon(k);
+ const name=document.createElement('span');name.className='bagName';name.textContent=label;card.append(name);
+ const qty=document.createElement('b');qty.className='bagQty';qty.textContent=count;card.append(qty);
+ if(extra){const sub=document.createElement('small');sub.textContent=extra;card.append(sub)}
+ parent.append(card);
+}
+function bagEquipmentName(k){const t=story.gear[k]||0;if(sandbox)return 'Unlocked';if(t>=3)return 'Steel';if(t>=2)return 'Stone';if(story.legacyTier>1)return 'Existing tool';return 'Not made'}
 function showInventory(){
- const at=atBase();
- const keys=[...buildKeys,...bwLootKeys.filter(k=>inv[k]||store[k]),...((inv.steel||store.steel)?['steel']:[])];
+ const at=atBase(),keys=[...buildKeys,...bwLootKeys.filter(k=>inv[k]||store[k]),...((inv.steel||store.steel)?['steel']:[])];
  const rows=$('invRows');rows.replaceChildren();
- for(const key of keys){
-  const row=rows.insertRow();row.dataset.material=key;
-  const title=document.createElement('th');title.scope='row';
-  title.innerHTML=supplyIcon(key)+resourceNames[key];row.append(title);
-  for(const v of [inv[key]||0,store[key]||0,sandbox?'∞':available(key)])row.insertCell().textContent=v;
- }
- $('invGear').textContent='Tool tier '+tool+'    ·    '+p.bands+' bands    ·    '+rooms+' '+(rooms===1?'room':'rooms');
+ const values=bagView==='base'?store:inv;
+ for(const key of keys)bagCard(rows,key,resourceNames[key],String(values[key]||0),bagView==='base'?(at?'Ready to use':'At your base'):'',!values[key]);
+ if(bagView==='bag')bagCard(rows,'bands','Bands',String(p.bands),'Character growth');
+ const gear=$('invGear');gear.replaceChildren();
+ for(const k of ['axe','pickaxe','hammer','shovel'])bagCard(gear,k,titleCase(k),bagEquipmentName(k),'',bagEquipmentName(k)==='Not made');
+ $('bagTab').setAttribute('aria-pressed',String(bagView==='bag'));$('baseTab').setAttribute('aria-pressed',String(bagView==='base'));
+ $('invTitle').textContent=bagView==='bag'?'My bag':'Base storage';
  const here=base?titleCase(base.name):'';
- const location=at?here+' · Storage connected':!base?'Claim a building to store supplies.':
-    'Return to '+here+' to use storage.';
- const help=sandbox?'Sandbox building is free.':at?'Building uses carried supplies first, then storage.':'Only carried supplies are usable here.';
- $('storageInfo').textContent=location+'\n'+help;
+ $('storageInfo').textContent=sandbox?'Sandbox: building is free.':at?'At '+here+' · use items from bag or base.':base?'Return to '+here+' to use stored items.':'Claim a building to store items.';
  $('storeAll').disabled=!at||!keys.some(k=>inv[k]>0);
  $('takeAll').disabled=!at||!keys.some(k=>store[k]>0);
  $('invBuild').textContent=blueprint?'Back to build':'Build';
  $('invBuild').disabled=!!grip||!!flight||(!underground&&p.z<=14);
 }
+$('bagTab').onclick=()=>{bagView='bag';showInventory()};$('baseTab').onclick=()=>{bagView='base';showInventory()};
 function stopInput(){
  cancelScene();cancelHold();clearTouches();keys={};joy=[0,0];sid=null;knob.style.transform='';
 }
 function openInventory(){
  if(!playing||mapOn||$('inventory').open)return;
  stopInput();playing=false;$('worldPrompts').hidden=true;
- showInventory();$('inventory').showModal();
+ bagView='bag';showInventory();$('inventory').showModal();
 }
 function closeInventory(build=false){
  if(!$('inventory').open)return;

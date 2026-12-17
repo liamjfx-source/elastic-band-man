@@ -82,3 +82,6 @@ Audience 7–11, owner requested massive simplification. Branch ai/chatgpt/bw-24
 
 ## BW-25 — Interaction Icons
 Owner requested colour-coded interactions and direct door entry with small door icon. Scoped branch ai/chatgpt/bw-25-interaction-icons from e7f1ec2b7a63705d302b3ce08c2dd08d4a1ee53e. One nearby doorway plus one nonoverlapping action across desktop/mobile. Shared collision-checked door action. 12 mock checks passed; device testing pending. Reconcile with pending Codex branches.
+
+## BW-26 — Tap and Bag
+Owner approved next priorities: walk-to-interact and visual inventory. Branch ai/chatgpt/bw-26-tap-and-bag from e2cbab186918541a1d968a6bf2ad07f55eed4997. Bounded transient task state, repeated gathering, direct safe approach, cancellation; original inventory and storage counters exposed as visual cards, no save changes. 12 mocked walk checks and syntax passed, actual browser/device testing outstanding. No full obstacle pathfinding. Preserve pending Codex changes and reconcile shared files.
