@@ -202,3 +202,9 @@ body.planning #missionTracker{top:83px;max-width:35vw}
 #planCost{white-space:normal;font-size:11px;text-align:right}
 @media(pointer:coarse) and (max-width:699px) and (min-height:496px){body.planning #stick{bottom:calc(225px + env(safe-area-inset-bottom))}}
 @media(max-height:495px){#planner #planCategories button{min-height:27px;font-size:11px}#planItems button[data-locked=true]::after{font-size:8px}}
+
+/* Keep the objective visible without crowding the drag target and joystick. */
+body.planning #missionTracker{top:59px;width:auto;max-width:min(65vw,272px);padding:4px 7px}
+body.planning #missionTracker :is(#missionTrackerToggle,#missionTrackerGoals,#missionTrackerRoute){display:none}
+body.planning #missionTrackerTitle{pointer-events:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:4px 0}
+@media(max-height:495px){body.planning #missionTracker{max-width:38vw}}

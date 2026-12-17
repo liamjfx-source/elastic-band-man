@@ -68,7 +68,7 @@ function storyPaint(){
   const row=storyElement('section','',root,'storyRecipe');storyElement('h3',r.name,row);storyElement('p',r.desc,row);
   storyElement('p',Object.entries(r.cost).map(([k,n])=>n+' '+k+' ('+(sandbox?'∞':available(k))+' available)').join(' · '),row,'storyCost');
   const issue=storyRecipeIssue(r);if(issue)storyElement('p',issue,row,'storyLocked');
-  storyButton(r.machine?'Place in Build mode':r.output?'Smelt':'Craft',()=>{if(r.machine){storyClose();openPlanner(r.machine)}else{storyCraft(r.id);storyPaint()}},row,!!issue);
+  storyButton(r.machine?'Place in Build mode':r.id==='steel'?'Smelt':'Craft',()=>{if(r.machine){storyClose();openPlanner(r.machine)}else{storyCraft(r.id);storyPaint()}},row,!!issue);
  }
  storyElement('h3','Future machine blueprints',root);for(const n of ['Anvil','Sawmill','Crusher','Generator','Battery','Conveyor','CNC machine','3D printer','Excavator','Chemical reactor','Elastic synthesiser'])storyElement('p',n+' · future chapter',root,'storyLocked');
 }

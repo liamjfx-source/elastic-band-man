@@ -6,8 +6,8 @@ This board is a coordination plan, not evidence that work is running. Only Liam 
 |---|---|---|---|---|
 | BW-01 | Grok | Reviewed candidate PR 3; unmerged | Audit mobile graphics/performance and rendering | Ranked bottlenecks, exact source references, small unified diff if verified; no renderer rewrite |
 | BW-02 | ChatGPT | Specification complete | Develop missions 6–10, NPC dialogue, lore and blueprint prerequisites | [Chapter II specification](design/CHAPTER-II.md); missions 6–8 delivered; 9–10 next |
-| BW-03 | Codex | Ready | Validate latest deployed build and loader in real browser; test touch, old saves, mission gates and crafting; fix regressions | Test report, scoped PR, reproducible build |
-| BW-04 | Codex | Missions 6–8 implemented in BW-08; browser validation pending | Implement missions 9–10 power and machinery | Tests, source changes and generated build |
+| BW-03 | Codex | WebGL regression passed with fixes, physical devices pending | Validate latest deployed build and loader in real browser; test touch, old saves, mission gates and crafting; fix regressions | Test report, scoped PR, reproducible build |
+| BW-04 | Codex | In development on ai/codex/bw-04 | Implement missions 9–10 power and machinery | Tests, source changes and generated build |
 | BW-05 | Grok | Instrumentation-only r5; unmerged | Correct and validate counters before batching | Standalone patch; baseline/after measurements if possible |
 | BW-06 | ChatGPT/Codex | After review | Integrate accepted patches, rebuild and release | Review, tests, changelog and Pages verification |
 | BW-07 | ChatGPT | Implemented; browser test pending | NPC map markers and mission navigation | v0.14.1 source, generated build and map logic tests |

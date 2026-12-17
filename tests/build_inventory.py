@@ -3,7 +3,7 @@ import os
 import shutil
 from playwright.sync_api import sync_playwright
 
-url = os.environ.get("GAME_URL", "http://127.0.0.1:3161/docs/Blackwater.html") + "?test"
+url = os.environ.get("GAME_URL", "http://127.0.0.1:3191/docs/Blackwater.html")
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=shutil.which("chromium"), args=[
         "--no-sandbox", "--enable-unsafe-swiftshader", "--use-angle=swiftshader"])
@@ -13,15 +13,31 @@ with sync_playwright() as pw:
     page.on("console",lambda m:errors.append(m.text) if m.type=="error" else None)
     page.add_init_script("""const raf=window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame=cb=>cb.name==='tick'?0:raf(cb)""")
-    page.goto(url)
+    page.goto(url + ("&" if "?" in url else "?") + "test")
     page.wait_for_selector("#start", timeout=60000)
-    page.wait_for_function("meshyPlayer.ready && meshyCabin.ready && bwAssets.size===19",timeout=90000)
+    page.wait_for_function("meshyPlayer.ready && meshyCabin.ready && bwAssets.size>=19 && bwAssets.size===bwFiles.size && !bwErrors.size",timeout=90000)
     page.set_default_timeout(15000)
     shots=os.environ.get("SCREENSHOT_DIR")
     if shots: os.makedirs(shots,exist_ok=True)
     def capture(name):
         if shots: page.screenshot(path=f"{shots}/{name}.jpg",quality=94)
     ev=page.evaluate
+    cdp=page.context.new_cdp_session(page)
+    def drag_piece(start,end,moving=False,cancel=False):
+        """Inject actual touch events over the WebGL canvas, including pointer capture."""
+        def touch(kind,point=None):
+            touches=[] if point is None else [dict(x=point["x"],y=point["y"],id=1)]
+            cdp.send("Input.dispatchTouchEvent",dict(type="touch"+kind,touchPoints=touches))
+        src,dst=[ev("([x,z])=>project(x,0,z)",pt) for pt in (start,end)]
+        assert ev("({x,y})=>document.elementFromPoint(x,y)===canvas",src),src
+        touch("Start",src)
+        touch("Move",dst)
+        assert ev("drag?.build?.active && !charging"),ev("drag")
+        assert ev("!!blueprint.moving") == moving
+        if moving:
+            assert ev("$('planPlace').disabled && $('planUndo').disabled && $('planCost').textContent==='Free move'")
+        touch("Cancel" if cancel else "End")
+        assert ev("!drag && !blueprint.moving && !charging")
     assert not errors,errors
     page.tap('#start')
     ev('quality=.65;now=5;update(.01);render();bwPrompts()')
@@ -67,6 +83,28 @@ with sync_playwright() as pw:
         page.tap('#planUndo')
         assert ev("inv.wood===2&&store.wood===10&&store.stone===5&&xp.build===0&&!blocked(-11,44.5,0)")
         page.tap('#planPlace')
+        page.tap('[data-piece=wall]')
+        drag_piece((-10.5,43),(-10,41))
+        assert ev("blueprint.point.x===-10 && blueprint.point.z===41 && xp.build===40 && !$('planPlace').disabled")
+        page.tap('#planPlace')
+        page.wait_for_function("xp.build===80",timeout=3000)
+        assert ev("blocked(-10,41,0) && store.wood===6 && store.stone===3 && xp.build===80")
+        drag_piece((-10,41),(-11,44.5),moving=True)
+        assert ev("blocked(-10,41,0) && blueprint.undo.length===2"), "move onto occupied wall"
+        drag_piece((-10,41),(-10.55,42.35),moving=True,cancel=True)
+        assert ev("blocked(-10,41,0) && blueprint.undo.length===2"), "cancelled move"
+        # Off-grid drop would round to -10.5 without a neighbouring wall.
+        drag_piece((-10,41),(-10.55,42.35),moving=True)
+        assert ev("""structures.at(-1).x===-11 && structures.at(-1).z===42.5 &&
+          !blocked(-10,41,0) && blocked(-11,42.5,0) && blocked(-11,44.5,0) &&
+          store.wood===6 && store.stone===3 && xp.build===80 && blueprint.undo.length===3""")
+        assert ev("JSON.parse(localStorage.getItem('ebm-blackwater-03-survival')).structures.at(-1).z===42.5")
+        ev("render()")
+        capture(f'snapped-{width}')
+        page.tap('#planUndo')
+        assert ev("blocked(-10,41,0) && !blocked(-11,42.5,0) && xp.build===80 && store.wood===6")
+        page.tap('#planUndo')
+        assert ev("!blocked(-10,41,0) && xp.build===40 && store.wood===9 && store.stone===4")
         page.tap('#planCancel')
         assert ev("!blueprint&&playing&&loadWorld()&&structures.at(-1).turn===1&&blocked(-11,44.5,0)")
         assert ev('gl.getError()===0')
@@ -78,7 +116,7 @@ with sync_playwright() as pw:
         assert ev("!store.metal&&inv.metal===4&&inv.wood===9&&inv.stone===4&&$('takeAll').disabled")
         page.tap('#invClose')
         assert ev("playing&&loadWorld()&&inv.metal===4&&!store.wood")
-        print(width,'placement, rotation, undo and reload passed')
+        print(width,'touch placement, rotation, drag, occupied/cancelled move, snap, undo, inventory and reload passed')
     ev("""()=>{
      function must(v,m){if(!v)throw Error(m)}
      reset();resetWorld();sandbox=false;
@@ -109,7 +147,16 @@ with sync_playwright() as pw:
     }""")
     ev('reset();resetWorld();inv.wood=10;inv.stone=10;__ebm.move(-13,36);claim();update(.01)')
     page.keyboard.press("b")
+    page.keyboard.press("Tab")
+    page.keyboard.press("2")
+    assert ev("blueprint.kind==='furnace' && $('planPlace').disabled && $('planInfo').textContent.includes('Strength in Steel')")
+    page.keyboard.press("Tab")
     page.keyboard.press("6")
+    assert ev("blueprint.kind==='dig' && $('planPlace').disabled && $('planInfo').textContent.includes('shovel')")
+    page.keyboard.press("Enter")
+    assert ev("!rooms && inv.wood===10 && inv.stone===10 && !storyCraft('shovel')")
+    ev("story.step=3;story.accepted=true;inv.wood++;inv.stone++")
+    assert ev("storyCraft('shovel') && !syncPlanner().error")
     page.keyboard.press("Enter")
     assert ev("rooms===1&&xp.build===50&&inv.wood===8&&inv.stone===7")
     page.keyboard.press("z")

@@ -67,3 +67,11 @@ Base 87ec3d71c79f6591206636df8f96319b22a5f30b; branch ai/chatgpt/bw-17-build-pal
 3. Rebuild with assemble.py, run all existing/new tests and actual startup smoke test. Open PR against latest main, include changes, tests, risks and exact base SHA. Publish only reviewed changes; confirm Pages deployment separately from gameplay verification.
 
 Grok BW-09/BW-10 accepted as design references only. BW-16 natural dialogue pack assigned. BW-01 PR 3 and BW-05 instrumentation not merged; do not introduce unverified graphics patches into progression work.
+
+## BW-03 claim • 17 December 2026
+Codex is verifying the current Pages launcher, browser controls, saves and progression on ai/codex/bw-03 from main 9587a4f668f321b50285458cfd1d9c2fc2e4e421. BW-04 follows on ai/codex/bw-04. The prior 0.13.1 upload is already an ancestor. The earlier uncommitted character experiment and old test fixtures stay isolated. No changes to the separate dialogue or environment assignments.
+
+## BW-03 results and BW-04 claim · Codex · 17 December 2026
+Base 9587a4f668f321b50285458cfd1d9c2fc2e4e421, ai/codex/bw-03. Verified the Pages launcher against the original donor. Browser testing found that missing optional meshes prevented any parts from spawning in survival. Fixed the pickup gate in source.html, added repeatable parts in progression, improved prompt placement and compact planner styles, and regenerated the launcher. The default start heading, tool gate and catalogue now have updated regression fixtures. All original Node checks passed. Chromium software WebGL covered the first eight missions with accelerated travel and repeated gathers, desktop and touch drag, snapping, undo, old saves, combat, hazards and travel. See tests/*.py. No hardware handset checks.
+
+BW-04 follows on ai/codex/bw-04 from this tested release. Use the agreed Chapter II brief. Changes are scoped to the two new missions, live grid, processing, their interactions and tests. Grok dialogue and scenery work remains separate. Review both tasks together against the current main before publishing.

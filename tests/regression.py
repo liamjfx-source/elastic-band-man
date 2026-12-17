@@ -14,7 +14,7 @@ def start_game(page):
         const raf = window.requestAnimationFrame.bind(window);
         window.requestAnimationFrame = cb => cb.name === 'tick' ? 0 : raf(cb);
     """)
-    url = os.environ.get("GAME_URL", "http://127.0.0.1:3161/")
+    url = os.environ.get("GAME_URL", "http://127.0.0.1:3191/docs/Blackwater.html")
     page.goto(url + ("&" if "?" in url else "?") + "test")
     page.wait_for_selector("#start")
     page.wait_for_function("""meshyPlayer.ready && meshyCabin.ready &&
@@ -30,7 +30,8 @@ def controls(page):
     page.keyboard.down("w")
     ev("update(.04)")
     page.keyboard.up("w")
-    assert ev("p.z < 29.98"), "walk"
+    # The opening camera now faces Mara. Check movement along the heading.
+    assert ev("p.x*Math.sin(yaw) - (p.z-30)*Math.cos(yaw) > .02"), "walk"
     page.keyboard.press("m")
     assert ev("mapOn && !playing")
     page.keyboard.press("Escape")
@@ -73,10 +74,15 @@ def survival(page):
         check(placeBuild('floor',point),'floor at cabin');
         check(!inv.wood && store.wood===2 && level('build')>1,'combined payment');
         check(!placeBuild('floor',point) && store.wood===2,'occupied floor');
+        dig();
+        check(!rooms && store.wood===2 && store.stone===3,'locked excavation costs nothing');
+        story.step=3; story.accepted=true; inv.wood=1; inv.stone=1;
+        check(storyCraft('shovel') && storyGear('shovel')===2,'stone shovel unlock');
         dig(); enterDungeon();
         check(underground && rooms===1 && !store.wood && !store.stone,'dig');
         enterDungeon(); saveWorld(); reset(); resetWorld();
         check(loadWorld() && base?.owned && rooms===1 && !underground,'base reload');
+        check(story.step===3 && storyGear('shovel')===2 && xp.crafting===20,'crafting reload');
         check(furniture.some(b=>b.kind==='floor' && b.x===point.x && b.z===point.z)
             && structures[0].n===before-1,'construction and salvage reload');
         move(0,18); gather(); check(p.z===8,'bunker entry');
