@@ -51,6 +51,9 @@ function bwGuidanceInit(){if(bwGuide.ready||typeof document==='undefined'||!docu
  $('bwTutMenuBtn').addEventListener('click',()=>bwGuidanceSheet('menu'));
  for(const id of ['mapToggle','mini'])if($(id))$(id).addEventListener('click',()=>bwTutEvent('map-open'));
  window.addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat)bwTutEvent('map-open')});
+ // Bag / Inventory open completes the Bay 4 bag objective (openInventory pauses playing).
+ const wrapBag=()=>{if(typeof openInventory!=='function'||openInventory.__bwTut)return;const orig=openInventory;const wrapped=function(){const before=$('inventory')&&$('inventory').open;orig.apply(this,arguments);if($('inventory')&&$('inventory').open&&!before)bwTutEvent('bag-open')};wrapped.__bwTut=true;openInventory=wrapped};
+ wrapBag();
  bwGuide.ready=true;return true}
 function bwGuidanceShow(on){if(!bwGuidanceInit())return;bwGuide.shown=!!on;document.body.classList.toggle('bw-training',!!on);
  $('bwTutCard').hidden=!on;$('bwTutPulse').hidden=true;$('bwTutEdge').hidden=true;bwGuidanceSheet(null);bwGuidanceGlow(null);bwGuide.version=-1;bwGuide.hintShown=null;if(on)bwGuidanceRender(true)}

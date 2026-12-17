@@ -75,6 +75,7 @@ function storyLoad(saved){
 }
 function storyOwned(k){return (inv[k]||0)+(store[k]||0)}
 function storyKnown(r){
+ if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityKnownRecipe==='function'&&bwFacilityKnownRecipe(r))return true;
  if(sandbox)return true;
  if(r.step===8&&!story.flags.bw2Regulator)return false;
  return story.step>r.step||story.step===r.step&&story.accepted;

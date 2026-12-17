@@ -48,8 +48,16 @@ const BW_TUT_COURSE=Object.freeze({id:'bw-tut-orientation-r1',version:1,phases:[
    target:{type:'spot',anchor:'gate-3'},success:{type:'reach',r:1.8},hints:[{after:10,text:'Follow the floor arrows to the striped door.'},{after:30,text:'Tap SKIP to move on.',offerSkip:true}]}
  ]},
  {id:'bay4',bay:4,title:'Bay 4 · Workshop',steps:[
-  {id:'b4-bench',title:'Visit the workbench',text:'Walk up to the wooden workbench.',keys:'Walk up to the wooden workbench.',
-   target:{type:'spot',anchor:'b4-bench'},success:{type:'reach',r:1.8},hints:[{after:10,text:'The workbench is along the left wall.'},{after:25,text:'You will craft tools and gear here in Blackwater.'},{after:45,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b4-wood',title:'Chop wood',text:'Walk to the stump and tap USE to chop wood.',keys:'Walk to the stump and press Q to chop wood.',
+   target:{type:'spot',anchor:'b4-wood'},success:{type:'event',event:'gather-wood'},hints:[{after:8,text:'Stand next to the brown stump, then tap USE / GATHER.'},{after:20,text:'You need wood for tools. Chop until you hear HARVESTED.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b4-stone',title:'Mine stone',text:'Mine the grey rock for stone.',keys:'Mine the grey rock for stone (Q).',
+   target:{type:'spot',anchor:'b4-stone'},success:{type:'event',event:'gather-stone'},hints:[{after:8,text:'Stand by the grey rock and tap USE.'},{after:20,text:'Stone + wood make starter tools.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b4-metal',title:'Salvage scrap',text:'Salvage the scrap pile for metal.',keys:'Salvage the scrap pile for metal (Q).',
+   target:{type:'spot',anchor:'b4-metal'},success:{type:'event',event:'gather-metal'},hints:[{after:8,text:'Scrap metal is the rusty pile near the rocks.'},{after:20,text:'Later you will smelt metal into steel.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b4-bag',title:'Open your Bag',text:'Open Bag to see wood, stone and metal.',keys:'Press I to open Bag and see your materials.',
+   target:{type:'ui',el:['inventoryQuick']},success:{type:'event',event:'bag-open'},hints:[{after:6,text:'Tap Inventory / Bag (or press I).'},{after:18,text:'Check Wood, Stone and Metal counts.'},{after:35,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b4-craft',title:'Craft a stone axe',text:'Open Crafting and make a Stone axe.',keys:'Open Kit → Crafting and make a Stone axe.',
+   target:{type:'spot',anchor:'b4-bench'},success:{type:'event',event:'craft-axe'},hints:[{after:8,text:'Tap Kit (K), then Crafting. Choose Stone axe.'},{after:20,text:'It costs 1 wood and 2 stone. Stand near the workbench.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
   {id:'b4-gate',title:'Go to Bay 5',text:'Go through the door to Construction.',keys:'Go through the door to Construction.',
    target:{type:'spot',anchor:'gate-4'},success:{type:'reach',r:1.8},hints:[{after:10,text:'Follow the yellow arrows to the door.'},{after:30,text:'Tap SKIP to move on.',offerSkip:true}]}
  ]},
