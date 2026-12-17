@@ -147,3 +147,18 @@ body.planning #encounter{bottom:auto;top:58px}
 }
 
 #storyDialog{color:#e6e4d4;background:#101b18;border:1px solid #789584;border-radius:10px;width:min(540px,94vw);max-height:90dvh;padding:12px;box-sizing:border-box;overflow:auto}#storyDialog::backdrop{background:#020706cf}#storyDialog header{display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:-12px;background:#101b18;padding:8px 0;z-index:2}#storyDialog h2{font-size:18px;margin:0}#storyDialog nav{display:flex;gap:6px;margin-bottom:10px}#storyDialog nav button{flex:1}#storyBody{display:grid;gap:8px}#storyBody p{margin:0;line-height:1.45;font-size:14px}#storyBody h3{margin:6px 0 1px;font-size:15px;color:#d7e8b7}#storyBody button{padding:10px;min-height:40px;text-align:left}#storyBody button:disabled{opacity:.48}#storyBody .storySpeech{background:#26392e;padding:12px;border-left:3px solid #a7c38a}#storyBody .storyRecipe{border:1px solid #3d5248;border-radius:7px;padding:9px;display:grid;gap:6px}#storyBody .storyLocked{color:#afaa99}#storyBody .storyCost{color:#d5c38e}#storySigns{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}#storySigns[hidden],#storySigns span[hidden]{display:none!important}#storySigns span{position:absolute;transform:translate(-50%,-50%);font:bold 9px system-ui;text-align:center;line-height:1.02;color:#24211a;text-shadow:none;padding:2px;background:#d9c69c;border:1px solid #7b6748;box-sizing:border-box}
+
+/* Persistent quest tracker; separate from temporary location, combat and gathering hints. */
+#missionTracker[hidden]{display:none!important}
+#missionTracker{position:absolute;z-index:2;top:108px;left:max(8px,env(safe-area-inset-left));width:min(270px,43vw);box-sizing:border-box;border-left:2px solid #e8c47e;border-radius:4px;background:#0b1717d9;padding:5px 7px;color:#f5ead0;pointer-events:none;font:12px/1.25 system-ui,sans-serif;text-shadow:0 1px 2px #000;overflow-wrap:anywhere}
+#missionTrackerTitle{pointer-events:auto;touch-action:manipulation;display:block;width:100%;padding:3px 0 5px;border:0;border-radius:0;background:transparent;text-align:left;color:#ffdf92;font:bold 12px/1.25 system-ui,sans-serif;text-shadow:inherit}
+#missionTrackerGoals{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#missionTrackerGoals li{margin:0;color:#f3eddd}
+#missionTrackerGoals li.done{color:#acd8ab}
+#missionTrackerRoute{color:#ffd584;font-size:11px;margin-top:5px;border-top:1px solid #87998d55;padding-top:4px}
+@media(pointer:coarse){body.simple #missionTracker{top:80px}}
+@media(max-height:495px){#missionTracker{top:83px;font-size:11px;padding:4px 6px}#missionTrackerTitle{font-size:11px}body.simple #missionTracker{top:56px}#missionTrackerRoute{font-size:10px}}
+@media(max-width:610px) and (min-height:496px){#missionTracker{top:151px;width:min(54vw,230px)}body.simple #missionTracker{top:151px}#encounter{top:auto;bottom:150px}}
+@media(max-width:650px) and (max-height:495px){#encounter{top:auto;bottom:10px;left:50%;transform:translateX(-50%);width:min(210px,36vw)}}
+body.planning #missionTracker{top:83px;max-width:35vw}
+@media(max-height:495px){body.planning #missionTracker{top:57px}}
