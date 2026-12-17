@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.1 Industrial Revolution
+**Current source release:** 0.15.2 Rooftops and Action Motion
+
+## 0.15.2 · Rooftops and Action Motion
+- Aim a held stretch at a reachable roof, or hold toward it. Eligible forward landings prefer a point farther from the rim. Reach, band requirements and collision still apply.
+- Added short player tool poses for successful harvesting, salvaging and excavation, plus ambient NPC gestures. Placard lettering stays attached as boards move. No save format or new skeletal asset.
 
 ## 0.15.1 · Industrial Revolution
 - Tess waits on the open approach outside the sawmill. Mission 10 unlocks a buildable sawmill and crusher; collect four planks and four aggregate before returning to Tess.
