@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.27 Training Industry (candidate on cursor/bw-tut-11-2509; live Pages remains 0.15.19 until stacked tut PRs merge)
+**Current source release:** 0.15.28 Training Finale (candidate on cursor/bw-tut-12-2509; live Pages remains 0.15.19 until stacked tut PRs merge)
+
+## 0.15.28 · Training Finale
+- Short finale after industry: bounce check, MAP / Field Guide reminder, then walk to the exit. Completion opens the Enter Blackwater sheet (saves stay isolated; resume into Blackwater).
+- Course is now 53 playable steps through all six bays. Bay 1–6 lessons and save isolation are unchanged.
 
 ## 0.15.27 · Training Industry
 - Bay 6 industry lesson: place Sawmill and Crusher, wire them, run batches, collect planks and aggregate, then finish at the exit.

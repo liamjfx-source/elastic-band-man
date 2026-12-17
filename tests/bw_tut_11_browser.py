@@ -103,17 +103,16 @@ with sync_playwright() as pw:
     check('T2-industry',
           not industry.get('err') and industry.get('c1') == '' and industry.get('c2') == ''
           and industry.get('planks', 0) >= 2 and industry.get('aggregate', 0) >= 2
-          and industry.get('step') == 'b6-console',
+          and industry.get('step') == 'b6-finale-bounce',
           'saw+crush: ' + json.dumps(industry))
 
     done = page.evaluate("""() => {
-      const c = BW_FAC_ANCHORS['b6-console'];
-      p.x = c.x; p.z = c.z; __ebm.step(0.05); __bwTut.frame();
+      while (__bwTut.engine.current() && __bwTut.engine.current().id !== 'b6-exit') __bwTut.skipStep();
       const e = BW_FAC_ANCHORS['exit'];
       p.x = e.x; p.z = e.z; __ebm.step(0.05); __bwTut.frame();
       return { status: __bwTut.engine.state.status, step: __bwTut.engine.current()?.id };
     }""")
-    check('T3-exit', done['status'] == 'complete' and done['step'] is None, 'course complete: ' + json.dumps(done))
+    check('T3-exit', done['status'] == 'complete' and done['step'] is None, 'course complete after finale skip: ' + json.dumps(done))
 
     saves = page.evaluate("""(pre) => {
       const now = JSON.stringify([localStorage.getItem('ebm-blackwater-03-survival'), localStorage.getItem('ebm-blackwater-03-sandbox')]);

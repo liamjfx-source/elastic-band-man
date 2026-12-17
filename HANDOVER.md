@@ -292,4 +292,10 @@ Candidate 0.15.26 Training Power on `cursor/bw-tut-10-2509` (stacked on PR #21).
 Dot claimed industry sawmill/crusher on `cursor/bw-tut-11-2509` stacked on tut-10 / #22. Base `097f1bb`. Continuous through BW-TUT-12.
 
 ## BW-TUT-11 · Industry RC · 2026-12-17 23:35 UTC
-Candidate 0.15.27 Training Industry on `cursor/bw-tut-11-2509` (stacked on PR #22). Sawmill/crusher place, batch, collect planks/aggregate, exit. Dot retains Pages. BW-TUT-12 finale next.
+Candidate 0.15.27 Training Industry on `cursor/bw-tut-11-2509` (stacked on PR #22). Sawmill/crusher place, batch, collect planks/aggregate, exit. Dot retains Pages. BW-TUT-12 finale next. PR #23.
+
+## BW-TUT-12 claimed · 2026-12-17 23:18 UTC
+Dot claimed finale on `cursor/bw-tut-12-2509` stacked on tut-11 / #23. Base `fb33bab088538fe63ded80b1bde4b3449923d2bd`. Owner authorised continuous work through BW-TUT-12.
+
+## BW-TUT-12 · Finale RC · 2026-12-17 23:20 UTC
+Candidate 0.15.28 Training Finale on `cursor/bw-tut-12-2509` (stacked on PR #23). Bounce + map/Field Guide reminder, exit, Enter Blackwater complete sheet. 53-step course. Dot retains Pages. Tutorial stack BW-TUT-04–12 complete pending merges.

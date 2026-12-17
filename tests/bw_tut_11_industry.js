@@ -87,7 +87,7 @@ vm.runInContext(`(()=>{
   for(let i=0;i<30;i++)gridTick(.2);
   gridCollect(crush);bwTrainingTick(.05);
 })()`,ctx);
-ok(vm.runInContext("bwFac.engine.current().id==='b6-console'&&inv.aggregate>=2",ctx),'collect-aggregate advances');
+ok(vm.runInContext("bwFac.engine.current().id==='b6-finale-bounce'&&inv.aggregate>=2",ctx),'collect-aggregate advances to finale');
 
 ok(JSON.stringify([ls.getItem(K.s),ls.getItem(K.b)])===preMain,'main saves unchanged during industry');
 vm.runInContext('bwTutLeave({resume:true})',ctx);

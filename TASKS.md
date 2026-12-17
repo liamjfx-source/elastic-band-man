@@ -329,7 +329,11 @@ BW-TUT-10 | Dot | RELEASE CANDIDATE 0.15.26 Training Power | cursor/bw-tut-10-25
 
 BW-TUT-11 | Dot | CLAIMED 2026-12-17 23:13 UTC | Industry — sawmill/crusher place, batch, collect. Base tut-10 tip 097f1bb; branch cursor/bw-tut-11-2509 (stacked on #22). Scope: Bay 6 industry steps, collect hooks, tests. Preserve TUT-10. No BW-TUT-12 yet. No paid assets.
 
-BW-TUT-11 | Dot | RELEASE CANDIDATE 0.15.27 Training Industry | cursor/bw-tut-11-2509 stacked on #22. Bay 6: saw→planks→crush→aggregate→console→exit. Tests: industry node + engine 52-step + browser both layouts. No BW-TUT-12 in this PR. No paid assets.
+BW-TUT-11 | Dot | RELEASE CANDIDATE 0.15.27 Training Industry | cursor/bw-tut-11-2509 stacked on #22. Bay 6: saw→planks→crush→aggregate→console→exit. Tests: industry node + engine 52-step + browser both layouts. No BW-TUT-12 in this PR. No paid assets. PR #23.
+
+BW-TUT-12 | Dot | CLAIMED 2026-12-17 23:18 UTC | Finale — bounce + map/Field Guide reminder, exit, Enter Blackwater complete sheet. Base tut-11 tip fb33bab088538fe63ded80b1bde4b3449923d2bd; branch cursor/bw-tut-12-2509 (stacked on #23). Scope: finale objectives, complete-sheet copy, engine 53-step, tests. Preserve TUT-11. No paid assets.
+
+BW-TUT-12 | Dot | RELEASE CANDIDATE 0.15.28 Training Finale | cursor/bw-tut-12-2509 stacked on #23. Finale bounce→map→exit; Enter Blackwater sheet. Tests: finale node + engine 53-step + browser both layouts. Tutorial stack BW-TUT-04–12 complete pending merges. No paid assets.
 
 
 BW-WORLD-01 | ChatGPT | CLAIMED | Base 3f694dc276afd95673ba0abb5339a845e9532e2b; branch ai/chatgpt/bw-world-01-design; design-only world audit, coordinate manifest, reusable asset catalogue and phased implementation gates under BW-DISPATCH-01. Scope design/BW-WORLD-01.md and design/BW-WORLD-01.json only (plus coordination records). Preserve current tutorial/animation/other active tasks, no runtime changes, no spending. Existing surface bounds 134 x 123m; target sixfold footprint, actual traversable area measured later. Latest Dot log reports owner reassignment of tutorial to Dot; do not make conflicting tutorial claim or instruct Build to duplicate. Verify actual accepted ownership before further dispatch.
