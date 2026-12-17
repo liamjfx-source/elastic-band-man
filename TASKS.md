@@ -162,3 +162,5 @@ BW-42 / BW-43 | RELEASE CANDIDATE | 0.15.11 Elastic Grab and Run. Real deformed 
 BW-42 / BW-43 | DEPLOYED | 0.15.11 a36844407510f407e6953019cc2fe7293e23efd7. Public Pages bytes matched. Tested rigged hanging with actual longer arms, exact unchanged cave movement, both phone touch layouts, menu/Stretch/Grab and both desktop Shift keys. No save or asset changes. BW-44 pools still separate.
 
 BW-44 | RELEASE CANDIDATE | 0.15.12 Deep Chemical Pools. Recessed 2.45 m below the rim, land in OZ-13, reach a bank/step, Grab and Climb. Keep safe vs hazard save recovery. Full integrated WebGL and Pages verification required.
+
+BW-44 | DEPLOYED | 0.15.12 8e1001f42492f8d98ba439e77d9d417047bdcde4, Pages run 50107418499. Public loader and launcher matched. Real Chromium lab keyboard and cave touch: fall/damage, blocked walking and jump/stretch, bank Grab/Climb, camera, stepping stones, legacy saves and all missions passed. All 23 footprints covered by bank checks. No human task or credits.
