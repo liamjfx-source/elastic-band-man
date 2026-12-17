@@ -33,6 +33,8 @@ def build(standalone):
     assert game.count('</script>')==1
     loader=read(SRC/'loader.html').replace('@@BASE@@',ASSET_FILE).replace('@@SHA@@',DIGEST)
     loader=loader.replace('@@GAME@@',game.replace('</script>','@@ENDSCRIPT@@'))
+    assert '@@BASE@@' not in loader and '@@SHA@@' not in loader and '@@GAME@@' not in loader
+    assert f"fetch('./{ASSET_FILE}')" in loader
     (DOCS/'Blackwater.html').write_text(loader,encoding='utf-8')
 
 if __name__=='__main__':
