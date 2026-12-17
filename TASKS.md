@@ -104,3 +104,5 @@ BW-32 | Dot | CLAIMED 2026-12-17 15:46 UTC | First character-animation pass: pla
 BW-32 | TESTED FOR RELEASE | 0.15.4 Elastic Landings | Regular jumps now play the jump pose; ground and roof landings briefly compress and recover. Reuses current assets and does not change gameplay. Requires separate Pages match before claiming live. Next scoped pass can improve hit/recovery and NPC motion, then starting-area lighting/materials.
 
 BW-32 | DEPLOYED | 0.15.4 at 7aa7a0d9b6787d6d1a332515c4dbd7f3e23bd234. Public game matches tested loader. Phone-sized touch and desktop jump/roof trajectories matched the baseline exactly. All logic and browser regressions passed (guide retested in isolation after a parallel-run timing failure). No asset spend. Next: NPC motion and a bounded starting-area graphics pass.
+
+BW-33 | Dot | CLAIMED 2026-12-17 16:01 UTC | Keep the rigged character during hold-to-stretch and the resulting flight; preserve arc aiming, physics, fallback elsewhere and saves. Base 4dc5223e015670536e567728cccb67a6892de94b; branch ai/chatgpt/bw-33-stretch-model. No paid assets.
