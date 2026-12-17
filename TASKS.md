@@ -142,3 +142,5 @@ BW-39 | ChatGPT | CLAIMED 2026-12-17 | Grok graphics slice 1 pilot: world-only s
 BW-40 | Dot | CLAIMED 2026-12-17 16:34 UTC | Investigate photographed street utility geometry clipping through parkour decks and audit other shipped asset combinations. Geometry/placement only; do not overlap BW-39 lighting shader work or change route, saves, progression or assets without evidence. Base 486efe9aaaa11db2f3fe09aa0179a438f2e4b341; branch ai/chatgpt/bw-40-asset-overlap.
 
 BW-41 | Dot | CLAIMED 2026-12-17 16:37 UTC | Owner shows long diagonal fake wrist strand while hanging in cave after a pickup. Check pickup and grip paths independently; correct render-only ledge pose without palette or physics change. Base 71961de95d55e42d9b3b7c88792db2209e878c15; integration branch ai/chatgpt/bw-40-asset-overlap. No paid asset work.
+
+BW-40 | RELEASE CANDIDATE | 0.15.10 Asset Clearance. Fixed street poles/wires through parkour decks, two confirmed wall-clipping logs, and the legacy invisible dungeon jump cap. Verify Pages separately.
