@@ -1,0 +1,51 @@
+{
+  "status": "imported mobile assets; no live scene changes; engine collision and renderer verification outstanding",
+  "source": "owner uploaded original textured GLBs to Drive; originals preserved",
+  "texture_resolution": 512,
+  "texture_encoding": "JPEG quality 88, 4:4:4, all three embedded maps",
+  "origin": "bottom centre Y-up, vertices normalized in metres; inverse-scale corrected normals; uint16 indices",
+  "assets": [
+    {
+      "file": "brick-wall.glb",
+      "git_blob": "d6be138e74b99e318091d9a7c721ab25df881166",
+      "bytes": 221540,
+      "triangles": 522,
+      "dimensions_m": [
+        2,
+        3,
+        0.25
+      ],
+      "sha256": "7c8df9d829ab5903271449ca1c6198e203765cc5bde867d0c2bc2b427dc54090",
+      "task_id": "01a28394-fc58-765e-af1c-7ff1e5daedba",
+      "status": "visual candidate"
+    },
+    {
+      "file": "brick-doorway.glb",
+      "git_blob": "8155ccdc74a4e8d82de219dd8c6e71d88e06e11f",
+      "bytes": 174416,
+      "triangles": 472,
+      "dimensions_m": [
+        2,
+        3,
+        0.25
+      ],
+      "sha256": "a02d846572619e1946437c18723ca2b97a7053bded495ec57781e38ebce3dc93",
+      "task_id": "01a28395-0e89-7331-ba2c-292bd2275c60",
+      "status": "REJECT for gameplay: projected mesh blocks centered opening at all sampled heights 0.05 to 2.15m"
+    },
+    {
+      "file": "timber-wall.glb",
+      "git_blob": "5dc9c237b64d8dd103e1d964d905f83e78df2d57",
+      "bytes": 97060,
+      "triangles": 402,
+      "dimensions_m": [
+        2,
+        3,
+        0.18
+      ],
+      "sha256": "ea804cb80a8f04463b97888518d039735014996b32c3c8fba68f5518a8c27994",
+      "task_id": "01a28395-2780-77df-a356-02f58d87f4cc",
+      "status": "visual candidate"
+    }
+  ]
+}
