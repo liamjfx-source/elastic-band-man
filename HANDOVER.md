@@ -266,3 +266,6 @@ Candidate 0.15.22 Training Workshop on `cursor/bw-tut-06-2509` (stacked on PR #1
 
 ## BW-TUT-07 claimed · 2026-12-17 23:01 UTC
 Dot claimed Bay 5 Construction (claim / build / store) on `cursor/bw-tut-07-2509` stacked on tut-06 / #18. Base `7d6dcd78cc3038e915917146e35b361add127270`. Owner directed continuous work through BW-TUT-12. No BW-TUT-08+ yet.
+
+## BW-TUT-07 · Bay 5 Construction RC · 2026-12-17 23:20 UTC
+Candidate 0.15.23 Training Construction on `cursor/bw-tut-07-2509` (stacked on PR #18). Claim TRAINING HUT, open Build, place wall, store supplies, hatch teaser, gate→Bay 6. Dot retains Pages. No BW-TUT-08+ in this PR.

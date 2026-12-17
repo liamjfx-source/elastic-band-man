@@ -87,7 +87,7 @@ vm.runInContext(`p.x=${pure.BW_FAC_ANCHORS['b4-bench'].x};p.z=${pure.BW_FAC_ANCH
 ok(vm.runInContext("bwFac.engine.current().id==='b4-gate'&&story.gear.axe===2",ctx),'crafting stone axe fires craft-axe');
 
 vm.runInContext(`p.x=${pure.BW_FAC_ANCHORS['gate-4'].x};p.z=${pure.BW_FAC_ANCHORS['gate-4'].z};bwTrainingTick(.1)`,ctx);
-ok(vm.runInContext("bwFac.engine.current().id==='b5-hatch'&&bwFac.engine.progress().bay===5",ctx),'gate-4 completes Bay 4 → Bay 5');
+ok(vm.runInContext("bwFac.engine.current().id==='b5-claim'&&bwFac.engine.progress().bay===5",ctx),'gate-4 completes Bay 4 → Bay 5');
 
 ok(JSON.stringify([ls.getItem(K.s),ls.getItem(K.b)])===preMain,'survival & sandbox saves byte-identical during Bay 4');
 vm.runInContext('bwTutLeave({resume:true})',ctx);

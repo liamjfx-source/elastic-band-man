@@ -7,6 +7,7 @@ function openPlanner(kind=underground?'dig':'wall'){
  pitch=1.04;zoom=.96;
  document.body.classList.add('planning');$('planner').hidden=$('planStock').hidden=false;
  $('notice').textContent='';noteUntil=0;
+ if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnPlanOpen==='function')bwFacilityOnPlanOpen();
  // Apply the new view immediately, including before the first tap.
  render();
 }
@@ -128,9 +129,11 @@ function placeBuild(kind,point=null,turn=0){
  if(solid)Object.assign(b,{mat:masonry?'stone':'wood',n:3,plot:base?.name||null});
  else if(masonry)b.mat='stone';
  if(bwDungeonKind(kind))b.plot=base.name;
+ if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityMarkBuild==='function')bwFacilityMarkBuild(b);
  const list=solid?structures:furniture;
  list.push(b);if(gridDevice(b))gridInit();xp.build+=40;
  if(blueprint)blueprint.undo.push({b,list,used});
+ if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnPlace==='function')bwFacilityOnPlace(kind);
  saveWorld();tone(270,.12);
  return true;
 }
