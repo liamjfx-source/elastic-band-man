@@ -2784,6 +2784,35 @@ function createMeshyRenderer(data,rigged){
    ${rigged?'mat4 skin=aWeights.x*uBones[int(aJoints.x)]+aWeights.y*uBones[int(aJoints.y)]+aWeights.z*uBones[int(aJoints.z)]+aWeights.w*uBones[int(aJoints.w)];q=(skin*vec4(q,1.)).xyz;n=normalize(mat3(skin)*n);q*=1.34*uSize;vec3 elasticScale=vec3(1.+uLanding*.5,1.-uLanding,1.+uLanding*.5);q*=elasticScale;n=normalize(n/elasticScale);':data.genericStatic?'q*=uSize;':'q=vec3(q.x*4.22,((q.y+.8899076)*2.55-.51)*1.46,q.z*4.45);n=normalize(n/vec3(4.22,3.723,4.45));'}
    vec3 w=vec3(-uFacing.y*q.x+uFacing.x*q.z,q.y,-uFacing.x*q.x-uFacing.y*q.z)+uOrigin;vPos=w;vMat=2.0;vNormal=normalize(vec3(-uFacing.y*n.x+uFacing.x*n.z,n.y,-uFacing.x*n.x-uFacing.y*n.z));vUV=aUV;gl_Position=uVP*vec4(w,1.0);}`;
    let clips={},pose=new Float32Array(26*16),previousPose=new Float32Array(26*16),lastClip='',clipTime=0,lastTime=0,blendStart=-1,drawSquash=0;
+   // BW-47: render-only gait state, separate from physics and action animations.
+   let bwGait={player:null,speed:0,name:'idle',at:0,time:0,x:0,z:0},bwGaitBlend=.12,bwGaitEase=false;
+   function bwLocomotionName(name){return name==='idle'||name==='walk'||name==='run'}
+   function bwLocomotionStep(state,speed,time,player,origin){
+    speed=Math.max(0,speed);
+    if(state.player!==player||time<state.time||time-state.time>.25||Math.hypot(origin[0]-state.x,origin[2]-state.z)>3){
+     state.player=player;state.speed=speed;state.name=speed>6.8?'run':speed>.35?'walk':'idle';state.at=time;
+    }else{
+     const dt=Math.min(.08,Math.max(0,time-state.time));
+     state.speed+=(speed-state.speed)*(1-Math.exp(-dt/.08));
+     if(time-state.at>=.12){
+      const next=state.name==='run'?(state.speed<6.2?(state.speed<.15?'idle':'walk'):'run'):
+       state.name==='walk'?(state.speed>6.8?'run':state.speed<.15?'idle':'walk'):
+       state.speed>6.8?'run':state.speed>.35?'walk':'idle';
+      if(next!==state.name){state.name=next;state.at=time;}
+     }
+    }
+    state.time=time;state.x=origin[0];state.z=origin[2];return state.name;
+   }
+   function bwLocomotionCarry(from,to,time,clips){
+    if(!((from==='walk'&&to==='run')||(from==='run'&&to==='walk')))return 0;
+    return ((time%clips[from].duration)/clips[from].duration)*clips[to].duration;
+   }
+   function bwLocomotionBlend(from,to){
+    return bwLocomotionName(from)&&bwLocomotionName(to)?{duration:((from==='walk'&&to==='run')||(from==='run'&&to==='walk'))?.18:.14,ease:true}:{duration:.12,ease:false};
+   }
+   function bwLocomotionWeight(elapsed,duration,ease){
+    const v=Math.max(0,Math.min(1,elapsed/duration));return ease?v*v*(3-2*v):v;
+   }
    // Rotate and lengthen the two weighted arm chains around their shoulders.
    // The texture and mesh stretch together; there is no separate grab rope.
    function poseGrab(blend,origin,face,size){
@@ -2812,7 +2841,7 @@ function createMeshyRenderer(data,rigged){
      }
     }
    }
-   function animate(time,speed,work,origin,face,size){let name=grip?'grabHold':flight?.visualMantle?'mantle':charging?'stretchCharge':work?'toolStroke':((flight&&(!flight.high||bwRigStretch()))||bwBounceAir)?'jump':speed>6.5?'run':speed>.25?'walk':'idle';if(name!==lastClip){previousPose.set(pose);blendStart=lastClip?time:-1;lastClip=name;clipTime=0;}else clipTime+=Math.max(0,Math.min(.08,time-lastTime))*(name==='walk'?Math.max(.45,Math.min(1.35,speed/5.8)):1);lastTime=time;let c=clips[name==='grabHold'?'idle':['mantle','stretchCharge','toolStroke'].includes(name)?'jump':name],phase=name==='grabHold'?0:name==='mantle'?.42+.58*clamp(flight.time/flight.duration,0,1):name==='stretchCharge'?.18*charge:name==='toolStroke'?(.10+.42*work.lift+.14*work.impact):name==='jump'?(flight?Math.min(1,flight.time/flight.duration):bwBouncePhase()):(clipTime%c.duration)/c.duration;let f=phase*(c.count-1),i=Math.floor(f),j=Math.min(i+1,c.count-1),mix=f-i,b=blendStart<0?1:Math.max(0,Math.min(1,(time-blendStart)/.12));for(let k=0;k<pose.length;k++){let v=c.data[i*pose.length+k]*(1-mix)+c.data[j*pose.length+k]*mix;pose[k]=previousPose[k]*(1-b)+v*b;}if(name==='grabHold')poseGrab(b,origin,face,size);gl.uniformMatrix4fv(locations.uBones,false,pose);}
+   function animate(time,speed,work,origin,face,size){const gait=bwLocomotionStep(bwGait,speed,time,p,origin);let name=grip?'grabHold':flight?.visualMantle?'mantle':charging?'stretchCharge':work?'toolStroke':((flight&&(!flight.high||bwRigStretch()))||bwBounceAir)?'jump':gait;if(name!==lastClip){previousPose.set(pose);blendStart=lastClip?time:-1;const blend=bwLocomotionBlend(lastClip,name);bwGaitBlend=blend.duration;bwGaitEase=blend.ease;clipTime=bwLocomotionCarry(lastClip,name,clipTime,clips);lastClip=name;}else clipTime+=Math.max(0,Math.min(.08,time-lastTime))*(name==='walk'?Math.max(.45,Math.min(1.35,speed/5.8)):1);lastTime=time;let c=clips[name==='grabHold'?'idle':['mantle','stretchCharge','toolStroke'].includes(name)?'jump':name],phase=name==='grabHold'?0:name==='mantle'?.42+.58*clamp(flight.time/flight.duration,0,1):name==='stretchCharge'?.18*charge:name==='toolStroke'?(.10+.42*work.lift+.14*work.impact):name==='jump'?(flight?Math.min(1,flight.time/flight.duration):bwBouncePhase()):(clipTime%c.duration)/c.duration;let f=phase*(c.count-1),i=Math.floor(f),j=Math.min(i+1,c.count-1),mix=f-i,b=blendStart<0?1:bwLocomotionWeight(time-blendStart,bwGaitBlend,bwGaitEase);for(let k=0;k<pose.length;k++){let v=c.data[i*pose.length+k]*(1-mix)+c.data[j*pose.length+k]*mix;pose[k]=previousPose[k]*(1-b)+v*b;}if(name==='grabHold')poseGrab(b,origin,face,size);gl.uniformMatrix4fv(locations.uBones,false,pose);}
   const ext=gl.getExtension('OES_standard_derivatives');
   const originalFragment=fs;
   const meshFragment=originalFragment
