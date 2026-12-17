@@ -4,10 +4,14 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.14.4 Mission Tracker (preview; verify deployment)
+**Current source release:** 0.14.5 Resistance Dialogue (preview; verify deployment)
 
 ## Read this first
 Continue the existing real-time 3D WebGL game. Do not restart, replace the renderer, revert to a flat demo, or overwrite the current Pages build with archived versions. The user has approved development and publishing of this browser game to its existing GitHub Pages address. Read AGENTS.md for enduring requirements; this brief supersedes its old v0.4 immediate-task priority. The next development priority is narrative progression and crafting, not another standalone graphical demo. Inspect the latest main and any unsaved Codex workspace changes before editing; reconcile conflicts instead of force-pushing.
+
+## v0.14.5 — Resistance Dialogue
+- Original OSRS-inspired bottom-screen conversation panel, speaker turns, numbered responses, explicit mission acceptance and completion, progress reminders and separate journal/crafting view. Quest gates unchanged. Mission objectives can be minimised; title and route remain, preference persists locally without modifying saved progression.
+- 13 dialogue/tracker mock checks passed; regression and assembled loader verification required before merge. Physical device/real WebGL and end-to-end gameplay still require testing. Earlier loader hotfix deployed successfully (run 49941222602).
 
 ## v0.14.4 — Loader hotfix (17 December 2026)
 - Fixed unresolved asset filename in generated Pages launchers. Previously the loader requested ./@@BASE@@ and offered a misleading old-version fallback; this prevented the current game loading despite successful Pages deployment. Both current and version-specific URLs fixed; retry replaces fallback, and assembly asserts resolved donor path. Local Chromium test with actual donor bytes, mocked fetch and WebGL confirmed loader requested correct donor, started mission 1, displayed Mara 4 m away, and drew NPC map legend. No physical device or live network verification. Existing saves unchanged.
