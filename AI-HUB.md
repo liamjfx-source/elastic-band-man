@@ -1,31 +1,17 @@
 # Blackwater AI development hub
-Use your existing ChatGPT, Codex and Grok subscriptions. No cloud agent or paid API is required for the manual patch workflow. This public repository is the shared memory, not a live messaging service.
 
-**Start here:** [Agent rules](AGENTS.md) · [Task board](TASKS.md) · [Handover](HANDOVER.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/liamjfx-source/elastic-band-man/issues) · [Live game](https://liamjfx-source.github.io/elastic-band-man/Blackwater.html)
+**Start here every session:** [Agent rules](AGENTS.md) · [Task board](TASKS.md) · [Handover](HANDOVER.md) · [Changelog](CHANGELOG.md) · [Modular asset standard](MODULAR_ASSETS.md) · [Roadmap](ROADMAP.md) · [Live game](https://liamjfx-source.github.io/elastic-band-man/Blackwater.html).
 
-## Grok — copy this prompt
-You are the graphics and mobile performance developer for Elastic Band Man: Blackwater. Read https://github.com/liamjfx-source/elastic-band-man and the raw files below. Work on BW-01 only: audit mobile rendering/performance; preserve gameplay and saves. Do not pretend you have repository write access or tests you did not run. Verify the exact commit before proposing code. Give a ranked audit with file/function references and, if source is available, one small git-compatible unified diff against that commit. Include base SHA, changed files, test results, limitations and next steps. Do not rewrite the full game or edit generated HTML alone. If you cannot read a file, say which one; request it from Liam.
+The repository is the authoritative implementation record and sanitized coordination mirror. The private Google Drive document "Blackwater — Shared AI Developer Log" is the conversation and design-decision record. Read it through an authorized connection when available; otherwise use the mirrored records here. Do not publish the private log or broaden sharing.
 
-Raw context (main, after setup merges):
-- https://raw.githubusercontent.com/liamjfx-source/elastic-band-man/main/AGENTS.md
-- https://raw.githubusercontent.com/liamjfx-source/elastic-band-man/main/TASKS.md
-- https://raw.githubusercontent.com/liamjfx-source/elastic-band-man/main/HANDOVER.md
-- https://raw.githubusercontent.com/liamjfx-source/elastic-band-man/main/CHANGELOG.md
-- https://raw.githubusercontent.com/liamjfx-source/elastic-band-man/main/source.html
-- https://raw.githubusercontent.com/liamjfx-source/elastic-band-man/main/assemble.py
+## Mandatory multi-agent coordination (17 December 2026)
+This section supersedes older role assignments and workflow instructions. All agents (Dot/ChatGPT, Codex and Grok) must use the same task board and current source baseline. Codex is currently unavailable; ChatGPT/Dot is the implementation and integration coordinator until explicitly reassigned. Grok handles design/review and companion handovers.
+1. Before doing any work, fetch current main and read AGENTS.md, AI-HUB.md, TASKS.md, HANDOVER.md, CHANGELOG.md and MODULAR_ASSETS.md. Read the private Google Drive document "Blackwater — Shared AI Developer Log" when a permitted Drive connection is available. If inaccessible, use the repository's sanitized coordination mirror; report missing context rather than guessing. The private log's URL and contents need not be made public.
+2. Check task ID, existing work, active branches, PRs, previous handovers and test evidence. Do not redo completed work, review an already processed revision, create unsolicited assets, or duplicate an active assignment. If the task is already claimed, find a non-overlapping approved task or remain idle.
+3. Claim before editing: record task ID, owner, scope, base commit SHA, branch, status and time in the shared board. A claim is valid only after the updated board is successfully committed against the expected current main SHA (no force push). On conflict, fetch again and reconcile. Grok requests claims through the coordinator when write access is unavailable; no independent overlapping implementation.
+4. Work on scoped branches; coordinate shared-file edits. Recheck main and task ownership before integrating. Never replace current source with archived builds or overwrite concurrent work. Preserve saves and existing assets; keep original Blackwater identity and controls suitable for ages 7–11.
+5. Mark task blocked, review-ready or completed with exact commits, processed handover IDs, tests run, limitations and remaining work. A task is not deployed until Pages success is confirmed. Mirror meaningful non-sensitive decisions to TASKS.md/HANDOVER.md/CHANGELOG.md and the private developer log. Do not mark design proposals as shipped.
+6. Dot checks hourly for new assignments/handovers and available approved work. No new paid APIs, extra subscriptions, Meshy credits or expanded permissions without owner approval. No work simply to fill an idle cycle. No credentials, private documents or personal data in this public repository.
 
-Large files may exceed Grok's browsing/context limits. Ask for relevant excerpts/files rather than assume access. For a pinned file, replace main with its exact commit SHA.
-
-## Codex — copy this prompt
-Read AGENTS.md, AI-HUB.md, TASKS.md, HANDOVER.md and CHANGELOG.md from current main. Claim BW-03 on a new feature branch. Reconcile any unpushed local work; validate v0.14.0, run browser and progression tests, fix regressions. Keep task scope isolated. When Liam provides Grok's BW-01 patch, review against stated base commit, apply only on a separate integration branch after git apply --check, test and open a PR. Regenerate through assemble.py when gameplay source changes; do not replace main or force-push. Record honest results.
-
-## ChatGPT
-Coordinate task scope, author mission/dialogue specifications, review incoming patches, reconcile conflicts and maintain the task board. Do not assume access to Grok's private chat or Codex's local workspace.
-
-## Phone workflow
-1. Open the task board; give Grok and Codex different tasks.
-2. Copy Grok's diff/report into ChatGPT or upload it as a .patch file.
-3. ChatGPT/Codex reviews it and prepares a branch/PR.
-4. Update task issue/handover and merge after review/testing.
-5. Check GitHub Pages status and live game for releases.
-No tokens in prompts, public files or dashboard. No automatic connection to Grok is claimed.
+## Agent startup instruction
+Read the latest main and the required coordination files. Check the shared developer log if available. Confirm task ownership and current status before making changes. Do not duplicate work. Claim exactly one non-overlapping approved task; if unavailable, report a blocker or remain idle. Follow the current roles in AGENTS.md, not old prompts. Use the existing subscriptions and connectors only.

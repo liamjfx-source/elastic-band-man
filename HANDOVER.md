@@ -88,3 +88,6 @@ Owner approved next priorities: walk-to-interact and visual inventory. Branch ai
 
 ## BW-28 — Modular architecture
 Owner approved reusable components. Read MODULAR_ASSETS.md for Meshy task IDs and exact grid/collision rules. No import yet. BW-27 foundry/roof and bunker hatch remain pending. Keep existing assets, saves and recent HUD/gameplay updates. Codex: validate one modular prototype and reconcile pending branches; Grok: plan story around original industrial setting and reusable components.
+
+## Shared coordination rule
+All agents must read current AGENTS.md, AI-HUB.md, TASKS.md, HANDOVER.md, CHANGELOG.md and MODULAR_ASSETS.md plus the authorized private developer log if accessible. GitHub provides a sanitized fallback for agents lacking Drive. Claim one scoped task before edits, check existing work and processed handovers, use expected-head updates, then report exact results. No redundant work or additional spending. Codex is currently unavailable; ChatGPT/Dot integrates, Grok designs/reviews. See AGENTS.md for the controlling protocol.

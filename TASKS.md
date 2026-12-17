@@ -36,3 +36,6 @@ BW-26 | ChatGPT | Tap and Bag implemented; actual device testing pending.
 
 BW-27 | Foundry, roof stretch and visible bunker entry | Pending, not deployed.
 BW-28 | Meshy modular pilot | Three preview tasks submitted; geometry validation, texturing and integration pending. MODULAR_ASSETS.md.
+
+## Coordination gate — applies to every task
+Before claiming, check latest main, existing branches/PRs, private log or sanitized mirror, handover revision and previous work. Record claim with task ID, owner, base SHA, branch, scoped files, status and UTC timestamp via a guarded commit. An active claim must be resolved or explicitly handed over before overlapping work begins. No duplicate or speculative tasks. ChatGPT/Dot is sole integration coordinator while Codex is unavailable. Grok design/review only. This is a documented protocol, not an enforced distributed lock outside GitHub.
