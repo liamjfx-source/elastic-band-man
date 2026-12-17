@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.16 Conversation Gestures
+**Current source release:** 0.15.17 Smoother Movement
+
+## 0.15.17 · Smoother Movement
+- Elastic Band Man transitions more smoothly between standing, walking and running, and settles to idle against a wall. Movement speed and controls are unchanged.
+- Fixes a graphics startup error on devices that lack high-precision fragment shaders. No change to the original model, saves or missions.
 
 ## 0.15.16 · Conversation Gestures
 - Story contacts gesture and nod while speaking, then ease back to idle while listening. Gameplay stays paused during conversations. Protest signs remain attached and readable from both sides.
