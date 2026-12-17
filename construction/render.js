@@ -11,8 +11,8 @@ function deckHeight(x,z){
 const bwModuleData=new Map();
 let bwModulesReady=false,bwModuleError='';
 function bwModuleUV(tile,u,v){
- const fit=n=>Math.max(0,Math.min(1,n));
- return [((tile%2)*512+2+fit(u)*507)/1024,(Math.floor(tile/2)*512+2+fit(v)*507)/1024];
+ const fit=n=>Math.max(.5,Math.min(507.5,n*508));
+ return [((tile%2)*512+2+fit(u))/1024,(Math.floor(tile/2)*512+2+fit(v))/1024];
 }
 function bwModuleVertex(q,a,u,y,v,tu,tv,tile){
  const uv=bwModuleUV(tile,tu,tv);
@@ -39,7 +39,7 @@ function bwModuleDoor(q,h){
   const pts=[[u0,y0,v0],[u1,y0,v0],[u0,y1,v0],[u1,y1,v0],[u0,y0,v1],[u1,y0,v1],[u0,y1,v1],[u1,y1,v1]];
   for(const [ids,axis] of [[[0,1,3,2],0],[[4,6,7,5],0],[[0,4,5,1],2],[[2,3,7,6],2],[[0,2,6,4],1],[[1,5,7,3],1]]){
    for(const i of [ids[0],ids[1],ids[2],ids[0],ids[2],ids[3]]){
-    const [u,y,v]=pts[i],tu=axis===1?(seg.u+v)/a.width+.5:u/a.width+.5,tv=axis===2?.5+v/(Math.max(h,1)):1-y/q.h;
+    const [u,y,v]=pts[i],span=Math.max(a.width,q.h),tu=axis===1?(u+(v+a.depth/2)*(u>seg.u?1:-1))/span+.5:u/span+.5,tv=axis===2?.5+v/span:1-y/q.h;
     bwModuleVertex(q,a,u,y,v,tu,tv,2);
    }
   }
@@ -50,6 +50,16 @@ async function bwModuleBitmap(asset){
  const mat=asset.j.materials?.[asset.parts[0].material]?.pbrMetallicRoughness,tex=asset.j.textures?.[mat?.baseColorTexture?.index],img=asset.j.images?.[tex?.source],view=asset.j.bufferViews?.[img?.bufferView];
  if(!view||view.buffer!==0)throw Error('Embedded module colour texture missing');
  return createImageBitmap(new Blob([asset.bin.slice(view.byteOffset||0,(view.byteOffset||0)+view.byteLength)],{type:img.mimeType||'image/jpeg'}));
+}
+// Extend the edge texels into the two-pixel gutters; no new textures or draw calls.
+function bwModuleGutter(ctx,canvas,x,y){
+ // Scaling a one-pixel strip with smoothing can blend its transparent neighbours.
+ const smooth=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
+ try{
+ for(const [sx,dx] of [[x+2,x],[x+509,x+510]])ctx.drawImage(canvas,sx,y+2,1,508,dx,y+2,2,508);
+ for(const [sy,dy] of [[y+2,y],[y+509,y+510]])ctx.drawImage(canvas,x+2,sy,508,1,x+2,dy,508,2);
+ for(const [sx,dx] of [[x+2,x],[x+509,x+510]])for(const [sy,dy] of [[y+2,y],[y+509,y+510]])ctx.drawImage(canvas,sx,sy,1,1,dx,dy,2,2);
+ }finally{ctx.imageSmoothingEnabled=smooth;}
 }
 async function bwInitModules(){
  const images=[];
@@ -63,7 +73,7 @@ async function bwInitModules(){
   }
   const door=await fetch(root+'brick-planar.jpg');if(!door.ok)throw Error('Door texture unavailable');images.push(await createImageBitmap(await door.blob()));
   const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;const ctx=canvas.getContext('2d');
-  for(let i=0;i<images.length;i++){const x=(i%2)*512,y=Math.floor(i/2)*512;ctx.drawImage(images[i],x+2,y+2,508,508);}
+  for(let i=0;i<images.length;i++){const x=(i%2)*512,y=Math.floor(i/2)*512;ctx.drawImage(images[i],x+2,y+2,508,508);bwModuleGutter(ctx,canvas,x,y);}
   const oldProgram=gl.getParameter(gl.CURRENT_PROGRAM),oldActive=gl.getParameter(gl.ACTIVE_TEXTURE);
   gl.activeTexture(gl.TEXTURE0+5);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
