@@ -78,10 +78,7 @@ function gridAccess(b){
  if(!gridCircuits.has(b))return 'Select a placed machine';
  if(!gridInReach(b))return 'Move within 5 m';
  // Training Bay 6 uses the real grid without the mission schematic / Tess gates.
- if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityGridOpen==='function'&&bwFacilityGridOpen()){
-  if(gridProducts[b.kind])return 'Industry machines come after the power lesson';
-  return '';
- }
+ if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityGridOpen==='function'&&bwFacilityGridOpen())return '';
  if(!sandbox){
   if(!storyKnown({step:8})||!story.flags.bw2Regulator)return 'Recover the electrical schematic';
   if(gridProducts[b.kind]&&!storyKnown({step:9}))return 'Meet Tess at the sawmill';
@@ -124,6 +121,7 @@ function gridCollect(b){
  const product=gridProducts[b.kind];if(!product||b.batch?.left!==0)return 'No finished batch';
  delete b.batch;
  inv[product.output]=(inv[product.output]||0)+2;
+ if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnCollect==='function')bwFacilityOnCollect(product.output);
  if(!sandbox&&story.step===9&&story.accepted){
   const f=story.flags;
   f[product.flag]=Math.min(4,(f[product.flag]||0)+2);

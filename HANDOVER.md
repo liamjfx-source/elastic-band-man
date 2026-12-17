@@ -286,4 +286,10 @@ Candidate 0.15.25 Training Underground on `cursor/bw-tut-09-2509` (stacked on PR
 Dot claimed power grid lesson on `cursor/bw-tut-10-2509` stacked on tut-09 / #21. Base `5bff5d6`. Continuous through BW-TUT-12. No BW-TUT-11+ yet.
 
 ## BW-TUT-10 · Power RC · 2026-12-17 23:25 UTC
-Candidate 0.15.26 Training Power on `cursor/bw-tut-10-2509` (stacked on PR #21). Rope/cable/fuel, place gen/bat/lamp, wire, fuel & light, exit. Dot retains Pages. No BW-TUT-11+ in this PR.
+Candidate 0.15.26 Training Power on `cursor/bw-tut-10-2509` (stacked on PR #21). Rope/cable/fuel, place gen/bat/lamp, wire, fuel & light, exit. Dot retains Pages. No BW-TUT-11+ in this PR. PR #22.
+
+## BW-TUT-11 claimed · 2026-12-17 23:13 UTC
+Dot claimed industry sawmill/crusher on `cursor/bw-tut-11-2509` stacked on tut-10 / #22. Base `097f1bb`. Continuous through BW-TUT-12.
+
+## BW-TUT-11 · Industry RC · 2026-12-17 23:35 UTC
+Candidate 0.15.27 Training Industry on `cursor/bw-tut-11-2509` (stacked on PR #22). Sawmill/crusher place, batch, collect planks/aggregate, exit. Dot retains Pages. BW-TUT-12 finale next.

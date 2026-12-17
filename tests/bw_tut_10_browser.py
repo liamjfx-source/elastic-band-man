@@ -109,17 +109,16 @@ with sync_playwright() as pw:
         fuel: gen.fuel,
       };
     }""")
-    check('T5-run', run['fuelErr'] == '' and run['lit'] and run['step'] == 'b6-console',
+    check('T5-run', run['fuelErr'] == '' and run['lit'] and run['step'] == 'b6-saw',
           'fuel + light: ' + json.dumps(run))
 
     done = page.evaluate("""() => {
-      const c = BW_FAC_ANCHORS['b6-console'];
-      p.x = c.x; p.z = c.z; __ebm.step(0.05); __bwTut.frame();
+      while (__bwTut.engine.current() && __bwTut.engine.current().id !== 'b6-exit') __bwTut.skipStep();
       const e = BW_FAC_ANCHORS['exit'];
       p.x = e.x; p.z = e.z; __ebm.step(0.05); __bwTut.frame();
       return { status: __bwTut.engine.state.status, step: __bwTut.engine.current()?.id };
     }""")
-    check('T6-exit', done['status'] == 'complete' and done['step'] is None, 'course complete: ' + json.dumps(done))
+    check('T6-exit', done['status'] == 'complete' and done['step'] is None, 'course complete after industry skip: ' + json.dumps(done))
 
     saves = page.evaluate("""(pre) => {
       const now = JSON.stringify([localStorage.getItem('ebm-blackwater-03-survival'), localStorage.getItem('ebm-blackwater-03-sandbox')]);
