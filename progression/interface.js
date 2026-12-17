@@ -27,11 +27,7 @@ function storyPaint(){
   storyElement('p','Resistance support: '+story.rep+' · '+(sandbox?'Sandbox: blueprints unlocked':'Survival'),root,'storySpeech');
   if(m){
    storyElement('h3','CURRENT · '+m.name,root);storyElement('p',story.accepted?m.objective:'Speak to '+storyContact().name+' to accept this mission.',root);
-   if(story.step===0)storyElement('p','Bands: '+Math.min(p.bands,3)+' / 3',root);
-   if(story.step===2)storyElement('p','Base: '+(base?.name||'Not claimed')+' · Wood '+storyOwned('wood')+'/4 · Stone '+storyOwned('stone')+'/3',root);
-   if(story.step===3)storyElement('p','Starter tools: '+['axe','pickaxe','hammer','shovel'].filter(k=>story.gear[k]).length+'/4 · Workbench: '+(storyMachineExists('workbench')?'Built':'Not built'),root);
-   if(story.step===4)storyElement('p','Furnace: '+(storyMachineExists('furnace')?'Built':'Not built')+' · Steel tools: '+['axe','pickaxe'].filter(k=>story.gear[k]>=3).length+'/2',root);
-   for(const [done,label] of storyEvidenceChecklist())storyElement('p',(done?'✓ ':'○ ')+label,root);
+   for(const [done,label] of storyGoalRows())storyElement('p',(done?'✓ ':'○ ')+label,root);
    if(story.step===6&&story.accepted&&story.flags.bw2Notebook&&!story.flags.bw2Analysed)storyButton('Analyse notebook at research station',()=>{storyAnalyse();storyPaint()},root,!storyStation('research_station'));
    for(const e of storyEvidence)if(story.flags[e.id])storyElement('p',e.name+' · '+e.record,root,'storySpeech');
    const target=storyTarget(region())||storyTarget();storyButton('Track '+target.name+' on map',()=>{storyTrack();storyClose();note('MISSION TARGET MARKED')},root);
@@ -50,6 +46,7 @@ function storyPaint(){
  }
  storyElement('h3','Future machine blueprints',root);for(const n of ['Anvil','Sawmill','Crusher','Generator','Battery','Conveyor','CNC machine','3D printer','Excavator','Chemical reactor','Elastic synthesiser'])storyElement('p',n+' · future chapter',root,'storyLocked');
 }
+$('missionTrackerTitle').onclick=()=>storyOpen('journal');
 $('storyClose').onclick=storyClose;$('storyDialog').oncancel=e=>{e.preventDefault();storyClose()};
 $('storyJournalTab').onclick=()=>{storyView='journal';storyPaint()};$('storyCraftTab').onclick=()=>{storyView='craft';storyPaint()};
 window.addEventListener('keydown',e=>{if(!$('storyDialog').open)return;e.stopImmediatePropagation();if(e.code==='Escape'){e.preventDefault();storyClose()}},true);
