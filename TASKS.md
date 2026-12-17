@@ -126,3 +126,5 @@ BW-35 | DEPLOYED | 0.15.7 1b08787a4cd549c16264858708208a3952b7ad21; Pages run 50
 BW-36 | Dot | CLAIMED 2026-12-17 16:24 UTC | Owner prefers the pre-neon original player appearance: restore the BW-33 shader exactly while preserving later salvage, pickups, movement, saves and controls. Base 2eceb197511727186508ed6be7092d49840cb413; branch ai/chatgpt/bw-36-original-palette. No assets or spend.
 
 BW-36 | RELEASE CANDIDATE | 0.15.8 Original Character Look. Both neon experiments reverted for the player only. Stretch, tool poses, pickup rules and saves retained. Verify Pages separately.
+
+BW-36 | DEPLOYED | 0.15.8 303bbf7213d719daa7b1f3b8a04d90a83e6f64d4, Pages run 50100583023. Tested public bytes and exact 0.15.5 player pixels in day/night portrait and landscape. All logic, roof, tool pose, pickup and save regressions passed. No human task or paid assets.
