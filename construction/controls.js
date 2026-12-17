@@ -94,8 +94,9 @@ function syncPlanner(){
  const claimable=claimFirst&&!underground&&nearest(plots,8);
  const dest=claimFirst&&(claimable||buildDestination());
  const cost=moving?'Free move':sandbox?'Free':Object.entries(partsForBuild[kind][4]).map(([k,n])=>n+' '+k).join(' · ');
- const hint=claimFirst?(claimable?'Claim '+titleCase(dest.name):titleCase(dest.name)+' · '+Math.round(Math.hypot(dest.x-p.x,dest.z-p.z))+' m'):
-  error||(digging?'Excavate room '+(rooms+1):moving?'Release to move':'Ready to place '+partsForBuild[kind][0]);
+ const lockedReason=!moving&&buildLocked(kind)?storyBuildIssue(kind,null):'';
+ const hint=lockedReason|| (claimFirst?(claimable?'Claim '+titleCase(dest.name):titleCase(dest.name)+' · '+Math.round(Math.hypot(dest.x-p.x,dest.z-p.z))+' m'):
+  error||(digging?'Excavate room '+(rooms+1):moving?'Release to move':'Ready to place '+partsForBuild[kind][0]));
  const set=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v};
  set('planGuide',claimFirst?(claimable?'Claim this building to start':'Build near a claimed building'):
    digging?'Adds a room below your base':moving?'Release to move · snap matching edges':'Drag pieces · drag empty ground to look');
@@ -105,15 +106,12 @@ function syncPlanner(){
  if($('planRotate').title!==direction)$('planRotate').title=direction;
  set('planPlace',claimFirst?(claimable?'Claim':'Mark base'):digging?'Dig':'Place');
  const disable=(id,v)=>{if($(id).disabled!==v)$(id).disabled=v};
- disable('planPlace',!!moving||!!error&&!claimFirst);
+ disable('planPlace',!!moving||!!lockedReason||!!error&&!claimFirst);
  disable('planUndo',!!moving||!undo.length);
  disable('planRotate',!!moving||digging);
  $('planner').classList.toggle('invalid',!!error&&!claimFirst);
  $('planner').classList.toggle('unclaimed',claimFirst);
- for(const elem of $('planItems').children){
-  const on=String(elem.dataset.piece===kind);
-  if(elem.getAttribute('aria-pressed')!==on)elem.setAttribute('aria-pressed',on);
- }
+ syncBuildPalette();
  return {b,error};
 }
 function placeBuild(kind,point=null,turn=0){
@@ -156,6 +154,7 @@ $('planUndo').onclick=()=>{
 };
 $('planPlace').onclick=()=>{
  if(!blueprint||blueprint.moving)return;
+ if(buildLocked(blueprint.kind)){note(storyBuildIssue(blueprint.kind,null));return}
  if(needsClaim(blueprint.kind)){
   if(!nearest(plots,8)){
    const dest=buildDestination();
@@ -188,7 +187,8 @@ function plannerKey(e){
  e.stopImmediatePropagation();e.preventDefault();
  if(!e.repeat){
   if(actions[key])$(actions[key]).click();
-  if(/^Digit[1-6]$/.test(key))$('planItems').children[Number(key[5])-1].click();
+  if(/^Digit[1-6]$/.test(key)){const kind=buildGroupKinds(buildGroup(blueprint.kind))[Number(key[5])-1];if(kind)buildSelectKind(kind)}
+  if(key==='Tab'){const group=buildGroup(blueprint.kind);buildSelectGroup(group==='machines'?'structures':'machines')}
  }
  return true;
 }
