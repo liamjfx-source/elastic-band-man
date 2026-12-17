@@ -297,7 +297,43 @@ void main(){
  gl_FragColor=vec4(pow(max(graded,vec3(0.)),vec3(1.054)),1.);
 }`;
 
-function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}let pr=gl.createProgram();gl.attachShader(pr,shader(gl.VERTEX_SHADER,vs));gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);let apos=gl.getAttribLocation(pr,'aPos'),acol=gl.getAttribLocation(pr,'aCol'),uvp=gl.getUniformLocation(pr,'uVP'),ueye=gl.getUniformLocation(pr,'uEye'),upl=gl.getUniformLocation(pr,'uPlayer'),uGrid=gl.getUniformLocation(pr,'uGridLights[0]'),uday=gl.getUniformLocation(pr,'uDay'),usurface=gl.getUniformLocation(pr,'uSurface'),uclock=gl.getUniformLocation(pr,'uClock');gl.enable(gl.DEPTH_TEST);gl.clearColor(.027,.038,.04,1);let sb=gl.createBuffer(),db=gl.createBuffer(),mesh=[];
+// BW-39: world-only lighting pilot. Keep fs itself unchanged for the Meshy player
+// and imported static models; do not change the approved character material.
+function bwWorldLightingFragment(original){
+ const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('BW-39 shader anchor changed: '+a);return s.replace(a,b);};
+ let s=once(original,'uniform vec3 uEye,uPlayer;','uniform vec3 uEye,uPlayer;\nuniform vec4 uBWShadowFeet;');
+ s=once(s,'light+=vec3(1.,.47,.16)*pool*8.6;',`light+=vec3(1.,.47,.16)*pool*8.6;
+  // Extra warm light on upright, non-interactive surfaces, strongest at night.
+  if(!rubber&&!board&&!fluid){
+   float wall=(1.-smoothstep(.15,.55,abs(N.y)));
+   light+=vec3(1.,.53,.24)*pool*1.2*wall*(1.-.75*clamp(day,0.,1.));
+  }`);
+ s=once(s,'c*=.31+.69*smoothstep(.03,.73,min(dot(sh,sh),dot(sh2,sh2)));',`c*=.31+.69*smoothstep(.03,.73,min(dot(sh,sh),dot(sh2,sh2)));
+  // Analytic surface shadow, using actual player feet rather than camera target.
+  // Same direction as baked shadows; no new mesh, texture or draw call.
+  if(uSurface>.5&&uBWShadowFeet.w>.5&&!rubber&&!board&&!fluid&&abs(N.y)>.62){
+   float h=clamp(uBWShadowFeet.y,0.,10.);
+   vec2 axis=normalize(vec2(1.05,1.73));
+   vec2 offset=P.xz-uBWShadowFeet.xz-vec2(1.05,1.73)*(.35+h);
+   if(abs(offset.x)<4.&&abs(offset.y)<4.&&dot(offset,offset)<16.){
+    vec2 ellipse=vec2(dot(offset,axis)/(1.25+.06*h),dot(offset,vec2(-axis.y,axis.x))/.58);
+    float soft=1.-smoothstep(.08,1.,dot(ellipse,ellipse));
+    c*=1.-.30*clamp(day,0.,1.)*(1.-smoothstep(2.,9.,h))*soft;
+   }
+  }`);
+ return s;
+}
+function bwTryWorldLighting(original){
+ try{return bwWorldLightingFragment(original);}
+ catch(e){console.warn('BW-39 lighting disabled:',e.message);return original;}
+}
+function bwShadowEnabled(player,underground,interior,blueprint,grip,bodyVisible,supportedHeight){
+ return !underground&&player.z>14&&!interior&&!blueprint&&!grip&&bodyVisible&&player.y>=-.05&&
+  !(player.y>.3&&Math.abs(player.y-supportedHeight)<.12);
+}
+const fsWorld=bwTryWorldLighting(fs);
+
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}let pr=gl.createProgram();gl.attachShader(pr,shader(gl.VERTEX_SHADER,vs));let worldFragmentShader;try{worldFragmentShader=shader(gl.FRAGMENT_SHADER,fsWorld)}catch(e){if(fsWorld===fs)throw e;console.warn('BW-39 compile fallback:',e.message);worldFragmentShader=shader(gl.FRAGMENT_SHADER,fs)}gl.attachShader(pr,worldFragmentShader);gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));gl.useProgram(pr);let apos=gl.getAttribLocation(pr,'aPos'),acol=gl.getAttribLocation(pr,'aCol'),uvp=gl.getUniformLocation(pr,'uVP'),ueye=gl.getUniformLocation(pr,'uEye'),upl=gl.getUniformLocation(pr,'uPlayer'),uGrid=gl.getUniformLocation(pr,'uGridLights[0]'),uday=gl.getUniformLocation(pr,'uDay'),usurface=gl.getUniformLocation(pr,'uSurface'),uclock=gl.getUniformLocation(pr,'uClock');const bwShadowFeet=gl.getUniformLocation(pr,'uBWShadowFeet');gl.enable(gl.DEPTH_TEST);gl.clearColor(.027,.038,.04,1);let sb=gl.createBuffer(),db=gl.createBuffer(),mesh=[];
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/(Math.hypot(...a)||1)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function matmul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o}function look(e,t){let z=norm(sub(e,t)),x=norm(cross([0,1,0],z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]}function perspective(a){let f=zoom/Math.tan(Math.PI/6),n=.09,far=125;return [f/a,0,0,0,0,f,0,0,0,blueprint?(innerHeight<500?-.18:-.12):0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]}
 function tri(a,b,c,col){let [r,g,bv]=col;mesh.push(a[0],a[1],a[2],r,g,bv,b[0],b[1],b[2],r,g,bv,c[0],c[1],c[2],r,g,bv)}function quad(a,b,c,d,col){tri(a,b,c,col);tri(a,c,d,col)}function oriented(c,u,v,w,col){let p=[];for(let j=0;j<8;j++)p.push(add(c,add(mul(u,j&1?1:-1),add(mul(v,j&2?1:-1),mul(w,j&4?1:-1)))));for(let [a,b,c,d,s] of [[0,1,3,2,.66],[4,6,7,5,.79],[0,4,5,1,.52],[2,3,7,6,1.05],[0,2,6,4,.73],[1,5,7,3,.88]])quad(p[a],p[b],p[c],p[d],mul(col,s))}function box(x,y,z,w,h,d,col){oriented([x,y,z],[w/2,0,0],[0,h/2,0],[0,0,d/2],col)}function rod(a,b,r,col){let axis=sub(b,a),n=norm(axis),u=norm(cross(n,Math.abs(n[1])>.9?[1,0,0]:[0,1,0])),v=cross(n,u);oriented(mul(add(a,b),.5),mul(u,r),mul(axis,.5),mul(v,r),col)}function ring(c,r1,r2,rot,col,th=.035,segments=16){
  const axis=mul(norm(cross(rot[0],rot[1])),th);
@@ -2887,7 +2923,7 @@ function useMeshyPose(work=bwWorkPose()){
  return useMeshyCharacter&&meshyPlayer.ready&&(bwRigClimb()||bwRigStretch()||!!work||(!grip&&!flight?.high&&!(now-attackAt>=0&&now-attackAt<.28)));
 }
 
-function render(){let scale=Math.min(bwFast()?bwScale:quality,devicePixelRatio,1500/canvas.clientWidth,1200/canvas.clientHeight),w=Math.max(1,Math.floor(canvas.clientWidth*scale)),h=Math.max(1,Math.floor(canvas.clientHeight*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}const {target,eye}=cameraPose();gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(uvp,false,cameraMatrix=matmul(perspective(w/Math.max(1,h)),look(eye,target)));gl.uniform3fv(ueye,eye);gl.uniform3fv(upl,target);gl.uniform1f(uday,daylight());gl.uniform1f(usurface,(!underground&&p.z>14)?1:0);gl.uniform1f(uclock,now);gridLights();lightScene();gl.clearColor(.025+daylight()*.15*(p.z>14&&!underground),.038+daylight()*.18*(p.z>14&&!underground),.041+daylight()*.16*(p.z>14&&!underground),1);sunMap();mesh=[];
+function render(){let scale=Math.min(bwFast()?bwScale:quality,devicePixelRatio,1500/canvas.clientWidth,1200/canvas.clientHeight),w=Math.max(1,Math.floor(canvas.clientWidth*scale)),h=Math.max(1,Math.floor(canvas.clientHeight*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}const {target,eye}=cameraPose();gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(uvp,false,cameraMatrix=matmul(perspective(w/Math.max(1,h)),look(eye,target)));gl.uniform3fv(ueye,eye);gl.uniform3fv(upl,target);if(bwShadowFeet!==null){const bodyVisible=arm>Math.max(1.6,2.25*zoom*fightLift);const supportedHeight=p.y>.3?walkHeight(p.x,p.z,p.y):0;gl.uniform4f(bwShadowFeet,p.x,p.y,p.z,bwShadowEnabled(p,underground,interior,blueprint,grip,bodyVisible,supportedHeight)?1:0);}gl.uniform1f(uday,daylight());gl.uniform1f(usurface,(!underground&&p.z>14)?1:0);gl.uniform1f(uclock,now);gridLights();lightScene();gl.clearColor(.025+daylight()*.15*(p.z>14&&!underground),.038+daylight()*.18*(p.z>14&&!underground),.041+daylight()*.16*(p.z>14&&!underground),1);sunMap();mesh=[];
  // Cache scenery separately from character and animated effects.
  // Keep branches between the camera and player out of the scenery batch.
  const obscuringTrees=!underground&&p.z>14?nodes.filter(n=>n.type==='wood'&&!cutLogs.has(n)&&n.n>0&&Math.abs(n.x-p.x)<10&&Math.abs(n.z-p.z)<10&&obscures(eye,target,n.x,5,n.z,3.8,10,3.8)):[];
