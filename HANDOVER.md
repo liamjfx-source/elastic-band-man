@@ -95,3 +95,5 @@ All agents must read current AGENTS.md, AI-HUB.md, TASKS.md, HANDOVER.md, CHANGE
 ## BW-27A — Roof Traversal review branch
 
 BW-27A | ChatGPT | REVIEW-READY (not deployed) | ef043f0d34f1b1cdb0e882215ae0d87a30870267 on ai/chatgpt/bw-27-roof | 8 focused mocked checks and game/loader syntax passed. Real WebGL and mobile regression pending; do not redo roof implementation. Foundry and visible bunker hatch remain distinct pending tasks.
+
+BW-29: fixed camera-facing protest slogans using existing sign atlas with correct front/back UVs, preserved all six slogans. Candidate ai/chatgpt/bw-29-placards; test camera rotation, rear readability and occlusion on actual mobile. No changes to BW-27A roof candidate.

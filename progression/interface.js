@@ -84,14 +84,7 @@ function drawStoryHuman(n,protest=false){
  for(const side of [-1,1]){rod([x+side*.13,.12,z],[x+side*.13,.86,z],.105,pants);box(x+side*.13,.075,z+.045,.21,.15,.32,shoe)}
  box(x,1.13,z,.51,.57,.27,c);rod([x,1.36,z],[x,1.57,z],.105,skin);box(x,1.66,z,.24,.29,.23,skin);box(x,1.8,z-.025,.25,.11,.24,[.16,.13,.10]);
  for(const side of [-1,1]){rod([x+side*.27,1.32,z],[x+side*.34,protest?1.49:.93,z+.09],.075,c);rod([x+side*.34,protest?1.49:.93,z+.09],[x+side*.30,protest?1.82:.75,z+.18],.055,skin)}
- if(protest){rod([x+.3,1.62,z+.18],[x+.3,2.65,z+.18],.025,[.35,.27,.15]);box(x+.3,2.35,z+.18,1.05,.6,.055,[.74,.66,.48])}
+ if(protest){rod([x+.3,1.62,z+.18],[x+.3,2.65,z+.18],.025,[.35,.27,.15]);box(x+.3,2.35,z+.18,1.05,.6,.055,[.74,.66,.48]);drawProtestPlacard(protestSigns.indexOf(n.sign),x+.3,2.35,z+.18,1.05,.6,.055)}
 }
 function drawStoryWorld(){const e=storyActiveEvidence();if(storyEvidenceHere(e)&&Math.hypot(e.x-p.x,e.z-p.z)<25){box(e.x,.25,e.z,.7,.5,.44,[.32,.35,.33]);box(e.x,.51,e.z,.69,.06,.42,[.91,.9,.76]);box(e.x,.27,e.z+.23,.2,.11,.03,[1.8,1.35,.3]);}if(underground||p.z<=14)return;for(const n of storyContacts)if(Math.hypot(n.x-p.x,n.z-p.z)<32)drawStoryHuman(n);for(const n of storyProtesters)if(Math.hypot(n.x-p.x,n.z-p.z)<25)drawStoryHuman(n,true)}
-function storyPlacards(){
- const root=$('storySigns');root.hidden=underground||p.z<=14||!playing||!!blueprint;if(root.hidden)return;
- for(let i=0;i<storyProtesters.length;i++){const n=storyProtesters[i],el=root.children[i],pt=project(n.x+.3,2.35,n.z+.18);
-  const show=pt&&Math.hypot(n.x-p.x,n.z-p.z)<13&&pt.x>15&&pt.x<innerWidth-15&&pt.y>65&&pt.y<innerHeight-90;
-  el.hidden=!show;if(show){el.style.left=pt.x+'px';el.style.top=pt.y+'px';el.style.fontSize=Math.max(6,Math.min(11,pt.unit*.13))+'px';el.style.maxWidth=Math.max(36,Math.min(100,pt.unit))+'px'}
- }
-}
-for(const n of storyProtesters)storyElement('span',n.sign,$('storySigns')).hidden=true;
+

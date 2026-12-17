@@ -9,6 +9,9 @@
 ## Read this first
 Continue the existing real-time 3D WebGL game. Do not restart, replace the renderer, revert to a flat demo, or overwrite the current Pages build with archived versions. The user has approved development and publishing of this browser game to its existing GitHub Pages address. Read AGENTS.md for enduring requirements; this brief supersedes its old v0.4 immediate-task priority. The next development priority is browser regression, followed by missions 9–10 power and industrial progression. Read the Codex resume brief in HANDOVER.md; do not redo the implemented construction catalogue. Inspect the latest main and any unsaved Codex workspace changes before editing; reconcile conflicts instead of force-pushing.
 
+## BW-29 — Fixed protest placards (review candidate)
+- Six slogans baked into the existing sign atlas, two world-space faces on each physical board. Removed camera-facing HTML slogans. Uses existing depth-tested rendering, no new textures or render passes, no gameplay/save changes. 34 focused checks and assembly syntax passed; actual mobile/WebGL visual check outstanding.
+
 ## BW-28 — Modular architecture pilot (development only)
 - Three Meshy geometry previews submitted. Standard and task IDs in MODULAR_ASSETS.md. No gameplay or asset replacement in this documentation update.
 - BW-27 foundry/roof and visible bunker hatch remain outstanding. Latest live gameplay is hud6.

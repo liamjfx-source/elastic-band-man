@@ -6,7 +6,8 @@ const storyContacts=[
  {id:'nia',name:'Nia',role:'Investigative journalist',x:46.6,z:36.5,coat:[.32,.22,.27],lines:[['What are you investigating?','Missing workers, falsified test results, a sealed laboratory. We need the original records.'],['Are you on my side?','I am on the side of the truth. You deserve to be heard.']]},
  {id:'vale',name:'Dr Vale',role:'Former researcher',x:-54.2,z:42.1,coat:[.46,.46,.39],lines:[['Who am I?','You were one of the subjects. I helped design the first containment chamber.'],['Can you stop the chemical damage?','Not without research equipment and samples. We must rebuild that technology.']]}
 ];
-const protestSigns=['STOP HUNTING ELASTIC BAND MAN','HE IS NOT THE MONSTER','SHUT DOWN BLACKWATER','EXPERIMENTS HAVE RIGHTS','FREE THE EXPERIMENTS','WHO IS THE REAL MONSTER?'];
+function storyPlacardLines(){return [['STOP HUNTING','ELASTIC BAND','MAN'],['HE IS NOT','THE MONSTER'],['SHUT DOWN','BLACKWATER'],['EXPERIMENTS','HAVE RIGHTS'],['FREE THE','EXPERIMENTS'],['WHO IS THE','REAL MONSTER?']]}
+const protestSigns=storyPlacardLines().map(lines=>lines.join(' '));
 const storyProtesters=[[-2.7,35.5],[2.5,34.7],[-2.4,37.2],[2.7,36.9],[-2.6,94],[2.7,94.5]].map(([x,z],i)=>({x,z,sign:protestSigns[i],coat:[[.38,.24,.17],[.22,.33,.39],[.38,.35,.24]][i%3]}));
 const storyMissions=[
  {name:'Escape Containment',npc:'mara',intro:'They are hunting you. Recover three elastic bands to stabilise your body, then meet me on the surface.',objective:'Recover 3 bands, then speak to Mara.',need:()=>p.bands>=3&&!underground&&p.z>14,reply:'You are getting stronger. You are safe with us.'},
