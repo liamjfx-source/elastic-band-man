@@ -128,3 +128,5 @@ BW-36 | Dot | CLAIMED 2026-12-17 16:24 UTC | Owner prefers the pre-neon original
 BW-36 | RELEASE CANDIDATE | 0.15.8 Original Character Look. Both neon experiments reverted for the player only. Stretch, tool poses, pickup rules and saves retained. Verify Pages separately.
 
 BW-36 | DEPLOYED | 0.15.8 303bbf7213d719daa7b1f3b8a04d90a83e6f64d4, Pages run 50100583023. Tested public bytes and exact 0.15.5 player pixels in day/night portrait and landscape. All logic, roof, tool pose, pickup and save regressions passed. No human task or paid assets.
+
+BW-37 | Dot | CLAIMED 2026-12-17 16:27 UTC | Personal dungeon only: place and use a visible player-chosen hatch or ladder, increase ceiling height, and select underground expansion in Build. Preserve public bunker, construction and legacy saves. Base cb33b91c838d59c7408a398ccf0f96d6b2b1118c; branch ai/chatgpt/bw-37-dungeon-building.
