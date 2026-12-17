@@ -58,14 +58,16 @@ with sync_playwright() as pw:
     ev("""()=>{__ebm.move(-13,42);openPlanner();
       for(const b of plots){__ebm.move(b.x,b.z+6);sandbox=true;
        if(!buildIssue(buildingSpot('wall',{x:b.x,z:b.z+4})))throw Error('unprotected door '+b.name)}
-      sandbox=false;__ebm.move(-13,36);closePlanner();story.gear.shovel=2;dig();enterDungeon();openPlanner('dig');
+      sandbox=false;__ebm.move(-13,36);closePlanner();story.gear.shovel=2;dig();__ebm.move(-9,36);sandbox=true;
+      if(!placeBuild('dungeon_hatch',{x:-8,z:38}))throw Error('hatch setup');
+      sandbox=false;enterDungeon();openPlanner('dig');
       $('planPlace').click();if(rooms!==2)throw Error('second room');
       __ebm.move(0,209);$('planUndo').click();if(rooms!==2)throw Error('undo on player');
       __ebm.move(0,215);$('planUndo').click();if(rooms!==1)throw Error('undo from first room');
       blueprint.kind='crate';blueprint.point={x:1.5,z:215};render()}""")
     shot('underground')
     page.tap('#planCancel')
-    ev("enterDungeon();reset();now++;update(.02);render();bwPrompts()")
+    ev("__ebm.move(0,221);enterDungeon();reset();now++;update(.02);render();bwPrompts()")
     page.tap('#menu')
     page.locator('#panelButtons button[data-tab=quick]',has_text='Bag').tap()
     assert ev("$('storeAll').disabled&&$('takeAll').disabled&&Number($('invRows').querySelector('[data-item=stone] .bagQty').textContent)===inv.stone&&store.stone===7")

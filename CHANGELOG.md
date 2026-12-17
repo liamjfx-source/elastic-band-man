@@ -4,7 +4,12 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.8 Original Character Look
+**Current source release:** 0.15.9 Dungeon Building
+
+## 0.15.9 · Dungeon Building
+- Build and position a visible hatch or ladder at your claimed base. Tap it to enter and use the gold exit ladder below to return to the same place.
+- The dungeon ceiling is 16 m. Use Build → Dungeon → Expand underground to open another 6 m bay. Existing rooms, inventory and saves are retained. The public research bunker is unchanged.
+- The current character model now stays visible while hanging from a ledge, climbing and letting go. This does not change movement or the original colours.
 
 ## 0.15.8 · Original Character Look
 - Restored the exact pre-neon rubber shading and original colours from 0.15.5, undoing both palette experiments without rolling back gameplay.

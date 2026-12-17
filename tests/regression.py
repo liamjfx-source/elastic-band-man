@@ -78,7 +78,10 @@ def survival(page):
         check(!rooms && store.wood===2 && store.stone===3,'locked excavation costs nothing');
         story.step=3; story.accepted=true; inv.wood=1; inv.stone=1;
         check(storyCraft('shovel') && storyGear('shovel')===2,'stone shovel unlock');
-        dig(); enterDungeon();
+        dig();
+        inv.wood=2; inv.metal=2;move(-9,36);
+        check(placeBuild("dungeon_hatch",{x:-8,z:38}),"hatch");
+        enterDungeon();
         check(underground && rooms===1 && !store.wood && !store.stone,'dig');
         enterDungeon(); saveWorld(); reset(); resetWorld();
         check(loadWorld() && base?.owned && rooms===1 && !underground,'base reload');

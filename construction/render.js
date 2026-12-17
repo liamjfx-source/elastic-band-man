@@ -72,6 +72,14 @@ async function bwInitModules(){
  }catch(e){bwModuleData.clear();bwModuleError=e.message||'Module load failed';}
  finally{for(const img of images)img.close();}
 }
+function drawDungeonExit(){
+ const z=bwDungeonExit.z,rail=[.58,.48,.24],cue=[2.45,1.63,.29];
+ box(0,.023,z-.45,1.9,.043,1.25,[.21,.25,.23]);
+ for(const a of [-1,1])box(a*.43,bwDungeonHeight/2,z,.085,bwDungeonHeight,.11,rail);
+ for(let y=.28;y<bwDungeonHeight;y+=.36)box(0,y,z,.86,.064,.10,(Math.round(y/.36)%4)?rail:cue);
+ for(const a of [-1,1])box(a*.81,1.48,z,.13,2.96,.12,cue);
+ box(0,2.8,z,1.71,.11,.15,cue);
+}
 function drawConstruction(b,h=b.h,preview=false){
  if(gridDevice(b))return drawPlantModel(b);
  if(!preview&&bwModuleWall(b,h))return;
@@ -81,7 +89,26 @@ function drawConstruction(b,h=b.h,preview=false){
  const at=(u,y,v)=>[x+c*u-s*v,y,z+s*u+c*v];
  const boxAt=(u,y,v,w,H,d,color)=>box(...at(u,y,v),s?d:w,H,s?w:d,color);
  const planks=[.44,.303,.17],trim=[.27,.17,.096],top=[.59,.411,.22];
- if(kind==='workbench'){
+ if(bwDungeonKind(kind)){
+  const glow=[2.55,1.68,.27],edge=[.38,.35,.22],y=deckHeight(x,z);
+  const a=bwModuleFrame(b);
+  boxAt(0,y+.06,0,a.width,.13,a.depth,edge);
+  boxAt(0,y+.135,0,a.width-.20,.06,a.depth-.20,[.069,.11,.103]);
+  for(const sign of [-1,1]){
+   boxAt(sign*(a.width/2-.07),y+.14,0,.12,.07,a.depth,glow);
+   boxAt(0,y+.14,sign*(a.depth/2-.07),a.width,.07,.12,glow);
+  }
+  if(kind==='dungeon_ladder'){
+   for(const side of [-1,1])boxAt(side*.37,.86,-.42,.09,1.28,.13,glow);
+   for(let i=0;i<5;i++)boxAt(0,.34+i*.25,-.42,.76,.068,.115,edge);
+  }else{
+   // Raised, angled hatch lid with a readable silver pull handle and bright lip.
+   const t0=at(0,y+.16,-.48),t1=at(0,.68,-.18),center=mul(add(t0,t1),.5);
+   oriented(center,[a.c*.61,0,a.s*.61],mul(sub(t1,t0),.5),[a.s*.037,0,-a.c*.037],edge);
+   boxAt(0,.62,-.16,.30,.07,.14,[1.12,1.15,1.04]);
+   boxAt(0,.70,-.18,1.22,.068,.085,glow);
+  }
+ }else if(kind==='workbench'){
   boxAt(0,.94,0,1.6,.18,.85,top);for(const x of [-.65,.65])for(const z of [-.29,.29])boxAt(x,.44,z,.15,.88,.15,trim);
   boxAt(0,.32,0,1.38,.10,.68,planks);boxAt(.45,1.08,0,.28,.15,.3,metal);
  }else if(kind==='furnace'){

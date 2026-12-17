@@ -132,3 +132,5 @@ BW-36 | DEPLOYED | 0.15.8 303bbf7213d719daa7b1f3b8a04d90a83e6f64d4, Pages run 50
 BW-37 | Dot | CLAIMED 2026-12-17 16:27 UTC | Personal dungeon only: place and use a visible player-chosen hatch or ladder, increase ceiling height, and select underground expansion in Build. Preserve public bunker, construction and legacy saves. Base cb33b91c838d59c7408a398ccf0f96d6b2b1118c; branch ai/chatgpt/bw-37-dungeon-building.
 
 BW-38 | Dot | CLAIMED 2026-12-17 16:31 UTC | Keep the approved pre-neon character rig visible while grabbing and climbing. Render-only, exact movement trace unchanged. Base d8d6b673368ed5b12a729851f78937a3680ded66; source patch reviewed separately and integration on ai/chatgpt/bw-37-dungeon-building.
+
+BW-37 / BW-38 | RELEASE CANDIDATE | 0.15.9 Dungeon Building. Player-chosen hatch or ladder, 16 m ceilings and 6 m underground bays. Current-character rig retained during Grab, Climb and release; no physics or palette change. Verify Pages separately.

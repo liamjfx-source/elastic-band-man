@@ -95,7 +95,7 @@ with sync_playwright() as pw:
      must(!placeBuild('wall',{x:1,z:6}),'lab');
      reset();resetWorld();__ebm.move(-13,36);claim();
      must(placeBuild('floor'),'floor');
-     dig();enterDungeon();must(underground&&rooms===1,'dungeon');
+     dig();__ebm.move(-9,36);must(placeBuild('dungeon_hatch',{x:-8,z:38}),'place hatch');enterDungeon();must(underground&&rooms===1,'dungeon');
      must(!placeBuild('wall',{x:4,z:220}),'edge');
      must(!placeBuild('wall',{x:0,z:221}),'spawn');
      must(placeBuild('wall',{x:1,z:219}),'wall A');
@@ -105,7 +105,7 @@ with sync_playwright() as pw:
      must(placeBuild('crate',{x:2,z:216},1),'crate on floor');
      must(placeBuild('light',{x:3,z:221}),'lamp');
      must(placeBuild('barricade',{x:0,z:216},1),'barricade');
-     must(inv.wood===0&&store.wood===0&&xp.build===330,'sandbox stock or xp');
+     must(inv.wood===0&&store.wood===0&&xp.build===370,'sandbox stock or xp');
      render();enterDungeon();
      reset();resetWorld();sandbox=false;
     }""")

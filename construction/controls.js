@@ -1,4 +1,4 @@
-function openPlanner(kind='wall'){
+function openPlanner(kind=underground?'dig':'wall'){
  if(!playing||blueprint)return;
  if(grip||flight||p.y>.26){note('STAND ON THE GROUND TO BUILD');return}
  if(!underground&&p.z<=14){note('BUILD AT A SURFACE BASE OR IN YOUR DUNGEON');return}
@@ -89,22 +89,22 @@ function syncPlanner(){
  // The centre must be visible above the toolbar before committing a placement.
  const hudTop=$('planner').getBoundingClientRect().top;
  const visible=anchor&&anchor.x>=0&&anchor.x<=innerWidth&&anchor.y>0&&anchor.y<hudTop;
- const error=buildIssue(b,moving)||(!digging&&cameraMatrix&&!visible?'Tap ground to move':'');
+ const error=buildIssue(b,moving)||(!moving&&bwDungeonKind(kind)&&!point?'Tap ground to choose the entrance location':'')||(!digging&&cameraMatrix&&!visible?'Tap ground to move':'');
  const claimFirst=needsClaim(kind);
  const claimable=claimFirst&&!underground&&nearest(plots,8);
  const dest=claimFirst&&(claimable||buildDestination());
  const cost=moving?'Free move':sandbox?'Free':Object.entries(partsForBuild[kind][4]).map(([k,n])=>n+' '+k).join(' · ');
  const lockedReason=!moving&&buildLocked(kind)?storyBuildIssue(kind,null):'';
  const hint=lockedReason|| (claimFirst?(claimable?'Claim '+titleCase(dest.name):titleCase(dest.name)+' · '+Math.round(Math.hypot(dest.x-p.x,dest.z-p.z))+' m'):
-  error||(digging?'Excavate room '+(rooms+1):moving?'Release to move':'Ready to place '+partsForBuild[kind][0]));
+  error||(digging?(underground?'Extend +6 m · bay '+(rooms+1):'Excavate the first room'):moving?'Release to move':'Ready to place '+partsForBuild[kind][0]));
  const set=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v};
  set('planGuide',claimFirst?(claimable?'Claim this building to start':'Build near a claimed building'):
-   digging?'Add a room under your base':moving?'Let go to move':'Tap ground to choose a spot');
+   digging?(underground?'Expand the far end of the dungeon':'Start your 16 m tall dungeon'):moving?'Let go to move':bwDungeonKind(kind)?'Tap a spot at your base':'Tap ground to choose a spot');
  set('planInfo',hint);set('planCost',cost);
  set('planRotate','Rotate 90°');
  const direction='Facing '+turn*90+'°';
  if($('planRotate').title!==direction)$('planRotate').title=direction;
- set('planPlace',claimFirst?(claimable?'Claim':'Mark base'):digging?'Dig':'Place');
+ set('planPlace',claimFirst?(claimable?'Claim':'Mark base'):digging?(underground?'Expand':'Dig'):'Place');
  const disable=(id,v)=>{if($(id).disabled!==v)$(id).disabled=v};
  disable('planPlace',!!moving||!!lockedReason||!!error&&!claimFirst);
  disable('planUndo',!!moving||!undo.length);
@@ -115,7 +115,7 @@ function syncPlanner(){
  return {b,error};
 }
 function placeBuild(kind,point=null,turn=0){
- if(kind==='dig'||!Object.prototype.hasOwnProperty.call(partsForBuild,kind))return false;
+ if(kind==='dig'||bwDungeonKind(kind)&&!point||!Object.prototype.hasOwnProperty.call(partsForBuild,kind))return false;
  const b=buildingSpot(kind,point,turn),error=buildIssue(b);
  if(error){note(error);return false}
  const cost=partsForBuild[kind][4];
@@ -127,6 +127,7 @@ function placeBuild(kind,point=null,turn=0){
  const masonry=kind==='brick_wall'||kind==='doorway';
  if(solid)Object.assign(b,{mat:masonry?'stone':'wood',n:3,plot:base?.name||null});
  else if(masonry)b.mat='stone';
+ if(bwDungeonKind(kind))b.plot=base.name;
  const list=solid?structures:furniture;
  list.push(b);if(gridDevice(b))gridInit();xp.build+=40;
  if(blueprint)blueprint.undo.push({b,list,used});
@@ -192,8 +193,9 @@ function plannerKey(e){
  e.stopImmediatePropagation();e.preventDefault();
  if(!e.repeat){
   if(actions[key])$(actions[key]).click();
-  if(/^Digit[1-8]$/.test(key)){const kind=buildGroupKinds(buildGroup(blueprint.kind))[Number(key[5])-1];if(kind)buildSelectKind(kind)}
-  if(key==='Tab'){const group=buildGroup(blueprint.kind);buildSelectGroup(group==='machines'?'structures':'machines')}
+  if(key==='Digit6'&&buildGroup(blueprint.kind)==='structures')buildSelectKind('dig');
+  else if(/^Digit[1-8]$/.test(key)){const kind=buildGroupKinds(buildGroup(blueprint.kind))[Number(key[5])-1];if(kind)buildSelectKind(kind)}
+  if(key==='Tab'){const group=buildGroup(blueprint.kind);buildSelectGroup(({structures:'machines',machines:'dungeon',dungeon:'structures'})[group])}
  }
  return true;
 }

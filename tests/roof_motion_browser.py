@@ -82,7 +82,7 @@ with sync_playwright() as pw:
         }""")
         ev("""__ebm.move(-13,43); claim(); story.gear.shovel=2; inv.wood=5;inv.stone=5;
           now++;update(0);render();syncAction()""")
-        page.tap('#buildQuick');page.tap('[data-piece=dig]');page.tap('#planPlace')
+        page.tap('#buildQuick');page.tap('[data-group=dungeon]');page.tap('[data-piece=dig]');page.tap('#planPlace')
         assert ev("""now+=.22;render(); rooms===1&&bwWorkPose()?.kind==='shovel'&&gl.getError()===0""")
         page.tap('#planCancel')
         ev("now+=2; __ebm.move(0,37); yaw=0; render()")

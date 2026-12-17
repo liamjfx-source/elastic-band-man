@@ -278,6 +278,7 @@ def play(page):
         assert tier == ("Stone" if key == "hammer" else "Steel"), (key, tier)
     tap("#invClose")
     tap("#buildQuick")
+    tap("[data-group=dungeon]")
     tap("[data-piece=dig]")
     tap("#planPlace")
     tap("#planCancel")

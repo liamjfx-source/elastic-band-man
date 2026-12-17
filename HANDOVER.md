@@ -164,3 +164,9 @@ Owner corrected the player palette to vivid yellow, red and blue. The rigged pla
 
 ## BW-36 — Original character look · 17 December 2026
 Owner preferred the pre-neon appearance over both palette attempts. Restore the exact 0.15.5 fragment shader; preserve the current rig/poses and all gameplay. Treat this appearance as the approved default and do not reintroduce either neon palette. Touch salvage/pickup tests remain; the appearance test compares isolated rendered pixels against the 0.15.5 reference in daylight and darkness at phone sizes. No new assets or spend.
+
+## BW-37 — Player-built dungeon entrances and tall expansion · 17 December 2026
+Personal dungeon only. In Build → Dungeon, place one visible hatch or ladder at your claimed base. The selected coordinates and active claim are persisted through the normal furniture save. Existing excavations remain compatible; old saves already below ground can exit by the lit ladder or legacy kit recovery before placing a surface entrance. The same placement tool supports moving an entrance. Excavating the first room still supports mission progress, then expand the far end in 6 m bays using the same shovel and supplies. Ceiling/collision/camera now use a 16 m clear height. No change to the research bunker, character materials, mission coordinates, save keys or paid assets.
+
+## BW-38 — Grab and Climb character continuity · 17 December 2026
+Use the currently approved rig while hanging and through the existing mantle arc. Reuse existing animation data with a hang pose and a separate climb blend; draw a few muted wrist-to-contact strands while holding a ledge. Keep deliberate legacy fallback and preserve original palette, controls, grip physics, collision, landing and save data. Browser regression compares exact grab, mantle, landing and release states to the previous release.

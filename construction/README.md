@@ -10,7 +10,7 @@ Tap **Build**. In Survival, use **Mark base** to find a nearby building on your 
 2. Tap **Rotate 90°** to turn the piece. Green means ready. Red shows the reason a piece cannot go there. Nothing is spent until you tap **Place**.
 3. Tap **Place** again to continue a row if the next space is clear. **Undo** refunds the last placement or restores the last move while Build stays open. **Done** closes the planner.
 
-**Dig room** extends your underground space. Tap **Dig** to confirm, then use **Kit → Base → Enter / exit dungeon**. Leave a newly dug room before undoing it.
+**Build → Dungeon** at a claimed base: pick a **Dungeon hatch** or **Dungeon ladder**, tap the exact ground location, then **Place**. Dig the first room once you have a shovel, and tap the entrance to descend. Rooms have 16 m ceilings. Below ground, choose **Build → Dungeon → Dig room → Expand** to open a 6 m bay at the far end. Tap the lit shaft ladder to return to the placed entrance. Existing dungeons keep their rooms; an old save already below ground can use the exit ladder before placing a hatch. Leave a new bay to undo it.
 
 ## Supplies
 

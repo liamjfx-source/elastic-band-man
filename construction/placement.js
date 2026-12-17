@@ -10,7 +10,7 @@ function buildingSpot(kind, point, turn=0, moving=null){
   z:snap(point?.z??(p.z-Math.cos(yaw)*range)),
   w:swap?depth:width,d:swap?width:depth,h,kind,dungeon:underground,turn
  };
- return point&&kind!=='dig'?snapMatchingPiece(b,point,moving):b;
+ return point&&kind!=='dig'&&!bwDungeonKind(kind)?snapMatchingPiece(b,point,moving):b;
 }
 // Only player-built objects, not the original building shells.
 function movableBuildPieces(){
@@ -34,7 +34,7 @@ function snapMatchingPiece(b,point,moving){
  return best?{...b,...best}:b;
 }
 function needsClaim(kind){
- return !atBase() && !(sandbox && !underground && p.z>14 && kind!=='dig');
+ return !atBase() && !(sandbox && !underground && p.z>14 && kind!=='dig'&&!bwDungeonKind(kind));
 }
 function buildIssue(b,moving=null){
  const {x,z,w,d,h,kind}=b, floor=kind==='floor';
@@ -43,7 +43,14 @@ function buildIssue(b,moving=null){
  const storyError=storyBuildIssue(kind,moving);if(storyError)return storyError;
  if(kind==='dig'){
   if(rooms>=12)return 'All 12 rooms dug';
+  if(rooms&&!underground)return 'Enter dungeon to expand';
  }else{
+  if(bwDungeonKind(kind)){
+   if(underground)return 'Place the entrance at your surface base';
+   if(!base||Math.hypot(x-base.x,z-base.z)>11)return 'Place inside your base area';
+   if(bwDungeonEntrance()&&bwDungeonEntrance()!==moving)return 'Already placed · drag it to move';
+   if(chemicalAt(x,z,.9)||beams.some(q=>inside(b,q.x,q.z,.8)))return 'Keep the entrance clear of hazards';
+  }
   if(!Number.isFinite(x)||!Number.isFinite(z))return 'Tap the ground';
   if(moving&&!gridCanMove(moving,x,z))return 'Cable limit 10 m · disconnect first';
   if(Math.hypot(x-p.x,z-p.z)>7)return 'Move closer';
@@ -53,7 +60,7 @@ function buildIssue(b,moving=null){
   const overlaps=q=>Math.abs(x-q.x)<(w+q.w)/2-.001 && Math.abs(z-q.z)<(d+q.d)/2-.001;
   if(!floor&&!underground&&[...storyContacts,...storyProtesters].some(n=>inside(b,n.x,n.z,.7)))return 'Keep people clear';
   if(!floor && inside(b,p.x,p.z,.4))return 'Too close to you';
-  if(!floor && (underground?inside(b,0,221,.6):inside(b,0,30,.7)))return 'Keep spawn clear';
+  if(!floor && (underground?(inside(b,0,221,.6)||inside(b,bwDungeonExit.x,bwDungeonExit.z,.72)):inside(b,0,30,.7)))return 'Keep spawn clear';
   if(furniture.some(q=>q!==moving && !!q.dungeon===underground && floor===(q.kind==='floor') && overlaps(q)))return 'Space occupied';
   if(!underground){
    if(!floor){

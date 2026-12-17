@@ -8,6 +8,9 @@ const partsForBuild={
  barricade:['Barricade',2,.5,1.2,{wood:2,metal:2},'M2 6h20v7H2z M5 13v7m14-7v7M8 6l-4 7m10-7-4 7m10-7-4 7'],
  dig:['Dig room',0,0,0,{wood:2,stone:3},'M2 21h5V10a5 5 0 0 1 10 0v11h5 M12 9v11m-4-4 4 4 4-4']
 };
+partsForBuild.dungeon_hatch=['Dungeon hatch',1.6,1.4,.62,{wood:2,metal:2},'M2 8l10-5 10 5-10 5z M2 8v8l10 5 10-5V8 M12 13v8 M9 8h6'];
+partsForBuild.dungeon_ladder=['Dungeon ladder',1.25,1.65,1.5,{wood:3,metal:1},'M7 3v18 M17 3v18 M7 7h10m-10 5h10m-10 5h10'];
+function bwDungeonKind(kind){return kind==='dungeon_hatch'||kind==='dungeon_ladder'}
 partsForBuild.workbench=['Workbench',1.6,.85,1.05,{wood:4,stone:2},'M3 7h18v4H3z M5 11v9m14-9v9'];
 partsForBuild.furnace=['Furnace',1.15,1.15,1.45,{stone:6,metal:2},'M5 3h14v18H5z M8 10h8v7H8z'];
 partsForBuild.research_station=['Research station',1.45,.8,1.2,{wood:4,steel:2,parts:1},'M3 6h18v9H3z M5 15v6m14-6v6 M8 10h8'];
@@ -36,16 +39,16 @@ partsForBuild.grid_light=['Grid lamp',.55,.55,2.35,{metal:2,parts:1},'M6 8a6 6 0
 partsForBuild.sawmill=['Sawmill',1.75,1.05,1.35,{wood:6,steel:4,parts:2},'M2 9h20v9H2z M5 18v3m14-3v3M7 9a5 5 0 0 1 10 0M12 4v5'];
 partsForBuild.crusher=['Crusher',1.45,1.15,1.65,{stone:6,steel:4,parts:2},'M3 3h18l-4 7H7z M7 10h10v9H7z M5 22h14'];
 const buildMachineKinds=['workbench','furnace','research_station','generator','battery','grid_light','sawmill','crusher'];
-function buildGroup(kind){return buildMachineKinds.includes(kind)?'machines':'structures'}
+function buildGroup(kind){return buildMachineKinds.includes(kind)?'machines':kind==='dig'||bwDungeonKind(kind)?'dungeon':'structures'}
 function buildLocked(kind){if(sandbox)return false;const r=storyRecipes.find(r=>r.machine===kind);return r?!storyKnown(r):kind==='dig'&&!story.legacyBuild&&storyGear('shovel')<2}
 function buildGroupKinds(group){return Object.keys(partsForBuild).filter(k=>buildGroup(k)===group)}
 function buildSelectKind(kind){if(!blueprint||blueprint.moving||!partsForBuild[kind])return false;blueprint.kind=kind;blueprint.point=null;syncPlanner();return true}
-function buildSelectGroup(group){if(!blueprint||blueprint.moving||buildGroup(blueprint.kind)===group)return;const kinds=buildGroupKinds(group);if(kinds.length)buildSelectKind(kinds[0])}
+function buildSelectGroup(group){if(!blueprint||blueprint.moving||buildGroup(blueprint.kind)===group)return;const kinds=buildGroupKinds(group);if(kinds.length)buildSelectKind(group==='dungeon'&&!underground?'dungeon_hatch':kinds[0])}
 function syncBuildPalette(){
  const group=buildGroup(blueprint.kind),machines=group==='machines',page=machines?Math.floor(buildMachineKinds.indexOf(blueprint.kind)/4):0;
  const more=$('planMore');more.hidden=!machines;more.disabled=!!blueprint.moving;
  more.textContent=page?'‹ Stations':'Power ›';
- for(const tab of $('planCategories').children){const selected=tab.dataset.group===group;tab.setAttribute('aria-pressed',String(selected));tab.disabled=!!blueprint.moving}for(const elem of $('planItems').children){const kind=elem.dataset.piece,hidden=buildGroup(kind)!==group||machines&&Math.floor(buildMachineKinds.indexOf(kind)/4)!==page,locked=buildLocked(kind),on=String(kind===blueprint.kind);if(elem.hidden!==hidden)elem.hidden=hidden;if(elem.getAttribute('aria-pressed')!==on)elem.setAttribute('aria-pressed',on);if(elem.dataset.locked!==String(locked)){elem.dataset.locked=String(locked);elem.title=locked?'Blueprint locked — select to see requirements':partsForBuild[kind][0];elem.setAttribute('aria-label',partsForBuild[kind][0]+(locked?' (locked)':''))}}}
+ for(const tab of $('planCategories').children){const selected=tab.dataset.group===group;tab.setAttribute('aria-pressed',String(selected));tab.disabled=!!blueprint.moving}for(const elem of $('planItems').children){const kind=elem.dataset.piece,hidden=buildGroup(kind)!==group||(underground&&bwDungeonKind(kind))||machines&&Math.floor(buildMachineKinds.indexOf(kind)/4)!==page,locked=buildLocked(kind),on=String(kind===blueprint.kind);if(elem.hidden!==hidden)elem.hidden=hidden;if(elem.getAttribute('aria-pressed')!==on)elem.setAttribute('aria-pressed',on);if(elem.dataset.locked!==String(locked)){elem.dataset.locked=String(locked);elem.title=locked?'Blueprint locked — select to see requirements':partsForBuild[kind][0];elem.setAttribute('aria-label',partsForBuild[kind][0]+(locked?' (locked)':''))}}}
 for(const [kind,[title,,,,,icon]] of Object.entries(partsForBuild)){
  const b=document.createElement('button');b.dataset.piece=kind;
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="'+icon+'"/></svg>'+title;
