@@ -24,23 +24,35 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def get_task(task_id, key):
     opener = urllib.request.build_opener(NoRedirect())
-    request = urllib.request.Request(
-        f"https://api.meshy.ai/openapi/v2/tasks/{task_id}",
-        headers={"Authorization": "Bearer " + key, "Accept": "application/json"},
-        method="GET")
-    with opener.open(request, timeout=60) as response:
-        task = json.load(response)
-    if task.get("status") != "SUCCEEDED":
-        raise ValidationError("Task is not SUCCEEDED")
-    output = task.get("output") or {}
-    url = (output.get("model_urls") or task.get("model_urls") or {}).get("glb")
-    if not url:
-        raise ValidationError("No completed GLB URL returned by task API")
-    print("Task API returned completed GLB link (URL withheld).")
-    parsed = urllib.parse.urlsplit(url)
-    if parsed.scheme != "https" or parsed.hostname != "assets.meshy.ai" or parsed.username or parsed.password:
-        raise ValidationError("Unexpected asset host")
-    return url
+    # Current generic endpoint, then documented legacy Text-to-3D endpoint.
+    for endpoint in ("tasks", "text-to-3d"):
+        request = urllib.request.Request(
+            f"https://api.meshy.ai/openapi/v2/{endpoint}/{task_id}",
+            headers={"Authorization": "Bearer " + key, "Accept": "application/json"},
+            method="GET")
+        try:
+            with opener.open(request, timeout=60) as response:
+                task = json.load(response)
+        except urllib.error.HTTPError as exc:
+            if endpoint == "text-to-3d" and exc.code in (400, 404, 405, 410):
+                print(f"Legacy endpoint HTTP {exc.code}; no compatible GLB URL.")
+                continue
+            raise
+        if task.get("status") != "SUCCEEDED":
+            raise ValidationError("Task is not SUCCEEDED")
+        output = task.get("output") or {}
+        urls = output.get("model_urls") or task.get("model_urls") or {}
+        url = urls.get("glb")
+        if not url:
+            print(f"{endpoint}: completed task but no GLB URL; available format names: " +
+                  ", ".join(k for k in ("glb", "fbx", "obj", "usdz", "stl", "3mf", "blend") if k in urls))
+            continue
+        parsed = urllib.parse.urlsplit(url)
+        if parsed.scheme != "https" or parsed.hostname != "assets.meshy.ai" or parsed.username or parsed.password:
+            raise ValidationError("Unexpected asset host")
+        print("Task API returned completed GLB link (URL withheld).")
+        return url
+    raise ValidationError("Neither task endpoint returned a completed GLB URL")
 
 def validate_glb(data):
     if len(data) < 20 or len(data) > MAX_BYTES:
