@@ -262,4 +262,7 @@ Candidate 0.15.21 Training Hazards on `cursor/bw-tut-05-2509` (stacked on PR #14
 Dot claimed Bay 4 Workshop (gather / Bag / craft tools) on `cursor/bw-tut-06-2509` stacked on tut-05 / #16. Base `2d59929580151b906f65f27eaaa0d36d941652bb`. Owner directed continuous tutorial stages without waiting on CI. No BW-TUT-07+ yet.
 
 ## BW-TUT-06 · Bay 4 Workshop RC · 2026-12-17 23:10 UTC
-Candidate 0.15.22 Training Workshop on `cursor/bw-tut-06-2509` (stacked on PR #16). Real gather nodes + Bag + stone-axe craft with recipe costs; training workshop base/recipe gates; assemble rebuild. Dot retains Pages. No BW-TUT-07+ in this PR.
+Candidate 0.15.22 Training Workshop on `cursor/bw-tut-06-2509` (stacked on PR #16). Real gather nodes + Bag + stone-axe craft with recipe costs; training workshop base/recipe gates; assemble rebuild. Dot retains Pages. No BW-TUT-07+ in this PR. PR #18.
+
+## BW-TUT-07 claimed · 2026-12-17 23:01 UTC
+Dot claimed Bay 5 Construction (claim / build / store) on `cursor/bw-tut-07-2509` stacked on tut-06 / #18. Base `7d6dcd78cc3038e915917146e35b361add127270`. Owner directed continuous work through BW-TUT-12. No BW-TUT-08+ yet.
