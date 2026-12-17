@@ -291,3 +291,5 @@ Current confirmed integration: PR #12 merged at d81f68d5a271b263b61a8a41674cced5
 - CODEX: paused/reserve.
 Current assignment status: Dot BW-53R RELEASE CANDIDATE on PR #13 (rebased onto this dispatch); Build handoff/claim awaiting acceptance; Grok Bot QA assignment awaiting acknowledgement/claim; ChatGPT world design assigned; Meshy asset review queued/dependency. Do not report any of these as running/completed without evidence.
 
+
+BW-WORLD-01 | ChatGPT | CLAIMED | Base 3f694dc276afd95673ba0abb5339a845e9532e2b; branch ai/chatgpt/bw-world-01-design; design-only world audit, coordinate manifest, reusable asset catalogue and phased implementation gates under BW-DISPATCH-01. Scope design/BW-WORLD-01.md and design/BW-WORLD-01.json only (plus coordination records). Preserve current tutorial/animation/other active tasks, no runtime changes, no spending. Existing surface bounds 134 x 123m; target sixfold footprint, actual traversable area measured later. Latest Dot log reports owner reassignment of tutorial to Dot; do not make conflicting tutorial claim or instruct Build to duplicate. Verify actual accepted ownership before further dispatch.
