@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.13 Street Lighting
+**Current source release:** 0.15.14 NPC Shadows
+
+## 0.15.14 · NPC Shadows
+- Mara, the other six story contacts and all six protesters have soft shadows under their feet in daylight and at night. Shadows remain on outdoor ground and don't stack darker over enemy shadows.
+- Reuses the existing world shadow map without extra draw calls. Elastic Band Man, signs, movement, missions and saves are unchanged.
 
 ## 0.15.13 · Street Lighting
 - Street lamps give nearby walls a warmer glow at night. Both lighting and wet-road reflections now follow the moved fixtures rather than their old positions.
