@@ -1,6 +1,6 @@
 # Blackwater — shared AI handover
 ## Current known baseline
-2026-12-17: v0.14.6 Construction Catalogue preview candidate; game base 87ec3d71c79f6591206636df8f96319b22a5f30b. Eight playable missions and original construction controls. Previous loader hotfix deployed successfully (49941222602); verify latest Pages run separately. Grok handovers via Drive; ChatGPT reviews and replies in private shared master log. Browser/device regression remains urgent. Check main and any unpushed workspace before edits.
+2026-12-17: v0.14.6 deployed successfully, game commit 913717223976823cc1d3b5f5b170e6fea664d4a9 (Pages run 49998722481). Eight playable missions. Latest main is authoritative; documentation updates do not alter game code.
 
 ## Handover protocol
 Use GitHub as the source of truth. Read AGENTS.md, CHANGELOG.md, TASKS.md and ROADMAP.md. Log a claim in a task issue or handover entry; confirm no other developer is editing the same files. Read current source at an exact commit, not stale chat attachments. Keep all credentials and private information outside this public repository.
@@ -43,3 +43,27 @@ BW-14 fixed unresolved @@BASE@@ in both launchers (PR 7, commit 231f1b14ac662824
 
 ## BW-17 — Build catalogue, 17 December 2026
 Base 87ec3d71c79f6591206636df8f96319b22a5f30b; branch ai/chatgpt/bw-17-build-palette. Original six build pieces retained, three existing machines shown under separate tab. Locked recipes remain selectable for explanation; placement remains blocked. No changes to construction geometry or saved formats. 11 new mocked palette checks passed. v0.14.5 deployment succeeded (49942822887). Grok BW-10 refined optional record manifest approved; BW-16 assigned dialogue writing for existing eight missions. Codex: validate browser/mobile loader and gameplay, then implement BW-04 missions 9–10; do not duplicate catalogue work. BW-01 and BW-05 graphics candidates remain unmerged.
+
+## Codex resume brief — 17 December 2026
+**Deployed game baseline:** v0.14.6 Construction Catalogue, commit 913717223976823cc1d3b5f5b170e6fea664d4a9, PR #9, Pages run 49998722481 completed successfully. Canonical URL: https://liamjfx-source.github.io/elastic-band-man/Blackwater.html?v=0.14.6 . Documentation commits after this baseline do not change gameplay. Fetch latest main before coding; inspect local unpublished changes and reconcile, do not reset or merge the historical codex/blackwater-v0.4 branch wholesale.
+
+### Implemented since the earlier Codex build
+- v0.13.1–2: planner with elevated camera, cutaway, previews, placement/cost validation, drag existing objects, matching-edge snap, rotate, undo, inventory and base storage. Snapping is adjacency, not permanent fusion.
+- v0.14.0–2: eight playable Resistance missions, five NPCs, six protesters, map pins, journal, individual crafted tools and machine blueprints. Missions 6–8 add evidence, research station, steel shovel and excavation.
+- v0.14.3–4: first-mission guidance, gold objective marker, persistent objective checklist and distance. Fresh surface spawn near Mara; older saves may spawn elsewhere.
+- v0.14.4 loader hotfix (PR 7): unresolved @@BASE@@ caused the actual fetch to fail despite a successful deployment. Both launchers corrected; no old version fallback. Use Python assemble.py and verify actual served startup; never overwrite the v0.12.7 model donor. Version-specific v0.14.4 URL remains historical; use the canonical latest URL above.
+- v0.14.5 (PR 8): OSRS-inspired bottom dialogue, sequential player/NPC turns, numbered responses, quest feedback, separate crafting/journal. Tracker +/- retains title and route, stores collapse preference locally.
+- v0.14.6 (PR 9): Structures tab (wall, floor, crate, lamp, barricade, dig), Machines tab (workbench, furnace, research station). Locked items selectable to see requirements, not placeable. Field Kit Build includes Machines & workstations; Tab switches palette, digits select tools. Existing drag/snap/undo and save format retained.
+
+### Source and gameplay contract
+- Canonical source.html + construction/{pieces,placement,stock,controls,render}.js + progression/{story,interface,map}.js; construction/interface.html and build.css; construction/loader.html; assemble.py generates docs/Blackwater.html. Root index.html is historical, not current Pages build.
+- Mission 3 Somewhere Safe: claim a building, wood 4 and stone 3. Mission 4 Tools of Survival: accept from Arthur, craft axe/pickaxe/hammer/shovel, place workbench. Stone hammer costs wood 1 + stone 1, requires claimed base and accepted mission 4, no workbench. Kit > Crafting > Stone Hammer. Workbench needs hammer and wood 4 + stone 2. Sandbox bypasses recipe/material gates. Existing legacy save allowances remain.
+- Preserve localStorage survival/sandbox keys, quest/gear/evidence flags, materials, existing base and placed objects, Frankie Little and his Dad credit. UI collapse preference is separate. Do not clear saves to fix a bug.
+- All 100 focused checks passed: 23 progression, 32 Chapter II, 8 map, 13 HUD, 13 dialogue, 11 palette. Assembled JS and loader parse, correct asset path and four donor markers verified. Tests used mocks; actual physical phone, full gameplay and live WebGL validation remain outstanding. No measured performance improvement.
+
+### Codex next work (ordered)
+1. BW-03: run real browser on local HTTP and deployed page; verify start version, donor network/console errors, fresh/legacy saves, both orientations, Mara and protesters, objectives/collapse, dialogue/quest turn-ins, original six tools + machines, crafting hammer without bench, base, drag/snap/rotate/undo, research/excavation. Test actual WebGL where available; record screenshots and limits. Fix regressions in scoped branch, not a rewrite. Do not redo BW-13/BW-17 catalogue.
+2. BW-04: implement mission 9 Powering Up (Rowan, schematic, generator, battery, cables, actual lamp powered 10s) then mission 10 Industrial Revolution (Tess, powered sawmill/crusher, actual collected planks/aggregate) per design/CHAPTER-II.md. Add stable machine/link IDs, save migration, real fuel/energy and processing, no offline drain or free survival unlocks. Existing lamp kind is already present: reconcile legacy lamp vs powered lamp deliberately rather than silently changing costs or saves. Verify resource supply, locations and collision. Add tests for no duplicates, cross-zone connections, fuel exhaustion and sandbox. Coordinate shared files before changing.
+3. Rebuild with assemble.py, run all existing/new tests and actual startup smoke test. Open PR against latest main, include changes, tests, risks and exact base SHA. Publish only reviewed changes; confirm Pages deployment separately from gameplay verification.
+
+Grok BW-09/BW-10 accepted as design references only. BW-16 natural dialogue pack assigned. BW-01 PR 3 and BW-05 instrumentation not merged; do not introduce unverified graphics patches into progression work.
