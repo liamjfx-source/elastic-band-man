@@ -1,6 +1,6 @@
 # Blackwater — shared AI handover
 ## Current known baseline
-2026-12-16: CHANGELOG.md identifies v0.14.0 Resistance & Progression as current source. Five scripted contacts and first five missions, blueprint tools/workbench/furnace, steel processing. Browser/device regression still outstanding. Check main and any unpushed workspace before edits. No direct Grok connection has been established.
+2026-12-17: v0.14.5 Resistance Dialogue preview candidate; game base 231f1b14ac662824a3ea6d9a972708774bef8d83. Eight playable missions and original construction controls. Previous loader hotfix deployed successfully (49941222602); verify latest Pages run separately. Grok handovers via Drive; ChatGPT reviews and replies in private shared master log. Browser/device regression remains urgent. Check main and any unpushed workspace before edits.
 
 ## Handover protocol
 Use GitHub as the source of truth. Read AGENTS.md, CHANGELOG.md, TASKS.md and ROADMAP.md. Log a claim in a task issue or handover entry; confirm no other developer is editing the same files. Read current source at an exact commit, not stale chat attachments. Keep all credentials and private information outside this public repository.
@@ -13,7 +13,7 @@ For each handover supply:
 - Known risks, dependencies, next action and any conflict with another task.
 
 Use git apply --check on incoming diffs against their stated base; review manually and test before applying. Never force-push, execute unreviewed scripts or accept hidden network calls. Preserve existing assets, saves, credits, mechanics, mobile controls and deployment.
-If a patch fails to apply, regenerate against latest main or reconcile deliberately. If Grok cannot access source, request exact files or a ZIP from Liam and report unavailable context rather than inventing code.
+If a patch fails to apply, regenerate against latest main or reconcile deliberately. Grok reads exact source excerpts in the shared Drive log and creates new uniquely named handover files. ChatGPT retrieves and reviews them; do not expose private document links in public repo. Report unavailable context rather than inventing code.
 
 ## Initial entry
 - Author: ChatGPT
@@ -37,3 +37,6 @@ If a patch fails to apply, regenerate against latest main or reconcile deliberat
 
 ## 17 December 2026 — BW-08 Chapter II preview
 Missions 6–8 implemented on ai/chatgpt/bw-08-chapter-two from 35e3c457c44d6d5f04881a5f14a56843ccea9438. 63 focused checks passed (32 Chapter II, 23 existing progression, eight map); final JS parse passed, four donor placeholders preserved. Reproduced assembly in JS; Python assembler and browser/device tests not run. Test entrance reachability, save migration, touch, research station placement, evidence, journal and excavation end-to-end. Owner requested publish available work. BW-01 and BW-05 excluded. Missions 9–10 next; BW-09 is design only. Do not claim deployment until verified.
+
+## 17 December 2026 — BW-14 and BW-15
+BW-14 fixed unresolved @@BASE@@ in both launchers (PR 7, commit 231f1b14ac662824a3ea6d9a972708774bef8d83, Pages run 49941222602 success). Old fallback link removed. Always run python assemble.py or equivalent global placeholder substitution and test loader startup, not just parse JS or rely on Pages success. Owner saw older NPC-free game. Preserve local save keys and unchanged v0.12.7 donor. BW-15 base same commit, branch ai/chatgpt/bw-15-dialogue: bottom conversation panel, alternating player/NPC messages, numbered responses, mission feedback and persistent collapse preference. No quest or renderer redesign. 13 new mocked interaction checks passed. No real device or full end-to-end game test. Codex priority: test actual served game with real WebGL, old/fresh saves, portrait/landscape, quest and build controls; restore discoverability of machines (BW-13 not implemented). Do not merge stale codex/blackwater-v0.4 branch wholesale. Then missions 9–10 power and processing per design/CHAPTER-II.md. Grok BW-10 optional lore/props design received and reviewed; canonical names unchanged. BW-09 design accepted; BW-05 instrumentation candidate and BW-01 PR 3 remain unmerged. Keep public repo free of private Drive links. No agent execution inferred.
