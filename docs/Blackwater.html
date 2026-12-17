@@ -2781,7 +2781,7 @@ function pay(cost){if(sandbox)return true;let useStorage=atBase();if(Object.entr
 function claim(){if(underground)return;let b=nearest(plots,8);if(!b){note('APPROACH A BUILDING');return}if(base&&base!==b){base.owned=false}base=b;b.owned=true;note('CLAIMED '+b.name);saveWorld()}
 function atBase(){return !!base&&(underground||Math.hypot(p.x-base.x,p.z-base.z)<12)}
 function deposit(take=false){if(!atBase()){note('RETURN TO YOUR BASE');return}for(let k in inv){if(take){inv[k]+=store[k];store[k]=0}else{store[k]+=inv[k];inv[k]=0}}saveWorld();note(take?'SUPPLIES WITHDRAWN':'SUPPLIES STORED')}
-function dig(){selectedTool='shovel';if(storyBuildIssue('dig',null)){note(storyBuildIssue('dig',null));return}if(!atBase()){note('CLAIM A BASE FIRST');return}if(rooms>=12){note('PROTOTYPE ROOM LIMIT');return}if(!pay({wood:2,stone:3}))return;rooms++;xp.build+=50;saveWorld();note('DUNGEON ROOM EXCAVATED')}
+function dig(){selectedTool='shovel';if(storyBuildIssue('dig',null)){note(storyBuildIssue('dig',null));return}if(!atBase()){note('CLAIM A BASE FIRST');return}if(rooms>=12){note('PROTOTYPE ROOM LIMIT');return}if(!pay({wood:2,stone:3}))return;rooms++;xp.build+=50;if(story.step===7&&story.accepted)storyClearTracking();saveWorld();note('DUNGEON ROOM EXCAVATED')}
 function enterDungeon(){grip=null;flight=null;if(underground){underground=false;p.x=base.x;p.z=base.z;return}if(!atBase()||!rooms){note('EXCAVATE A ROOM FIRST');return}underground=true;p.x=0;p.z=221;p.y=0;p.vx=p.vz=p.vy=0;yaw=0}
 function upgrade(){if($('panel').style.display==='flex')$('closePanel').click();storyOpen('craft')}
 function saveWorld(){try{localStorage.setItem('ebm-blackwater-03-'+(sandbox?'sandbox':'survival'),JSON.stringify({expanded:true,roomsFitted:true,sandbox,inv,store,xp,tool,story,rooms,base:base?.name,nodes:nodes.map(n=>n.n),structures,furniture,worldTime,discoveries:[...discoveries],zoneEntry,enemyHP,
@@ -3526,7 +3526,7 @@ function storyCraft(id){
  if(!pay(r.cost))return false;
  if(r.gear)story.gear[r.gear]=Math.max(story.gear[r.gear]||0,r.tier);
  if(r.output)for(const [k,n] of Object.entries(r.output))inv[k]=(inv[k]||0)+n;
- xp.crafting+=20;storyUpdateTool();saveWorld();note('CRAFTED '+r.name.toUpperCase());return true;
+ xp.crafting+=20;storyUpdateTool();if(story.step===7&&r.id==='steel_shovel')storyClearTracking();saveWorld();note('CRAFTED '+r.name.toUpperCase());return true;
 }
 function storyBuildIssue(kind,moving){
  if(sandbox||moving)return '';
@@ -3564,7 +3564,10 @@ function storyTarget(area='Blackwater'){
   if(area==='Blackwater'){if(e.zone==='surface')return {...e,id:e.id,quest:true};const site=sites.find(s=>s.kind===e.entrance);if(site)return {...site,id:e.id,name:'Enter '+site.name,quest:true}}
   if(area==='Lab & caves'&&storyEvidenceHere(e))return {...e,id:e.id,quest:true};
  }
- if(area!=='Blackwater')return null;
+ if(area!=='Blackwater'){
+  if(story.step>=5&&area==='Lab & caves'&&!underground){const [x,z]=exitPoint();return {id:'quest-exit',name:'Exit to surface',x,z,quest:true}}
+  return null;
+ }
  if(story.accepted&&base&&((story.step===6&&(!story.flags.bw2Analysed||!storyMachineExists('research_station')))||(story.step===7&&(!(story.gear.shovel>=3)||!storyExcavationDone()))))return {id:'quest-base',name:'Base · '+base.name,x:base.x,z:base.z,quest:true};
  return storyContact();
 }
@@ -4547,11 +4550,11 @@ function bwPrompts(){
  }
  for(const n of nodes)if(n.n>0&&p.y<2)add(n,n.type==='wood'&&!cutLogs.has(n)?2.2:.85,'Gather '+n.type,4,()=>gather(n));
  for(const q of structures)if(q.n>0&&q.kind!=='bench'&&Math.abs(p.y-(q.y||0))<2)add(q,(q.y||0)+Math.min(1.3,q.h*.6),'Salvage '+q.mat,3,()=>gather(q),-1);
- for(const f of furniture)if(!f.dungeon&&p.y<2)add(f,f.h+.2,['workbench','furnace','research_station'].includes(f.kind)?'Use '+f.kind:'Reclaim '+f.kind,2,()=>['workbench','furnace','research_station'].includes(f.kind)?storyOpen('craft'):gather(f));
+ for(const f of furniture)if(!f.dungeon&&p.y<2)add(f,f.h+.2,['workbench','furnace','research_station'].includes(f.kind)?'Use '+f.kind:'Reclaim '+f.kind,2,()=>['workbench','furnace','research_station'].includes(f.kind)?storyOpen(f.kind==='research_station'?'journal':'craft'):gather(f));
  const bench=benchNearby();if(bench)add(bench,1.2,bench.plot===base?.name?'Upgrade tools':'Claim base',2,useBench,6);
  }else{const [x,z]=exitPoint();add({x,z},1.8,'Exit to surface',4,interactSite,4);const g=findGrip();if(g)add({x:g.x,z:g.z},g.h+.1,'Grab ledge',maxReach(),()=>grapple(),3);}
  for(const b of pickups)if(!b.taken&&((b.z>14)===(p.z>14))&&Math.abs(b.y-p.y)<3)add(b,b.y+.35,b.material?'Collect '+b.material:'Recover bands',2,()=>bwTapCollect(b),2);
- }else for(const f of furniture)if(f.dungeon)add(f,f.h+.2,['workbench','furnace','research_station'].includes(f.kind)?'Use '+f.kind:'Reclaim '+f.kind,2.5,()=>{if(['workbench','furnace','research_station'].includes(f.kind))return storyOpen('craft');if(nearest(furniture.filter(b=>b.dungeon),3)===f)gather();else note('MOVE CLOSER');});
+ }else for(const f of furniture)if(f.dungeon)add(f,f.h+.2,['workbench','furnace','research_station'].includes(f.kind)?'Use '+f.kind:'Reclaim '+f.kind,2.5,()=>{if(['workbench','furnace','research_station'].includes(f.kind))return storyOpen(f.kind==='research_station'?'journal':'craft');if(nearest(furniture.filter(b=>b.dungeon),3)===f)gather();else note('MOVE CLOSER');});
  const foe=lashTarget();if(foe&&Number.isFinite(foe.x))add(foe,(foe.y||0)+2,'Attack',3.5,lash,8);
  items.sort((a,b)=>a.score-b.score);
  const chosen=[];for(const q of items){if(chosen.some(a=>Math.abs(a.x-q.x)<135&&Math.abs(a.y-q.y)<46))continue;chosen.push(q);if(chosen.length>=(simple?5:8))break;}
