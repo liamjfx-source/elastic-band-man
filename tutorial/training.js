@@ -41,7 +41,7 @@ function bwSaveRead(key,storage=bwStore()){
 }
 function bwSaveRemove(key,storage=bwStore()){if(!bwSaveAllowed('remove',key))return bwReject('remove',key);if(!storage)return false;storage.removeItem(key);return true}
 // Payload tag: main saves get nothing extra (byte-identical schema); training saves are marked and never load as main.
-function bwTrainingTag(){return bwTraining.active?{training:true}:{}}
+function bwTrainingTag(){if(!bwTraining.active)return {};const tut=typeof bwTutorialSnapshot==='function'?bwTutorialSnapshot():null;return tut?{training:true,tutorial:tut}:{training:true}}
 function bwSaveMatches(a){return !!a&&!!a.training===bwTraining.active}
 function bwMethodWritable(obj,prop){
  if(!obj||Object.isFrozen(obj))return false;
@@ -144,6 +144,7 @@ function bwEnterTraining(){if(bwTraining.active)return false;
  bwClearTrainingUI();
  bwTrainingActivate({fromTitle,titleSandbox,activeSandbox});
  reset();sandbox=false;resetWorld();const resumed=loadWorld();if(!resumed){reset();resetWorld()}
+ if(typeof bwFacilityEnter==='function')bwFacilityEnter(resumed); // BW-TUT-02 facility + objective engine
  playing=true;$('overlay').style.display='none';lastMini=-1;storyHud();
  note(resumed?'TRAINING RESUMED · BLACKWATER SAVE UNTOUCHED':'TRAINING FACILITY · BLACKWATER SAVE UNTOUCHED',4);return true}
 // Exit: keep (default) or discard training progress, close all save-triggering overlays/pending gestures,
@@ -153,6 +154,7 @@ function bwExitTraining(opts={}){if(!bwTraining.active)return null;
  bwClearTrainingUI();
  if(opts.discard)bwSaveRemove(BW_TRAINING_KEY);else saveWorld();
  const audit=bwTrainingDeactivate();
+ if(typeof bwFacilityExit==='function')bwFacilityExit();
  const targetSandbox=bwTraining.resumeSandbox;
  sandbox=targetSandbox;if($('sandbox'))$('sandbox').checked=targetSandbox;
  reset();resetWorld();
@@ -162,4 +164,5 @@ function bwResetTraining(){if(!bwTraining.active)return bwSaveRemove(BW_TRAINING
  const wasPlaying=playing;
  bwClearTrainingUI();
  bwSaveRemove(BW_TRAINING_KEY);reset();sandbox=false;resetWorld();
+ if(typeof bwFacilityReset==='function')bwFacilityReset();
  if(wasPlaying){playing=true;$('overlay').style.display='none';lastMini=-1;storyHud()}note('TRAINING RESET',2);return true}
