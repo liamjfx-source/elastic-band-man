@@ -12,10 +12,18 @@ partsForBuild.workbench=['Workbench',1.6,.85,1.05,{wood:4,stone:2},'M3 7h18v4H3z
 partsForBuild.furnace=['Furnace',1.15,1.15,1.45,{stone:6,metal:2},'M5 3h14v18H5z M8 10h8v7H8z'];
 partsForBuild.research_station=['Research station',1.45,.8,1.2,{wood:4,steel:2,parts:1},'M3 6h18v9H3z M5 15v6m14-6v6 M8 10h8'];
 let blueprint=null;
+const buildMachineKinds=['workbench','furnace','research_station'];
+function buildGroup(kind){return buildMachineKinds.includes(kind)?'machines':'structures'}
+function buildLocked(kind){if(sandbox)return false;const r=storyRecipes.find(r=>r.machine===kind);return r?!storyKnown(r):kind==='dig'&&!story.legacyBuild&&storyGear('shovel')<2}
+function buildGroupKinds(group){return Object.keys(partsForBuild).filter(k=>buildGroup(k)===group)}
+function buildSelectKind(kind){if(!blueprint||blueprint.moving||!partsForBuild[kind])return false;blueprint.kind=kind;blueprint.point=null;syncPlanner();return true}
+function buildSelectGroup(group){if(!blueprint||blueprint.moving||buildGroup(blueprint.kind)===group)return;const kinds=buildGroupKinds(group);if(kinds.length)buildSelectKind(kinds[0])}
+function syncBuildPalette(){const group=buildGroup(blueprint.kind);for(const tab of $('planCategories').children){const selected=tab.dataset.group===group;tab.setAttribute('aria-pressed',String(selected));tab.disabled=!!blueprint.moving}for(const elem of $('planItems').children){const kind=elem.dataset.piece,hidden=buildGroup(kind)!==group,locked=buildLocked(kind),on=String(kind===blueprint.kind);if(elem.hidden!==hidden)elem.hidden=hidden;if(elem.getAttribute('aria-pressed')!==on)elem.setAttribute('aria-pressed',on);if(elem.dataset.locked!==String(locked)){elem.dataset.locked=String(locked);elem.title=locked?'Blueprint locked — select to see requirements':partsForBuild[kind][0];elem.setAttribute('aria-label',partsForBuild[kind][0]+(locked?' (locked)':''))}}}
 for(const [kind,[title,,,,,icon]] of Object.entries(partsForBuild)){
- if(['workbench','furnace','research_station'].includes(kind))continue;
  const b=document.createElement('button');b.dataset.piece=kind;
  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="'+icon+'"/></svg>'+title;
- b.onclick=()=>{if(!blueprint||blueprint.moving)return;blueprint.kind=kind;syncPlanner()};
+ b.onclick=()=>buildSelectKind(kind);
  $('planItems').append(b);
 }
+
+for(const tab of $('planCategories').children)tab.onclick=()=>buildSelectGroup(tab.dataset.group);

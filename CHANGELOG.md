@@ -4,10 +4,14 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.14.5 Resistance Dialogue (preview; verify deployment)
+**Current source release:** 0.14.6 Construction Catalogue (preview; verify deployment)
 
 ## Read this first
 Continue the existing real-time 3D WebGL game. Do not restart, replace the renderer, revert to a flat demo, or overwrite the current Pages build with archived versions. The user has approved development and publishing of this browser game to its existing GitHub Pages address. Read AGENTS.md for enduring requirements; this brief supersedes its old v0.4 immediate-task priority. The next development priority is narrative progression and crafting, not another standalone graphical demo. Inspect the latest main and any unsaved Codex workspace changes before editing; reconcile conflicts instead of force-pushing.
+
+## v0.14.6 — Construction Catalogue
+- Build now has Structures and Machines palettes: all six original pieces plus workbench, furnace and research station. Locked blueprints stay visible and display requirements; survival costs, mission gates, and sandbox behavior preserved. Keyboard Tab switches category, digits select visible pieces. Moving, snapping, rotation, undo, and existing save format retained. Added direct Machines entry in Field Kit.
+- 11 catalogue checks passed; full regression/loader verification before merge. Physical mobile playtesting remains outstanding. v0.14.5 Pages deployment 49942822887 succeeded.
 
 ## v0.14.5 — Resistance Dialogue
 - Original OSRS-inspired bottom-screen conversation panel, speaker turns, numbered responses, explicit mission acceptance and completion, progress reminders and separate journal/crafting view. Quest gates unchanged. Mission objectives can be minimised; title and route remain, preference persists locally without modifying saved progression.

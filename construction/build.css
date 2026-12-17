@@ -187,3 +187,18 @@ body.planning #missionTracker{top:83px;max-width:35vw}
 #storyDialog.talkMode #storyBody .dialoguePrompt{font-weight:bold;text-align:center;color:#664d31;padding-bottom:2px}
 #storyDialog.talkMode .dialogueChoice{border:1px solid #ac976c;background:#e4d4ae;color:#372918;font:600 14px/1.25 Georgia,serif;border-radius:3px;padding:6px 9px;min-height:35px;touch-action:manipulation}
 @media(max-height:495px){#storyDialog.talkMode{max-height:56dvh}#storyDialog.talkMode #storyBody{padding:5px 9px;gap:3px}#storyDialog.talkMode .dialogueFrame{min-height:52px}#storyDialog.talkMode .dialoguePortrait{width:46px;height:46px}#storyDialog.talkMode #storyBody p{font-size:14px}#storyDialog.talkMode .dialogueChoice{min-height:32px;font-size:13px}#storyDialog.talkMode #dialogueContinue{min-height:30px}}
+
+/* Two compact build palettes; never remove the original six construction tools. */
+#planCategories{display:flex;gap:4px;margin:0 0 5px}
+#planner #planCategories button{flex:1;min-height:30px;padding:4px 6px;font-size:12px}
+#planCategories button[aria-pressed=true]{background:#4b4130;border-color:#efcc88;color:#ffda98}
+#planItems button[hidden]{display:none!important}
+#planItems button[data-locked=true]{position:relative;color:#c3b9a4;background:#26312e;border-color:#5e5c50}
+#planItems button[data-locked=true]::after{content:'Locked';display:block;font-size:9px;color:#ffc79a;line-height:1.1}
+#planItems button[data-locked=true][aria-pressed=true]{border-color:#efcc88}
+#planItems:has(button[data-piece=workbench]:not([hidden])){grid-template-columns:repeat(3,1fr)}
+#planner header{flex-wrap:wrap}
+#planInfo{flex:1 1 120px;overflow-wrap:anywhere}
+#planCost{white-space:normal;font-size:11px;text-align:right}
+@media(pointer:coarse) and (max-width:699px) and (min-height:496px){body.planning #stick{bottom:calc(225px + env(safe-area-inset-bottom))}}
+@media(max-height:495px){#planner #planCategories button{min-height:27px;font-size:11px}#planItems button[data-locked=true]::after{font-size:8px}}
