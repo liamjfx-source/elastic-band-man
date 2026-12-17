@@ -158,3 +158,5 @@ BW-43 | Dot | CLAIMED 2026-12-17 16:49 UTC | Add a discoverable touch Run contro
 BW-44 | Dot | CLAIMED 2026-12-17 16:51 UTC | Make green pools actual deep basins and require Grab/Climb from inside; retain stepping stones and safe recovery. Pool-only geometry and traversal; no change to personal dungeon, level routes or unrelated controls. Initial base f8232b990cde345400c0b07aa2955cad8c65601e; branch ai/chatgpt/bw-44-deep-pools.
 
 BW-42 / BW-43 | RELEASE CANDIDATE | 0.15.11 Elastic Grab and Run. Real deformed arms on the approved rig during hangs (no detached strands), and a visible touch Run toggle beside the stick plus keyboard Shift. BW-44 pools remain separate. Verify Pages separately.
+
+BW-42 / BW-43 | DEPLOYED | 0.15.11 a36844407510f407e6953019cc2fe7293e23efd7. Public Pages bytes matched. Tested rigged hanging with actual longer arms, exact unchanged cave movement, both phone touch layouts, menu/Stretch/Grab and both desktop Shift keys. No save or asset changes. BW-44 pools still separate.
