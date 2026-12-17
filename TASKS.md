@@ -80,3 +80,6 @@ Version 0.14.6-hud6.3 Modular Build. Integrated tested candidate 7113d1bb7e23ebc
 
 ## BW-03 and BW-04 · Codex resumed · 17 December 2026
 Claimed on owner request from main 16d7241ee1532f0ecbab1a2fcd58a7993d650804. Branch ai/codex/bw-04-integration. Reconcile the unpublished field supply fix, electricity and manufacturing with hud6.3. Scope covers progression, construction, tap controls, storage, save recovery, WebGL checks and the assembled loader. Preserve the modular walls, open doorway and current mobile controls. Leave the separate roof and animation candidates on their branches.
+
+## BW-03 / BW-04 — temporary Dot takeover (17 December 2026, 15:01 UTC)
+Owner reassigned Codex’s interrupted work to Dot while Codex is unavailable. Resume from exact Codex tip 58f676160c0f10b3d59af12de158d4659a3ed832; main at handoff 610d47a7d364b93fadd14f5d8aef6d7022579ed1. Dot working branch: ai/chatgpt/bw-04-takeover. Scope: finish regression and Mission 10, then reconcile existing roof/animation candidates independently. Keep Codex and feature branches intact; no save resets, extra spending, or untested release. Grok remains design/review only.
