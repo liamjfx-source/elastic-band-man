@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.19 Ledge Continuity (candidate on cursor/bw-53-release-2509; live Pages remains 0.15.18 until this PR merges)
+**Current source release:** 0.15.20 Training Traversal (candidate on cursor/bw-tut-04-2509; live Pages remains 0.15.19 until this PR merges)
+
+## 0.15.20 · Training Traversal
+- Bay 2 of the Training Facility is a full traversal lesson: bounce, stand on the launch pad, stretch across the trench onto the gold roof, grab the orange ledge, climb up, then exit to Bay 3.
+- Uses the same stretch / grab / climb physics as the main world (facility decks sync into `platforms`). Missed stretches soft-reset to the blue pad. Bay 1 Awakening, save isolation and Field Guide are unchanged.
 
 ## 0.15.19 · Ledge Continuity
 - Letting go of a ledge or roof no longer pops the character upward in the render for a frame. The hang pose eases back to the collision height over a fifth of a second. Physics, Grab/Climb controls, saves and the Training Facility are unchanged.

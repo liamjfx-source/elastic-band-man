@@ -20,12 +20,18 @@ const BW_TUT_COURSE=Object.freeze({id:'bw-tut-orientation-r1',version:1,phases:[
    target:{type:'spot',anchor:'gate-1'},success:{type:'reach',r:1.8},hints:[{after:10,text:'The open door has yellow and black stripes.'},{after:25,text:'Open the map to see the gold ring.'},{after:45,text:'Tap SKIP to jump ahead.',offerSkip:true}]}
  ]},
  {id:'bay2',bay:2,title:'Bay 2 · Traversal',steps:[
-  {id:'b2-jump',title:'Bounce!',text:'Tap BOUNCE to jump.',keys:'Press Space to jump.',
-   success:{type:'event',event:'jump'},hints:[{after:6,text:'BOUNCE is the round button at the bottom right.'},{after:18,text:'Double-tap the screen to bounce too.'},{after:35,text:'Tap SKIP to move on.',offerSkip:true}]},
-  {id:'b2-pad',title:'Reach the jump pad',text:'Walk onto the glowing pad.',keys:'Walk onto the glowing pad.',
-   target:{type:'spot',anchor:'b2-pad'},success:{type:'reach',r:1.5},hints:[{after:10,text:'Follow the yellow floor arrows.'},{after:25,text:'Open the map. The gold ring is the pad.'},{after:45,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
-  {id:'b2-gate',title:'Go to Bay 3',text:'Go through the next striped door.',keys:'Go through the next striped door.',
-   target:{type:'spot',anchor:'gate-2'},success:{type:'reach',r:1.8},hints:[{after:10,text:'The door is on the other side this time.'},{after:25,text:'Follow the yellow arrows around the wall.'},{after:45,text:'Tap SKIP to jump ahead.',offerSkip:true}]}
+  {id:'b2-jump',title:'Bounce!',text:'Tap BOUNCE to jump in place.',keys:'Press Space to jump in place.',
+   success:{type:'event',event:'jump'},hints:[{after:6,text:'BOUNCE is the round button at the bottom right.'},{after:18,text:'Double-tap the empty screen to bounce too.'},{after:35,text:'Tap SKIP to move on.',offerSkip:true}]},
+  {id:'b2-pad',title:'Stand on the launch pad',text:'Walk onto the glowing blue launch pad.',keys:'Walk onto the glowing blue launch pad.',
+   target:{type:'spot',anchor:'b2-pad'},success:{type:'reach',r:1.4},hints:[{after:8,text:'Follow the yellow floor arrows to the blue pad.'},{after:20,text:'Open the map. The gold ring marks the pad.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b2-stretch',title:'Stretch across the gap',text:'Hold STRETCH, aim at the gold roof, then release to fly over the gap.',keys:'Hold E, aim at the gold roof, then release to fly over the gap.',
+   target:{type:'spot',anchor:'b2-roof'},success:{type:'event',event:'stretch-land'},hints:[{after:8,text:'Hold the scene (or E). Aim at the glowing gold roof across the gap.'},{after:20,text:'Release when the arc turns green. Land on the roof.'},{after:28,text:'If you miss, walk back to the blue pad and try again.'},{after:45,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b2-grab',title:'Grab the ledge',text:'Stand near the orange ledge and tap GRAB.',keys:'Stand near the orange ledge and press F.',
+   target:{type:'spot',anchor:'b2-ledge'},success:{type:'event',event:'grab'},hints:[{after:8,text:'Walk under the orange ledge on the right wall.'},{after:18,text:'Tap GRAB (or press F) when you are close.'},{after:35,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b2-climb',title:'Climb up',text:'While hanging, tap BOUNCE to climb onto the ledge.',keys:'While hanging, press Space to climb onto the ledge.',
+   target:{type:'spot',anchor:'b2-ledge-top'},success:{type:'event',event:'climb'},hints:[{after:6,text:'Keep holding. Tap BOUNCE (or Space) to pull yourself up.'},{after:18,text:'You can also tap Let go, then GRAB again if you drop.'},{after:35,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b2-gate',title:'Go to Bay 3',text:'Drop down safely and walk through the striped door.',keys:'Drop down safely and walk through the striped door.',
+   target:{type:'spot',anchor:'gate-2'},success:{type:'reach',r:1.8},hints:[{after:10,text:'Walk off the ledge carefully, then follow the yellow arrows.'},{after:25,text:'The door is on the far side of this bay.'},{after:45,text:'Tap SKIP to jump ahead.',offerSkip:true}]}
  ]},
  {id:'bay3',bay:3,title:'Bay 3 · Hazards',steps:[
   {id:'b3-sign',title:'Find the warning sign',text:'Green goo is dangerous. Walk to the yellow sign.',keys:'Green goo is dangerous. Walk to the yellow sign.',

@@ -239,3 +239,9 @@ PR #12 merged to main as `d81f68d5a271b263b61a8a41674cced556f94872`. Pages run 5
 
 ## BW-53R — Ledge release integration · 17 December 2026
 Claimed by Dot on `cursor/bw-53-release-2509` from main `d81f68d5a271b263b61a8a41674cced556f94872`. Reapplied ChatGPT BW-53 source `c8ae7aca0b541f04fe9e21bf3a915a949bf75ee8` onto post-tutorial main (manual reconcile so `loadWorld`/`finish` keep `bwSaveRead`/`bwTraining` hooks). Tests: `tests/bw53_ledge_release.js` (2718) and new `tests/bw53_ledge_release_browser.py` (both phone layouts, zero same-frame lookY pop, pause freeze, training hooks). Also `grab_climb_browser.py` both layouts; tutorial isolation 289, engine 171, playable 21. Candidate version 0.15.19 Ledge Continuity. No BW-TUT-04+, no BW-50/51/52.
+
+## BW-TUT-04 handoff accepted · 2026-12-17 22:41 UTC
+Owner (Liam) assigned Dot to accept Grok Bot tutorial handover and implement BW-TUT-04..12 sequentially. Base main `3f694dc276afd95673ba0abb5339a845e9532e2b`. Branch `cursor/bw-tut-04-2509`. PR #13 (BW-53R) already merged/deployed 0.15.19. Local BW-54 WIP stashed as `wip-bw54-paused-for-tut04`. Starting Bay 2 traversal on existing 0.15.18/19 facility (no rebuild of Bay 1).
+
+## BW-TUT-04 · Bay 2 Traversal RC · 2026-12-17 23:05 UTC
+Candidate 0.15.20 Training Traversal on `cursor/bw-tut-04-2509`. Facility decks + trench; objectives stretch-land/grab/climb from real grip/flight; soft pad reset; assemble rebuild. Node: isolation 289, engine 180, playable 21, traversal 28. Browser gate both layouts. Next authorised: BW-TUT-05 after this PR lands. Dot retains deploy.
