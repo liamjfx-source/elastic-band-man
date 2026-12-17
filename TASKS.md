@@ -43,3 +43,5 @@ Before claiming, check latest main, existing branches/PRs, private log or saniti
 BW-27A | ChatGPT | CLAIMED 2026-12-17 10:06 UTC | Roof targeting and safe high arcs; source.html, loader, generated game, focused tests, handover/changelog | base b083dd43450d3319d4018e41ba9741aaa7cba0e3 | branch ai/chatgpt/bw-27-roof | Foundry and hatch remain separate pending tasks.
 
 BW-27A | ChatGPT | REVIEW-READY (not deployed) | ef043f0d34f1b1cdb0e882215ae0d87a30870267 on ai/chatgpt/bw-27-roof | 8 focused mocked checks and game/loader syntax passed. Real WebGL and mobile regression pending; do not redo roof implementation. Foundry and visible bunker hatch remain distinct pending tasks.
+
+BW-29 | ChatGPT | CLAIMED | Fixed world-space protest placard textures; source.html sign atlas, progression/story.js and interface.js, loader/tests | base c56f0e548ae6853a7ca71b0864a7fc590d3b5d19 | ai/chatgpt/bw-29-placards | Coordinate with existing BW-27A branch; no movement changes.
