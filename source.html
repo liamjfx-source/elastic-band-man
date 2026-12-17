@@ -2740,6 +2740,7 @@ for(const [kind,title,cost] of [
  ['light','Lamp','1 wood · 2 metal'],['barricade','Barricade','2 wood · 2 metal']])
  kitButton('build',title,()=>{$('closePanel').click();openPlanner(kind)},cost);
 kitButton('build','Dig room',()=>{$('closePanel').click();openPlanner('dig')},'2 wood · 3 stone');
+kitButton('build','Machines & workstations',()=>{$('closePanel').click();openPlanner('workbench')},'Workbench · Furnace · Research station');
 kitButton('controls','Meshy library',()=>$('meshImport').click());
 if(matchMedia('(pointer:coarse)').matches){
  const toggle=document.createElement('button');toggle.dataset.tab='controls';
