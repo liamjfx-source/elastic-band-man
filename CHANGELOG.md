@@ -218,3 +218,5 @@ Version 0.14.6-hud6.3 Modular Build. Integrated tested candidate 7113d1bb7e23ebc
 Deployment verified for 0.15.2 at 3afbee2ff1ee92aedc3c15611b76cab39fc683cf; Pages run 50085033615 succeeded, and the public game loader matched the tested build. No physical handsets tested.
 
 BW-31 deployment verified for 0.15.3 at 595deebbcd5df0500da71f975d5fdd36720e7f4a: the public launcher and game loader match the tested build.
+
+BW-32 | DEPLOYED | 0.15.4 at 7aa7a0d9b6787d6d1a332515c4dbd7f3e23bd234. Public game matches tested loader. Phone-sized touch and desktop jump/roof trajectories matched the baseline exactly. All logic and browser regressions passed (guide retested in isolation after a parallel-run timing failure). No asset spend. Next: NPC motion and a bounded starting-area graphics pass.
