@@ -1,0 +1,562 @@
+{
+  "release": "0.15.17",
+  "game_commit": "60fe785d1fcdb8d6ed174d18f58e14d1fd35609c",
+  "renderer": "Chromium software WebGL / ANGLE SwiftShader; not physical phone FPS",
+  "chromium": "151.0.7922.34",
+  "scope": "same-build visual captures and smoke timing, not certified performance",
+  "scenes": {
+    "character_hero_night": {
+      "png_sha256": "01384a017cd4c2c6a54806300c9e6c318e6036a4ac2814f62eac2089633c6fa3",
+      "same_png_bytes": true,
+      "metadata": {
+        "viewport": [
+          390,
+          844
+        ],
+        "buffer": [
+          253,
+          548
+        ],
+        "scale": 0.65,
+        "pos": [
+          0,
+          0,
+          30
+        ],
+        "arm": 6.6,
+        "eye": [
+          3.7521237281819446,
+          3.9880750981256856,
+          25.153506851098317
+        ],
+        "target": [
+          0,
+          1.54,
+          30
+        ],
+        "daylight": 0.18,
+        "rig": true
+      },
+      "masks": {
+        "character": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 23.7152,
+          "luma_median": 39.2616,
+          "luma_p95": 72.26599999999999,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 0.002946549590429607,
+          "hazard_green_candidate_pct": 0.002946549590429607,
+          "unexpected": false
+        },
+        "road": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 26.362199999999998,
+          "luma_median": 32.643,
+          "luma_p95": 63.237199999999994,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 0.0,
+          "hazard_green_candidate_pct": 0.0,
+          "unexpected": false
+        },
+        "wall": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 24.3662,
+          "luma_median": 30.294,
+          "luma_p95": 59.03340999999995,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 0.0,
+          "hazard_green_candidate_pct": 0.0,
+          "unexpected": false
+        },
+        "hud_safe": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 25.0814,
+          "luma_median": 33.85959999999999,
+          "luma_p95": 71.53125999999999,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 0.02923076923076923,
+          "hazard_green_candidate_pct": 0.02923076923076923,
+          "unexpected": false
+        }
+      }
+    },
+    "oz13_chemical_pool_cave": {
+      "png_sha256": "8cfc5a91728487a65ccadcf14cd83d7f1d4af6d7676653d9578cbf9fc8f40388",
+      "same_png_bytes": true,
+      "metadata": {
+        "viewport": [
+          1280,
+          720
+        ],
+        "buffer": [
+          1280,
+          720
+        ],
+        "scale": 1,
+        "pos": [
+          6,
+          0,
+          -42.5
+        ],
+        "arm": 6.6,
+        "eye": [
+          6,
+          4.410772525134119,
+          -36.557049124472336
+        ],
+        "target": [
+          6,
+          1.54,
+          -42.5
+        ],
+        "daylight": 0.9742381921254775,
+        "rig": true
+      },
+      "masks": {
+        "character": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 46.8186,
+          "luma_median": 110.70299999999999,
+          "luma_p95": 166.7488599999999,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 78.97596153846153,
+          "hazard_green_candidate_pct": 78.97596153846153,
+          "unexpected": false
+        },
+        "pool": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 36.24379999999999,
+          "luma_median": 47.682199999999995,
+          "luma_p95": 133.65403000000006,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 42.49431818181818,
+          "hazard_green_candidate_pct": 42.49431818181818,
+          "unexpected": false
+        },
+        "hud_safe": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 35.556000000000004,
+          "luma_median": 69.90599999999999,
+          "luma_p95": 169.59646,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 66.71985294117647,
+          "hazard_green_candidate_pct": 66.71985294117647,
+          "unexpected": false
+        }
+      }
+    },
+    "character_hero_day": {
+      "png_sha256": "b0da94b5c65f1278d43a547058ac000dd847e8bc7749a67541b8763a0877077a",
+      "same_png_bytes": true,
+      "metadata": {
+        "viewport": [
+          390,
+          844
+        ],
+        "buffer": [
+          253,
+          548
+        ],
+        "scale": 0.65,
+        "pos": [
+          0,
+          0,
+          30
+        ],
+        "arm": 6.6,
+        "eye": [
+          3.7521237281819446,
+          3.9880750981256856,
+          25.153506851098317
+        ],
+        "target": [
+          0,
+          1.54,
+          30
+        ],
+        "daylight": 0.9742381921254775,
+        "rig": true
+      },
+      "masks": {
+        "character": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 31.208599999999997,
+          "luma_median": 61.523799999999994,
+          "luma_p95": 102.21881999999998,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 0.08839648771288822,
+          "hazard_green_candidate_pct": 0.08839648771288822,
+          "unexpected": false
+        },
+        "road": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 37.2218,
+          "luma_median": 45.937,
+          "luma_p95": 99.74340999999995,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 0.0,
+          "hazard_green_candidate_pct": 0.0,
+          "unexpected": false
+        },
+        "wall": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 45.99425,
+          "luma_median": 55.8307,
+          "luma_p95": 89.69139999999999,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 0.010893246187363833,
+          "hazard_green_candidate_pct": 0.010893246187363833,
+          "unexpected": false
+        },
+        "hud_safe": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 40.294,
+          "luma_median": 62.314099999999996,
+          "luma_p95": 125.9084,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 1.5887179487179486,
+          "hazard_green_candidate_pct": 1.5887179487179486,
+          "unexpected": false
+        }
+      }
+    },
+    "starter_road_night": {
+      "png_sha256": "0d3e26707ae47d9c59b4d853c08a24ba27bede4a2506d2d20e7e408b65400d24",
+      "same_png_bytes": true,
+      "metadata": {
+        "viewport": [
+          390,
+          844
+        ],
+        "buffer": [
+          253,
+          548
+        ],
+        "scale": 0.65,
+        "pos": [
+          0,
+          0,
+          30
+        ],
+        "arm": 6.6,
+        "eye": [
+          -7.506088744704769e-16,
+          3.9880750981256856,
+          23.870813405195033
+        ],
+        "target": [
+          0,
+          1.54,
+          30
+        ],
+        "daylight": 0.18,
+        "rig": true
+      },
+      "masks": {
+        "character": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 15.7152,
+          "luma_median": 32.715199999999996,
+          "luma_p95": 60.28286999999995,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 0.2932797050444109,
+          "hazard_green_candidate_pct": 0.2932797050444109,
+          "unexpected": false
+        },
+        "road": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 25.068199999999997,
+          "luma_median": 30.7834,
+          "luma_p95": 40.0642,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 0.0,
+          "hazard_green_candidate_pct": 0.0,
+          "unexpected": false
+        },
+        "road_far": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 26.944999999999997,
+          "luma_median": 32.17079999999999,
+          "luma_p95": 48.634,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 0.0,
+          "hazard_green_candidate_pct": 0.0,
+          "unexpected": false
+        },
+        "hud_safe": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 23.208140000000007,
+          "luma_median": 34.6774,
+          "luma_p95": 79.31999999999995,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 0.05435897435897436,
+          "hazard_green_candidate_pct": 0.05435897435897436,
+          "unexpected": false
+        }
+      }
+    },
+    "industrial_wall_brick_timber": {
+      "png_sha256": "57be36c5eac21d1bb6cc214484cccf47246ed5997e7d49e0798221f6e9a182fe",
+      "same_png_bytes": true,
+      "metadata": {
+        "viewport": [
+          844,
+          390
+        ],
+        "buffer": [
+          548,
+          253
+        ],
+        "scale": 0.65,
+        "pos": [
+          -10,
+          0,
+          62
+        ],
+        "arm": 6.6,
+        "eye": [
+          -4.001761454070627,
+          2.526291674325755,
+          59.42932633745884
+        ],
+        "target": [
+          -10,
+          1.54,
+          62
+        ],
+        "daylight": 0.9742381921254775,
+        "rig": true
+      },
+      "masks": {
+        "character": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 31.79935,
+          "luma_median": 67.7594,
+          "luma_p95": 119.1417,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 5.521187751314568,
+          "hazard_green_candidate_pct": 5.521187751314568,
+          "unexpected": false
+        },
+        "wall": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 47.34499999999999,
+          "luma_median": 58.4814,
+          "luma_p95": 79.6178,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 0.0,
+          "hazard_green_candidate_pct": 0.0,
+          "unexpected": false
+        },
+        "wall_brick": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 47.304140000000004,
+          "luma_median": 137.4917,
+          "luma_p95": 225.04423999999997,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 2.026315789473684,
+          "hazard_green_candidate_pct": 2.026315789473684,
+          "unexpected": false
+        },
+        "hud_safe": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 42.06134,
+          "luma_median": 72.6648,
+          "luma_p95": 131.117,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 5.464912280701754,
+          "hazard_green_candidate_pct": 5.464912280701754,
+          "unexpected": false
+        }
+      }
+    },
+    "oz13_chemical_pool_lab": {
+      "png_sha256": "05a09e70b6337e42ae5840caa5fe667553eb4c3f6b11b1190a1fa0a38d11f566",
+      "same_png_bytes": true,
+      "metadata": {
+        "viewport": [
+          390,
+          844
+        ],
+        "buffer": [
+          253,
+          548
+        ],
+        "scale": 0.65,
+        "pos": [
+          -0.5,
+          0,
+          -2
+        ],
+        "arm": 6.6,
+        "eye": [
+          5.1266618455927375,
+          4.989735710942351,
+          -1.9999999999999996
+        ],
+        "target": [
+          -0.5,
+          1.54,
+          -2
+        ],
+        "daylight": 0.9742381921254775,
+        "rig": true
+      },
+      "masks": {
+        "character": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 31.947399999999995,
+          "luma_median": 76.53089999999999,
+          "luma_p95": 151.30419999999995,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 54.42701525054466,
+          "hazard_green_candidate_pct": 54.42701525054466,
+          "unexpected": false
+        },
+        "pool": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 26.871199999999998,
+          "luma_median": 42.589999999999996,
+          "luma_p95": 130.1788,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 51.775000000000006,
+          "hazard_green_candidate_pct": 51.775000000000006,
+          "unexpected": false
+        },
+        "pool_drain": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 92.10579999999999,
+          "luma_median": 130.25019999999998,
+          "luma_p95": 152.82241999999994,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 100.0,
+          "hazard_green_candidate_pct": 100.0,
+          "unexpected": false
+        },
+        "hud_safe": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 29.784599999999998,
+          "luma_median": 69.8266,
+          "luma_p95": 138.60246,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 46.64974358974359,
+          "hazard_green_candidate_pct": 46.64974358974359,
+          "unexpected": false
+        }
+      }
+    },
+    "dungeon_4bay_interior": {
+      "png_sha256": "b48f1c208b72dbd908ce24c8d2520fde8a7ac3ffb363d788f01b4ca5942dda9e",
+      "same_png_bytes": true,
+      "metadata": {
+        "viewport": [
+          844,
+          390
+        ],
+        "buffer": [
+          548,
+          253
+        ],
+        "scale": 0.65,
+        "pos": [
+          0,
+          0,
+          221
+        ],
+        "arm": 6.6,
+        "eye": [
+          -7.869823064932454e-16,
+          3.0446516553322436,
+          214.57380179296453
+        ],
+        "target": [
+          0,
+          1.54,
+          221
+        ],
+        "daylight": 0.9584062462246012,
+        "rig": true
+      },
+      "masks": {
+        "character": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 21.4396,
+          "luma_median": 42.333099999999995,
+          "luma_p95": 176.96699999999998,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 2.3786982248520707,
+          "hazard_green_candidate_pct": 2.3786982248520707,
+          "unexpected": false
+        },
+        "road": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 38.9514,
+          "luma_median": 49.526199999999996,
+          "luma_p95": 61.3268,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 0.0,
+          "hazard_green_candidate_pct": 0.0,
+          "unexpected": false
+        },
+        "wall": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 8.1496,
+          "luma_median": 22.4396,
+          "luma_p95": 47.322199999999995,
+          "nonblack_pct": 98.875,
+          "hazard_green_base_pct": 0.0,
+          "hazard_green_candidate_pct": 0.0,
+          "unexpected": false
+        },
+        "ceiling": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 11.5158,
+          "luma_median": 20.2992,
+          "luma_p95": 29.2362,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 0.0,
+          "hazard_green_candidate_pct": 0.0,
+          "unexpected": false
+        },
+        "hud_safe": {
+          "mae": 0.0,
+          "diff_pct": 0.0,
+          "luma_p05": 15.652199999999999,
+          "luma_median": 30.729599999999998,
+          "luma_p95": 72.1916,
+          "nonblack_pct": 100.0,
+          "hazard_green_base_pct": 0.8057644110275689,
+          "hazard_green_candidate_pct": 0.8057644110275689,
+          "unexpected": false
+        }
+      }
+    }
+  }
+}

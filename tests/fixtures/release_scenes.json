@@ -1,0 +1,296 @@
+{
+  "character_hero_day": {
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "scale": 0.65,
+    "clock": 20,
+    "setup": "quality=0.65;worldTime=0;__ebm.move(0,30);yaw=Math.atan2(-2.4-p.x,p.z-33.1);p.face=yaw;pitch=.38;",
+    "checks": {
+      "arm": 6.6,
+      "player": {
+        "x": 0,
+        "y": 0,
+        "z": 30
+      }
+    },
+    "masks": {
+      "character": [
+        125,
+        368,
+        142,
+        239
+      ],
+      "road": [
+        0,
+        430,
+        118,
+        160
+      ],
+      "wall": [
+        272,
+        150,
+        108,
+        170
+      ],
+      "hud_safe": [
+        0,
+        140,
+        390,
+        500
+      ]
+    }
+  },
+  "character_hero_night": {
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "scale": 0.65,
+    "clock": 20,
+    "setup": "quality=0.65;worldTime=110;__ebm.move(0,30);yaw=Math.atan2(-2.4-p.x,p.z-33.1);p.face=yaw;pitch=.38;",
+    "checks": {
+      "arm": 6.6,
+      "player": {
+        "x": 0,
+        "y": 0,
+        "z": 30
+      }
+    },
+    "masks": {
+      "character": [
+        125,
+        368,
+        142,
+        239
+      ],
+      "road": [
+        0,
+        430,
+        118,
+        160
+      ],
+      "wall": [
+        272,
+        150,
+        108,
+        170
+      ],
+      "hud_safe": [
+        0,
+        140,
+        390,
+        500
+      ]
+    }
+  },
+  "starter_road_night": {
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "scale": 0.65,
+    "clock": 20,
+    "setup": "quality=0.65;worldTime=110;__ebm.move(0,30);p.face=0;yaw=Math.PI;pitch=.38;",
+    "checks": {
+      "arm": 6.6,
+      "player": {
+        "x": 0,
+        "y": 0,
+        "z": 30
+      }
+    },
+    "masks": {
+      "character": [
+        141,
+        374,
+        108,
+        221
+      ],
+      "road": [
+        110,
+        600,
+        170,
+        60
+      ],
+      "road_far": [
+        120,
+        240,
+        150,
+        110
+      ],
+      "hud_safe": [
+        0,
+        140,
+        390,
+        500
+      ]
+    }
+  },
+  "industrial_wall_brick_timber": {
+    "width": 844,
+    "height": 390,
+    "mobile": true,
+    "scale": 0.65,
+    "clock": 20,
+    "setup": "quality=0.65;worldTime=0;__ebm.move(-10,62);yaw=Math.atan2(-17+10,62-65);p.face=yaw;pitch=.15;",
+    "checks": {
+      "arm": 6.6,
+      "player": {
+        "x": -10,
+        "y": 0,
+        "z": 62
+      }
+    },
+    "masks": {
+      "character": [
+        390,
+        176,
+        61,
+        106
+      ],
+      "wall": [
+        280,
+        135,
+        105,
+        80
+      ],
+      "wall_brick": [
+        500,
+        125,
+        40,
+        95
+      ],
+      "hud_safe": [
+        260,
+        110,
+        420,
+        190
+      ]
+    }
+  },
+  "oz13_chemical_pool_lab": {
+    "width": 390,
+    "height": 844,
+    "mobile": true,
+    "scale": 0.65,
+    "clock": 20,
+    "setup": "quality=0.65;worldTime=0;__ebm.move(-0.5,-2);yaw=-Math.PI/2;p.face=yaw;pitch=.55;",
+    "checks": {
+      "arm": 6.6,
+      "player": {
+        "x": -0.5,
+        "y": 0,
+        "z": -2
+      }
+    },
+    "masks": {
+      "character": [
+        115,
+        355,
+        180,
+        255
+      ],
+      "pool": [
+        70,
+        300,
+        250,
+        48
+      ],
+      "pool_drain": [
+        228,
+        393,
+        95,
+        26
+      ],
+      "hud_safe": [
+        0,
+        140,
+        390,
+        500
+      ]
+    }
+  },
+  "oz13_chemical_pool_cave": {
+    "width": 1280,
+    "height": 720,
+    "mobile": false,
+    "scale": 1,
+    "clock": 20,
+    "setup": "quality=1.2;worldTime=0;__ebm.move(6,-42.5);yaw=0;p.face=0;pitch=.45;",
+    "checks": {
+      "arm": 6.6,
+      "player": {
+        "x": 6,
+        "y": 0,
+        "z": -42.5
+      }
+    },
+    "masks": {
+      "character": [
+        560,
+        330,
+        160,
+        260
+      ],
+      "pool": [
+        200,
+        250,
+        880,
+        80
+      ],
+      "hud_safe": [
+        300,
+        180,
+        680,
+        400
+      ]
+    }
+  },
+  "dungeon_4bay_interior": {
+    "width": 844,
+    "height": 390,
+    "mobile": true,
+    "scale": 0.65,
+    "clock": 25,
+    "setup": "quality=0.65;sandbox=true;resetWorld();base=plots[0];base.owned=true;rooms=4;worldTime=20;now=25;underground=true;__ebm.move(0,221);yaw=Math.PI;p.face=0;pitch=.23;",
+    "checks": {
+      "arm": 6.6,
+      "player": {
+        "x": 0,
+        "y": 0,
+        "z": 221
+      }
+    },
+    "masks": {
+      "character": [
+        360,
+        140,
+        130,
+        130
+      ],
+      "road": [
+        300,
+        295,
+        240,
+        55
+      ],
+      "wall": [
+        140,
+        150,
+        100,
+        80
+      ],
+      "ceiling": [
+        255,
+        5,
+        135,
+        45
+      ],
+      "hud_safe": [
+        260,
+        110,
+        420,
+        190
+      ]
+    }
+  }
+}
