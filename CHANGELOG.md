@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.25 Training Underground (candidate on cursor/bw-tut-09-2509; live Pages remains 0.15.19 until stacked tut PRs merge)
+**Current source release:** 0.15.26 Training Power (candidate on cursor/bw-tut-10-2509; live Pages remains 0.15.19 until stacked tut PRs merge)
+
+## 0.15.26 · Training Power
+- Bay 6 power lesson: braid rope, make cable and fuel, place generator/battery/grid lamp, wire both to the battery, fuel the generator and light the lamp, then finish at the exit.
+- Training unlocks power recipes (≤ mission 8) and opens the real grid without the schematic gate. Bay 1–5 and save isolation are unchanged.
 
 ## 0.15.25 · Training Underground
 - Bay 5 underground lesson: place a real Hatch, dig the first room, enter, expand the tunnel, then climb out via the exit ladder before Bay 6.

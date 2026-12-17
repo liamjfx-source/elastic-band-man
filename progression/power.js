@@ -77,6 +77,11 @@ function gridUnlinkAll(b){
 function gridAccess(b){
  if(!gridCircuits.has(b))return 'Select a placed machine';
  if(!gridInReach(b))return 'Move within 5 m';
+ // Training Bay 6 uses the real grid without the mission schematic / Tess gates.
+ if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityGridOpen==='function'&&bwFacilityGridOpen()){
+  if(gridProducts[b.kind])return 'Industry machines come after the power lesson';
+  return '';
+ }
  if(!sandbox){
   if(!storyKnown({step:8})||!story.flags.bw2Regulator)return 'Recover the electrical schematic';
   if(gridProducts[b.kind]&&!storyKnown({step:9}))return 'Meet Tess at the sawmill';

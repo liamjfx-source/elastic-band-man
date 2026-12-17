@@ -88,34 +88,28 @@ with sync_playwright() as pw:
       __ebm.step(0.05); __bwTut.frame();
       return { ok, step: __bwTut.engine.current()?.id, axe: story.gear.axe };
     }""")
-    check('T5-axe', axe['ok'] and axe['step'] == 'b6-console' and axe['axe'] == 3, 'steel axe: ' + json.dumps(axe))
-
-    console_step = page.evaluate("""() => {
-      const a = BW_FAC_ANCHORS['b6-console'];
-      p.x = a.x; p.z = a.z; __ebm.step(0.05); __bwTut.frame();
-      return __bwTut.engine.current()?.id;
-    }""")
-    check('T6-console', console_step == 'b6-exit', 'console → exit (' + str(console_step) + ')')
+    check('T5-axe', axe['ok'] and axe['step'] == 'b6-rope' and axe['axe'] == 3, 'steel axe: ' + json.dumps(axe))
 
     done = page.evaluate("""() => {
+      while (__bwTut.engine.current() && __bwTut.engine.current().id !== 'b6-exit') __bwTut.skipStep();
       const a = BW_FAC_ANCHORS['exit'];
       p.x = a.x; p.z = a.z; __ebm.step(0.05); __bwTut.frame();
       return { status: __bwTut.engine.state.status, step: __bwTut.engine.current()?.id };
     }""")
-    check('T7-exit', done['status'] == 'complete' and done['step'] is None, 'course complete: ' + json.dumps(done))
+    check('T6-exit', done['status'] == 'complete' and done['step'] is None, 'course complete after power skip: ' + json.dumps(done))
 
     saves = page.evaluate("""(pre) => {
       const now = JSON.stringify([localStorage.getItem('ebm-blackwater-03-survival'), localStorage.getItem('ebm-blackwater-03-sandbox')]);
       return { identical: now === pre, training: !!localStorage.getItem('ebm-blackwater-03-training') };
     }""", pre)
-    check('T8-saves', saves['identical'] and saves['training'], 'main saves byte-identical')
+    check('T7-saves', saves['identical'] and saves['training'], 'main saves byte-identical')
 
     if SHOT:
         Path(SHOT).mkdir(parents=True, exist_ok=True)
         page.screenshot(path=f'{SHOT}/bw_tut_08_{W}x{H}.png')
 
     bad = [e for e in errors + console_err if 'AbortError' not in e and 'play()' not in e]
-    check('T9-console', len(bad) == 0, 'no page/console errors (' + '; '.join(bad[:3]) + ')')
+    check('T8-console', len(bad) == 0, 'no page/console errors (' + '; '.join(bad[:3]) + ')')
     browser.close()
 
 print(f'BW-TUT-08 browser {W}x{H}: {pass_n} passed, {fail_n} failed')

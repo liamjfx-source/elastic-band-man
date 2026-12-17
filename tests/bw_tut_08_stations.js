@@ -8,7 +8,8 @@ let n=0;const ok=(x,m)=>{assert(x,m);n++};
 
 const pure=new Function(objSrc+'\n'+facSrc+'\nreturn {BW_TUT_COURSE,bwTutValidateCourse,BW_FAC_ANCHORS,bwFacilityContains,bwFacilityBlocked};')();
 const bay6=pure.BW_TUT_COURSE.phases.find(p=>p.id==='bay6');
-ok(bay6&&bay6.steps.map(s=>s.id).join()==='b6-bench,b6-furnace,b6-steel,b6-axe,b6-console,b6-exit','Bay 6 station lesson order');
+ok(bay6&&bay6.steps.map(s=>s.id).slice(0,4).join()==='b6-bench,b6-furnace,b6-steel,b6-axe','Bay 6 station lesson prefix');
+ok(bay6.steps.some(s=>s.id==='b6-rope')&&bay6.steps.some(s=>s.id==='b6-exit'),'Bay 6 continues into power then exit');
 ok(pure.bwTutValidateCourse(pure.BW_TUT_COURSE,id=>!!pure.BW_FAC_ANCHORS[id]).length===0,'schema valid');
 ok(facSrc.includes('bwFacilitySeedStationStock')&&facSrc.includes('bwFacilityOnCraft')&&facSrc.includes('bwFacilityTrainingBase'),'station helpers present');
 ok(rd('source.html').includes('bwFacilityTrainingBase')&&rd('progression/story.js').includes('bwFacilityOnCraft'),'atBase/craft hooks');
@@ -70,10 +71,11 @@ vm.runInContext('storyCraft("steel");bwTrainingTick(.05)',ctx);
 ok(vm.runInContext("bwFac.engine.current().id==='b6-axe'&&inv.steel>=2",ctx),'craft-steel advances');
 
 vm.runInContext(`p.x=${pure.BW_FAC_ANCHORS['b6-bench'].x};p.z=${pure.BW_FAC_ANCHORS['b6-bench'].z};storyCraft("steel_axe");bwTrainingTick(.05)`,ctx);
-ok(vm.runInContext("bwFac.engine.current().id==='b6-console'&&story.gear.axe===3",ctx),'craft-steel-axe advances');
+ok(vm.runInContext("bwFac.engine.current().id==='b6-rope'&&story.gear.axe===3",ctx),'craft-steel-axe advances to power lesson');
 
-vm.runInContext(`p.x=${pure.BW_FAC_ANCHORS['b6-console'].x};p.z=${pure.BW_FAC_ANCHORS['b6-console'].z};bwTrainingTick(.1)`,ctx);
-ok(vm.runInContext("bwFac.engine.current().id==='b6-exit'",ctx),'console reach → exit');
+// Power lesson covered by bw_tut_10_*; skip to exit for station suite completion.
+while(vm.runInContext("bwFac.engine.current()&&bwFac.engine.current().id!=='b6-exit'",ctx))vm.runInContext('bwTutSkipStep()',ctx);
+ok(vm.runInContext("bwFac.engine.current().id==='b6-exit'",ctx),'skipped power lesson to exit');
 
 vm.runInContext(`p.x=${pure.BW_FAC_ANCHORS['exit'].x};p.z=${pure.BW_FAC_ANCHORS['exit'].z};bwTrainingTick(.1)`,ctx);
 ok(vm.runInContext("bwFac.engine.state.status==='complete'",ctx),'exit completes training course');
