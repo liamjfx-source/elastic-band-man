@@ -1,4 +1,6 @@
 # Blackwater — shared AI handover
+
+**New-chat continuity:** read [START-HERE.md](START-HERE.md) (BW-TEAM-r3) and current TASKS.md before relying on older handovers. All previous work and exact commit records preserved. No automatic resume or transfer.
 ## Current known baseline
 2026-12-17: v0.14.6 deployed successfully, game commit 913717223976823cc1d3b5f5b170e6fea664d4a9 (Pages run 49998722481). Eight playable missions. Latest main is authoritative; documentation updates do not alter game code.
 
