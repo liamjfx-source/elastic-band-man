@@ -4,7 +4,10 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.14.6-hud6 Tap and Bag
+**Current source release:** 0.14.6-hud6.1 Fixed Placards
+
+## v0.14.6-hud6.1 — Fixed Placards
+- All six protest slogans use the existing world-space sign atlas, correct front/back orientation, no floating labels. 34 focused checks plus isolated Chromium WebGL checks passed; full-game mobile verification outstanding. No gameplay/save changes. BW-27A remains separate.
 
 ## Read this first
 Continue the existing real-time 3D WebGL game. Do not restart, replace the renderer, revert to a flat demo, or overwrite the current Pages build with archived versions. The user has approved development and publishing of this browser game to its existing GitHub Pages address. Read AGENTS.md for enduring requirements; this brief supersedes its old v0.4 immediate-task priority. The next development priority is browser regression, followed by missions 9–10 power and industrial progression. Read the Codex resume brief in HANDOVER.md; do not redo the implemented construction catalogue. Inspect the latest main and any unsaved Codex workspace changes before editing; reconcile conflicts instead of force-pushing.

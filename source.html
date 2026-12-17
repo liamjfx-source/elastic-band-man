@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.14.6-hud6 Tap and Bag</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.14.6-hud6.1 Fixed Placards</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#e8e7d6;font:14px system-ui,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;top:14px;left:16px;right:16px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;text-shadow:0 2px 4px black}#health{width:min(260px,48vw)}.bar{height:12px;background:#291c1b;border:1px solid #827a61;margin:5px 0}.fill{height:100%;background:#d8b36a;transition:width .15s}#zone{text-align:right;max-width:45vw}small{color:#aab1a4}#notice{position:absolute;top:20%;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none;color:#d8eaaa}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d1cfad;opacity:.5;pointer-events:none}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 4px #000;pointer-events:none;color:#bfc6b6;font-size:12px}#overlay{position:absolute;inset:0;background:radial-gradient(ellipse,#0a1111d9,#030505f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:4}h1{font-size:clamp(28px,7vw,68px);letter-spacing:.12em;margin:0;color:#dfd0a5;text-shadow:2px 4px #3d3325}h2{font-size:13px;letter-spacing:.3em;color:#97be62;margin:10px 0 22px}p{max-width:530px;line-height:1.5;color:#b8bdb4;margin:8px 0}button{font:inherit;color:#e9e7d4;background:#26322a;border:1px solid #788568;border-radius:7px;padding:12px 20px;font-weight:700;touch-action:none}#start{margin-top:20px;letter-spacing:.15em}#mobile{display:none;position:absolute;inset:0;pointer-events:none}#stick{position:absolute;bottom:22px;left:22px;width:110px;height:110px;border:1px solid #b9c4a555;background:#0005;border-radius:50%;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#c5c6ad88;border:1px solid #ddd}#actions{position:absolute;bottom:20px;right:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#actions button{padding:14px 12px;background:#111b19bb}#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px 20px #9bdf00;opacity:0}#error{display:none;color:#f9b3a4} @media(pointer:coarse){#mobile{display:block}#hint{bottom:6px;font-size:10px}#cross{display:none}}@media(max-height:440px){#overlay h2{margin:4px 0 8px}#overlay p{font-size:12px;margin:3px}#start{margin-top:8px}}
 #survival{position:absolute;left:16px;top:85px;max-width:65vw;pointer-events:none;text-shadow:0 2px 5px #000;font-size:12px;color:#e5e3cd}#survivalActions{position:absolute;right:12px;top:83px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:42vw}#survivalActions button{padding:7px 9px;font-size:11px;background:#111b19dd}#panel{position:absolute;inset:0;background:#080d0ded;z-index:3;display:none;align-items:center;justify-content:center}#panel article{max-width:550px;width:92%;max-height:90%;overflow:auto;padding:15px;border:1px solid #6c7765;background:#151d1a}#panel button{padding:9px;margin:3px}#panel p{font-size:12px} @media(max-height:440px){#survival{top:61px;font-size:10px}#survivalActions{top:59px}#actions button{padding:9px}#stick{width:90px;height:90px}#knob{top:25px;left:25px}}
 @@ASSET_0@@
@@ -1435,6 +1435,31 @@ uploadArt('soil',2,512,g=>{
  }
 });
 const plates=[...plots.map(b=>b.name),...sites.map(s=>s.name),'CAVERN ACCESS','OZ-13','RELAY  04'];
+// BW-29: bake the existing slogans once into the world-space sign atlas.
+const protestAtlasY=Math.ceil(plates.length/2)*64;
+function protestAtlasCell(i){return {x:(i%4)*256,y:protestAtlasY+Math.floor(i/4)*128,w:224,h:128}}
+function paintProtestAtlas(g){
+ const slogans=storyPlacardLines();
+ for(let i=0;i<slogans.length;i++){
+  const {x,y,w,h}=protestAtlasCell(i);
+  g.fillStyle=['#c6ac7e','#d3c1a0','#d0b88e'][i%3];g.fillRect(x,y,w,h);
+  g.strokeStyle='#8a7658';g.lineWidth=2;g.strokeRect(x+3,y+3,w-6,h-6);
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#2c251d';
+  const rows=slogans[i],size=rows.length===3?29:34;
+  g.font='bold '+size+'px sans-serif';
+  rows.forEach((row,j)=>g.fillText(row,x+w/2,y+h/2+(j-(rows.length-1)/2)*(size+2),w-16));
+ }
+}
+function drawProtestPlacard(i,x,y,z,w,h,d){
+ if(i<0||i>=6)return;
+ const cell=protestAtlasCell(i);
+ for(const side of [1,-1]){
+  const face=z+side*(d/2+.003);
+  const vertex=(u,v)=>mesh.push(x+side*(u-.5)*w,y+(.5-v)*h,face,(cell.x+3+u*(cell.w-6))/1024,(cell.y+3+v*(cell.h-6))/1024,48);
+  // Reverse the local X direction on the reverse face so lettering reads correctly.
+  vertex(0,0);vertex(1,0);vertex(1,1);vertex(0,0);vertex(1,1);vertex(0,1);
+ }
+}
 uploadArt('signs',3,1024,g=>{
  const rand=woodlandRandom(17);
  g.fillStyle='#152521';g.fillRect(0,0,1024,1024);
@@ -1450,6 +1475,7 @@ uploadArt('signs',3,1024,g=>{
    g.fillStyle=k%3?'#090d13a6':'#c9bd9436';g.fillRect(x+rand()*512,y+rand()*64,1+rand()*3,1+rand()*1.8);
   }
  }
+ paintProtestAtlas(g);
 });
 function nameplate(name,x,y,z,w,h){
  const i=plates.indexOf(name);
@@ -2602,7 +2628,7 @@ if(frameData.length<mesh.length)frameData=new Float32Array(2**Math.ceil(Math.log
  bwDrawWorld(eye);bwDrawBuildings(eye);bwDecor(eye);bwDrawEquipment(eye,showMeshy);
  if(bwPreview&&bwPreviewAt)bwDrawAsset(bwPreview,eye,bwPreviewAt.x,bwPreviewAt.y,bwPreviewAt.z,bwPreviewSize,now*.16);
  if(!bwFast())drawHaze(eye,target);
- if(blueprint)drawPlanner();storyPlacards();drawEnemyBars();}
+ if(blueprint)drawPlanner();drawEnemyBars();}
 
 function level(k){return sandbox?99:Math.min(99,1+Math.floor(Math.sqrt(xp[k]/4)))}
 function nearest(list,range=4){return list.map(o=>({o,d:Math.hypot(p.x-o.x,p.z-o.z)})).filter(q=>q.d<=range).sort((a,b)=>a.d-b.d)[0]?.o}
