@@ -13,6 +13,8 @@
 ## 0.15.19 · Ledge Continuity
 - Letting go of a ledge or roof no longer pops the character upward in the render for a frame. The hang pose eases back to the collision height over a fifth of a second. Physics, Grab/Climb controls, saves and the Training Facility are unchanged.
 
+- Deployed: PR #13, `3f694dc276afd95673ba0abb5339a845e9532e2b`, Pages run 50174877458. Public HTML verified. The post-release timings were inconclusive, not a performance claim.
+
 ## 0.15.18 · Training Awakening
 - Title-screen **PLAY TUTORIAL** launches the real 3D Training Facility (Bay 1 Awakening): look, walk, run, heal with bands, open the map, reach the bay exit. Separate training save key; survival and sandbox saves stay byte-identical.
 - Six-bay facility shell and guidance UI are present; only Bay 1 is a full playable lesson. Bays 2–6 remain orientation stubs. Field Guide stays as the text reference. Grok continues BW-TUT-04+.
