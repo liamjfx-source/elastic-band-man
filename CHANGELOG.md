@@ -4,10 +4,12 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.19 Ledge Continuity (candidate on cursor/bw-53-release-2509; live Pages remains 0.15.18 until this PR merges)
+**Current source release:** 0.15.19 Ledge Continuity
 
 ## 0.15.19 · Ledge Continuity
 - Letting go of a ledge or roof no longer pops the character upward in the render for a frame. The hang pose eases back to the collision height over a fifth of a second. Physics, Grab/Climb controls, saves and the Training Facility are unchanged.
+
+- Deployed: PR #13, `3f694dc276afd95673ba0abb5339a845e9532e2b`, Pages run 50174877458. Public HTML verified. The post-release timings were inconclusive, not a performance claim.
 
 ## 0.15.18 · Training Awakening
 - Title-screen **PLAY TUTORIAL** launches the real 3D Training Facility (Bay 1 Awakening): look, walk, run, heal with bands, open the map, reach the bay exit. Separate training save key; survival and sandbox saves stay byte-identical.
