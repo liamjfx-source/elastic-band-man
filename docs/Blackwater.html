@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blackwater 0.15.26 · Training Power</title><link rel="icon" href="data:,">
+<title>Blackwater 0.15.27 · Training Industry</title><link rel="icon" href="data:,">
 <style>body{margin:0;display:grid;min-height:100svh;place-items:center;background:#080e0c;color:#efdbaf;font:16px system-ui;text-align:center}main{padding:20px}a{color:#b7e2c9}</style></head>
 <body><main><h1>BLACKWATER</h1><p>Developed by Frankie Little and his Dad</p><p id="status">Loading game and models…</p><button type="button" onclick="location.reload()">Retry loading</button></main>
-<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.15.26 Training Power</title><style>
+<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.15.27 Training Industry</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#e8e7d6;font:14px system-ui,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;top:14px;left:16px;right:16px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;text-shadow:0 2px 4px black}#health{width:min(260px,48vw)}.bar{height:12px;background:#291c1b;border:1px solid #827a61;margin:5px 0}.fill{height:100%;background:#d8b36a;transition:width .15s}#zone{text-align:right;max-width:45vw}small{color:#aab1a4}#notice{position:absolute;top:20%;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none;color:#d8eaaa}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d1cfad;opacity:.5;pointer-events:none}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 4px #000;pointer-events:none;color:#bfc6b6;font-size:12px}#overlay{position:absolute;inset:0;background:radial-gradient(ellipse,#0a1111d9,#030505f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:4}h1{font-size:clamp(28px,7vw,68px);letter-spacing:.12em;margin:0;color:#dfd0a5;text-shadow:2px 4px #3d3325}h2{font-size:13px;letter-spacing:.3em;color:#97be62;margin:10px 0 22px}p{max-width:530px;line-height:1.5;color:#b8bdb4;margin:8px 0}button{font:inherit;color:#e9e7d4;background:#26322a;border:1px solid #788568;border-radius:7px;padding:12px 20px;font-weight:700;touch-action:none}#start{margin-top:20px;letter-spacing:.15em}#mobile{display:none;position:absolute;inset:0;pointer-events:none}#stick{position:absolute;bottom:22px;left:22px;width:110px;height:110px;border:1px solid #b9c4a555;background:#0005;border-radius:50%;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#c5c6ad88;border:1px solid #ddd}#actions{position:absolute;bottom:20px;right:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#actions button{padding:14px 12px;background:#111b19bb}#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px 20px #9bdf00;opacity:0}#error{display:none;color:#f9b3a4} @media(pointer:coarse){#mobile{display:block}#hint{bottom:6px;font-size:10px}#cross{display:none}}@media(max-height:440px){#overlay h2{margin:4px 0 8px}#overlay p{font-size:12px;margin:3px}#start{margin-top:8px}}
 #survival{position:absolute;left:16px;top:85px;max-width:65vw;pointer-events:none;text-shadow:0 2px 5px #000;font-size:12px;color:#e5e3cd}#survivalActions{position:absolute;right:12px;top:83px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:42vw}#survivalActions button{padding:7px 9px;font-size:11px;background:#111b19dd}#panel{position:absolute;inset:0;background:#080d0ded;z-index:3;display:none;align-items:center;justify-content:center}#panel article{max-width:550px;width:92%;max-height:90%;overflow:auto;padding:15px;border:1px solid #6c7765;background:#151d1a}#panel button{padding:9px;margin:3px}#panel p{font-size:12px} @media(max-height:440px){#survival{top:61px;font-size:10px}#survivalActions{top:59px}#actions button{padding:9px}#stick{width:90px;height:90px}#knob{top:25px;left:25px}}
 @@ASSET_0@@
@@ -3942,6 +3942,14 @@ const BW_TUT_COURSE=Object.freeze({id:'bw-tut-orientation-r1',version:1,phases:[
    target:{type:'spot',anchor:'b6-bat'},success:{type:'event',event:'wire-grid'},hints:[{after:8,text:'Stand by the battery. Tap USE / Power.'},{after:18,text:'Connect Generator, then Grid lamp. Each link uses 1 cable.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
   {id:'b6-run',title:'Fuel and light',text:'Add fuel to the generator, then watch the lamp light.',keys:'Add fuel at the generator, close menus, watch the lamp light.',
    target:{type:'spot',anchor:'b6-gen'},success:{type:'event',event:'grid-lit'},hints:[{after:8,text:'Open Power on the generator and Add 1 fuel.'},{after:18,text:'Close the menu so the grid can run. The lamp should light.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b6-saw',title:'Place a sawmill',text:'Place a Sawmill on the industry pad.',keys:'Open Build → Machines and place a Sawmill.',
+   target:{type:'spot',anchor:'b6-saw'},success:{type:'event',event:'place-sawmill'},hints:[{after:8,text:'Sawmill costs 6 wood · 4 steel · 2 parts.'},{after:20,text:'Place it on the marked pad, then wire it to the battery.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b6-planks',title:'Make planks',text:'Wire the sawmill, start a batch, then collect planks.',keys:'Connect sawmill to battery, Start batch, Collect planks.',
+   target:{type:'spot',anchor:'b6-saw'},success:{type:'event',event:'collect-planks'},hints:[{after:8,text:'Connect the sawmill to the battery (1 cable).'},{after:16,text:'Start batch uses 2 wood. Close menus so it runs 5 seconds.'},{after:28,text:'When Ready, Collect 2 planks.'},{after:45,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b6-crush',title:'Place a crusher',text:'Place a Crusher next to the sawmill.',keys:'Place a Crusher next to the sawmill.',
+   target:{type:'spot',anchor:'b6-crush'},success:{type:'event',event:'place-crusher'},hints:[{after:8,text:'Crusher costs 6 stone · 4 steel · 2 parts.'},{after:20,text:'One generator cannot run lamp + both machines at once.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b6-aggregate',title:'Make aggregate',text:'Wire the crusher, run a batch, collect aggregate.',keys:'Connect crusher, Start batch with 2 stone, Collect aggregate.',
+   target:{type:'spot',anchor:'b6-crush'},success:{type:'event',event:'collect-aggregate'},hints:[{after:8,text:'Connect crusher to the battery. Start batch with 2 stone.'},{after:18,text:'If it stalls, wait for the sawmill to finish or add more power.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
   {id:'b6-console',title:'Check the lab console',text:'Walk over to the glowing blue console.',keys:'Walk over to the glowing blue console.',
    target:{type:'spot',anchor:'b6-console'},success:{type:'reach',r:1.8},hints:[{after:10,text:'The blue console is on the right wall.'},{after:30,text:'Tap SKIP to move on.',offerSkip:true}]},
   {id:'b6-exit',title:'Finish training',text:'Walk to the exit door to complete training!',keys:'Walk to the exit door to complete training!',
@@ -4097,6 +4105,8 @@ const BW_FAC_ANCHORS=Object.freeze({
  'b6-gen':{x:-3.2,z:383.6,label:'GEN'},
  'b6-bat':{x:0,z:383.6,label:'BATTERY'},
  'b6-lamp':{x:3.2,z:383.6,label:'LAMP'},
+ 'b6-saw':{x:-4.2,z:385.4,label:'SAW'},
+ 'b6-crush':{x:2.4,z:385.4,label:'CRUSH'},
  'b6-console':{x:5.2,z:387,label:'CONSOLE'},
  'exit':{x:0,z:382,label:'EXIT'}
 });
@@ -4151,7 +4161,7 @@ function bwFacilityOn(){try{return !!(bwTraining&&bwTraining.active&&bwFac&&bwFa
 function bwFacilityWorkshopBase(){return bwFacilityOn()&&bwFacilityBayAt(p.x,p.z)===4}
 // Claimed training hut counts as base anywhere inside the facility (Bay 6 stations) and while underground under that hut.
 function bwFacilityTrainingBase(){return bwFacilityOn()&&typeof base!=='undefined'&&base&&base.bwFac&&(!!underground||bwFacilityContains(p.x,p.z))}
-function bwFacilityKnownRecipe(r){return bwFacilityOn()&&!!r&&(r.step||0)<=8}
+function bwFacilityKnownRecipe(r){return bwFacilityOn()&&!!r&&(r.step||0)<=9}
 function bwFacilityGridOpen(){return bwFacilityOn()}
 function bwFacilityLimits(){return [BW_FAC.x0,BW_FAC.x1,BW_FAC.z0,BW_FAC.z1]}
 function bwFacilityContains(x,z,pad=0){return x>=BW_FAC.x0-pad&&x<=BW_FAC.x1+pad&&z>=BW_FAC.z0-pad&&z<=BW_FAC.z1+pad}
@@ -4223,14 +4233,20 @@ function bwFacilitySeedBuildStock(){
 function bwFacilitySeedStationStock(){
  if(typeof inv==='undefined')return;
  // Stations + power crafts/machines: wood for rope/fuel, metal/parts/steel for cable + gen/bat/lamp.
- inv.wood=Math.max(inv.wood||0,24);inv.stone=Math.max(inv.stone||0,12);inv.metal=Math.max(inv.metal||0,14);
- inv.steel=Math.max(inv.steel||0,6);inv.parts=Math.max(inv.parts||0,8);
+ inv.wood=Math.max(inv.wood||0,36);inv.stone=Math.max(inv.stone||0,24);inv.metal=Math.max(inv.metal||0,14);
+ inv.steel=Math.max(inv.steel||0,14);inv.parts=Math.max(inv.parts||0,12);
+ inv.cable=Math.max(inv.cable||0,6);inv.fuel=Math.max(inv.fuel||0,4);inv.rope=Math.max(inv.rope||0,2);
  if(typeof story!=='undefined'&&story){story.gear=story.gear||{};story.gear.hammer=Math.max(story.gear.hammer||0,2);if(typeof storyUpdateTool==='function')storyUpdateTool()}
  // Ensure a claimed training hut exists so station range / atBase work in Bay 6.
  if(typeof plots!=='undefined'&&Array.isArray(plots)){
   let hut=plots.find(a=>a&&a.bwFac&&a.name===BW_FAC_PLOT.name);
   if(!hut){hut={name:BW_FAC_PLOT.name,x:BW_FAC_PLOT.x,z:BW_FAC_PLOT.z,owned:true,bwFac:true};plots.push(hut)}
   hut.owned=true;if(typeof base!=='undefined')base=hut;
+ }
+ // Seed a practice workbench so machine placement (station:workbench) works after skips.
+ if(typeof furniture!=='undefined'&&Array.isArray(furniture)&&!furniture.some(b=>b&&b.kind==='workbench'&&b.bwFac)){
+  const bb=BW_FAC_ANCHORS['b6-bench'];
+  furniture.push({x:bb.x,z:bb.z,w:1.6,d:.85,h:1.05,kind:'workbench',dungeon:false,turn:0,bwFac:true,links:[]});
  }
 }
 function bwFacilityMarkBuild(b){if(b)b.bwFac=true;return b}
@@ -4245,6 +4261,13 @@ function bwFacilityOnPlace(kind){
  if(kind==='generator')bwFac.engine.event('place-generator');
  if(kind==='battery')bwFac.engine.event('place-battery');
  if(kind==='grid_light')bwFac.engine.event('place-lamp');
+ if(kind==='sawmill')bwFac.engine.event('place-sawmill');
+ if(kind==='crusher')bwFac.engine.event('place-crusher');
+}
+function bwFacilityOnCollect(output){
+ if(!bwFacilityOn()||!bwFac.engine)return;
+ if(output==='planks')bwFac.engine.event('collect-planks');
+ if(output==='aggregate')bwFac.engine.event('collect-aggregate');
 }
 function bwFacilityOnStore(){if(bwFacilityOn()&&bwFac.engine)bwFac.engine.event('store-supplies')}
 function bwFacilityOnCraft(id){
@@ -4398,6 +4421,9 @@ function bwRenderFacility(){
  box(gg.x,.04,gg.z,1.8,.08,1.5,t&&t.anchor==='b6-gen'?[1.5,1.6,.35]:[.32,.36,.28]);
  box(bt.x,.04,bt.z,1.5,.08,1.4,t&&t.anchor==='b6-bat'?[1.4,1.5,.9]:[.30,.34,.40]);
  box(lp.x,.04,lp.z,1.2,.08,1.2,t&&t.anchor==='b6-lamp'?[1.8,1.7,.45]:[.38,.36,.28]);
+ const sw=BW_FAC_ANCHORS['b6-saw'],cr=BW_FAC_ANCHORS['b6-crush'];
+ box(sw.x,.04,sw.z,2.0,.08,1.6,t&&t.anchor==='b6-saw'?[1.6,1.3,.4]:[.40,.34,.22]);
+ box(cr.x,.04,cr.z,1.8,.08,1.6,t&&t.anchor==='b6-crush'?[1.5,1.2,.55]:[.36,.34,.30]);
  box(0,1.8,BW_FAC.z0+.05,3,3.6,.1,[.06,.07,.07]);box(0,3.75,BW_FAC.z0+.08,3.4,.25,.12,[.35,1.6,1.25]);
  // Active objective: beacon + floor ring on the exact target and chevrons along the routed path.
  if(t&&t.kind==='spot'&&typeof p!=='undefined'){
@@ -6006,10 +6032,7 @@ function gridAccess(b){
  if(!gridCircuits.has(b))return 'Select a placed machine';
  if(!gridInReach(b))return 'Move within 5 m';
  // Training Bay 6 uses the real grid without the mission schematic / Tess gates.
- if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityGridOpen==='function'&&bwFacilityGridOpen()){
-  if(gridProducts[b.kind])return 'Industry machines come after the power lesson';
-  return '';
- }
+ if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityGridOpen==='function'&&bwFacilityGridOpen())return '';
  if(!sandbox){
   if(!storyKnown({step:8})||!story.flags.bw2Regulator)return 'Recover the electrical schematic';
   if(gridProducts[b.kind]&&!storyKnown({step:9}))return 'Meet Tess at the sawmill';
@@ -6052,6 +6075,7 @@ function gridCollect(b){
  const product=gridProducts[b.kind];if(!product||b.batch?.left!==0)return 'No finished batch';
  delete b.batch;
  inv[product.output]=(inv[product.output]||0)+2;
+ if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnCollect==='function')bwFacilityOnCollect(product.output);
  if(!sandbox&&story.step===9&&story.accepted){
   const f=story.flags;
   f[product.flag]=Math.min(4,(f[product.flag]||0)+2);

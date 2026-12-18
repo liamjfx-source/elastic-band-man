@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.26 Training Power (candidate on cursor/bw-tut-10-2509; live Pages remains 0.15.19 until stacked tut PRs merge)
+**Current source release:** 0.15.27 Training Industry (candidate on cursor/bw-tut-11-2509; live Pages remains 0.15.19 until stacked tut PRs merge)
+
+## 0.15.27 · Training Industry
+- Bay 6 industry lesson: place Sawmill and Crusher, wire them, run batches, collect planks and aggregate, then finish at the exit.
+- Training unlocks industry recipes (≤ mission 9) and opens processors on the real grid. Bay 1–5 / power lesson and save isolation are unchanged.
 
 ## 0.15.26 · Training Power
 - Bay 6 power lesson: braid rope, make cable and fuel, place generator/battery/grid lamp, wire both to the battery, fuel the generator and light the lamp, then finish at the exit.

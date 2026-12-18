@@ -100,7 +100,7 @@ vm.runInContext(`(()=>{
   const gen=furniture.find(b=>b.kind==='generator');
   p.x=gen.x;p.z=gen.z;gridRefuel(gen);gridTick(.2);bwTrainingTick(.05);
 })()`,ctx);
-ok(vm.runInContext("bwFac.engine.current().id==='b6-console'&&furniture.some(b=>b.kind==='grid_light'&&b.energized)",ctx),'grid-lit advances');
+ok(vm.runInContext("bwFac.engine.current().id==='b6-saw'&&furniture.some(b=>b.kind==='grid_light'&&b.energized)",ctx),'grid-lit advances to industry');
 
 ok(JSON.stringify([ls.getItem(K.s),ls.getItem(K.b)])===preMain,'main saves unchanged during power');
 vm.runInContext('bwTutLeave({resume:true})',ctx);

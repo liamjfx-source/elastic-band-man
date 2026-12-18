@@ -49,6 +49,8 @@ const BW_FAC_ANCHORS=Object.freeze({
  'b6-gen':{x:-3.2,z:383.6,label:'GEN'},
  'b6-bat':{x:0,z:383.6,label:'BATTERY'},
  'b6-lamp':{x:3.2,z:383.6,label:'LAMP'},
+ 'b6-saw':{x:-4.2,z:385.4,label:'SAW'},
+ 'b6-crush':{x:2.4,z:385.4,label:'CRUSH'},
  'b6-console':{x:5.2,z:387,label:'CONSOLE'},
  'exit':{x:0,z:382,label:'EXIT'}
 });
@@ -103,7 +105,7 @@ function bwFacilityOn(){try{return !!(bwTraining&&bwTraining.active&&bwFac&&bwFa
 function bwFacilityWorkshopBase(){return bwFacilityOn()&&bwFacilityBayAt(p.x,p.z)===4}
 // Claimed training hut counts as base anywhere inside the facility (Bay 6 stations) and while underground under that hut.
 function bwFacilityTrainingBase(){return bwFacilityOn()&&typeof base!=='undefined'&&base&&base.bwFac&&(!!underground||bwFacilityContains(p.x,p.z))}
-function bwFacilityKnownRecipe(r){return bwFacilityOn()&&!!r&&(r.step||0)<=8}
+function bwFacilityKnownRecipe(r){return bwFacilityOn()&&!!r&&(r.step||0)<=9}
 function bwFacilityGridOpen(){return bwFacilityOn()}
 function bwFacilityLimits(){return [BW_FAC.x0,BW_FAC.x1,BW_FAC.z0,BW_FAC.z1]}
 function bwFacilityContains(x,z,pad=0){return x>=BW_FAC.x0-pad&&x<=BW_FAC.x1+pad&&z>=BW_FAC.z0-pad&&z<=BW_FAC.z1+pad}
@@ -175,14 +177,20 @@ function bwFacilitySeedBuildStock(){
 function bwFacilitySeedStationStock(){
  if(typeof inv==='undefined')return;
  // Stations + power crafts/machines: wood for rope/fuel, metal/parts/steel for cable + gen/bat/lamp.
- inv.wood=Math.max(inv.wood||0,24);inv.stone=Math.max(inv.stone||0,12);inv.metal=Math.max(inv.metal||0,14);
- inv.steel=Math.max(inv.steel||0,6);inv.parts=Math.max(inv.parts||0,8);
+ inv.wood=Math.max(inv.wood||0,36);inv.stone=Math.max(inv.stone||0,24);inv.metal=Math.max(inv.metal||0,14);
+ inv.steel=Math.max(inv.steel||0,14);inv.parts=Math.max(inv.parts||0,12);
+ inv.cable=Math.max(inv.cable||0,6);inv.fuel=Math.max(inv.fuel||0,4);inv.rope=Math.max(inv.rope||0,2);
  if(typeof story!=='undefined'&&story){story.gear=story.gear||{};story.gear.hammer=Math.max(story.gear.hammer||0,2);if(typeof storyUpdateTool==='function')storyUpdateTool()}
  // Ensure a claimed training hut exists so station range / atBase work in Bay 6.
  if(typeof plots!=='undefined'&&Array.isArray(plots)){
   let hut=plots.find(a=>a&&a.bwFac&&a.name===BW_FAC_PLOT.name);
   if(!hut){hut={name:BW_FAC_PLOT.name,x:BW_FAC_PLOT.x,z:BW_FAC_PLOT.z,owned:true,bwFac:true};plots.push(hut)}
   hut.owned=true;if(typeof base!=='undefined')base=hut;
+ }
+ // Seed a practice workbench so machine placement (station:workbench) works after skips.
+ if(typeof furniture!=='undefined'&&Array.isArray(furniture)&&!furniture.some(b=>b&&b.kind==='workbench'&&b.bwFac)){
+  const bb=BW_FAC_ANCHORS['b6-bench'];
+  furniture.push({x:bb.x,z:bb.z,w:1.6,d:.85,h:1.05,kind:'workbench',dungeon:false,turn:0,bwFac:true,links:[]});
  }
 }
 function bwFacilityMarkBuild(b){if(b)b.bwFac=true;return b}
@@ -197,6 +205,13 @@ function bwFacilityOnPlace(kind){
  if(kind==='generator')bwFac.engine.event('place-generator');
  if(kind==='battery')bwFac.engine.event('place-battery');
  if(kind==='grid_light')bwFac.engine.event('place-lamp');
+ if(kind==='sawmill')bwFac.engine.event('place-sawmill');
+ if(kind==='crusher')bwFac.engine.event('place-crusher');
+}
+function bwFacilityOnCollect(output){
+ if(!bwFacilityOn()||!bwFac.engine)return;
+ if(output==='planks')bwFac.engine.event('collect-planks');
+ if(output==='aggregate')bwFac.engine.event('collect-aggregate');
 }
 function bwFacilityOnStore(){if(bwFacilityOn()&&bwFac.engine)bwFac.engine.event('store-supplies')}
 function bwFacilityOnCraft(id){
@@ -350,6 +365,9 @@ function bwRenderFacility(){
  box(gg.x,.04,gg.z,1.8,.08,1.5,t&&t.anchor==='b6-gen'?[1.5,1.6,.35]:[.32,.36,.28]);
  box(bt.x,.04,bt.z,1.5,.08,1.4,t&&t.anchor==='b6-bat'?[1.4,1.5,.9]:[.30,.34,.40]);
  box(lp.x,.04,lp.z,1.2,.08,1.2,t&&t.anchor==='b6-lamp'?[1.8,1.7,.45]:[.38,.36,.28]);
+ const sw=BW_FAC_ANCHORS['b6-saw'],cr=BW_FAC_ANCHORS['b6-crush'];
+ box(sw.x,.04,sw.z,2.0,.08,1.6,t&&t.anchor==='b6-saw'?[1.6,1.3,.4]:[.40,.34,.22]);
+ box(cr.x,.04,cr.z,1.8,.08,1.6,t&&t.anchor==='b6-crush'?[1.5,1.2,.55]:[.36,.34,.30]);
  box(0,1.8,BW_FAC.z0+.05,3,3.6,.1,[.06,.07,.07]);box(0,3.75,BW_FAC.z0+.08,3.4,.25,.12,[.35,1.6,1.25]);
  // Active objective: beacon + floor ring on the exact target and chevrons along the routed path.
  if(t&&t.kind==='spot'&&typeof p!=='undefined'){
