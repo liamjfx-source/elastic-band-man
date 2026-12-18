@@ -2,8 +2,8 @@
   "assets": {
     "annex0": {
       "file": "annex0.glb",
-      "sha256": "a833e35bb395cd1f975c38b4f8ce7b3999715304e09ab0a734dd1419329a7d02",
-      "triangles": 3988
+      "sha256": "014e04a1b411956da470407373db131b1855a104df1cf22fc6a755e9ffd65879",
+      "triangles": 3994
     },
     "annex1": {
       "file": "annex1.glb",
@@ -17,18 +17,18 @@
     },
     "annex3": {
       "file": "annex3.glb",
-      "sha256": "1e7f40921dd5610aabd9901077eefd6393d98370de3c2111489ac840e8a42f4d",
-      "triangles": 3988
+      "sha256": "7ae693fbcdd466ea8c496a732bbef4eb490a47e008190501198d594bf1f0c317",
+      "triangles": 4000
     },
     "ashwick": {
       "file": "ashwick.glb",
-      "sha256": "bfbae1b3ce542d0ba872c2cb2081b37161c70a58e6ced935334119c2ec1c51b6",
+      "sha256": "032819011f1f83a33fb067e8370b60bfa55458aafebd5a67e7fdd9f481423576",
       "triangles": 31421
     },
     "blackwater": {
       "file": "blackwater.glb",
-      "sha256": "185682581bd5e6b71ed76d4f5851f676579541166dd4f395acaaae546399ff45",
-      "triangles": 68281
+      "sha256": "4b54f118a6f48db34ff6c37af3749af7a3402884b6862237bfc048fe491f0279",
+      "triangles": 68293
     },
     "dungeon_12_bays": {
       "file": "dungeon_12_bays.glb",
@@ -47,13 +47,43 @@
     },
     "lab_caves": {
       "file": "lab_caves.glb",
-      "sha256": "3ad82b293a5a54c0801aeff380cf3510f5d76127edc291a952cd1ba80bf02816",
-      "triangles": 18336
+      "sha256": "6d3bcd3a0fa88cb34462c80d8bfefa13e5b1a6247da0c22ecd60139e4803e084",
+      "triangles": 18338
     },
     "lab_caves_transition": {
       "file": "lab_caves_transition.glb",
-      "sha256": "e25c594e817bfc40502ccfb7a94da3ff590967188b5cc0e8f9087855554b987c",
+      "sha256": "7f4ae418200efb644b63f6de5513b9f9554c43e071442c6264157b9d05a74d77",
       "triangles": 13049
+    },
+    "placard_01": {
+      "file": "placard_01.glb",
+      "sha256": "74d0d721d9c5aa994c48f0cb6affde1d628d149d3e553737fc9fe9d8ff8fb005",
+      "triangles": 4
+    },
+    "placard_02": {
+      "file": "placard_02.glb",
+      "sha256": "367577b66ef9f499ed8be80b40475b50ce56fbde1d58386e11ba48787c2992f0",
+      "triangles": 4
+    },
+    "placard_03": {
+      "file": "placard_03.glb",
+      "sha256": "545b66a1d5cc375853de652c3773470eb49d92eb754b4b7367d66fa64595bb55",
+      "triangles": 4
+    },
+    "placard_04": {
+      "file": "placard_04.glb",
+      "sha256": "a70b8201079487f064fb5f4822f5d9acffda1b71d23b3f4980787ad5dfae2f72",
+      "triangles": 4
+    },
+    "placard_05": {
+      "file": "placard_05.glb",
+      "sha256": "51e9f95213d9826e2c85579cc3c72fd0b575fd9602dd38e831a23e18dd48fcce",
+      "triangles": 4
+    },
+    "placard_06": {
+      "file": "placard_06.glb",
+      "sha256": "7d5b4cec114b600b041c8f52525bb077de29d526c7b5ebb6ebbf705372f9dc2b",
+      "triangles": 4
     },
     "structures": {
       "file": "structures.glb",
@@ -67,9 +97,13 @@
     },
     "vegetation": {
       "file": "vegetation.glb",
-      "sha256": "0cb0208d6f1263c168af2053aa8c8f423903afe6ba51b520d9bbc6d1438adb2f",
+      "sha256": "89c7f3585ae61b8dea957723e0211f1d25b448597a3f5955ff719905b8e65812",
       "triangles": 11232
     }
+  },
+  "atlas_sha256": {
+    "bough": "2e50b7de43bdd9f0bb9243c5a4f80d965e4e5cba0b9a281e8ae24ca997f59818",
+    "signs": "97d014470826fa6b0bf778eba8a3e47c039eb217cc7c15191759f244bffc5046"
   },
   "axes": {
     "browser": "(x,elevation,z) metres",
@@ -113,17 +147,113 @@
   ],
   "browser_commit": "40a5704f87b0580be3f73e978b5c2a1d4aa1cf13",
   "excluded_triangles": {
-    "browser_sign_or_decal_atlas": 32,
     "browser_sky": 12
   },
   "missing": [
-    "Browser shader/atlas and foliage alpha parity",
-    "Imported object/rig assets",
+    "Browser shader lighting and dirt materials; Unreal atlas/alpha import not yet verified",
+    "Original prop normalization and placement in Unreal, imported character rig",
     "Native collision/interaction parity",
     "Editable structure state",
     "Dungeon builder",
     "Native levels, actor placement, UE compile/PIE and physical devices"
   ],
+  "prop_assets": {
+    "biohazard-sign": {
+      "bytes": 283924,
+      "file": "biohazard-sign.glb",
+      "sha256": "774b3f6f1470a9054056e67294da99ad1e72dcb7abbcbc9a438b830a8bd605af"
+    },
+    "brambles": {
+      "bytes": 342492,
+      "file": "brambles.glb",
+      "sha256": "cca8b0c2c94faa8fd6bc9ea741d6803b3f41051079a8128411253befc2f0fb23"
+    },
+    "broken-fence": {
+      "bytes": 207732,
+      "file": "broken-fence.glb",
+      "sha256": "a2d5573d88737d8b2bb6647856188bdc7b9029c07bcc82448cc9985e296ad598"
+    },
+    "bush-cluster": {
+      "bytes": 248372,
+      "file": "bush-cluster.glb",
+      "sha256": "75fca1e7d78edac3637c1df5555832270fc9055d6d28a63ab3ba8b138b962455"
+    },
+    "cable-reel": {
+      "bytes": 298720,
+      "file": "cable-reel.glb",
+      "sha256": "3d9282c641e6663a99a0d1204bdbe76fa648ad792ceeea9fdc71d3fcd8aeaa6a"
+    },
+    "crate-stack": {
+      "bytes": 268880,
+      "file": "crate-stack.glb",
+      "sha256": "9c7f2acbe77296bdf479a094d81ded3eb0d8535586147fa4a755f27ae1f01786"
+    },
+    "dead-tree": {
+      "bytes": 323644,
+      "file": "dead-tree.glb",
+      "sha256": "16d9d97cc33b849867a4883c644b4dc1fa7841df6691d1ad3f25fbb0a7cd9ff2"
+    },
+    "fallen-log": {
+      "bytes": 259524,
+      "file": "fallen-log.glb",
+      "sha256": "aca23347890576d137f8b8f3e1d326af5fa4ec7387e6115fbf132e834a40daa7"
+    },
+    "hazard-cones": {
+      "bytes": 253676,
+      "file": "hazard-cones.glb",
+      "sha256": "58a1d0f43fabc66f46966ed6c03505fa551f643019f9490e4dedd33f9dbcb83b"
+    },
+    "mushrooms": {
+      "bytes": 361768,
+      "file": "mushrooms.glb",
+      "sha256": "bc4c8fe2c7029b132598794e8a776568b4e30848143baba2d6a13619d4b37f81"
+    },
+    "pallet-stack": {
+      "bytes": 304948,
+      "file": "pallet-stack.glb",
+      "sha256": "879930c578cf7698cc17c3421eb2de91870b8290747ab7b5e011c6739ce1a05e"
+    },
+    "pine-tree": {
+      "bytes": 269804,
+      "file": "pine-tree.glb",
+      "sha256": "375e1469a30ca33861fd32377e984d708ff82ffed78e9fb36131be0de407e2a6"
+    },
+    "road-barrier": {
+      "bytes": 323164,
+      "file": "road-barrier.glb",
+      "sha256": "4d2c7b571b97d5d92e61c87bdd213b618c4eee184f10bbade009798eb54264f0"
+    },
+    "rock-cluster": {
+      "bytes": 294556,
+      "file": "rock-cluster.glb",
+      "sha256": "d249c0b15762227afd6fc5cd69c7647b1fab8a7253f27cffebf8be1f849a7ea6"
+    },
+    "roots": {
+      "bytes": 314916,
+      "file": "roots.glb",
+      "sha256": "9f878c1ef99ac36bea77ff3e7af78233b87e31e89659c133f629ba8bf5f1b78c"
+    },
+    "rusted-barrel": {
+      "bytes": 310224,
+      "file": "rusted-barrel.glb",
+      "sha256": "c811a800c85b836ae6ec03a6b520e0c96c9d41a60adcf6b0761ba643e6c0cff0"
+    },
+    "tree-stump": {
+      "bytes": 259536,
+      "file": "tree-stump.glb",
+      "sha256": "974cff2ff9d592bbc90e85e0eb73f78f3be8e6da816be0577b14a97c2e3a74ac"
+    },
+    "utility-pole": {
+      "bytes": 275260,
+      "file": "utility-pole.glb",
+      "sha256": "70d067f4c09b32cf09919c744950138e9c7823d130f942d86e19ba89c6034cca"
+    },
+    "warning-sign": {
+      "bytes": 261728,
+      "file": "warning-sign.glb",
+      "sha256": "dd0181f6f11b236e517bddf1bdd86a68ae3f4a4c0fd9a1d17537ef074097a446"
+    }
+  },
   "registry_counts": {
     "blocks": 276,
     "overhead": 13,
@@ -134,10 +264,20 @@
     "resourceNodes": 185,
     "roads": 23,
     "safe": 23,
+    "sceneDecor": 23,
     "sites": 6,
     "structures": 693,
     "vegetation": 216
   },
-  "registry_sha256": "0468f59ed74245eb21293a566a20a9a3076dac3b1029321fa1612af7fcf1da4c",
-  "schema": 1
+  "registry_sha256": "1f121e55986e46ec9aecb3be529a86acd9dd9eb7ee7b586c46a2a87c6980ef74",
+  "schema": 1,
+  "unavailable_prop_references": [
+    "chemical-barrels",
+    "lab-crate",
+    "metal-locker",
+    "monitor-terminal",
+    "pipe-section",
+    "sample-canister",
+    "sandbags"
+  ]
 }
