@@ -7,7 +7,7 @@ import types
 
 sys.modules.setdefault('unreal',types.ModuleType('unreal'))
 from import_browser_world import (ATLAS_SLOTS, apply_axis, mesh_native_yaw, native_cm,
-                                   slot_is_tinted, source_materials, walk_layout)
+                                   read_original_atlases, slot_is_tinted, source_materials, source_slot_kind, walk_layout)
 
 AXIS_FROM_WINDOWS=((0,1),(2,-1),(1,1))
 
@@ -58,7 +58,17 @@ def main(root):
         if source.intersection(ATLAS_SLOTS):
             assert not slot_is_tinted('unknown','WorldGridMaterial',source)
     assert set(ATLAS_SLOTS)<=mats
-    print(f'PASS: Windows axis calibration at five anchors, reflective-basis guard, {len(added)} legacy structure colliders and atlas-safe material selection')
+    assert source_slot_kind('WorldGridMaterial','',{'OriginalSignAtlas'})=='OriginalSignAtlas'
+    assert source_slot_kind('VertexTint','M_OriginalFoliageCutout',{'VertexTint','OriginalFoliageCutout'})=='OriginalFoliageCutout'
+    assert source_slot_kind('Unknown','WorldGridMaterial',{'VertexTint','OriginalSignAtlas'}) is None
+    manifest=json.loads((root/'world-export.json').read_text())
+    files={k:root/(k+'.glb') for k in walk_layout('world',registry)[0]}
+    atlases=read_original_atlases(files,manifest['atlas_sha256'])
+    assert set(atlases)=={'signs','bough'} and all(len(a)>24 for a in atlases.values())
+    try:read_original_atlases(files,dict(manifest['atlas_sha256'],signs='0'*64))
+    except ValueError:pass
+    else:raise AssertionError('Corrupt texture hash was accepted')
+    print(f'PASS: Windows axis calibration at five anchors, reflective-basis guard, {len(added)} legacy structure colliders atlas-safe material selection and both original texture hashes')
 
 
 if __name__=='__main__':
