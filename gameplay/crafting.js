@@ -99,6 +99,8 @@ const BWRecipes = (() => {
     };
     return book;
   }
-  return { catalogue, install, extensions };
+  return { catalogue, install, extensions, TASK: 'BW-CRAFT-01' };
 })();
 if (typeof storyRecipes !== 'undefined' && typeof showInventory === 'function') BWRecipes.install();
+// Node tests import the same registry helpers without installing into a browser host.
+if (typeof module !== 'undefined' && module.exports) module.exports = BWRecipes;

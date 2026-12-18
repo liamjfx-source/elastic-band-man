@@ -1,6 +1,21 @@
 # BW-CRAFT-01 | Recipe and equipment audit
 
-The reviewed main is f896814c7b683da05874d01b6fad284f6ea46794. The candidate is opt-in. Dot can load `gameplay/crafting.js` immediately after the progression scripts in an assembled candidate. No production tag, level or save migration is required. The tests do this only in a temporary directory.
+**Owners:** Codex gameplay claim (board) · continued by Grok Build/Cursor in Codex role under Liam BW-ACK-01 / BW-NIGHT-01.  
+**Branch:** `ai/codex/bw-craft-01` · **Claim base:** `f896814` · **Restacked on main including WORLD-02** (no WORLD-03 edits).  
+**ChatGPT** retains design leadership · **Dot** owns Pages · **no Meshy spend**.
+
+The candidate is opt-in. Dot can load `gameplay/crafting.js` immediately after the progression scripts in an assembled candidate. No production tag, level or save migration is required. The tests do this only in a temporary directory.
+
+## Scope boundary (conflict check)
+
+| Area | This PR | Explicitly out of scope |
+|---|---|---|
+| Recipe registry / crowbar unlock | `gameplay/crafting.js` | Live `source.html` / `assemble.py` edits |
+| Research gate for crowbar | `requires: bw2Analysed` | New research trees / missions 11–15 |
+| Inventory bag card for crowbar | install wraps `showInventory` | BW-BASE-01 colours/signs/furniture |
+| World districts / spatial | None | WORLD-03*, map bounds |
+| Boss / weapons live combat | Slot schema only | BW-BOSS-01 |
+| World-object interactions | None | BW-INTERACT-01 |
 
 ## Existing behaviour
 
@@ -16,4 +31,8 @@ The playable example unlocks the steel crowbar after Vale's notebook analysis. U
 
 ## Reproduce
 
-Run `node tests/crafting_logic.js` and `python -B tests/crafting_browser.py` with Playwright and Chromium. The browser fixture supplies a Mission 7 notebook and materials, moves between locations and steps frames. It exercises actual analysis, crafting, inventory, gathering and reload. It does not establish natural play time, a full tutorial playthrough or physical phone performance.
+Run `node tests/crafting_logic.js`, `node tests/crafting_registry.test.js`, and `python -B tests/crafting_audit.py`. Optional: `python -B tests/crafting_browser.py` with Playwright and Chromium. The browser fixture supplies a Mission 7 notebook and materials, moves between locations and steps frames. It exercises actual analysis, crafting, inventory, gathering and reload. It does not establish natural play time, a full tutorial playthrough or physical phone performance.
+
+## Queue after this claim
+
+BW-BASE-01 → BW-INTERACT-01 → BW-BOSS-01 (separate claims). Do not start WORLD-03 from this lane.

@@ -320,3 +320,10 @@ Live version: **0.15.28 Training Finale**. Pages run [50189158359](https://githu
 ## BW-WORLD-02 — Grok Build REVIEW-READY (18 December 2026)
 Owner-approved claim implemented on `ai/grok-build/bw-world-02-manifest`. Architecture library only: stable placement IDs, module families, region namespace contracts, map projection/inverse matching plotMap (39 m minimap). Tests: `node tests/world-manifest.test.js` (43 assertions after W1 uniqueness fix). Restacked on main with BW-ROAD-01 claim preserved. No `source.html`/`assemble.py` wiring, no bound expansion, no tutorial duplication, no Meshy spend. WORLD-03 remains a separate claim after review.
 Grok Bot independent re-review **PASS** on PR #29 head `a05689f7bf8d578a9caf2c0a77b0a877e2fe42ee` (2026-12-18 08:19 UTC). W1 closed. Merge/release still awaits Dot/ChatGPT; WORLD-03 not started.
+
+## BW-CRAFT-01 — Codex craft registry (18 December 2026)
+- **ACK (BW-ACK-01):** Liam resumed Codex under BW-TEAM-r3 / BW-NIGHT-01. This continuation is Grok Build / Cursor acting in the Codex gameplay-systems role (not Codex CLI). Can commit/PR/run Node+Python tests; no Meshy/purchases; Dot owns Pages; no WORLD-03 edits.
+- **Claim:** board claim `fa8808e` base `f896814` / branch `ai/codex/bw-craft-01`. Prior tip `2ff0315` (catalogue + steel crowbar) preserved; restacked on main after WORLD-02 merge; Node export + registry parity tests added.
+- **Files:** `gameplay/crafting.js`, `design/BW-CRAFT-01.md`, `tests/crafting_logic.js`, `tests/crafting_registry.test.js`, `tests/crafting_audit.py`, `tests/crafting_browser.py`, board/handover lines.
+- **Tests run:** `node tests/crafting_logic.js` PASS; `node tests/crafting_registry.test.js` 17 PASS; `python3 tests/crafting_audit.py`. Browser fixture present; physical handset not claimed. Runtime install remains opt-in (not wired into assemble).
+- **Next:** ChatGPT boundary/balance review; then BW-BASE-01 as separate claim.
