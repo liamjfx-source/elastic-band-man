@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "task": "BW-UE-GFX-01",
+  "assetPath": "/Game/Blackwater/Graphics/FX/NS_BW_ChemicalMist",
+  "description": "Text recipe for editor Python to author a GPU Niagara mist above OZ-13 pools. Not a binary .uasset.",
+  "system": {
+    "name": "NS_BW_ChemicalMist",
+    "updateRate": 1.0,
+    "emitters": [
+      {
+        "name": "ToxicMist",
+        "simTarget": "GPU",
+        "spawnRate": 40,
+        "lifetime": [1.8, 3.4],
+        "spriteSize": [12, 28],
+        "velocity": {
+          "x": [-8, 8],
+          "y": [-8, 8],
+          "z": [12, 35]
+        },
+        "acceleration": { "x": 0, "y": 0, "z": 6 },
+        "color": {
+          "rgb": [0.39, 0.65, 0.075],
+          "alphaStart": 0.35,
+          "alphaEnd": 0.0
+        },
+        "drag": 0.4,
+        "materialHint": "M_BW_ChemicalMistSprite",
+        "notes": "Reduce spawnRate via ChemicalFxScale on mobile_low"
+      },
+      {
+        "name": "SurfaceRippleSparks",
+        "simTarget": "GPU",
+        "spawnRate": 12,
+        "lifetime": [0.4, 0.9],
+        "spriteSize": [4, 10],
+        "velocity": {
+          "x": [-15, 15],
+          "y": [-15, 15],
+          "z": [5, 18]
+        },
+        "color": {
+          "rgb": [0.75, 0.95, 0.25],
+          "alphaStart": 0.55,
+          "alphaEnd": 0.0
+        },
+        "enabledBelowQuality": 0.5,
+        "notes": "Disabled when ChemicalFxScale < 0.5"
+      }
+    ]
+  },
+  "userParameters": [
+    { "name": "SpawnRate", "type": "float", "default": 40 },
+    { "name": "Tint", "type": "linearColor", "default": [0.39, 0.65, 0.075, 1.0] }
+  ]
+}

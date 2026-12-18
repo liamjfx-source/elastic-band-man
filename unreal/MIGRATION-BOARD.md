@@ -1,6 +1,14 @@
 # Blackwater — complete Unreal migration dispatch BW-UE-PORT-01
 Owner direction 18 Dec 2026: transfer everything from the browser game into Unreal; ChatGPT and Dot are the two migration lanes. Existing browser release remains intact. Browser source baseline pinned at 40a5704f87b0580be3f73e978b5c2a1d4aa1cf13; Unreal integration baseline 5a1276de154c8e17329029fb2dd00d243aeb339d. Later browser changes require explicit delta reconciliation. Existing other-agent browser claims are not taken over or restarted. No spending authorized.
 
+## Grok Build — advanced graphics systems (claim BW-UE-GFX-01)
+Owner Liam assigned 18 Dec 2026. Branch `cursor/bw-ue-gfx-01-8987` (alias `ai/grok/bw-ue-gfx-01`); base foundation tip `131640c2b7487e7af9e80f4f246fa3049015fb5d`. Issue #25 write 403 for this agent — claim mirrored in Shared AI Developer Log + this board + PR.
+**Owned paths:** `unreal/Plugins/BlackwaterGraphics/**`, `unreal/Data/Graphics/**`, `unreal/Config/DefaultScalability.ini`, `unreal/Config/DefaultDeviceProfiles.ini`, `unreal/Scripts/Editor/bw_ue_gfx_01_create_assets.py`, `unreal/Scripts/validate_bw_ue_gfx_01.py`, `unreal/BW-UE-GFX-01.md`; additive plugin enable in `unreal/Blackwater.uproject` only.
+**Does not edit:** ChatGPT gameplay/save/construction sources; Dot `world-port/`, export/import tools, `AshwickPreview.*`, `ElasticBandVisual.*`, HUD/UI.
+**Split vs UE-DOT-03:** Grok owns engine materials/shaders/Niagara recipes/post-process/scalability systems; Dot owns world placement, architecture meshes, cooked character/UI, and applying Grok materials to placed content.
+- UE-GFX-01: PBR catalog + chemical pool HLSL/Niagara recipe + atmosphere/PP + device/scalability configs + editor create script (this PR).
+- UE-GFX-02 (queued): wire cooked assets in PIE, mobile frame capture, chemical readability gate — requires Windows UE host.
+
 ## ChatGPT — native gameplay and integration (claim BW-UE-GAME-01)
 Branch: ai/chatgpt/bw-ue-01-foundation; base 5a1276de154c8e17329029fb2dd00d243aeb339d; scope: BlackwaterCharacter, BlackwaterPreviewSave, native gameplay subsystems, native interactables and input actions; no Dot art/world/UI files except agreed interfaces.
 - UE-GAME-01: canonical recipe/tool catalog and native starter crafting, inventory/health/resource harvesting, save compatibility.
@@ -15,7 +23,7 @@ Branch: ai/chatgpt/bw-ue-01-foundation; base 5a1276de154c8e17329029fb2dd00d243ae
 Start separate branch ai/dot/bw-ue-world-01 from 5a1276de154c8e17329029fb2dd00d243aeb339d (or newer verified integration head). Record claim with exact SHA and paths before editing. Scope: AshwickPreview, new world/asset actor files, ElasticBandVisual, native UI/HUD/menu and visual-only assets; coordinate interface changes with ChatGPT.
 - UE-DOT-01: audit all source regions/plots/assets and existing PRs; convert complete original surface, Ashwick, lab, research annex/caves, entrance topology, resource locations, roads, vegetation, and tutorial map with stable IDs and coordinate transforms. Use world/manifest.js, world/regions.js, world/runtime-static.js, design/BW-WORLD-01.json, source.html and current authored data; compare actual geometry and collisions. Deliver district by district with completeness counts, no placeholders presented as parity.
 - UE-DOT-02: approved original neon character and all existing rig/textures/animations into cooked native assets; no duplicate Meshy generation or credits. Preserve visual identity; validate scale/foot contact, stretch visuals, animation compatibility and mobile budgets. Replace editor-only import safely.
-- UE-DOT-03: differentiated architecture, prominent fixed signs, enterable interiors and furnishings, lighting, textures, atmosphere, chemical hazards/FX, NPC visuals and sound; desktop and mobile scalability.
+- UE-DOT-03: differentiated architecture, prominent fixed signs, enterable interiors and furnishings, textures, NPC visuals and sound; consume Grok BW-UE-GFX materials/FX/scalability rather than duplicating shader/systems ownership. Coordinate atmosphere placement actors with GFX profiles.
 - UE-DOT-04: native responsive HUD, inventory/crafting/build/mission/map screens, touch controls, main menu, playable tutorial presentation, existing sandbox UX; call gameplay APIs, do not change progression rules.
 - UE-DOT-05: compare browser against native feature matrix, independent compile/PIE, controller/touch and performance regressions; capture evidence, report exact failures; no unverified merge or release.
 

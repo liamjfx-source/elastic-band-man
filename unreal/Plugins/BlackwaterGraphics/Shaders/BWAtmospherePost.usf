@@ -1,0 +1,50 @@
+// BW-UE-GFX-01 — environmental post helpers for Material Domain Post Process
+// Desktop/mobile share the same math; scalability gates samples via Quality.
+
+#ifndef BW_ATMOSPHERE_POST_USF
+#define BW_ATMOSPHERE_POST_USF
+
+float3 BW_GradeChemicalVeil(float3 Color, float Veil, float DayFactor)
+{
+    // Night underground: stronger green cast; surface day: subtle only.
+    float Strength = Veil * lerp(1.0, 0.35, saturate(DayFactor));
+    float3 Lift = float3(-0.04, 0.06, -0.07) * Strength;
+    float3 Gain = float3(1.0 - 0.05 * Strength, 1.0 + 0.04 * Strength, 1.0 - 0.08 * Strength);
+    return saturate((Color + Lift) * Gain);
+}
+
+float3 BW_CaveFogMix(float3 Color, float3 FogColor, float DepthMeters, float Density)
+{
+    float Fog = 1.0 - exp(-DepthMeters * DepthMeters * Density);
+    Fog = saturate(Fog);
+    return lerp(Color, FogColor, Fog);
+}
+
+float BW_MobileVignette(float2 UV, float Intensity)
+{
+    float2 D = UV * 2.0 - 1.0;
+    float R = dot(D, D);
+    return saturate(1.0 - R * Intensity);
+}
+
+// Final combine used by PP material MF_BW_Environment
+void BW_EnvironmentPost(
+    float3 SceneColor,
+    float2 UV,
+    float SceneDepthMeters,
+    float DayFactor,
+    float ChemicalVeil,
+    float FogDensity,
+    float3 FogColor,
+    float VignetteIntensity,
+    float Quality,
+    out float3 OutColor)
+{
+    float3 C = SceneColor;
+    C = BW_CaveFogMix(C, FogColor, SceneDepthMeters, FogDensity * lerp(0.65, 1.0, Quality));
+    C = BW_GradeChemicalVeil(C, ChemicalVeil, DayFactor);
+    float Vig = BW_MobileVignette(UV, VignetteIntensity * lerp(0.7, 1.0, Quality));
+    OutColor = C * Vig;
+}
+
+#endif

@@ -1,5 +1,7 @@
 /Binaries/
 /Intermediate/
+/Plugins/*/Binaries/
+/Plugins/*/Intermediate/
 /Saved/
 /DerivedDataCache/
 /.vs/
