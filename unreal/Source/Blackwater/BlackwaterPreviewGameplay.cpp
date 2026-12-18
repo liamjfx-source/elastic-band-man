@@ -66,5 +66,6 @@ void ABWPreviewHUD::DrawHUD()
     }
     const FString Notice=Player->SurvivalNotice();
     if(!Notice.IsEmpty())DrawText(Notice,White,W*.20f,H*.86f,Font,.9f);
-    DrawText(TEXT("WASD Move | Shift Run | Space Jump | RMB charge/release bounce | E Interact | C Craft"),White,18,H-31,Font,.72f);
+    DrawText(TEXT("WASD Move | Shift Run | Space Jump | RMB bounce | E Interact | C Craft"),White,18,H-52,Font,.72f);
+    DrawText(TEXT("P Save progress | L Load progress"),Gold,18,H-31,Font,.72f);
 }

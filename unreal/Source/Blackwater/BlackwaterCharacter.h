@@ -37,6 +37,8 @@ private:
     ABWPreviewInteractable* FindInteraction() const;
     void Interact();
     void CraftHammer();
+    void SavePreview();
+    void LoadPreview();
     void NotifySurvival(const FString& Message);
     float StretchStarted = -1.f;
     void StartStretch();

@@ -486,7 +486,13 @@ void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin)
     {
         const FVector Location=Origin+B.Pos(X,Z,H);
         if(ABWPreviewInteractable* MarkerActor=World->SpawnActor<ABWPreviewInteractable>(Location,FRotator::ZeroRotator))
+        {
             MarkerActor->Configure(Kind,Label,Resource,Amount,Destination,Enter);
+            // Authored coordinates, not runtime actor names or absolute world position.
+            if(Kind==EBWPreviewKind::Resource)
+                MarkerActor->PersistentId=FName(*FString::Printf(TEXT("pickup_%s_%d_%d_%d"),*Resource.ToString(),
+                    FMath::RoundToInt(X*100.f),FMath::RoundToInt(Z*100.f),FMath::RoundToInt(H*100.f)));
+        }
     };
     const FName WoodKey(TEXT("wood")),StoneKey(TEXT("stone")),MetalKey(TEXT("metal")),BandKey(TEXT("bands"));
     // Starter supplies near the spawn road; repeated elsewhere at building approaches.

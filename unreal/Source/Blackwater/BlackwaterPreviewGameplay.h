@@ -18,6 +18,9 @@ public:
     FString Label;
     FName Resource;
     int32 Amount=0;
+    FName PersistentId=NAME_None;
+    bool bConsumed=false;
+    void SetConsumed(bool bInConsumed) { bConsumed=bInConsumed; SetActorHiddenInGame(bConsumed); }
     FVector Destination=FVector::ZeroVector;
     bool bEnterInterior=false;
     void Configure(EBWPreviewKind InKind,const FString& InLabel,FName InResource,int32 InAmount,const FVector& InDestination,bool bInEnter);

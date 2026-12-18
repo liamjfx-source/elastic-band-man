@@ -1,6 +1,8 @@
 ﻿#include "BlackwaterCharacter.h"
 #include "ElasticBandVisual.h"
 #include "BlackwaterPreviewGameplay.h"
+#include "BlackwaterPreviewSave.h"
+#include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
 #include "Components/CapsuleComponent.h"
 #include "Camera/CameraComponent.h"
@@ -63,6 +65,8 @@ void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindAction("Stretch", IE_Released, this, &ABlackwaterCharacter::ReleaseStretch);
     Input->BindAction("Interact", IE_Pressed, this, &ABlackwaterCharacter::Interact);
     Input->BindAction("CraftHammer", IE_Pressed, this, &ABlackwaterCharacter::CraftHammer);
+    Input->BindAction("SavePreview", IE_Pressed, this, &ABlackwaterCharacter::SavePreview);
+    Input->BindAction("LoadPreview", IE_Pressed, this, &ABlackwaterCharacter::LoadPreview);
 }
 void ABlackwaterCharacter::MoveForward(float Value)
 {
@@ -115,7 +119,7 @@ ABWPreviewInteractable* ABlackwaterCharacter::FindInteraction() const
     for(TActorIterator<ABWPreviewInteractable> It(GetWorld());It;++It)
     {
         ABWPreviewInteractable* Item=*It;
-        if(!IsValid(Item)||Item->IsActorBeingDestroyed())continue;
+        if(!IsValid(Item)||Item->IsActorBeingDestroyed()||Item->bConsumed)continue;
         const double D=FVector::DistSquared(GetActorLocation(),Item->GetActorLocation());
         if(D>=Distance)continue;
         FCollisionQueryParams Query;
@@ -151,7 +155,7 @@ void ABlackwaterCharacter::Interact()
         Resources.FindOrAdd(Item->Resource)+=Item->Amount;
         ++CollectedPiles;
         NotifySurvival(FString::Printf(TEXT("Collected %d %s"),Item->Amount,*Item->Label));
-        Item->Destroy();
+        Item->SetConsumed(true);
         return;
     }
     if(Item->Kind==EBWPreviewKind::Claim)
@@ -186,4 +190,103 @@ void ABlackwaterCharacter::CraftHammer()
     Resources.FindOrAdd(StoneKey)-=2;
     bHammer=true;
     NotifySurvival(TEXT("Crafted hammer"));
+}
+
+// Native local preview slot. Never touches browser storage.
+namespace
+{
+    const FString BWPreviewSlot(TEXT("Blackwater_Unreal_Preview_v1"));
+
+    bool GatherPreviewPickups(UWorld* World,TMap<FName,ABWPreviewInteractable*>& Out)
+    {
+        if(!World)return false;
+        for(TActorIterator<ABWPreviewInteractable> It(World);It;++It)
+        {
+            ABWPreviewInteractable* Item=*It;
+            if(!IsValid(Item)||Item->IsActorBeingDestroyed()||Item->Kind!=EBWPreviewKind::Resource)continue;
+            if(Item->PersistentId.IsNone()||Out.Contains(Item->PersistentId))return false;
+            Out.Add(Item->PersistentId,Item);
+        }
+        return Out.Num()>0;
+    }
+}
+void ABlackwaterCharacter::SavePreview()
+{
+    TMap<FName,ABWPreviewInteractable*> Pickups;
+    if(!GatherPreviewPickups(GetWorld(),Pickups))
+    {NotifySurvival(TEXT("Preview save unavailable: world markers not ready"));return;}
+    if(!GetCharacterMovement()->IsMovingOnGround())
+    {NotifySurvival(TEXT("Land before saving"));return;}
+    UBWPreviewSave* Save=Cast<UBWPreviewSave>(UGameplayStatics::CreateSaveGameObject(UBWPreviewSave::StaticClass()));
+    if(!Save){NotifySurvival(TEXT("Could not create save"));return;}
+    Save->MapName=UGameplayStatics::GetCurrentLevelName(this,true);
+    Save->Resources=Resources;
+    Save->ClaimedBase=ClaimedBase;
+    Save->bHammer=bHammer;
+    Save->bVisitedInterior=bVisitedInterior;
+    Save->Position=GetActorLocation();
+    Save->Rotation=GetActorRotation();
+    for(const auto& Pair:Pickups)if(Pair.Value->bConsumed)Save->ConsumedPickups.Add(Pair.Key);
+    const bool bSaved=UGameplayStatics::SaveGameToSlot(Save,BWPreviewSlot,0);
+    NotifySurvival(bSaved?TEXT("Blackwater progress saved"):TEXT("Save failed; progress remains in this session"));
+}
+void ABlackwaterCharacter::LoadPreview()
+{
+    TMap<FName,ABWPreviewInteractable*> Pickups;
+    if(!GatherPreviewPickups(GetWorld(),Pickups))
+    {NotifySurvival(TEXT("Preview load unavailable: world markers not ready"));return;}
+    if(!UGameplayStatics::DoesSaveGameExist(BWPreviewSlot,0))
+    {NotifySurvival(TEXT("No preview save yet"));return;}
+    const UBWPreviewSave* Save=Cast<UBWPreviewSave>(UGameplayStatics::LoadGameFromSlot(BWPreviewSlot,0));
+    if(!Save||Save->SchemaVersion!=1||Save->MapName!=UGameplayStatics::GetCurrentLevelName(this,true)||
+       Save->Position.ContainsNaN()||Save->Rotation.ContainsNaN())
+    {NotifySurvival(TEXT("Incompatible preview save; current progress unchanged"));return;}
+    TSet<FName> Consumed;
+    TMap<FName,int32> ExpectedResources;
+    for(const FName Id:Save->ConsumedPickups)
+    {
+        ABWPreviewInteractable* const* Item=Pickups.Find(Id);
+        if(!Item||Consumed.Contains(Id))
+        {NotifySurvival(TEXT("Save refers to invalid pickup IDs"));return;}
+        Consumed.Add(Id);
+        ExpectedResources.FindOrAdd((*Item)->Resource)+=(*Item)->Amount;
+    }
+    // Validate the entire provisional economy before changing either player or world state.
+    if(Save->bHammer)
+    {
+        const FName Wood(TEXT("wood")),Stone(TEXT("stone"));
+        if(ExpectedResources.FindRef(Wood)<2||ExpectedResources.FindRef(Stone)<2)
+        {NotifySurvival(TEXT("Invalid saved crafting progress"));return;}
+        ExpectedResources.FindOrAdd(Wood)-=2;
+        ExpectedResources.FindOrAdd(Stone)-=2;
+    }
+    for(const auto& Pair:Save->Resources)
+        if(Pair.Value<0||!ExpectedResources.Contains(Pair.Key)||ExpectedResources.FindRef(Pair.Key)!=Pair.Value)
+        {NotifySurvival(TEXT("Invalid saved inventory"));return;}
+    for(const auto& Pair:ExpectedResources)
+        if(Save->Resources.FindRef(Pair.Key)!=Pair.Value)
+        {NotifySurvival(TEXT("Incomplete saved inventory"));return;}
+    if(!Save->ClaimedBase.IsEmpty())
+    {
+        bool bKnown=false;
+        for(TActorIterator<ABWPreviewInteractable> It(GetWorld());It;++It)
+            if(IsValid(*It)&&It->Kind==EBWPreviewKind::Claim&&It->Label==Save->ClaimedBase){bKnown=true;break;}
+        if(!bKnown){NotifySurvival(TEXT("Saved base no longer exists"));return;}
+    }
+    FCollisionQueryParams Query;
+    Query.AddIgnoredActor(this);
+    if(GetWorld()->OverlapBlockingTestByChannel(Save->Position+FVector(0,0,2.f),FQuat::Identity,ECC_Pawn,
+       FCollisionShape::MakeCapsule(GetCapsuleComponent()->GetScaledCapsuleRadius(),GetCapsuleComponent()->GetScaledCapsuleHalfHeight()),Query))
+    {NotifySurvival(TEXT("Saved position blocked; current progress unchanged"));return;}
+    if(!TeleportTo(Save->Position+FVector(0,0,2.f),Save->Rotation,false,false))
+    {NotifySurvival(TEXT("Could not restore saved position"));return;}
+    GetCharacterMovement()->StopMovementImmediately();
+    StretchStarted=-1.f;
+    Resources=Save->Resources;
+    ClaimedBase=Save->ClaimedBase;
+    bHammer=Save->bHammer;
+    bVisitedInterior=Save->bVisitedInterior;
+    CollectedPiles=Consumed.Num();
+    for(const auto& Pair:Pickups)Pair.Value->SetConsumed(Consumed.Contains(Pair.Key));
+    NotifySurvival(TEXT("Blackwater progress restored"));
 }
