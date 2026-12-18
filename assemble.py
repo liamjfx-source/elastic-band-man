@@ -29,6 +29,14 @@ def build(standalone):
     facility='\n'.join(read(ROOT/'tutorial'/file) for file in ['objectives.js','facility.js','guidance.js'])
     assert game.count('@@TRAINING_FACILITY_JS@@')==1 and '@@' not in facility and '</script>' not in facility
     game=game.replace('@@TRAINING_FACILITY_JS@@',facility)
+    # WORLD-03B2: isolated map module namespaces with one explicit dependency.
+    def map_module(file,dependency=''):
+        content=read(ROOT/'world'/file)
+        assert '</script>' not in content and '@@' not in content
+        return '(function(){const module={exports:{}};'+dependency+'\n'+content+'\nreturn module.exports;})()'
+    map_js="const BWWorldMap=(function(){const regions="+map_module('regions.js')+";const projection="+map_module('map-projection.js',"const require=name=>{if(name==='./regions')return regions;throw Error('Unknown map dependency '+name);};")+";const runtime="+map_module('runtime-map.js')+";return runtime.createRuntimeMap(projection);})();"
+    assert game.count('@@WORLD_MAP@@')==1
+    game=game.replace('@@WORLD_MAP@@',map_js)
     offline=game
     for i,data in enumerate(assets):
         key=f'@@ASSET_{i}@@'

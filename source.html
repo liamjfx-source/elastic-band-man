@@ -86,6 +86,7 @@ body.simple #actions #smart.engaged{background:#fac47c;border:2px solid #ffe1bf;
 'use strict';const canvas=document.getElementById('game'),gl=canvas.getContext('webgl',{antialias:false,alpha:false});const $=id=>document.getElementById(id);if(!gl){$('error').style.display='block';$('error').textContent='This device or preview does not support WebGL. Open this file in a WebGL-enabled browser.';throw Error('WebGL unavailable')}
 // Material codes travel in the upper bits of the blue channel so the static
 // world, loose scenery and rubber animation share one interleaved buffer.
+@@WORLD_MAP@@
 const deriv=gl.getExtension('OES_standard_derivatives');
 const vs=`attribute vec3 aPos,aCol;
 uniform mat4 uVP;
@@ -4100,9 +4101,12 @@ function plotMap(full){
   c.width=Math.round(w*dpi);c.height=Math.round(h*dpi);
  }
  g.setTransform(dpi,0,0,dpi,0,0);
- const [left,right,top,bottom]=fac?bwFacilityLimits():underground?[-5,5,219-rooms*6,225]:surface?[-68,68,14,139]:annex()?[annex().to[0]-10,annex().to[0]+10,-25,9]:[-15,15,-100,13];
- const scale=full?Math.min((w-36)/(right-left),(h-36)/(bottom-top)):w/(underground?21:39);
- const cx=full?(left+right)/2:p.x,cz=full?(top+bottom)/2:p.z;
+ // WORLD-03B2: shared regional projection; legacy fallback for raw-source fixtures.
+ const mapState=typeof BWWorldMap==='undefined'?null:BWWorldMap.create({full,w,h,playerX:p.x,playerZ:p.z,
+  underground,rooms,surface,facilityLimits:fac?bwFacilityLimits():null,annexCenter:!fac&&!underground&&!surface?annex()?.to[0]:null});
+ const [left,right,top,bottom]=mapState?[mapState.left,mapState.right,mapState.top,mapState.bottom]:fac?bwFacilityLimits():underground?[-5,5,219-rooms*6,225]:surface?[-68,68,14,139]:annex()?[annex().to[0]-10,annex().to[0]+10,-25,9]:[-15,15,-100,13];
+ const scale=mapState?mapState.scale:full?Math.min((w-36)/(right-left),(h-36)/(bottom-top)):w/(underground?21:39);
+ const cx=mapState?mapState.cx:full?(left+right)/2:p.x,cz=mapState?mapState.cz:full?(top+bottom)/2:p.z;
  const X=x=>w/2+(x-cx)*scale,Y=z=>h/2+(z-cz)*scale;
  if(full)chart={cx,cz,scale,w,h,left,right,top,bottom,area};
  function rect(x,z,a,b,color){
@@ -4213,8 +4217,9 @@ $('chart').onclick=e=>{
  const r=$('chart').getBoundingClientRect(),sx=(e.clientX-r.left)*w/(r.width||w),sy=(e.clientY-r.top)*h/(r.height||h);
  const contact=area==='Blackwater'?storyMapHit(storyContacts,x=>w/2+(x-cx)*scale,z=>h/2+(z-cz)*scale,sx,sy):null;
  if(contact){pins[area]={x:contact.x,z:contact.z,npc:contact.id};plotMap(true);return}
- const x=cx+(sx-w/2)/scale,z=cz+(sy-h/2)/scale;
- if(x>=left&&x<=right&&z>=top&&z<=bottom){pins[area]={x,z};plotMap(true)}
+ const point=typeof BWWorldMap==='undefined'?{x:cx+(sx-w/2)/scale,z:cz+(sy-h/2)/scale}:BWWorldMap.screenToWorld(chart,sx,sy);
+ const {x,z}=point;
+ if(typeof BWWorldMap==='undefined'?x>=left&&x<=right&&z>=top&&z<=bottom:BWWorldMap.inMapBounds(chart,x,z)){pins[area]={x,z};plotMap(true)}
 };
 window.addEventListener('resize',()=>{if(mapOn)plotMap(true);lastMini=-1});
 window.addEventListener('keydown',e=>{
