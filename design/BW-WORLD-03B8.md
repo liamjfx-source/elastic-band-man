@@ -1,0 +1,5 @@
+# BW-WORLD-03B8 — encounter isolation
+
+15 narrow reversible anchors: distinct training combat channel using existing bwFac marker; explicit region tags normalize to existing combat area names. Only current registered, alive, region-eligible enemies can be selected, move, plan or impact; existing watcher gates and night rules retained. Combat effects carry transient area and new combat pickup drops receive optional region tags compatible with #44. Existing roster IDs, health saves, spawn locations, damage, rewards and training hooks preserved. No boss PR edits or new enemies, bounds or runtime publication.
+
+BW-WORLD-03B8: 7092 focused assertions passed using actual extracted source with controlled host state and stub Node modules, exact reversal verified. Not actual Node command, browser/device, save replay or timing evidence. Dot: combine with #42–48; verify training crawler and objective, all ten missions, legacy watchers and night respawns, stale hit/effect isolation, drop collect/reload with #44. Boss integration remains separate. Next: Ashwick pilot road/four-building layout; integrated region gates still required before opening. No spending.

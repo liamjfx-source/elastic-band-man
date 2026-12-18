@@ -3477,17 +3477,34 @@ function resetEncounters(saved){
  combatDay=Math.floor(worldTime/dayLength);lastFightArea='';fightFX=[];
  showOpponent(null);
 }
-function combatArea(){return underground?'home':p.z>14?'surface':annex()?.kind||'depths'}
+function combatArea(){return underground?'home':typeof bwFacilityOn==='function'&&bwFacilityOn()?'training':p.z>14?'surface':annex()?.kind||'depths'}
+// BW-WORLD-03B8: legacy enemy areas are retained, with an explicit tutorial channel.
+function bwFoeArea(e){
+ if(!e||!Number.isFinite(e.x)||!Number.isFinite(e.z))return null;
+ if(e.bwFac)return 'training';
+ if(e.region!=null){
+  const r=e.region==='lab'?'depths':e.region==='dungeon'?'home':e.region;
+  return typeof r==='string'&&(r==='surface'||r==='depths'||r==='training'||r==='home'||annexes.some(a=>a.kind===r))?r:null;
+ }
+ return e.area;
+}
+function bwFoeHere(e){
+ const area=combatArea();
+ return area!=='home'&&!!e&&e.hp>0&&bwFoeArea(e)===area&&(!e.night||daylight()<.35)&&
+  (e===enemy?checkpoint&&p.z<-25:e===enemySurface||hostiles.includes(e));
+}
+function bwCombatDropRegion(e){const a=bwFoeArea(e);return a==='depths'?'lab':a==='home'?'dungeon':a;}
+function bwCombatEffectHere(f){return f.area==null||f.area===combatArea();}
 function nearbyFoes(radius){
  const area=combatArea(),night=daylight()<.35;
  if(area==='home')return [];
- const list=hostiles.filter(e=>e.hp>0&&e.area===area&&(!e.night||night));
- if(area==='depths'&&checkpoint&&enemyHP>0&&p.z<-25)list.push(enemy);
- if(area==='surface'&&night&&enemySurface.hp>0)list.push(enemySurface);
+ const list=hostiles.filter(e=>bwFoeHere(e));
+ if(area==='depths'&&checkpoint&&enemyHP>0&&p.z<-25&&bwFoeHere(enemy))list.push(enemy);
+ if(area==='surface'&&night&&enemySurface.hp>0&&bwFoeHere(enemySurface))list.push(enemySurface);
  return list.filter(e=>Math.hypot(e.x-p.x,e.z-p.z)<=radius);
 }
 function shelter(x,z){
- return z>14&&(storySafe(x,z)||Math.hypot(x,z-30)<4.6||base&&Math.hypot(x-base.x,z-base.z)<12);
+ return z>14&&(storySafe(x,z)||Math.hypot(x,z-30)<4.6||base&&(base.region==null||base.region===combatArea())&&Math.hypot(x-base.x,z-base.z)<12);
 }
 function protectedPlayer(){
  if(blueprint||!playing||underground)return true;
@@ -3503,7 +3520,7 @@ function fightLine(e,x,z){
  return true;
 }
 function canFight(e){
- return Math.abs(p.y-e.y)<1.78&&fightLine(e,p.x,p.z);
+ return bwFoeHere(e)&&Math.abs(p.y-e.y)<1.78&&fightLine(e,p.x,p.z);
 }
 function lashTarget(){
  if(blueprint)return null;
@@ -3571,6 +3588,7 @@ function drawEnemyBars(){
  for(;i<enemyBarPool.length;i++)enemyBarPool[i].hidden=true;
 }
 function moveFoe(e,dx,dz){
+ if(!bwFoeHere(e))return false;
  const n=Math.ceil(Math.hypot(dx,dz)/.16);
  let moved=false;
  for(let i=0;i<n;i++){
@@ -3582,17 +3600,19 @@ function moveFoe(e,dx,dz){
 }
 function stopStrike(e){e.wind=0;e.goal=null}
 function planStrike(e,a){
+ if(!bwFoeHere(e))return;
  e.wind=.001;
  e.goal=a.ranged||e.kind==='crawler'?{x:p.x,z:p.z}:{x:e.x,z:e.z};
  tone(a.ranged?545:e.kind==='crawler'?115:185,a.wind*.65,.07);
 }
 function impact(e,a){
+ if(!bwFoeHere(e)||!e.goal){if(e)stopStrike(e);return;}
  const {x,z}=e.goal;
  // Splash and sweep only strike the marked area on this level. A Bounce
  // peaks above the damage zone, even at the first growth stage.
  const hit=Math.hypot(x-p.x,z-p.z)<a.radius&&Math.abs(p.y-e.y)<1.02&&
   !protectedPlayer()&&fightLine(e,p.x,p.z)&&fightLine(e,x,z);
- fightFX.push({x,z,y:e.y,r:a.radius,acid:a.ranged,t:0});
+ fightFX.push({x,z,y:e.y,r:a.radius,acid:a.ranged,t:0,area:combatArea()});
  if(hit&&!sandbox&&guardTime<=0){
   guardTime=.72;
   tone(58,.32,.13);
@@ -3602,6 +3622,7 @@ function impact(e,a){
  stopStrike(e);
 }
 function stepFoe(e,dt,safe){
+ if(!bwFoeHere(e))return;
  const a=species[e.kind],dx=p.x-e.x,dz=p.z-e.z,d=Math.hypot(dx,dz);
  e.delay=Math.max(0,e.delay-dt);e.hit=Math.max(0,e.hit-dt*3.9);
  e.stun=Math.max(0,e.stun-dt);e.stride=0;
@@ -3648,11 +3669,11 @@ function updateEncounters(dt){
   for(const e of [...hostiles,enemy,enemySurface]){
    stopStrike(e);e.alert=false;
   }
-  if(selectedArea!==area)clearFoeSelection();fightFX=[];lastFightArea=area;
+  if(selectedArea!==area)clearFoeSelection();fightFX=[];strikePoint=null;attackPointer=null;lastFightArea=area;
  }
  guardTime=Math.max(0,guardTime-dt);
  for(const fx of fightFX)fx.t+=dt;
- fightFX=fightFX.filter(f=>f.t<.48);
+ fightFX=fightFX.filter(f=>f.t<.48&&bwCombatEffectHere(f));
  if(blueprint)clearFoeSelection();
  if(!blueprint&&(selectedFoe||attackPointer!==null||keys.KeyX)&&!grip&&!charging&&!flight&&now-lastAttack>=.55&&lashTarget())lash();
  let threat=null,best=Infinity;
@@ -3684,11 +3705,11 @@ function lash(){
  if(!enraged(e)||!e.hp)stopStrike(e);
  e.hit=1;e.alert=true;
  e.stun=e.kind==='director'?.22:.45;
- fightFX.push({x:e.x,z:e.z,y,r:e.hp?.48:1.12,sparks:true,t:0});
+ fightFX.push({x:e.x,z:e.z,y,r:e.hp?.48:1.12,sparks:true,t:0,area:combatArea()});
  if(!e.hp){
   if(selectedFoe===e)clearFoeSelection();
   // Salvage is awarded once. Doctors and Watchers also drop a recoverable band.
-  if(a.ranged||e.kind==='watcher')pickup(e.x,e.z,e.y+.68);
+  if(a.ranged||e.kind==='watcher'){const before=pickups.length;pickup(e.x,e.z,e.y+.68);if(pickups.length>before)pickups[before].region=bwCombatDropRegion(e);}
   const reward=e.kind==='director'?10:a.ranged?3:1;
   inv.metal+=reward;
   note(a.name.toUpperCase()+' DOWN · +'+reward+' METAL',1.6);
@@ -3752,6 +3773,7 @@ function drawEncounters(){
   if(e.wind)drawStrike(e,a);
  }
  for(const f of fightFX){
+  if(!bwCombatEffectHere(f))continue;
   const t=f.t/.48,col=f.sparks?[2.7,1.21,.24]:f.acid?[1.3,2.4,.18]:[2,.26,.12];
   const y=f.y+(f.sparks?0:.13);
   for(let i=0;i<16;i++){
