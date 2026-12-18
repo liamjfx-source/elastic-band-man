@@ -5,14 +5,19 @@ const gridProducts={
 };
 const gridDevices=new Map(),gridCircuits=new Map(),gridNetworks=[];
 function gridDevice(b){return !!b&&['generator','battery','grid_light','sawmill','crusher'].includes(b.kind)}
+function gridRegion(b){
+ if(!b)return null;
+ if(b.region==null)return b.dungeon?'dungeon':'surface';
+ return typeof b.region==='string'&&b.region.length&&Number.isFinite(b.x)&&Number.isFinite(b.z)?b.region:null;
+}
 function gridInReach(b){
- return gridDevice(b)&&!!b.dungeon===underground&&Math.hypot(b.x-p.x,b.z-p.z)<=5;
+ return gridDevice(b)&&(b.region==null||typeof bwResourceAllows==='function'&&bwResourceAllows(b))&&!!b.dungeon===underground&&Math.hypot(b.x-p.x,b.z-p.z)<=5;
 }
 function gridValidLink(a,b){
- return !!b&&a!==b&&!!a.dungeon===!!b.dungeon&&Math.hypot(a.x-b.x,a.z-b.z)<=10;
+ return !!a&&!!b&&a!==b&&gridRegion(a)!==null&&gridRegion(a)===gridRegion(b)&&!!a.dungeon===!!b.dungeon&&Math.hypot(a.x-b.x,a.z-b.z)<=10;
 }
 function gridCanMove(b,x,z){
- return !gridDevice(b)||!b.links||b.links.every(id=>gridValidLink({x,z,dungeon:b.dungeon},gridDevices.get(id)));
+ return !gridDevice(b)||!b.links||b.links.every(id=>gridValidLink({x,z,dungeon:b.dungeon,region:b.region},gridDevices.get(id)));
 }
 function gridInit(){
  gridDevices.clear();
@@ -190,7 +195,7 @@ function gridTick(dt){
  let lit=0,dirty=false;
  for(const c of gridNetworks){
   const result=gridRun(c,Math.min(.25,dt));
-  lit=Math.max(lit,result.lit);dirty=dirty||result.dirty;
+  if(c.grid_light[0]?.region==null||typeof bwResourceAllows==='function'&&bwResourceAllows(c.grid_light[0]))lit=Math.max(lit,result.lit);dirty=dirty||result.dirty;
  }
  const f=story.flags;
  if(lit>0&&!sandbox&&story.step===8&&story.accepted&&f.bw2Regulator&&!(f.bw2LampProof>=10)){
