@@ -11,7 +11,7 @@ const make=new Function('ctx',`
  let {p,underground,zoneEntry,annexes,furniture,structures}=ctx;
  const bwFacilityOn=()=>ctx.facility, bwFacilityBlocked=()=>ctx.facilityBlocked;
  const outside=()=>false,bwDungeonHeight=8,bwPoolShaft=()=>false,annex=()=>null;
- const overhead=[],platforms=[],blocks=[];
+ const overhead=[],platforms=[],blocks=[],bwAshwickUrbanEnabled=false;
  const inside=(b,x,z,pad=0)=>Math.abs(x-b.x)<=b.w/2+pad&&Math.abs(z-b.z)<=b.d/2+pad;
  const bwDoorBlocked=(b,x,z,y,pad=.31)=>inside(b,x,z,pad)&&y<b.h;
  const bwDungeonKind=k=>k==='hatch',roomBlocked=()=>false,cabinCollider=b=>b;
