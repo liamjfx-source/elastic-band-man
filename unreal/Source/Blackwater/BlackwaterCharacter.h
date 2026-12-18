@@ -9,6 +9,7 @@ class UStaticMeshComponent;
 class UElasticBandVisual;
 class ABWPreviewInteractable;
 class ABWBuildPiece;
+class UPrimitiveComponent;
 
 UCLASS()
 class BLACKWATER_API ABlackwaterCharacter : public ACharacter
@@ -17,6 +18,10 @@ class BLACKWATER_API ABlackwaterCharacter : public ACharacter
 public:
     ABlackwaterCharacter();
     virtual void BeginPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
+    UFUNCTION(BlueprintPure, Category="Blackwater|Traversal") bool IsGripping() const;
+    UFUNCTION(BlueprintCallable, Category="Blackwater|Traversal") void ToggleGrapple();
+    UFUNCTION(BlueprintCallable, Category="Blackwater|Traversal") void JumpOrMantle();
     int32 ResourceCount(FName Key) const;
     FString InteractionPrompt() const;
     FString SurvivalNotice() const;
@@ -59,6 +64,15 @@ private:
     void SavePreview();
     void LoadPreview();
     void NotifySurvival(const FString& Message);
+    enum class EGripPhase : uint8 { None, Pull, Hold, Rise, Cross };
+    EGripPhase GripPhase=EGripPhase::None;
+    FVector GripHang=FVector::ZeroVector,GripRise=FVector::ZeroVector,GripStand=FVector::ZeroVector;
+    TWeakObjectPtr<UPrimitiveComponent> GripSurface;
+    bool bMantleQueued=false;
+    void TickGrip(float DeltaSeconds);
+    void ReleaseGrip();
+    bool FindGripTarget();
+    bool GripPathClear(const FVector& From,const FVector& To) const;
     float StretchStarted = -1.f;
     void StartStretch();
     void ReleaseStretch();

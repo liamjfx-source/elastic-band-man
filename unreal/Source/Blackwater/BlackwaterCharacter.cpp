@@ -8,6 +8,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/PrimitiveComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -19,6 +20,7 @@
 
 ABlackwaterCharacter::ABlackwaterCharacter()
 {
+    PrimaryActorTick.bCanEverTick=true;
     bUseControllerRotationYaw = false;
     GetCharacterMovement()->bOrientRotationToMovement = true;
     GetCharacterMovement()->RotationRate = FRotator(0.f, 540.f, 0.f);
@@ -60,7 +62,8 @@ void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindAxis("Turn", this, &APawn::AddControllerYawInput);
     Input->BindAxis("LookUp", this, &APawn::AddControllerPitchInput);
     Input->BindAxis("Zoom", this, &ABlackwaterCharacter::Zoom);
-    Input->BindAction("Jump", IE_Pressed, this, &ACharacter::Jump);
+    Input->BindAction("Jump", IE_Pressed, this, &ABlackwaterCharacter::JumpOrMantle);
+    Input->BindAction("Grapple", IE_Pressed, this, &ABlackwaterCharacter::ToggleGrapple);
     Input->BindAction("Jump", IE_Released, this, &ACharacter::StopJumping);
     Input->BindAction("Run", IE_Pressed, this, &ABlackwaterCharacter::StartRun);
     Input->BindAction("Run", IE_Released, this, &ABlackwaterCharacter::StopRun);
@@ -82,11 +85,13 @@ void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 }
 void ABlackwaterCharacter::MoveForward(float Value)
 {
+    if(IsGripping())return;
     if (Controller && !FMath::IsNearlyZero(Value))
         AddMovementInput(FRotationMatrix(FRotator(0.f, Controller->GetControlRotation().Yaw, 0.f)).GetUnitAxis(EAxis::X), Value);
 }
 void ABlackwaterCharacter::MoveRight(float Value)
 {
+    if(IsGripping())return;
     if (Controller && !FMath::IsNearlyZero(Value))
         AddMovementInput(FRotationMatrix(FRotator(0.f, Controller->GetControlRotation().Yaw, 0.f)).GetUnitAxis(EAxis::Y), Value);
 }
@@ -100,7 +105,7 @@ void ABlackwaterCharacter::StopRun() { GetCharacterMovement()->MaxWalkSpeed = 45
 
 void ABlackwaterCharacter::StartStretch()
 {
-    if(GetCharacterMovement()->IsMovingOnGround() && GetWorld()) StretchStarted=GetWorld()->GetTimeSeconds();
+    if(!IsGripping()&&GetCharacterMovement()->IsMovingOnGround() && GetWorld()) StretchStarted=GetWorld()->GetTimeSeconds();
 }
 void ABlackwaterCharacter::ReleaseStretch()
 {
@@ -160,6 +165,7 @@ FString ABlackwaterCharacter::Objective() const
 }
 void ABlackwaterCharacter::Interact()
 {
+    if(IsGripping())return;
     ABWPreviewInteractable* Item=FindInteraction();
     if(!Item){NotifySurvival(TEXT("Move closer to an interaction marker"));return;}
     if(Item->Kind==EBWPreviewKind::Resource)
@@ -202,6 +208,7 @@ void ABlackwaterCharacter::CraftPickaxe(){CraftStarter(FName(TEXT("stone_pickaxe
 void ABlackwaterCharacter::CraftShovel(){CraftStarter(FName(TEXT("shovel")));}
 void ABlackwaterCharacter::CraftStarter(FName Id)
 {
+    if(IsGripping())return;
     if(StarterTools.Contains(Id)){NotifySurvival(TEXT("Tool already crafted"));return;}
     const FBWStarterRecipe* Recipe=nullptr;
     for(const auto& Row:BWStarterRecipes)if(FName(Row.Id)==Id){Recipe=&Row;break;}
@@ -243,6 +250,7 @@ void ABlackwaterCharacter::WithdrawSupplies()
 }
 void ABlackwaterCharacter::DismantleBuild()
 {
+    if(IsGripping())return;
     if(!bHammer||!GetWorld()||!FollowCamera){NotifySurvival(TEXT("Craft a hammer first"));return;}
     FHitResult Hit;
     FCollisionQueryParams Query;Query.AddIgnoredActor(this);
@@ -358,6 +366,7 @@ void ABlackwaterCharacter::SavePreview()
 }
 void ABlackwaterCharacter::LoadPreview()
 {
+    if(IsGripping()){NotifySurvival(TEXT("Release the ledge before loading"));return;}
     TMap<FName,ABWPreviewInteractable*> Pickups;
     if(!GatherPreviewPickups(GetWorld(),Pickups))
     {NotifySurvival(TEXT("Preview load unavailable: world markers not ready"));return;}
