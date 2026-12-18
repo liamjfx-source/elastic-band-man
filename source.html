@@ -323,10 +323,18 @@ float bwStreetDistance(vec2 point){
    float r2=dot(delta,delta);
    bwContact=max(r2<31.*31.?shade.r:0.,r2<24.*24.?shade.g:0.);
   }`);
+ // BW-ROAD-01: fade the last street lamps over asphalt rather than draw a hard edge.
+ s=once(s,'float street=step(13.,P.z)*step(P.z,84.);',
+  'float street=road?smoothstep(13.,15.,P.z)*(1.-smoothstep(80.,92.,P.z)):step(13.,P.z)*step(P.z,84.);');
  s=once(s,'mod(P.z-13.,8.)-4.','bwStreetDistance(P.xz)');
  s=once(s,'mod(hit.y-13.,8.)-4.','bwStreetDistance(hit)');
- s=once(s,'vec3 R=reflect(-V,N);','if(wet>.06&&street>.5){\n    vec3 R=reflect(-V,N);');
+ s=once(s,'vec3 R=reflect(-V,N);','if(wet>.06&&street>0.){\n    vec3 R=reflect(-V,N);');
+ s=once(s,'*street*wet*1.16/','*street*wet*smoothstep(.06,.12,wet)*1.16/');
  s=once(s,'shine+=mist*wet*(.06+.39*rim);','}\n    shine+=mist*wet*(.06+.39*rim);');
+ // Road-only ambient lift and restrained wet darkening. Keep the raw shared fs
+ // (used by Meshy) unchanged, as well as dirt, walls, player and indoor lighting.
+ s=once(s,'albedo*=mix(vec3(.96,.99,1.03),vec3(.54,.56,.58),wet)*(.88+tex.b*.28);',
+  'albedo*=mix(vec3(.96,.99,1.03),vec3(.74,.76,.79),wet)*(.88+tex.b*.28);\n    light+=vec3(.085,.095,.105)*(1.-clamp(day,0.,1.));');
  s=once(s,'light+=vec3(1.,.47,.16)*pool*8.6;',`light+=vec3(1.,.47,.16)*pool*8.6;
   // Extra warm light on upright, non-interactive surfaces, strongest at night.
   if(!rubber&&!board&&!fluid){
@@ -442,7 +450,7 @@ for(let z of [8,-4,-17])for(let x of [-11,11]){block(x,z,2.2,3.3,1.3,metal);box(
 for(let z=-28;z>-98;z-=3.5){for(let side of [-1,1]){let x=side*(12.9+rand()*1.2),w=2+rand()*2,h=2.7+rand()*3.9;block(x,z,w,3.8,h,[.20+rand()*.08,.24+rand()*.06,.21+rand()*.06]);box(x-side*.7,h+.2,z,2.2,.6,3.7,stone)}if(rand()>.3){let x=-9+rand()*18;box(x,17.9+rand(),z,.7+rand(),1.4+rand()*2,.8+rand(),stone)}}
 pool(-5,-34,10,6,1);pool(2,-40,9,7,1);pool(6,-47,10,7,1);pool(0,-55,23,5,1);pool(-4,-63,13,11,1);pool(5,-72,12,10,1);pool(0,-82,26,5,1);pool(-6,-91,12,7,1);for(let a of [[-7,-55],[0,-55],[7,-55],[-8,-82],[0,-82],[8,-82],[5,-72],[-4,-63]])island(a[0],a[1],2.6,2.6,.40);for(let a of [[0,8],[-9,2],[4,-5],[-7,-11],[0,-15],[0,-19,.95],[10,-24],[9,-32],[-9,-41],[-7,-48],[0,-55,.98],[10,-59],[-4,-63,.98],[-10,-74],[0,-82,.98],[10,-90],[0,-95]])pickup(...a);for(let z of [-39,-67,-86]){box(-11.6,3.8,z,1.4,1.2,1.2,stone);box(-11.1,3.5,z,.15,.4,.8,hazard);beams.push({x:-10.5,z})}for(let x of [-7,7])block(x,-97,8,1.5,6,stone);box(0,5.6,-97,7,1.6,1.4,stone);box(0,.025,-96,6,.06,2,[.34,.54,.32]);box(0,4.1,-96.8,3,.28,.2,[.65,.8,.46]);
 // Surface region: forest, road, and claimable settlement.
-earthBox(0,-.35,76,146,.65,130,[.20,.25,.17]);roadBox(0,-.015,48,7,.06,70,[.24,.25,.24]);for(let z=20;z<81;z+=5)box(0,.03,z,.12,.025,2,[.61,.60,.45]);
+earthBox(0,-.35,76,146,.65,130,[.20,.25,.17]);roadBox(0,-.015,48,7,.06,70,[.25,.25,.24]);for(let z=20;z<81;z+=5)box(0,.03,z,.12,.025,2,[.61,.60,.45]);
 const nodes=[],structures=[],plots=[{name:'FORESTER CABIN',x:-13,z:36,owned:false},{name:'PUMP STATION',x:15,z:47,owned:false},{name:'WORKSHOP',x:-17,z:65,owned:false}];
 function node(type,x,z,n){nodes.push({type,x,z,n,max:n});}
 for(let i=0;i<65;i++){let x=(rand()-.5)*76,z=19+rand()*62;if(Math.abs(x)<6||plots.some(b=>Math.hypot(b.x-x,b.z-z)<9))continue;node(i%5===0?'stone':'wood',x,z,4+Math.floor(rand()*5));}
@@ -1301,7 +1309,7 @@ let scenery=gl.createBuffer(),sceneryKey,sceneryCount;
 // Bin immutable triangles once. Large spans (ground and sky) stay in a shared batch.
 const batches=[],visibleCanopy=[];
 // Extend the highway into a logging loop. Leave the road and entrances clear.
-for(const [x,z,w,d] of roads)roadBox(x,-.01,z,w,.06,d,[.25,.25,.23]);
+for(const [x,z,w,d] of roads)roadBox(x,-.015,z,w,.06,d,[.25,.25,.24]);
 for(let z=85;z<139;z+=5)box(0,.03,z,.12,.025,2,[.65,.61,.47]);
 for(const z of [100,128]){
  const poles=z===100?[-48,-40,-36,-28,-20,-12,-5,6,14,25,32,40,48]:[-32,-24,-14,-6,6,14,22,28,36];
