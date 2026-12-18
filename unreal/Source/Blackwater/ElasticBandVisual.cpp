@@ -33,7 +33,8 @@ bool DecodeField(const TSharedPtr<FJsonObject>& Obj,const TCHAR* Key,TArray<floa
 FVector ToUnreal(const FVector& V){ return FVector(V.Z,-V.X,V.Y); }
 constexpr int32 BoneCount=26,FrameWidth=26*16;
 }
-UElasticBandVisual::UElasticBandVisual()
+UElasticBandVisual::UElasticBandVisual(const FObjectInitializer& ObjectInitializer)
+    : Super(ObjectInitializer)
 {
     PrimaryComponentTick.bCanEverTick=true;
     SetCollisionEnabled(ECollisionEnabled::NoCollision);
