@@ -55,7 +55,7 @@ void ABWPreviewHUD::DrawHUD()
     DrawText(TEXT("BLACKWATER | UNREAL PREVIEW"),Gold,24,21,Font,.90f);
     const FString Bag=FString::Printf(TEXT("Wood %d   Stone %d   Metal %d   Bands %d"),Player->ResourceCount(FName(TEXT("wood"))),Player->ResourceCount(FName(TEXT("stone"))),Player->ResourceCount(FName(TEXT("metal"))),Player->ResourceCount(FName(TEXT("bands"))));
     DrawText(Bag,White,24,46,Font,.82f);
-    DrawText(Player->HasHammer()?TEXT("Hammer: crafted"):TEXT("C: craft hammer (2 wood, 2 stone)"),White,24,70,Font,.82f);
+    DrawText(Player->HasHammer()?TEXT("Hammer: crafted"):TEXT("C: hammer (1 wood, 1 stone)"),White,24,70,Font,.82f);
     DrawText(Player->BaseName().IsEmpty()?TEXT("Base: unclaimed"):FString(TEXT("Base: "))+Player->BaseName(),White,24,94,Font,.82f);
     DrawText(Player->Objective(),Gold,24,118,Font,.76f);
     const FString Prompt=Player->InteractionPrompt();
@@ -67,5 +67,8 @@ void ABWPreviewHUD::DrawHUD()
     const FString Notice=Player->SurvivalNotice();
     if(!Notice.IsEmpty())DrawText(Notice,White,W*.20f,H*.86f,Font,.9f);
     DrawText(TEXT("WASD Move | Shift Run | Space Jump | RMB bounce | E Interact | C Craft"),White,18,H-52,Font,.72f);
-    DrawText(TEXT("P Save progress | L Load progress"),Gold,18,H-31,Font,.72f);
+    DrawText(FString::Printf(TEXT("1 Axe [%s] | 2 Pickaxe [%s] | 3 Shovel [%s] | P Save | L Load"),
+        Player->HasStarterTool(FName(TEXT("stone_axe")))?TEXT("OK"):TEXT("-"),
+        Player->HasStarterTool(FName(TEXT("stone_pickaxe")))?TEXT("OK"):TEXT("-"),
+        Player->HasStarterTool(FName(TEXT("shovel")))?TEXT("OK"):TEXT("-")),Gold,18,H-31,Font,.72f);
 }

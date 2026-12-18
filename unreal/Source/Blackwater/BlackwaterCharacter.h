@@ -22,6 +22,7 @@ public:
     FString Objective() const;
     FString BaseName() const { return ClaimedBase; }
     bool HasHammer() const { return bHammer; }
+    bool HasStarterTool(FName Id) const;
 protected:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 private:
@@ -34,6 +35,11 @@ private:
     float NoticeUntil=0.f;
     int32 CollectedPiles=0;
     bool bHammer=false,bVisitedInterior=false;
+    TSet<FName> StarterTools;
+    void CraftStarter(FName Id);
+    void CraftAxe();
+    void CraftPickaxe();
+    void CraftShovel();
     ABWPreviewInteractable* FindInteraction() const;
     void Interact();
     void CraftHammer();

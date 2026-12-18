@@ -2,6 +2,7 @@
 #include "ElasticBandVisual.h"
 #include "BlackwaterPreviewGameplay.h"
 #include "BlackwaterPreviewSave.h"
+#include "BlackwaterStarterRecipes.h"
 #include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
 #include "Components/CapsuleComponent.h"
@@ -65,6 +66,9 @@ void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindAction("Stretch", IE_Released, this, &ABlackwaterCharacter::ReleaseStretch);
     Input->BindAction("Interact", IE_Pressed, this, &ABlackwaterCharacter::Interact);
     Input->BindAction("CraftHammer", IE_Pressed, this, &ABlackwaterCharacter::CraftHammer);
+    Input->BindAction("CraftAxe", IE_Pressed, this, &ABlackwaterCharacter::CraftAxe);
+    Input->BindAction("CraftPickaxe", IE_Pressed, this, &ABlackwaterCharacter::CraftPickaxe);
+    Input->BindAction("CraftShovel", IE_Pressed, this, &ABlackwaterCharacter::CraftShovel);
     Input->BindAction("SavePreview", IE_Pressed, this, &ABlackwaterCharacter::SavePreview);
     Input->BindAction("LoadPreview", IE_Pressed, this, &ABlackwaterCharacter::LoadPreview);
 }
@@ -141,7 +145,7 @@ FString ABlackwaterCharacter::InteractionPrompt() const
 FString ABlackwaterCharacter::Objective() const
 {
     if(CollectedPiles<3)return TEXT("01  Find and collect three supply piles");
-    if(!bHammer)return TEXT("02  Craft a hammer (C): 2 wood + 2 stone");
+    if(!bHammer)return TEXT("02  Craft a hammer (C): 1 wood + 1 stone");
     if(ClaimedBase.IsEmpty())return TEXT("03  Claim an abandoned building");
     if(!bVisitedInterior)return TEXT("04  Explore an underground entrance");
     return TEXT("Preview objectives complete — explore Blackwater and Ashwick");
@@ -180,22 +184,34 @@ void ABlackwaterCharacter::Interact()
         NotifySurvival(Item->Label);
     }
 }
-void ABlackwaterCharacter::CraftHammer()
+bool ABlackwaterCharacter::HasStarterTool(FName Id) const
 {
-    const FName WoodKey(TEXT("wood")),StoneKey(TEXT("stone"));
-    if(bHammer){NotifySurvival(TEXT("Hammer already crafted"));return;}
-    if(ResourceCount(WoodKey)<2||ResourceCount(StoneKey)<2)
-    {NotifySurvival(TEXT("Hammer requires 2 wood and 2 stone"));return;}
-    Resources.FindOrAdd(WoodKey)-=2;
-    Resources.FindOrAdd(StoneKey)-=2;
-    bHammer=true;
-    NotifySurvival(TEXT("Crafted hammer"));
+    return StarterTools.Contains(Id);
+}
+void ABlackwaterCharacter::CraftHammer(){CraftStarter(FName(TEXT("hammer")));}
+void ABlackwaterCharacter::CraftAxe(){CraftStarter(FName(TEXT("stone_axe")));}
+void ABlackwaterCharacter::CraftPickaxe(){CraftStarter(FName(TEXT("stone_pickaxe")));}
+void ABlackwaterCharacter::CraftShovel(){CraftStarter(FName(TEXT("shovel")));}
+void ABlackwaterCharacter::CraftStarter(FName Id)
+{
+    if(StarterTools.Contains(Id)){NotifySurvival(TEXT("Tool already crafted"));return;}
+    const FBWStarterRecipe* Recipe=nullptr;
+    for(const auto& Row:BWStarterRecipes)if(FName(Row.Id)==Id){Recipe=&Row;break;}
+    if(!Recipe)return;
+    const FName Wood(TEXT("wood")),Stone(TEXT("stone"));
+    if(ResourceCount(Wood)<Recipe->Wood||ResourceCount(Stone)<Recipe->Stone)
+    {NotifySurvival(FString::Printf(TEXT("%s requires %d wood and %d stone"),Recipe->Label,Recipe->Wood,Recipe->Stone));return;}
+    Resources.FindOrAdd(Wood)-=Recipe->Wood;
+    Resources.FindOrAdd(Stone)-=Recipe->Stone;
+    StarterTools.Add(Id);
+    bHammer=StarterTools.Contains(FName(TEXT("hammer")));
+    NotifySurvival(FString::Printf(TEXT("Crafted %s"),Recipe->Label));
 }
 
 // Native local preview slot. Never touches browser storage.
 namespace
 {
-    const FString BWPreviewSlot(TEXT("Blackwater_Unreal_Preview_v1"));
+    const FString BWPreviewSlot(TEXT("Blackwater_Unreal_Preview_v2"));
 
     bool GatherPreviewPickups(UWorld* World,TMap<FName,ABWPreviewInteractable*>& Out)
     {
@@ -223,6 +239,7 @@ void ABlackwaterCharacter::SavePreview()
     Save->Resources=Resources;
     Save->ClaimedBase=ClaimedBase;
     Save->bHammer=bHammer;
+    Save->StarterTools=StarterTools.Array();
     Save->bVisitedInterior=bVisitedInterior;
     Save->Position=GetActorLocation();
     Save->Rotation=GetActorRotation();
@@ -238,7 +255,7 @@ void ABlackwaterCharacter::LoadPreview()
     if(!UGameplayStatics::DoesSaveGameExist(BWPreviewSlot,0))
     {NotifySurvival(TEXT("No preview save yet"));return;}
     const UBWPreviewSave* Save=Cast<UBWPreviewSave>(UGameplayStatics::LoadGameFromSlot(BWPreviewSlot,0));
-    if(!Save||Save->SchemaVersion!=1||Save->MapName!=UGameplayStatics::GetCurrentLevelName(this,true)||
+    if(!Save||Save->SchemaVersion!=2||Save->MapName!=UGameplayStatics::GetCurrentLevelName(this,true)||
        Save->Position.ContainsNaN()||Save->Rotation.ContainsNaN())
     {NotifySurvival(TEXT("Incompatible preview save; current progress unchanged"));return;}
     TSet<FName> Consumed;
@@ -252,14 +269,20 @@ void ABlackwaterCharacter::LoadPreview()
         ExpectedResources.FindOrAdd((*Item)->Resource)+=(*Item)->Amount;
     }
     // Validate the entire provisional economy before changing either player or world state.
-    if(Save->bHammer)
+    TSet<FName> RestoredTools;
+    const FName Wood(TEXT("wood")),Stone(TEXT("stone"));
+    for(const FName Id:Save->StarterTools)
     {
-        const FName Wood(TEXT("wood")),Stone(TEXT("stone"));
-        if(ExpectedResources.FindRef(Wood)<2||ExpectedResources.FindRef(Stone)<2)
+        const FBWStarterRecipe* Recipe=nullptr;
+        for(const auto& Row:BWStarterRecipes)if(FName(Row.Id)==Id){Recipe=&Row;break;}
+        if(!Recipe||RestoredTools.Contains(Id)||ExpectedResources.FindRef(Wood)<Recipe->Wood||ExpectedResources.FindRef(Stone)<Recipe->Stone)
         {NotifySurvival(TEXT("Invalid saved crafting progress"));return;}
-        ExpectedResources.FindOrAdd(Wood)-=2;
-        ExpectedResources.FindOrAdd(Stone)-=2;
+        ExpectedResources.FindOrAdd(Wood)-=Recipe->Wood;
+        ExpectedResources.FindOrAdd(Stone)-=Recipe->Stone;
+        RestoredTools.Add(Id);
     }
+    if(Save->bHammer!=RestoredTools.Contains(FName(TEXT("hammer"))))
+    {NotifySurvival(TEXT("Inconsistent saved tool state"));return;}
     for(const auto& Pair:Save->Resources)
         if(Pair.Value<0||!ExpectedResources.Contains(Pair.Key)||ExpectedResources.FindRef(Pair.Key)!=Pair.Value)
         {NotifySurvival(TEXT("Invalid saved inventory"));return;}
@@ -284,6 +307,7 @@ void ABlackwaterCharacter::LoadPreview()
     StretchStarted=-1.f;
     Resources=Save->Resources;
     ClaimedBase=Save->ClaimedBase;
+    StarterTools=MoveTemp(RestoredTools);
     bHammer=Save->bHammer;
     bVisitedInterior=Save->bVisitedInterior;
     CollectedPiles=Consumed.Num();

@@ -1,0 +1,463 @@
+{
+  "schema": 1,
+  "sourceCommit": "40a5704f87b0580be3f73e978b5c2a1d4aa1cf13",
+  "sourcePaths": [
+    "progression/story.js",
+    "construction/pieces.js"
+  ],
+  "recipes": [
+    {
+      "id": "stone_axe",
+      "name": "Stone axe",
+      "step": 3,
+      "cost": {
+        "wood": 1,
+        "stone": 2
+      },
+      "description": "Harvest wood twice as quickly.",
+      "gear": "axe",
+      "tier": 2
+    },
+    {
+      "id": "stone_pickaxe",
+      "name": "Stone pickaxe",
+      "step": 3,
+      "cost": {
+        "wood": 1,
+        "stone": 2
+      },
+      "description": "Mine stone twice as quickly.",
+      "gear": "pickaxe",
+      "tier": 2
+    },
+    {
+      "id": "hammer",
+      "name": "Stone hammer",
+      "step": 3,
+      "cost": {
+        "wood": 1,
+        "stone": 1
+      },
+      "description": "Unlock workbench construction.",
+      "gear": "hammer",
+      "tier": 2
+    },
+    {
+      "id": "shovel",
+      "name": "Stone shovel",
+      "step": 3,
+      "cost": {
+        "wood": 1,
+        "stone": 1
+      },
+      "description": "Unlock dungeon excavation.",
+      "gear": "shovel",
+      "tier": 2
+    },
+    {
+      "id": "workbench",
+      "name": "Workbench",
+      "step": 3,
+      "cost": {
+        "wood": 4,
+        "stone": 2
+      },
+      "description": "A placeable machine required for metal tools.",
+      "machine": "workbench",
+      "gearNeed": "hammer"
+    },
+    {
+      "id": "furnace",
+      "name": "Furnace",
+      "step": 4,
+      "cost": {
+        "stone": 6,
+        "metal": 2
+      },
+      "description": "A placeable furnace for refining metal.",
+      "machine": "furnace",
+      "station": "workbench"
+    },
+    {
+      "id": "steel",
+      "name": "Refine steel × 2",
+      "step": 4,
+      "cost": {
+        "metal": 2,
+        "wood": 1
+      },
+      "description": "Manual smelting; wood is fuel.",
+      "station": "furnace",
+      "output": {
+        "steel": 2
+      }
+    },
+    {
+      "id": "steel_axe",
+      "name": "Steel axe",
+      "step": 4,
+      "cost": {
+        "steel": 2,
+        "wood": 1
+      },
+      "description": "Harvest three wood per action.",
+      "gear": "axe",
+      "station": "workbench",
+      "tier": 3
+    },
+    {
+      "id": "steel_pickaxe",
+      "name": "Steel pickaxe",
+      "step": 4,
+      "cost": {
+        "steel": 2,
+        "wood": 1
+      },
+      "description": "Mine three stone per action.",
+      "gear": "pickaxe",
+      "station": "workbench",
+      "tier": 3
+    },
+    {
+      "id": "parts",
+      "name": "Salvage parts × 3",
+      "step": 4,
+      "cost": {
+        "metal": 1
+      },
+      "description": "Strip scrap metal for machine components. Spare parts also lie outside the Workshop.",
+      "station": "workbench",
+      "output": {
+        "parts": 3
+      }
+    },
+    {
+      "id": "research_station",
+      "name": "Research station",
+      "step": 6,
+      "cost": {
+        "wood": 4,
+        "steel": 2,
+        "parts": 1
+      },
+      "description": "A placeable station for analysing recovered Blackwater records.",
+      "machine": "research_station",
+      "station": "workbench"
+    },
+    {
+      "id": "steel_shovel",
+      "name": "Steel shovel",
+      "step": 7,
+      "cost": {
+        "steel": 2,
+        "wood": 1
+      },
+      "description": "Reinforced excavation tool required for Beneath the Streets.",
+      "gear": "shovel",
+      "station": "workbench",
+      "tier": 3
+    },
+    {
+      "id": "rope",
+      "name": "Braid rope × 2",
+      "step": 8,
+      "cost": {
+        "wood": 1
+      },
+      "description": "Twist strips of bark into cable insulation.",
+      "station": "workbench",
+      "output": {
+        "rope": 2
+      }
+    },
+    {
+      "id": "fuel",
+      "name": "Press fuel × 2",
+      "step": 8,
+      "cost": {
+        "wood": 2
+      },
+      "description": "Each fuel brick runs a generator for 60 active seconds.",
+      "station": "workbench",
+      "output": {
+        "fuel": 2
+      }
+    },
+    {
+      "id": "cable",
+      "name": "Electrical cable × 2",
+      "step": 8,
+      "cost": {
+        "metal": 1,
+        "rope": 1
+      },
+      "description": "Connect equipment up to 10 m apart. Each connection uses one cable.",
+      "station": "workbench",
+      "output": {
+        "cable": 2
+      }
+    },
+    {
+      "id": "generator",
+      "name": "Generator",
+      "step": 8,
+      "cost": {
+        "steel": 4,
+        "parts": 3
+      },
+      "description": "Add fuel to supply 4 power. Idles when there is no demand.",
+      "machine": "generator",
+      "station": "workbench"
+    },
+    {
+      "id": "battery",
+      "name": "Battery",
+      "step": 8,
+      "cost": {
+        "metal": 3,
+        "parts": 2
+      },
+      "description": "Stores surplus power. A full battery can run one grid lamp for 120 seconds.",
+      "machine": "battery",
+      "station": "workbench"
+    },
+    {
+      "id": "grid_light",
+      "name": "Grid lamp",
+      "step": 8,
+      "cost": {
+        "metal": 2,
+        "parts": 1
+      },
+      "description": "Draws 1 power. Use this lamp for Rowan’s lighting test.",
+      "machine": "grid_light",
+      "station": "workbench"
+    },
+    {
+      "id": "sawmill",
+      "name": "Sawmill",
+      "step": 9,
+      "cost": {
+        "wood": 6,
+        "steel": 4,
+        "parts": 2
+      },
+      "description": "Turns 2 wood into 2 planks. Needs 3 power for 5 seconds.",
+      "machine": "sawmill",
+      "station": "workbench"
+    },
+    {
+      "id": "crusher",
+      "name": "Crusher",
+      "step": 9,
+      "cost": {
+        "stone": 6,
+        "steel": 4,
+        "parts": 2
+      },
+      "description": "Turns 2 stone into 2 aggregate. Needs 3 power for 5 seconds.",
+      "machine": "crusher",
+      "station": "workbench"
+    }
+  ],
+  "structures": [
+    {
+      "id": "wall",
+      "name": "Wall",
+      "widthM": 2,
+      "depthM": 0.35,
+      "heightM": 2.8,
+      "cost": {
+        "wood": 3,
+        "stone": 1
+      }
+    },
+    {
+      "id": "floor",
+      "name": "Floor",
+      "widthM": 2,
+      "depthM": 2,
+      "heightM": 0.09,
+      "cost": {
+        "wood": 2
+      }
+    },
+    {
+      "id": "crate",
+      "name": "Crate",
+      "widthM": 1.2,
+      "depthM": 1.2,
+      "heightM": 0.85,
+      "cost": {
+        "wood": 3
+      }
+    },
+    {
+      "id": "light",
+      "name": "Lamp",
+      "widthM": 0.55,
+      "depthM": 0.55,
+      "heightM": 2.35,
+      "cost": {
+        "wood": 1,
+        "metal": 2
+      }
+    },
+    {
+      "id": "barricade",
+      "name": "Barricade",
+      "widthM": 2,
+      "depthM": 0.5,
+      "heightM": 1.2,
+      "cost": {
+        "wood": 2,
+        "metal": 2
+      }
+    },
+    {
+      "id": "dig",
+      "name": "Dig room",
+      "widthM": 0,
+      "depthM": 0,
+      "heightM": 0,
+      "cost": {
+        "wood": 2,
+        "stone": 3
+      }
+    },
+    {
+      "id": "dungeon_hatch",
+      "name": "Dungeon hatch",
+      "widthM": 1.6,
+      "depthM": 1.4,
+      "heightM": 0.62,
+      "cost": {
+        "wood": 2,
+        "metal": 2
+      }
+    },
+    {
+      "id": "dungeon_ladder",
+      "name": "Dungeon ladder",
+      "widthM": 1.25,
+      "depthM": 1.65,
+      "heightM": 1.5,
+      "cost": {
+        "wood": 3,
+        "metal": 1
+      }
+    },
+    {
+      "id": "workbench",
+      "name": "Workbench",
+      "widthM": 1.6,
+      "depthM": 0.85,
+      "heightM": 1.05,
+      "cost": {
+        "wood": 4,
+        "stone": 2
+      }
+    },
+    {
+      "id": "furnace",
+      "name": "Furnace",
+      "widthM": 1.15,
+      "depthM": 1.15,
+      "heightM": 1.45,
+      "cost": {
+        "stone": 6,
+        "metal": 2
+      }
+    },
+    {
+      "id": "research_station",
+      "name": "Research station",
+      "widthM": 1.45,
+      "depthM": 0.8,
+      "heightM": 1.2,
+      "cost": {
+        "wood": 4,
+        "steel": 2,
+        "parts": 1
+      }
+    },
+    {
+      "id": "brick_wall",
+      "name": "Brick wall",
+      "widthM": 2,
+      "depthM": 0.25,
+      "heightM": 2.8,
+      "cost": {
+        "stone": 4
+      }
+    },
+    {
+      "id": "doorway",
+      "name": "Open doorway",
+      "widthM": 2,
+      "depthM": 0.25,
+      "heightM": 2.8,
+      "cost": {
+        "stone": 3,
+        "wood": 1
+      }
+    },
+    {
+      "id": "generator",
+      "name": "Generator",
+      "widthM": 1.6,
+      "depthM": 1,
+      "heightM": 1.25,
+      "cost": {
+        "steel": 4,
+        "parts": 3
+      }
+    },
+    {
+      "id": "battery",
+      "name": "Battery",
+      "widthM": 0.9,
+      "depthM": 0.75,
+      "heightM": 1,
+      "cost": {
+        "metal": 3,
+        "parts": 2
+      }
+    },
+    {
+      "id": "grid_light",
+      "name": "Grid lamp",
+      "widthM": 0.55,
+      "depthM": 0.55,
+      "heightM": 2.35,
+      "cost": {
+        "metal": 2,
+        "parts": 1
+      }
+    },
+    {
+      "id": "sawmill",
+      "name": "Sawmill",
+      "widthM": 1.75,
+      "depthM": 1.05,
+      "heightM": 1.35,
+      "cost": {
+        "wood": 6,
+        "steel": 4,
+        "parts": 2
+      }
+    },
+    {
+      "id": "crusher",
+      "name": "Crusher",
+      "widthM": 1.45,
+      "depthM": 1.15,
+      "heightM": 1.65,
+      "cost": {
+        "stone": 6,
+        "steel": 4,
+        "parts": 2
+      }
+    }
+  ]
+}
