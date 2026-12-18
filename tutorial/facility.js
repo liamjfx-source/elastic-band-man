@@ -98,8 +98,8 @@ const bwFac={on:true,engine:null,spawns:0,lastBay:0,ui:null,loadRecovered:null,k
 function bwFacilityOn(){try{return !!(bwTraining&&bwTraining.active&&bwFac&&bwFac.on)}catch(e){return false}}
 // Bay 4 craft uses real recipes inside the isolated training world (starter blueprints only).
 function bwFacilityWorkshopBase(){return bwFacilityOn()&&bwFacilityBayAt(p.x,p.z)===4}
-// Claimed training hut counts as base anywhere inside the facility (Bay 6 stations stay in range).
-function bwFacilityTrainingBase(){return bwFacilityOn()&&typeof base!=='undefined'&&base&&base.bwFac&&bwFacilityContains(p.x,p.z)}
+// Claimed training hut counts as base anywhere inside the facility (Bay 6 stations) and while underground under that hut.
+function bwFacilityTrainingBase(){return bwFacilityOn()&&typeof base!=='undefined'&&base&&base.bwFac&&(!!underground||bwFacilityContains(p.x,p.z))}
 function bwFacilityKnownRecipe(r){return bwFacilityOn()&&!!r&&(r.step||0)<=4}
 function bwFacilityLimits(){return [BW_FAC.x0,BW_FAC.x1,BW_FAC.z0,BW_FAC.z1]}
 function bwFacilityContains(x,z,pad=0){return x>=BW_FAC.x0-pad&&x<=BW_FAC.x1+pad&&z>=BW_FAC.z0-pad&&z<=BW_FAC.z1+pad}
@@ -162,7 +162,9 @@ function bwFacilitySyncPlot(on){
 }
 function bwFacilitySeedBuildStock(){
  if(typeof inv==='undefined')return;
- inv.wood=Math.max(inv.wood||0,12);inv.stone=Math.max(inv.stone||0,6);inv.metal=Math.max(inv.metal||0,2);
+ // Wall + hatch + two digs: 3+2+2+2 wood, 1+3+3 stone, 2 metal; leave spare for mistakes.
+ inv.wood=Math.max(inv.wood||0,16);inv.stone=Math.max(inv.stone||0,12);inv.metal=Math.max(inv.metal||0,4);
+ if(typeof story!=='undefined'&&story){story.gear=story.gear||{};story.gear.shovel=Math.max(story.gear.shovel||0,2);if(typeof storyUpdateTool==='function')storyUpdateTool()}
  if(typeof store==='undefined')return;
  store.wood=store.wood||0;store.stone=store.stone||0;store.metal=store.metal||0;
 }
@@ -185,12 +187,23 @@ function bwFacilityOnPlace(kind){
  if(kind==='wall')bwFac.engine.event('place-wall');
  if(kind==='workbench')bwFac.engine.event('place-workbench');
  if(kind==='furnace')bwFac.engine.event('place-furnace');
+ if(kind==='dungeon_hatch'||kind==='dungeon_ladder')bwFac.engine.event('place-hatch');
 }
 function bwFacilityOnStore(){if(bwFacilityOn()&&bwFac.engine)bwFac.engine.event('store-supplies')}
 function bwFacilityOnCraft(id){
  if(!bwFacilityOn()||!bwFac.engine)return;
  if(id==='steel')bwFac.engine.event('craft-steel');
  if(id==='steel_axe')bwFac.engine.event('craft-steel-axe');
+}
+function bwFacilityOnDig(n){
+ if(!bwFacilityOn()||!bwFac.engine)return;
+ if(n===1)bwFac.engine.event('dig-room');
+ else if(n>=2)bwFac.engine.event('dig-expand');
+}
+function bwFacilityOnDungeon(kind){
+ if(!bwFacilityOn()||!bwFac.engine)return;
+ if(kind==='enter')bwFac.engine.event('enter-dungeon');
+ if(kind==='exit')bwFac.engine.event('exit-dungeon');
 }
 // Push Bay 3 pool + stones into the live pools/safe arrays so bwPoolGrip / ground / dryFooting reuse main-world climb-out rules.
 function bwFacilitySyncPools(on){
@@ -355,8 +368,8 @@ function bwFacilitySpawn(phaseId){const ph=BW_TUT_COURSE.phases.find(x=>x.id===p
  if(ph.bay===2&&(p.bands||0)<3){p.bands=3;if(typeof sync==='function')sync()}
  if(ph.bay===3)bwFacilitySyncFoe(true);
  if(ph.bay===4){bwFacilityResetNodes();if(typeof story!=='undefined'&&story&&story.gear){delete story.gear.axe;if(typeof storyUpdateTool==='function')storyUpdateTool()}}
- if(ph.bay===5){bwFacilitySyncPlot(true);bwFacilitySeedBuildStock();if(typeof base!=='undefined'&&base&&base.bwFac){base.owned=false;base=null}}
- if(ph.bay===6){bwFacilitySyncPlot(true);bwFacilitySeedStationStock()}
+ if(ph.bay===5){bwFacilitySyncPlot(true);bwFacilitySeedBuildStock();if(typeof rooms!=='undefined')rooms=0;if(typeof base!=='undefined'&&base&&base.bwFac){base.owned=false;base=null}}
+ if(ph.bay===6){bwFacilitySyncPlot(true);bwFacilitySeedStationStock();if(typeof rooms!=='undefined'&&rooms<1)rooms=0}
  if(typeof sceneryKey!=='undefined')sceneryKey=null;if(typeof lastMini!=='undefined')lastMini=-1}
 function bwFacilitySoftResetPad(){
  if(typeof bwResetMotion==='function')bwResetMotion();grip=null;flight=null;charging=false;charge=0;
@@ -388,7 +401,8 @@ function bwFacilityReset(){bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;
 // Per-update hook (first line of update()): keep the player inside the facility, fixed indoor daylight,
 // evaluate objectives from real state (bands, traversal, pool escape, practice foe), refresh guidance.
 function bwTrainingTick(dt){if(!bwFacilityOn()||!bwFac.engine)return;
- if(!bwFacilityContains(p.x,p.z)||!Number.isFinite(p.x)||!Number.isFinite(p.z))bwFacilitySpawn(bwFac.engine.checkpoint());
+ // While underground, real dungeon coords are outside the surface facility block — do not soft-reset.
+ if(!underground&&(!bwFacilityContains(p.x,p.z)||!Number.isFinite(p.x)||!Number.isFinite(p.z)))bwFacilitySpawn(bwFac.engine.checkpoint());
  worldTime=typeof dayLength!=='undefined'?dayLength*.04:0;
  const ground=typeof walkHeight==='function'?walkHeight(p.x,p.z,p.y):0;
  const cur=bwFac.engine.current();

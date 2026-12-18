@@ -40,7 +40,7 @@ with sync_playwright() as pw:
     }""")
 
     page.click('#trainingLaunch')
-    page.evaluate("() => { __ebm.step(0.05); __bwTut.frame(); for (let i = 0; i < 30; i++) __bwTut.skipStep(); __ebm.step(0.05); __bwTut.frame(); }")
+    page.evaluate("() => { __ebm.step(0.05); __bwTut.frame(); for (let i = 0; i < 34; i++) __bwTut.skipStep(); __ebm.step(0.05); __bwTut.frame(); }")
     bay6 = page.evaluate("""() => ({
       step: __bwTut.engine.current()?.id,
       bay: __bwTut.facility.bay,

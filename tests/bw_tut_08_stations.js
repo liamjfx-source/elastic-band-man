@@ -56,7 +56,7 @@ ls.setItem(K.b,JSON.stringify({v:3,sandbox:true}));
 const preMain=JSON.stringify([ls.getItem(K.s),ls.getItem(K.b)]);
 
 vm.runInContext('playing=true;bwEnterTraining()',ctx);
-for(let i=0;i<30;i++)vm.runInContext('bwTutSkipStep()',ctx);
+for(let i=0;i<34;i++)vm.runInContext('bwTutSkipStep()',ctx);
 ok(vm.runInContext("bwFac.engine.current().id==='b6-bench'&&bwFacilityBayAt(p.x,p.z)===6",ctx),'skipped into Bay 6 workbench');
 ok(vm.runInContext('base&&base.bwFac&&story.gear.hammer>=2&&inv.metal>=6',ctx),'Bay 6 seeds hut claim, hammer, metals');
 

@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.24 Training Stations (candidate on cursor/bw-tut-08-2509; live Pages remains 0.15.19 until stacked tut PRs merge)
+**Current source release:** 0.15.25 Training Underground (candidate on cursor/bw-tut-09-2509; live Pages remains 0.15.19 until stacked tut PRs merge)
+
+## 0.15.25 · Training Underground
+- Bay 5 underground lesson: place a real Hatch, dig the first room, enter, expand the tunnel, then climb out via the exit ladder before Bay 6.
+- Training mode yields facility collision/render/limits while underground so the real dungeon works; claimed hut still counts as base below. Bay 1–4 / Bay 6 and save isolation are unchanged.
 
 ## 0.15.24 · Training Stations
 - Bay 6 teaches stations: place a Workbench and Furnace, refine steel, craft a Steel axe, check the lab console, then finish training at the exit.

@@ -88,11 +88,11 @@ with sync_playwright() as pw:
     check('T6-store', store['step'] == 'b5-hatch' and store['stored'], 'store supplies: ' + json.dumps(store))
 
     hatch = page.evaluate("""() => {
-      const a = BW_FAC_ANCHORS['b5-hatch'];
-      p.x = a.x; p.z = a.z; __ebm.step(0.05); __bwTut.frame();
+      for (let i = 0; i < 5; i++) __bwTut.skipStep();
+      __ebm.step(0.05); __bwTut.frame();
       return __bwTut.engine.current()?.id;
     }""")
-    check('T7-hatch', hatch == 'b5-gate', 'hatch → gate (' + str(hatch) + ')')
+    check('T7-hatch', hatch == 'b5-gate', 'skip underground → gate (' + str(hatch) + ')')
 
     gate = page.evaluate("""() => {
       const a = BW_FAC_ANCHORS['gate-5'];

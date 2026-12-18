@@ -8,9 +8,10 @@ let n=0;const ok=(x,m)=>{assert(x,m);n++};
 
 const pure=new Function(objSrc+'\n'+facSrc+'\nreturn {BW_TUT_COURSE,bwTutValidateCourse,BW_FAC_ANCHORS,BW_FAC_PLOT,bwFacilityBlocked,bwFacilityContains};')();
 const bay5=pure.BW_TUT_COURSE.phases.find(p=>p.id==='bay5');
-ok(bay5&&bay5.steps.map(s=>s.id).join()==='b5-claim,b5-build,b5-wall,b5-store,b5-hatch,b5-gate','Bay 5 teaches claim, build, wall, store, hatch, gate');
+ok(bay5&&bay5.steps.map(s=>s.id).join()==='b5-claim,b5-build,b5-wall,b5-store,b5-hatch,b5-dig,b5-enter,b5-expand,b5-surface,b5-gate','Bay 5 teaches claim/build plus underground hatch→dig→enter→expand→surface→gate');
 ok(bay5.steps.find(s=>s.id==='b5-claim').success.event==='claim-base','claim uses real claim-base event');
 ok(bay5.steps.find(s=>s.id==='b5-wall').success.event==='place-wall','wall placement uses place-wall event');
+ok(bay5.steps.find(s=>s.id==='b5-hatch').success.event==='place-hatch','hatch placement uses place-hatch event');
 ok(pure.bwTutValidateCourse(pure.BW_TUT_COURSE,id=>!!pure.BW_FAC_ANCHORS[id]).length===0,'course schema valid');
 ok(pure.BW_FAC_PLOT.name==='TRAINING HUT'&&pure.bwFacilityContains(pure.BW_FAC_PLOT.x,pure.BW_FAC_PLOT.z),'practice hut inside facility');
 ok(facSrc.includes('bwFacilitySyncPlot')&&facSrc.includes('bwFacilitySeedBuildStock'),'facility syncs plot and seeds build stock');
@@ -73,8 +74,9 @@ ok(vm.runInContext('bwFacilityBlocked(2.2,400,1)===true',ctx),'placed wall block
 vm.runInContext('deposit();bwTrainingTick(.05)',ctx);
 ok(vm.runInContext("bwFac.engine.current().id==='b5-hatch'&&store.wood>0",ctx),'store-supplies advances with base storage');
 
-vm.runInContext(`p.x=${pure.BW_FAC_ANCHORS['b5-hatch'].x};p.z=${pure.BW_FAC_ANCHORS['b5-hatch'].z};bwTrainingTick(.1)`,ctx);
-ok(vm.runInContext("bwFac.engine.current().id==='b5-gate'",ctx),'hatch reach advances to gate');
+// Underground lesson (BW-TUT-09) is covered by bw_tut_09_*; construction gate still reachable via skip.
+for(let i=0;i<5;i++)vm.runInContext('bwTutSkipStep()',ctx);
+ok(vm.runInContext("bwFac.engine.current().id==='b5-gate'",ctx),'skip hatch→surface leaves gate step');
 
 vm.runInContext(`p.x=${pure.BW_FAC_ANCHORS['gate-5'].x};p.z=${pure.BW_FAC_ANCHORS['gate-5'].z};bwTrainingTick(.1)`,ctx);
 ok(vm.runInContext("bwFac.engine.current().id==='b6-bench'&&bwFac.engine.progress().bay===6",ctx),'gate-5 → Bay 6');
