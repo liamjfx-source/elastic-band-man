@@ -515,15 +515,34 @@ function bwUrbanFootprint(b,k){
  if(style==='civic')return {x:b.x,z:b.z,w:k>=3?6.4:7.8,d:7.2};
  return {x:b.x,z:b.z,w:7.6,d:7.4};
 }
-function bwUrbanPlot(x,z,pad=0){return bwAshwickUrbanEnabled?plots.find(b=>bwUrbanSpec(b)&&Math.abs(x-b.x)<=4+pad&&Math.abs(z-b.z)<=4+pad):null;}
+function bwUrbanPlot(x,z,pad=0){return bwAshwickUrbanEnabled&&x<-67&&z>=15&&z<=138?plots.find(b=>bwUrbanSpec(b)&&Math.abs(x-b.x)<=4+pad&&Math.abs(z-b.z)<=4+pad):null;}
 function bwUrbanInside(r,x,z,pad=0){return Math.abs(x-r.x)<=r.w/2+pad&&Math.abs(z-r.z)<=r.d/2+pad;}
+const bwUrbanWings=Object.freeze([
+ ['ASHWICK SCHOOL',-169.1,35,5.6,8,'civic'],['SUPERMARKET',-157.8,58,5.5,8,'market'],
+ ['MARKET HALL',-110.7,79,8.2,8,'market'],['WAREHOUSE',-169.1,110,5.6,8,'garage'],
+ ['FIRE STATION',-84.4,112,8.8,8,'fire'],['POLICE STATION',-196.8,110,5.4,8,'civic'],
+ ['CLINIC',-196.8,58,5.4,8,'civic'],['ASHWICK GARAGE',-126.6,110,6.5,8,'garage']
+].map(([name,x,z,w,d,style])=>Object.freeze({name,x,z,w,d,style})));
+function bwUrbanWingAt(x,z,pad=0){return bwAshwickEnabled&&bwAshwickUrbanEnabled&&x<-67?bwUrbanWings.find(r=>bwUrbanInside(r,x,z,pad)):null;}
+function bwUrbanFurniture(b,k){
+ const r=bwUrbanFootprint(b,k),style=bwUrbanSpec(b)?.[2],x=r.x+Math.min(1.7,r.w/2-1.05),z=r.z-1.5,y=bwUrbanY(k);
+ if(k<0)return [{x,z,y,w:.78,d:1.48,h:1.45,kind:'rack'}];
+ if(k===bwUrbanSpec(b)?.[0])return style==='tower'||style==='office'?[{x:r.x-1.55,z:r.z-1.55,y,w:1,d:1,h:.6,kind:'plant'}]:[];
+ return [{x,z,y,w:style==='house'?1.0:1.20,d:style==='house'?1.75:1.06,h:style==='house'?.50:.79,kind:style==='house'?'bed':style==='civic'?'cabinet':style==='garage'?'rack':'desk'}];
+}
+function bwUrbanFurnitureBlocked(b,k,x,z,y){
+ return bwUrbanFurniture(b,k).some(r=>y<r.y+r.h-.04&&y+2.1>r.y&&bwUrbanInside(r,x,z,.24));
+}
 function bwUrbanDeck(x,z,y){
+ const wing=bwUrbanWingAt(x,z,.10);if(wing&&y>=bwUrbanY(1)-.26)return bwUrbanY(1);
  const b=bwUrbanPlot(x,z),spec=bwUrbanSpec(b);if(!spec)return null;
  if(y<-.11&&spec[1]&&Math.abs(x-b.x)<3.5&&Math.abs(z-b.z)<3.5)return bwUrbanY(-1);
  for(let k=spec[0];k>=1;k--){const h=bwUrbanY(k),r=bwUrbanFootprint(b,k);if(y>=h-.26&&bwUrbanInside(r,x,z,.10))return h;}
  return null;
 }
 function bwUrbanCollision(x,z,y){
+ if(y+2.1<bwUrbanY(1)-.22)return false;
+ const wing=bwUrbanWingAt(x,z,.25);if(wing&&y<bwUrbanY(1)-.045&&y+2.1>bwUrbanY(1)-.22)return true;
  const b=bwUrbanPlot(x,z,.35),spec=bwUrbanSpec(b);
  if(!spec)return false;
  for(let k=1;k<=spec[0];k++){
@@ -531,11 +550,12 @@ function bwUrbanCollision(x,z,y){
   if(!bwUrbanInside(r,x,z,.25))continue;
   if(y<h-.045&&y+2.1>h-.22)return true;
   if(k<spec[0]&&y<h+2.96&&y+2.1>h+.04&&(!bwUrbanInside(r,x,z,-.51)))return true;
+  if(bwUrbanFurnitureBlocked(b,k,x,z,y))return true;
  }
  return false;
 }
 function bwUrbanBasementHere(){const b=bwUrbanPlot(p.x,p.z);return p.y<-.11&&bwUrbanSpec(b)?.[1]?b:null;}
-function bwUrbanCellarAllows(b,x,z,y){return !!b&&Math.abs(x-b.x)<3.48&&Math.abs(z-b.z)<3.48&&y>=bwUrbanY(-1)-.06&&y<=-2.16;}
+function bwUrbanCellarAllows(b,x,z,y){return !!b&&Math.abs(x-b.x)<3.48&&Math.abs(z-b.z)<3.48&&y>=bwUrbanY(-1)-.06&&y<=-2.16&&!bwUrbanFurnitureBlocked(b,-1,x,z,y);}
 function bwAshwickStyle(b){return b?.urbanStyle||({'MARKET HALL':'market','ASHWICK SHOP':'shop','FIRE STATION':'fire','ASHWICK GARAGE':'garage'}[b?.name])||'house';}
 function bwAshwickPalette(style){
  return ({house:[.52,.26,.17],shop:[.39,.23,.16],civic:[.55,.49,.36],pub:[.46,.20,.17],market:[.61,.37,.22],fire:[.58,.14,.11],garage:[.33,.35,.34]})[style]||[.48,.28,.19];
@@ -2020,6 +2040,29 @@ function bwAshwickStreetProps(){
  }
 }
 // Low-poly upper structures have independent, fixed architectural collision.
+function bwUrbanDrawFurniture(r){
+ const wood=[.43,.32,.22],metal=[.27,.30,.31],fabric=[.44,.47,.38];
+ if(r.kind==='bed'){box(r.x,r.y+.24,r.z,r.w,.45,r.d,wood);box(r.x,r.y+.46,r.z,r.w-.08,.10,r.d-.08,fabric);box(r.x,r.y+.54,r.z-r.d*.28,r.w*.7,.10,.35,[.64,.61,.52]);return;}
+ if(r.kind==='desk'){box(r.x,r.y+r.h-.055,r.z,r.w,.11,r.d,wood);for(const a of [-1,1])for(const b of [-1,1])box(r.x+a*(r.w/2-.12),r.y+r.h*.43,r.z+b*(r.d/2-.12),.12,r.h*.86,.12,metal);box(r.x,r.y+r.h+.13,r.z-.28,.45,.25,.07,[.10,.20,.23]);return;}
+ if(r.kind==='rack'){for(let i=0;i<3;i++){box(r.x,r.y+.16+i*.48,r.z,r.w,.08,r.d,metal);box(r.x,r.y+.31+i*.48,r.z,r.w*.67,.24,r.d*.62,wood);}for(const a of [-1,1])for(const b of [-1,1])box(r.x+a*r.w*.43,r.y+r.h/2,r.z+b*r.d*.43,.10,r.h,.10,metal);return;}
+ box(r.x,r.y+r.h/2,r.z,r.w,r.h,r.d,metal);for(let i=0;i<3;i++)box(r.x,r.y+.18+i*.20,r.z+r.d/2+.01,r.w*.8,.03,.03,wood);
+}
+function bwUrbanBuildWings(){
+ for(const r of bwUrbanWings){
+  const {x,z,w,d,style}=r,c=bwAshwickPalette(style),h=2.86,door=2.5;
+  box(x,.04,z,w,.12,d,[.42,.41,.38]);
+  for(const side of [-1,1])block(x+side*(w/2-.15),z,.30,d,h,c);
+  block(x,z-d/2+.15,w,.30,h,c);
+  const span=(w-door)/2;
+  for(const side of [-1,1]){const X=x+side*(door/2+span/2);block(X,z+d/2-.15,span,.30,h,c);box(X,1.60,z+d/2+.02,Math.max(.6,span-.22),1.16,.06,[.10,.20,.23]);}
+  box(x,2.78,z+d/2-.15,door,.16,.30,mul(c,.65));
+  box(x,bwUrbanY(1)-.11,z,w,.22,d,[.47,.46,.43]);
+  for(const side of [-1,1])box(x+side*(w/2-.20),3.32,z,.22,.18,d,mul(c,.70));
+  // Accessible separate frontage gives these complexes a wider plan without moving saved doors.
+  box(x,.03,z+d/2+1.0,2.65,.05,2,[.52,.49,.41]);
+  box(x,2.52,z+d/2+.13,Math.min(w-.25,3.9),.28,.12,[.19,.25,.25]);
+ }
+}
 function bwUrbanArchitectureBuild(){
  if(!bwAshwickEnabled||!bwAshwickUrbanEnabled)return;
  const concrete=[.48,.47,.44],iron=[.20,.23,.24],glass=[.12,.24,.28],lit=[.72,.60,.38];
@@ -2049,6 +2092,7 @@ function bwUrbanArchitectureBuild(){
    // Interior floor striping and lift doorway on every accessible floor.
    box(r.x,y+.012,r.z+1.6,1.8,.025,1.3,[.46,.45,.35]);
    box(r.x,y+.045,r.z+1.6,.12,.03,1.18,[.76,.69,.44]);
+   for(const prop of bwUrbanFurniture(b,k))bwUrbanDrawFurniture(prop);
    const loot={x:r.x-1.3,z:r.z-1.4,y:y+.72,floorY:y,taken:false,material:k%3===0?'stone':'metal',region:'surface',urbanLoot:b.name+':'+k};
    pickups.push(loot);initialPickups.push({...loot});
   }
@@ -2057,6 +2101,7 @@ function bwUrbanArchitectureBuild(){
    box(b.x,y-.13,b.z,7.2,.26,7.2,[.28,.29,.29]);
    for(const side of [-1,1]){box(b.x+side*3.60,y+1.48,b.z,.24,2.96,7.2,[.34,.32,.29]);box(b.x,y+1.48,b.z+side*3.6,7.2,2.96,.24,[.34,.32,.29]);}
    for(let i=-2;i<=2;i++)box(b.x+i*1.1,y+.015,b.z,.06,.026,6.8,[.47,.41,.30]);
+   for(const prop of bwUrbanFurniture(b,-1))bwUrbanDrawFurniture(prop);
    const loot={x:b.x-1.3,z:b.z-1.4,y:y+.72,floorY:y,taken:false,material:'metal',region:'surface',urbanLoot:b.name+':cellar'};
    pickups.push(loot);initialPickups.push({...loot});
   }
@@ -2098,6 +2143,7 @@ function bwAshwickMigrate(a){
 bwAshwickBuild();
 bwAshwickUrbanBuild();
 bwUrbanArchitectureBuild();
+if(bwAshwickEnabled&&bwAshwickUrbanEnabled)bwUrbanBuildWings();
 initialNodes.push(...nodes.map(n=>n.n));let staticMesh=packWorld();
 // Drawing cutouts separately lets opaque surfaces use the GPU's early depth
 // rejection. The moving camera reuses the same batches for both passes.
@@ -3519,7 +3565,7 @@ function render(dialogueFrame=false){bwSyncRuntimeRegion();if(!dialogueFrame)bwU
    const y=b.material?b.y-.3:b.y-.53;
    for(let i=0;i<(Math.hypot(b.x-p.x,b.z-p.z)>15?2:5);i++)ring([b.x,y+i*.043,b.z],.24,.19,[[1,0,0],[0,.12*Math.sin(i),1]],amber,.032,12);
   }else if(!imported)for(let i=0;i<(Math.hypot(b.x-p.x,b.z-p.z)>17?1:3);i++)ring([b.x,b.y+.12*Math.sin(now*3+b.z),b.z],.32,.32,[[Math.cos(a+i*.7),0,Math.sin(a+i*.7)],[0,1,0]],b.material?[1.7,1.14,.29]:[.95,.69,.27],.037,14);if(b.material){
-  if(!dialogueFrame)b.y=b.urbanLoot?b.floorY+.72:b.ashwickLoot?.72:topAt(b.x,b.z)+.72;
+  if(!dialogueFrame)b.y=b.urbanLoot?b.floorY+.72:b.ashwickLoot ? .72 : topAt(b.x,b.z)+.72;
   if(!bwReady(bwMaterial[b.material])){box(b.x,b.y-.51,b.z,.85,.4,.56,[.48,.31,.14]);
   for(let sign of [-1,1])box(b.x+sign*.28,b.y-.51,b.z,.06,.43,.61,metal);
   box(b.x,b.y-.45,b.z+.29,.24,.075,.025,[1.5,.85,.25]);}
@@ -3571,7 +3617,7 @@ function bwResourceTarget(o){
 }
 function bwMachineHere(o){return bwResourceAllows(o)&&furniture.includes(o)&&!!o.dungeon===underground;}
 function bwOpenLocalMachine(o){if(!bwMachineHere(o))return note('MOVE CLOSER');return gridDevice(o)?gridOpen(o):storyOpen(o.kind==='research_station'?'journal':'craft');}
-function gather(target=null){if(!playing||flight||grip)return;if(target&&(!bwResourceTarget(target)||Math.abs(p.y-(target.y||0))>=2||p.y<-.11))return note('MOVE CLOSER');if(target&&bwDungeonKind(target.kind))return enterDungeon();if(!target&&bwUrbanLiftNear())return bwOpenUrbanLift();if(!target&&bwDungeonInReach())return enterDungeon();if(!target&&storyEvidenceNearby()){storyCollectEvidence(storyEvidenceNearby());return}if(!target&&storyNearby()){storyTalk(storyNearby());return}if(!target&&interactSite())return;if(!target&&enterExitCabin())return;if(underground){let b=nearest(furniture.filter(b=>bwResourceAllows(b)&&b.dungeon),3);if(b){if(gridDevice(b))return gridOpen(b);furniture.splice(furniture.indexOf(b),1);inv[b.mat==='stone'?'stone':'wood']+=1;xp.demolition+=20;bwStartWork('crowbar',b);note('RECLAIMED '+b.kind.toUpperCase());saveWorld();}else note('USE FIELD KIT TO BUILD UNDERGROUND');return;}let n=p.y>=-.11&&p.y<2?nearest(nodes.filter(n=>bwResourceAllows(n)&&n.n>0),4):null,q=p.y>=-.11?nearest(structures.filter(n=>bwResourceAllows(n)&&n.n>0&&Math.abs(p.y-(n.y||0))<2),3):null,b=p.y>=-.11&&p.y<2?nearest(furniture.filter(b=>bwResourceAllows(b)&&!b.dungeon&&!bwDungeonKind(b.kind)),2):null;if(target){n=q=b=null;if(nodes.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=4)n=target;else if(structures.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=3)q=target;else if(furniture.includes(target)&&!target.dungeon&&Math.hypot(target.x-p.x,target.z-p.z)<=2)b=target;else return note("MOVE CLOSER");}if(b&&(!n||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-n.x,p.z-n.z))&&(!q||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-q.x,p.z-q.z))){if(gridDevice(b))return gridOpen(b);furniture.splice(furniture.indexOf(b),1);inv.wood+=1;xp.demolition+=20;bwStartWork('crowbar',b);note('RECLAIMED '+b.kind.toUpperCase());saveWorld();return;}if(q&&(!n||Math.hypot(p.x-q.x,p.z-q.z)<Math.hypot(p.x-n.x,p.z-n.z))){if(q.plot&&plots.find(b=>b.name===q.plot)?.owned&&q.plot!==base?.name){note('PROTECTED STRUCTURE');return}let amt=Math.min(q.n,storyGear('crowbar'));selectedTool='crowbar';q.n-=amt;inv[q.mat]+=amt;xp.demolition+=amt*20;note('SALVAGED '+amt+' '+q.mat.toUpperCase());bwStartWork('crowbar',q);}else if(n){let amt=Math.min(n.n,storyGear(n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar'));selectedTool=n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar';n.n-=amt;inv[n.type]+=amt;xp[n.type]+=amt*20;note('HARVESTED '+amt+' '+n.type.toUpperCase());bwStartWork(selectedTool,n);}else{note('MOVE CLOSER TO A RESOURCE');return}tone(120,.1);saveWorld()}
+function gather(target=null){if(!playing||flight||grip)return;if(target&&(!bwResourceTarget(target)||bwUrbanPlot(p.x,p.z)&&(Math.abs(p.y-(target.y||0))>=2||p.y<-.11)))return note('MOVE CLOSER');if(target&&bwDungeonKind(target.kind))return enterDungeon();if(!target&&bwUrbanLiftNear())return bwOpenUrbanLift();if(!target&&bwDungeonInReach())return enterDungeon();if(!target&&storyEvidenceNearby()){storyCollectEvidence(storyEvidenceNearby());return}if(!target&&storyNearby()){storyTalk(storyNearby());return}if(!target&&interactSite())return;if(!target&&enterExitCabin())return;if(underground){let b=nearest(furniture.filter(b=>bwResourceAllows(b)&&b.dungeon),3);if(b){if(gridDevice(b))return gridOpen(b);furniture.splice(furniture.indexOf(b),1);inv[b.mat==='stone'?'stone':'wood']+=1;xp.demolition+=20;bwStartWork('crowbar',b);note('RECLAIMED '+b.kind.toUpperCase());saveWorld();}else note('USE FIELD KIT TO BUILD UNDERGROUND');return;}const cityLevel=bwUrbanPlot(p.x,p.z);let n=(!cityLevel||p.y>=-.11&&p.y<2)?nearest(nodes.filter(n=>bwResourceAllows(n)&&n.n>0),4):null,q=(!cityLevel||p.y>=-.11)?nearest(structures.filter(n=>bwResourceAllows(n)&&n.n>0&&(!cityLevel||Math.abs(p.y-(n.y||0))<2)),3):null,b=(!cityLevel||p.y>=-.11&&p.y<2)?nearest(furniture.filter(b=>bwResourceAllows(b)&&!b.dungeon&&!bwDungeonKind(b.kind)),2):null;if(target){n=q=b=null;if(nodes.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=4)n=target;else if(structures.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=3)q=target;else if(furniture.includes(target)&&!target.dungeon&&Math.hypot(target.x-p.x,target.z-p.z)<=2)b=target;else return note("MOVE CLOSER");}if(b&&(!n||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-n.x,p.z-n.z))&&(!q||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-q.x,p.z-q.z))){if(gridDevice(b))return gridOpen(b);furniture.splice(furniture.indexOf(b),1);inv.wood+=1;xp.demolition+=20;bwStartWork('crowbar',b);note('RECLAIMED '+b.kind.toUpperCase());saveWorld();return;}if(q&&(!n||Math.hypot(p.x-q.x,p.z-q.z)<Math.hypot(p.x-n.x,p.z-n.z))){if(q.plot&&plots.find(b=>b.name===q.plot)?.owned&&q.plot!==base?.name){note('PROTECTED STRUCTURE');return}let amt=Math.min(q.n,storyGear('crowbar'));selectedTool='crowbar';q.n-=amt;inv[q.mat]+=amt;xp.demolition+=amt*20;note('SALVAGED '+amt+' '+q.mat.toUpperCase());bwStartWork('crowbar',q);}else if(n){let amt=Math.min(n.n,storyGear(n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar'));selectedTool=n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar';n.n-=amt;inv[n.type]+=amt;xp[n.type]+=amt*20;note('HARVESTED '+amt+' '+n.type.toUpperCase());bwStartWork(selectedTool,n);}else{note('MOVE CLOSER TO A RESOURCE');return}tone(120,.1);saveWorld()}
 function pay(cost){if(sandbox)return true;let useStorage=atBase();if(Object.entries(cost).some(([k,v])=>(inv[k]||0)+(useStorage?store[k]||0:0)<v)){note('NOT ENOUGH MATERIALS');return false}for(let k in cost){let take=Math.min(inv[k]||0,cost[k]);inv[k]=(inv[k]||0)-take;if(useStorage)store[k]=(store[k]||0)-(cost[k]-take);}return true}
 function claim(){if(underground)return;let b=nearest(plots.filter(b=>bwResourceAllows(b)),8);if(!b){note('APPROACH A BUILDING');return}if(base&&base!==b){base.owned=false}base=b;b.owned=true;note('CLAIMED '+b.name);if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnClaim==='function')bwFacilityOnClaim();saveWorld()}
 function atBase(){if(typeof bwFacilityOn=='function'&&bwFacilityOn()){if(typeof bwFacilityWorkshopBase==='function'&&bwFacilityWorkshopBase())return true;if(typeof bwFacilityTrainingBase==='function'&&bwFacilityTrainingBase())return true}return !!base&&(underground||bwResourceAllows(base)&&Math.hypot(p.x-base.x,p.z-base.z)<12)}
@@ -3707,8 +3753,9 @@ function action(){
  if(gridDevice(machine))return ['Power',()=>bwOpenLocalMachine(machine)];
  if(machine)return ['Use',()=>bwOpenLocalMachine(machine)];
  const item=nearest(furniture.filter(b=>bwResourceAllows(b)&&b.dungeon===underground&&!bwDungeonKind(b.kind)),underground?3:2);
- const resource=!underground&&p.y>=-.11&&p.y<2&&nearest(nodes.filter(n=>bwResourceAllows(n)&&n.n>0),4);
- const wall=!underground&&p.y>=-.11&&nearest(structures.filter(q=>bwResourceAllows(q)&&q.n>0&&Math.abs(p.y-(q.y||0))<2),3);
+ const cityLevel=bwUrbanPlot(p.x,p.z);
+ const resource=!underground&&(!cityLevel||p.y>=-.11&&p.y<2)&&nearest(nodes.filter(n=>bwResourceAllows(n)&&n.n>0),4);
+ const wall=!underground&&(!cityLevel||p.y>=-.11)&&nearest(structures.filter(q=>bwResourceAllows(q)&&q.n>0&&(!cityLevel||Math.abs(p.y-(q.y||0))<2)),3);
  if(item||wall||resource){
   const dist=b=>b?Math.hypot(p.x-b.x,p.z-b.z):Infinity;
   return [dist(resource)<=Math.min(dist(wall),dist(item))?'Gather':'Salvage',gather];
@@ -4598,6 +4645,7 @@ function plotMap(full){
    if(bwAshwickUrbanEnabled){rect(-134,76.5,134,123,'#494844');if(full)label('ASHWICK',X(-134),Y(19),'#e9d5b3');}else{rect(-104.25,42,74.5,56,'#081513');rect(-104.25,131.5,74.5,15,'#081513');if(full)label('ASHWICK',X(-104),Y(73),'#b8d6bf');}
   }
   for(const a of roads)rect(...a,"#566361");
+  if(bwAshwickEnabled&&bwAshwickUrbanEnabled)for(const r of bwUrbanWings){rect(r.x,r.z,r.w,r.d,'#c6b396');rect(r.x,r.z,r.w-.5,r.d-.5,'#6c665c');}
   rect(0,49,7,68,'#566361');
   for(let z=17;z<83;z+=4)rect(0,z,.32,2,'#c7bc8e');
   for(const n of nodes)if(bwResourceAllows(n)&&n.n>0)dot(n.x,n.z,1.6,n.type==='wood'?'#588565':'#96a39a');
