@@ -116,7 +116,7 @@ with sync_playwright() as pw:
       for (let i = 0; i < 4; i++) { __ebm.step(0.05); __bwTut.frame(); }
       return { step: __bwTut.engine.current()?.id, bay: __bwTut.facility.bay };
     }""")
-    check('T9-gate', gate['step'] == 'b4-bench' and gate['bay'] == 4, 'gate-3 → Bay 4: ' + json.dumps(gate))
+    check('T9-gate', gate['step'] == 'b4-wood' and gate['bay'] == 4, 'gate-3 → Bay 4: ' + json.dumps(gate))
 
     saves = page.evaluate("""(pre) => {
       const now = JSON.stringify([localStorage.getItem('ebm-blackwater-03-survival'), localStorage.getItem('ebm-blackwater-03-sandbox')]);

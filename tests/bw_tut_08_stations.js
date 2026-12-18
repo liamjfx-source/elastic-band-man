@@ -60,6 +60,8 @@ vm.runInContext('playing=true;bwEnterTraining()',ctx);
 for(let i=0;i<34;i++)vm.runInContext('bwTutSkipStep()',ctx);
 ok(vm.runInContext("bwFac.engine.current().id==='b6-bench'&&bwFacilityBayAt(p.x,p.z)===6",ctx),'skipped into Bay 6 workbench');
 ok(vm.runInContext('base&&base.bwFac&&story.gear.hammer>=2&&inv.metal>=6',ctx),'Bay 6 seeds hut claim, hammer, metals');
+ok(vm.runInContext("!furniture.some(b=>b.bwFac&&b.kind==='workbench')",ctx),'marked bench placement starts empty');
+
 
 vm.runInContext(`p.x=${pure.BW_FAC_ANCHORS['b6-bench'].x};p.z=${pure.BW_FAC_ANCHORS['b6-bench'].z};placeBuild('workbench',{x:p.x,z:p.z});bwTrainingTick(.05)`,ctx);
 ok(vm.runInContext("bwFac.engine.current().id==='b6-furnace'",ctx),'place-workbench advances');
@@ -84,4 +86,8 @@ ok(JSON.stringify([ls.getItem(K.s),ls.getItem(K.b)])===preMain,'main saves uncha
 vm.runInContext('bwTutLeave({resume:true})',ctx);
 ok(JSON.stringify([ls.getItem(K.s),ls.getItem(K.b)])===preMain,'main saves unchanged after leave');
 
+vm.runInContext("playing=true;bwEnterTraining();for(let i=0;i<35;i++)bwTutSkipStep()",ctx);
+ok(vm.runInContext("bwFac.engine.current().id==='b6-furnace'&&furniture.filter(b=>b.bwFac&&b.kind==='workbench').length===1",ctx),'skip supplies exactly one fallback workbench');
+vm.runInContext("bwTutReplayPhase('bay6')",ctx);
+ok(vm.runInContext("bwFac.engine.current().id==='b6-bench'&&!furniture.some(b=>b.bwFac&&b.kind==='workbench')",ctx),'Bay 6 replay clears the placement again');
 console.log('BW-TUT-08 stations: '+n+' assertions passed');
