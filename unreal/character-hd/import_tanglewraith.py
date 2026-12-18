@@ -136,12 +136,22 @@ def editor_import(output, members):
             anim_data.set_editor_property('use_default_sample_rate',False)
             anim_data.set_editor_property('custom_sample_rate',60)
         return opts
-    mesh=task('mesh','Mesh',unreal.SkeletalMesh,fbx())
+    def canonical(obj, folder, name):
+        # Stable paths consumed by native ABlackwaterCharacter; do not rely
+        # on FBX-generated take names.
+        target=f'{DEST}/{folder}/{name}'
+        if obj.get_path_name().split('.')[0]!=target:
+            if assets.does_asset_exist(target) or not assets.rename_asset(obj.get_path_name(),target):
+                raise RuntimeError(f'Could not assign stable runtime asset path {target}')
+        result=assets.load_asset(target)
+        if result is None:raise RuntimeError(f'Missing runtime asset {target}')
+        return result
+    mesh=canonical(task('mesh','Mesh',unreal.SkeletalMesh,fbx()),'Mesh','SK_Tanglewraith')
     skeleton=mesh.get_editor_property('skeleton')
     if skeleton is None:raise RuntimeError('Imported mesh has no skeleton')
     anims={}
     for role in ('walk','run'):
-        seq=task(role,'Motion',unreal.AnimSequence,fbx(skeleton))
+        seq=canonical(task(role,'Motion',unreal.AnimSequence,fbx(skeleton)),'Motion','A_Tanglewraith_'+role.capitalize())
         if seq.get_editor_property('skeleton')!=skeleton or seq.get_play_length()<=0:
             raise RuntimeError(f'{role}: incompatible skeleton or empty motion')
         anims[role]={'asset':seq.get_path_name(),'seconds':seq.get_play_length()}
@@ -177,7 +187,7 @@ def editor_import(output, members):
             'material':mat.get_path_name(),'animations':anims,
             'not_tested':['pose/foot contact','root motion','stretch','LOD','cook','device performance']}
     (output/'unreal_import.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf8')
-    unreal.log(f'Created isolated HD review content at {DEST}; no gameplay swap.')
+    unreal.log(f'Installed HD character content at {DEST}; native pawn selects it automatically when all three assets exist.')
 
 
 if __name__=='__main__':

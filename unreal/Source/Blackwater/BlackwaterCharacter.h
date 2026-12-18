@@ -10,6 +10,7 @@ class UElasticBandVisual;
 class ABWPreviewInteractable;
 class ABWBuildPiece;
 class UPrimitiveComponent;
+class UAnimSequence;
 
 UCLASS()
 class BLACKWATER_API ABlackwaterCharacter : public ACharacter
@@ -53,6 +54,12 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UCameraComponent> FollowCamera;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> PrototypeVisual;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UElasticBandVisual> ElasticVisual;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> HDWalk;
+    UPROPERTY(Transient) TObjectPtr<UAnimSequence> HDRun;
+    bool bHDVisual=false;
+    uint8 HDMotion=255;
+    bool LoadHDVisual();
+    void TickHDVisual();
     TMap<FName,int32> Resources,BaseStock,DismantledCounts,IndustryCounts;
     int32 IndustryIndex=0;
     void CycleIndustry();

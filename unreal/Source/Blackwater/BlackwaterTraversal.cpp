@@ -13,6 +13,7 @@ void ABlackwaterCharacter::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     if(IsGripping())TickGrip(DeltaSeconds);
     TickSurvival(DeltaSeconds);
+    TickHDVisual();
 }
 
 bool ABlackwaterCharacter::GripPathClear(const FVector& From,const FVector& To) const

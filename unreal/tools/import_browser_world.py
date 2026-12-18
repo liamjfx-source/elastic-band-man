@@ -371,6 +371,10 @@ def spawn_walk_preview(spawn, mode, meshes, registry, pos, dims, cube, axis,
     # Subtract translation by taking the difference between two points.
     heading=pos(0,0,-1)-pos(0,0,0)
     yaw=math.degrees(math.atan2(heading.y,heading.x))
+    if mode=='world' and native_review and vertex_tint and 'OriginalFoliageCutout' in vertex_tint:
+        # Playable R3 starts on the existing native Ashwick road and uses the
+        # same frame as its runtime survival markers.
+        x,z=-134,97
     a=spawn(unreal.PlayerStart,pos(x,1.3,z),unreal.Rotator(yaw=yaw))
     a.set_actor_label('Blackwater walk test start')
     sun=spawn(unreal.DirectionalLight,pos(x,12,z),unreal.Rotator(pitch=-50,yaw=yaw-35))

@@ -131,8 +131,7 @@ UMaterial* BuildPbrMaster(bool bTwoSided, bool bChemicalRipple)
     UMaterial* Mat = NewObject<UMaterial>(GetTransientPackage());
     Mat->TwoSided = bTwoSided;
     // Explicit ISM usage prevents WorldGridMaterial / white fallback when batches are instanced.
-    Mat->SetMaterialUsage(MATUSAGE_InstancedStaticMeshes);
-    Mat->CheckMaterialUsage(MATUSAGE_InstancedStaticMeshes);
+    Mat->bUsedWithInstancedStaticMeshes=true;
 
     auto* ColorParam = AddExpr<UMaterialExpressionVectorParameter>(Mat);
     ColorParam->ParameterName = TEXT("Color");

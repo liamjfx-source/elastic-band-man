@@ -13,6 +13,10 @@
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Animation/AnimSequence.h"
+#include "Animation/AnimSingleNodeInstance.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -53,7 +57,60 @@ ABlackwaterCharacter::ABlackwaterCharacter()
 void ABlackwaterCharacter::BeginPlay()
 {
     Super::BeginPlay();
-    if(ElasticVisual->LoadOriginal()) PrototypeVisual->SetVisibility(false);
+    // Keep independent native saves for the imported world; no fallback to the
+    // prototype slot. Automation can still override this per character.
+    if(GetWorld()&&GetWorld()->GetMapName().Contains(TEXT("NativeLooks_world")))
+        PreviewTestSlot=TEXT("Blackwater_Unreal_ImportedWorld_v6");
+    if(!LoadHDVisual()&&ElasticVisual->LoadOriginal()) PrototypeVisual->SetVisibility(false);
+}
+bool ABlackwaterCharacter::LoadHDVisual()
+{
+    static const TCHAR* MeshPath=TEXT("/Game/BlackwaterCharacterPort/Tanglewraith_HD_Review/Mesh/SK_Tanglewraith.SK_Tanglewraith");
+    static const TCHAR* WalkPath=TEXT("/Game/BlackwaterCharacterPort/Tanglewraith_HD_Review/Motion/A_Tanglewraith_Walk.A_Tanglewraith_Walk");
+    static const TCHAR* RunPath=TEXT("/Game/BlackwaterCharacterPort/Tanglewraith_HD_Review/Motion/A_Tanglewraith_Run.A_Tanglewraith_Run");
+    USkeletalMesh* Skin=LoadObject<USkeletalMesh>(nullptr,MeshPath,nullptr,LOAD_NoWarn);
+    if(!Skin||!Skin->GetSkeleton())return false;
+    HDWalk=LoadObject<UAnimSequence>(nullptr,WalkPath,nullptr,LOAD_NoWarn);
+    HDRun=LoadObject<UAnimSequence>(nullptr,RunPath,nullptr,LOAD_NoWarn);
+    if(!HDWalk||!HDRun||HDWalk->GetSkeleton()!=Skin->GetSkeleton()||HDRun->GetSkeleton()!=Skin->GetSkeleton())return false;
+    const FBoxSphereBounds Bounds=Skin->GetImportedBounds();
+    const float Height=2.f*Bounds.BoxExtent.Z;
+    if(!FMath::IsFinite(Height)||Height<1.f)return false;
+    const float Scale=190.f/Height;
+    const FRotator Facing(0.f,-90.f,0.f);
+    const FVector Centre=Facing.RotateVector(FVector(Bounds.Origin.X,Bounds.Origin.Y,0.f))*Scale;
+    GetMesh()->SetSkeletalMeshAsset(Skin);
+    GetMesh()->SetRelativeRotation(Facing);
+    GetMesh()->SetRelativeScale3D(FVector(Scale));
+    GetMesh()->SetRelativeLocation(FVector(-Centre.X,-Centre.Y,-GetCapsuleComponent()->GetScaledCapsuleHalfHeight()-(Bounds.Origin.Z-Bounds.BoxExtent.Z)*Scale));
+    GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    GetMesh()->SetVisibility(true);
+    GetMesh()->SetHiddenInGame(false);
+    GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+    GetMesh()->PlayAnimation(HDWalk,true);
+    PrototypeVisual->SetVisibility(false);
+    ElasticVisual->SetVisibility(false);
+    ElasticVisual->SetComponentTickEnabled(false);
+    bHDVisual=true;
+    TickHDVisual();
+    UE_LOG(LogTemp,Display,TEXT("Blackwater: imported HD Tanglewraith active; scale %.3f"),Scale);
+    return true;
+}
+void ABlackwaterCharacter::TickHDVisual()
+{
+    if(!bHDVisual)return;
+    const float Speed=GetVelocity().Size2D();
+    // Only walk/run were supplied. Hold a locomotion pose for idle/air/ledge
+    // rather than switching to the old character or claiming new clips.
+    const uint8 Desired=(IsDefeated()||IsGripping()||GetCharacterMovement()->IsFalling()||Speed<12.f)?0:(Speed>520.f?2:1);
+    if(Desired!=HDMotion)
+    {
+        HDMotion=Desired;
+        GetMesh()->PlayAnimation(Desired==2?HDRun:HDWalk,true);
+        if(Desired==0)
+            if(auto* Instance=GetMesh()->GetSingleNodeInstance())Instance->SetPosition(HDWalk->GetPlayLength()*.20f,false);
+    }
+    GetMesh()->SetPlayRate(Desired==0?0.f:FMath::Clamp(Speed/(Desired==2?750.f:450.f),.35f,1.65f));
 }
 void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 {

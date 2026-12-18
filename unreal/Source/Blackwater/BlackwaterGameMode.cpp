@@ -16,7 +16,15 @@ void ABlackwaterGameMode::StartPlay()
 {
     Super::StartPlay();
     // Preview is opt-in via the existing untitled test map, never injected into an authored map.
-    if (!GetWorld() || !GetWorld()->GetMapName().Contains(TEXT("Untitled"))) return;
+    if(!GetWorld())return;
+    const FString Map=GetWorld()->GetMapName();
+    const bool bImportedSurface=Map.Contains(TEXT("NativeLooks_world"));
+    if(!bImportedSurface&&!Map.Contains(TEXT("Untitled")))return;
+    if(bImportedSurface)
+    {
+        BlackwaterSpawnAshwickPreview(GetWorld(),FVector::ZeroVector,true);
+        return;
+    }
     APlayerController* PC=GetWorld()->GetFirstPlayerController();
     ABlackwaterCharacter* Character=PC?Cast<ABlackwaterCharacter>(PC->GetPawn()):nullptr;
     if (!Character) return;

@@ -326,7 +326,7 @@ struct FBuilder
     }
 };
 }
-void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin)
+void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin,bool bImportedSurface)
 {
     if(!World)return;
     UStaticMesh* Cube=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
@@ -361,6 +361,15 @@ void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin)
     }
     FBuilder B(Root,Cube,Palette);
     BlackwaterEnsureAtmosphereRig(World,Origin);
+    const FColor Soil(72,78,53),Dirt(101,91,70),Bark(77,56,39),Needles(33,66,41),Rock(94,97,89),Toxic(57,164,55);
+    const FVector2D Entrances[]={{0,18},{30,69},{-59,38},{56,60},{-54,119},{51,123}};
+    const TCHAR* PortalNames[]={TEXT("RESEARCH BUNKER"),TEXT("QUARRY SHAFT"),TEXT("FROST LAB"),TEXT("ECHO GROTTO"),TEXT("SALT CAVERN"),TEXT("RELAY LAB")};
+    FRandomStream Forest(18062026);
+    int32 TreeCount=0;
+    // The imported R3 surface already has mesh actors and hidden collision.
+    // Native preview markers, bunker, hazards and underground rooms remain.
+    if(!bImportedSurface)
+    {
     B.Box(-134,76.5f,-.15f,134,123,.30f,Concrete,true,EBWSurfaceKind::Concrete);
     for(float Z:{48.f,68.f,89.f,97.f,119.f,136.f})
     {
@@ -391,7 +400,7 @@ void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin)
     B.Box(-134,100.1f,1.6f,5.3f,.18f,1.0f,FColor(26,55,59),false,EBWSurfaceKind::IndustrialMetal);
     B.Text(TEXT("ASHWICK"),-134,100.21f,1.6f,.68f,White);
     // Seamless eastern district using the canonical 134 x 123 metre bounds.
-    const FColor Soil(72,78,53),Dirt(101,91,70),Bark(77,56,39),Needles(33,66,41),Rock(94,97,89),Toxic(57,164,55);
+
     B.Box(0,76.5f,-.16f,134,123,.32f,Soil,true,EBWSurfaceKind::CaveRock);
     const float Roads[][4]={{0,49,7,68},{0,110,7,54},{-50,80,4,26},{52,65,4,51},{0,97,134,5},{0,125,76,4}};
     for(const auto& Road:Roads) B.Box(Road[0],Road[1],.035f,Road[2],Road[3],.07f,Dirt,true,EBWSurfaceKind::Concrete);
@@ -424,9 +433,8 @@ void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin)
     };
     UInstancedStaticMeshComponent* Trunks=TreeBatch(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"),Bark,true,EBWSurfaceKind::WoodTimber);
     UInstancedStaticMeshComponent* Crowns=TreeBatch(TEXT("/Engine/BasicShapes/Cone.Cone"),Needles,false,EBWSurfaceKind::PineFoliage);
-    FRandomStream Forest(18062026);
-    int32 TreeCount=0;
-    const FVector2D Entrances[]={{0,18},{30,69},{-59,38},{56,60},{-54,119},{51,123}};
+
+
     for(int32 I=0;I<950 && TreeCount<280;++I)
     {
         const float X=Forest.FRandRange(-65.f,65.f),Z=Forest.FRandRange(17.f,136.f);
@@ -448,7 +456,7 @@ void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin)
 
     // Six labelled landmarks from the original surface. These are physical
     // entrance previews; only the central bunker corridor is connected today.
-    const TCHAR* PortalNames[]={TEXT("RESEARCH BUNKER"),TEXT("QUARRY SHAFT"),TEXT("FROST LAB"),TEXT("ECHO GROTTO"),TEXT("SALT CAVERN"),TEXT("RELAY LAB")};
+
     for(int32 I=0;I<6;++I)
     {
         const float X=Entrances[I].X,Z=Entrances[I].Y;
@@ -467,6 +475,8 @@ void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin)
         const float Angle=I*2.399963f;
         B.Box(30+FMath::Cos(Angle)*6.5f,69+FMath::Sin(Angle)*7.2f,.5f,1.6f,1.5f,1.0f,Rock);
     }
+
+    } // imported surface skips duplicate procedural buildings and vegetation
 
     // Connected bunker and cave blockout south of the surface at their original
     // coordinate ranges. Real interiors, corridor clearance and distinct lighting

@@ -1,0 +1,46 @@
+"""Install the existing R2 source world and HD character in one editor session.
+Usage: py ".../install_visual_assets.py" "D:/R2_unpacked" "D:/Meshy_AI_Tanglewraith_20261218_animate.zip"
+Stop PIE first; existing imported folders are not overwritten.
+"""
+from pathlib import Path
+import argparse
+import importlib.util
+import tempfile
+import unreal
+
+def module(name, path):
+    spec=importlib.util.spec_from_file_location(name,path)
+    result=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(result)
+    return result
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('world_directory',type=Path)
+    parser.add_argument('character_zip',type=Path)
+    args=parser.parse_args()
+    editor=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
+    assets=unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
+    if editor.is_in_play_in_editor():raise RuntimeError('Stop Play in Editor first')
+    if unreal.EditorLoadingAndSavingUtils.get_dirty_map_packages():raise RuntimeError('Save or discard current map changes before importing')
+    here=Path(__file__).resolve().parent
+    hd=module('bw_hd_import',here.parent/'character-hd'/'import_tanglewraith.py')
+    world=module('bw_world_import',here/'import_browser_world.py')
+    canonical=hd.DEST+'/Mesh/SK_Tanglewraith'
+    if not assets.does_asset_exist(canonical):
+        if assets.does_directory_exist(hd.DEST):
+            raise RuntimeError('Existing HD import requires migration to canonical asset names; do not overwrite')
+        with tempfile.TemporaryDirectory(prefix='blackwater-hd-') as tmp:
+            stage_dir=Path(tmp)/'stage'
+            report=hd.stage(args.character_zip.resolve(),stage_dir)
+            hd.editor_import(stage_dir,report['members'])
+    else:
+        unreal.log('Existing canonical HD character retained.')
+    level=world.ROOT+'/Source_'+world.PIN[:8]+'/Maps/NativeLooks_world'
+    if not assets.does_asset_exist(level):
+        world.run(args.world_directory.resolve(),'world',walk=True,native_review=True,repair_atlases=True)
+    else:
+        if not editor.load_level(level):raise RuntimeError('Unable to open existing imported world')
+    unreal.log('Blackwater visual assets installed. Press Play at Default Player Start.')
+
+if __name__=='__main__':main()
