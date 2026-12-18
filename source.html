@@ -3099,9 +3099,10 @@ function render(dialogueFrame=false){if(!dialogueFrame)bwUpdateHurtVisual(now);l
   if(Math.abs(a.x-p.x)<10&&Math.abs(a.z-p.z)<10&&obscures(eye,target,a.x,a.h*.5,a.z,a.h*.38,a.h,a.h*.38))obscuringTrees.push(a);
  }
  bwPrepare(obscuringTrees);if(!dialogueFrame)bwSpawnLoot();
- let key=[typeof bwFacilityKey=='function'?bwFacilityKey():'',!!blueprint,bwRevision,...plots.map(b=>bwBuildingActive(b)),...Array.from(bwNodes.keys(),n=>n.x+":"+n.z),...Array.from(bwFurniture.keys(),n=>n.x+":"+n.z),useCabin(),quality,p.y<2.85,obscuringTrees.map(n=>n.x),interior?.name,cutRoom,cutX,cutZ,underground,rooms,Math.floor(p.x/4),Math.floor(p.z/4),p.z<=14,base?.name,...nodes.map(n=>n.n),...structures.map(q=>q.n),JSON.stringify(furniture.map(b=>[b.kind,b.x,b.z,b.w,b.d,b.h,b.turn,b.dungeon]))].join('|');
+ const facilityCut=typeof bwFacilityCutawayMask==='function'?bwFacilityCutawayMask(eye,target):0;
+ let key=[typeof bwFacilityKey=='function'?bwFacilityKey():'',facilityCut,!!blueprint,bwRevision,...plots.map(b=>bwBuildingActive(b)),...Array.from(bwNodes.keys(),n=>n.x+":"+n.z),...Array.from(bwFurniture.keys(),n=>n.x+":"+n.z),useCabin(),quality,p.y<2.85,obscuringTrees.map(n=>n.x),interior?.name,cutRoom,cutX,cutZ,underground,rooms,Math.floor(p.x/4),Math.floor(p.z/4),p.z<=14,base?.name,...nodes.map(n=>n.n),...structures.map(q=>q.n),JSON.stringify(furniture.map(b=>[b.kind,b.x,b.z,b.w,b.d,b.h,b.turn,b.dungeon]))].join('|');
  if(key!==sceneryKey){
-  renderSurvival(obscuringTrees);sceneryCount=mesh.length;sceneryKey=key;
+  renderSurvival(obscuringTrees,facilityCut);sceneryCount=mesh.length;sceneryKey=key;
   gl.bindBuffer(gl.ARRAY_BUFFER,scenery);
   gl.bufferData(gl.ARRAY_BUFFER,packScenery(),gl.STATIC_DRAW);mesh=[];
  }
@@ -3374,7 +3375,7 @@ window.addEventListener('keydown',e=>{
  if(e.code==='KeyI'){e.stopImmediatePropagation();openInventory()}
  if(e.code==='KeyB'){e.stopImmediatePropagation();openPlanner()}
 },true);
-function renderSurvival(hiddenTrees=[]){if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&!underground){bwRenderFacility();return}if(underground){
+function renderSurvival(hiddenTrees=[],facilityCut=0){if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&!underground){bwRenderFacility(facilityCut);return}if(underground){
  dressDungeon();
  for(const z of [218.56-rooms*6,224.44]){
   box(0,bwDungeonHeight/2,z,10,bwDungeonHeight,.25,stone);
