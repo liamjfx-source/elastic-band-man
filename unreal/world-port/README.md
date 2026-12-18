@@ -62,3 +62,32 @@ python unreal/tools/test_walk_layout.py /path/to/verified-R2-export
 The second command covers all nine preview layouts, known spawn points, positive
 collider dimensions, and pit/floor partitioning offline. Neither it nor a
 successful GLB import replaces actual Unreal Play in Editor or a packaged build.
+
+## R3 native-frame visual/collision review
+
+After the combined Windows build is working, create a **new isolated** R3 level
+from the existing R2 archive. This does not modify any earlier map:
+
+```text
+py "D:/repo/unreal/tools/import_browser_world.py" "D:/BlackwaterWorldAssets" --preview world --walk --native-review
+python unreal/tools/test_native_world_review.py /path/to/verified-R2-export
+```
+
+Open `Maps/NativeWalk_world` and use Default Player Start. R3 applies the same
+relative coordinate frame as the native preview builder, in centimetres:
+`(100 * (browserZ - 97), 100 * (browserX + 134), 100 * height)`. It computes
+the mesh yaw from the measured Interchange basis and rejects an unsupported
+mirror/tilt. It does not apply a live pawn or streamed-level offset. R3 moves
+the imported meshes, placement, collision and start into the same frame.
+
+R3 creates a two-sided vertex-colour material for known untextured source
+slots. It preserves the sign and foliage atlases and refuses to guess unknown
+slots on mixed meshes. On the surface, it adds exact box footprint proxies
+for intact legacy walls, partitions, and roofs. It leaves Ashwick's
+specialised interiors untouched rather than guessing their entry collision.
+Existing pool cuts, deck collision and PlayerStart are retained. Compare
+Blackwater exterior colour, the Forester doorway and rooftop collision, and
+Ashwick sign/foliage art in the actual UE viewport. The second command above
+covers geometry/material-selection rules only; GPU appearance and capsule
+sweeps have not been verified. Do not use this map to test saves or claim
+streaming, physics, gameplay or material parity.
