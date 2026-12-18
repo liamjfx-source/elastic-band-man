@@ -46,8 +46,9 @@ void ABlackwaterGameMode::StartPlay()
         // from the triangle mesh (not foliage cards or hidden proxy cubes).
         for(TActorIterator<AStaticMeshActor> It(GetWorld());It;++It)
         {
-            auto* Comp=It->GetStaticMeshComponent();
-            auto* Mesh=Comp?Comp->GetStaticMesh():nullptr;
+            UStaticMeshComponent* Comp=It->GetStaticMeshComponent();
+            // GetStaticMesh() is TObjectPtr; auto* cannot deduce it in this ternary on UE 5.9.
+            UStaticMesh* Mesh=Comp?Comp->GetStaticMesh().Get():nullptr;
             if(!Mesh)continue;
             const FString AssetPath=Mesh->GetPathName();
             if(!AssetPath.Contains(TEXT("/BlackwaterWorldPort/"))||!AssetPath.Contains(TEXT("/native_looks_world/Assets/")))continue;

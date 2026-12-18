@@ -621,7 +621,8 @@ bool FBWVisualsAndAtmosphereTest::RunTest(const FString& Parameters)
     const FBWSurfaceDefaults BrickDef = BlackwaterSurfaceDefaults(EBWSurfaceKind::MatteBrick);
     const FBWSurfaceDefaults MetalDef = BlackwaterSurfaceDefaults(EBWSurfaceKind::IndustrialMetal);
     const FBWSurfaceDefaults ChemDef = BlackwaterSurfaceDefaults(EBWSurfaceKind::ChemicalOZ13);
-    TestTrue(TEXT("Wet asphalt smoother than matte brick"), AsphaltDef.Roughness < BrickDef.Roughness - 0.4f);
+    // Recovery R4 raised asphalt roughness to cut road striping. It stays smoother than brick, without the old 0.4 mirror gap.
+    TestTrue(TEXT("Wet asphalt smoother than matte brick"), AsphaltDef.Roughness < BrickDef.Roughness - 0.1f);
     TestTrue(TEXT("Industrial metal is metallic"), MetalDef.Metallic > 0.7f);
     TestTrue(TEXT("OZ-13 chemical pool is emissive and animated"), ChemDef.EmissiveStrength > 1.f && ChemDef.bAnimatedRipples);
 

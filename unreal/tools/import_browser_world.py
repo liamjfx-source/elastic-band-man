@@ -380,7 +380,8 @@ def spawn_walk_preview(spawn, mode, meshes, registry, pos, dims, cube, axis,
     a.set_actor_label('Blackwater walk test start')
     sun=spawn(unreal.DirectionalLight,pos(x,12,z),unreal.Rotator(pitch=-50,yaw=yaw-35))
     sun.set_actor_label('Blackwater preview key')
-    sun.get_light_component().set_mobility(unreal.ComponentMobility.MOVABLE)
+    # UE 5.9 Python exposes the component as a property, not get_light_component().
+    sun.light_component.set_mobility(unreal.ComponentMobility.MOVABLE)
 
 
 def preview(mode, meshes, registry, probe, path_root, walk=False, native_review=False,
