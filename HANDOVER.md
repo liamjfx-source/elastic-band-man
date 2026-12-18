@@ -323,3 +323,8 @@ Grok Bot independent re-review **PASS** on PR #29 head `a05689f7bf8d578a9caf2c0a
 
 ## BW-WORLD-02 MERGED (18 December 2026 08:21 UTC)
 PR #29 merged as `b3667a1bde4bf8a2333c332aa2e7a576fce1cf2f`. Independent Grok Bot PASS on `a05689f7bf8d578a9caf2c0a77b0a877e2fe42ee` (W1 uniqueness fixed; 43 Node assertions). Pages: merge-commit run 50255934420 cancelled (superseded); tip `5125326119f5cc7775c3f459e7d462a1c874f16e` Pages **50255994068** success (includes merge). Public game HTML unchanged (sha256 `fe6a2796…889d4`) — architecture library not wired into source/assemble. Limitations: no runtime WORLD-02 behaviour, no physical device, not performance. WORLD-03 still queued; not started.
+
+## BW-BOSS-01 — Codex district boss architecture (2026-12-18 08:31:18 UTC)
+- Claimed from main `7c2d17df86ac1d8d068989ec1972b5b5c9b1b829` on `ai/codex/bw-boss-01` after board check (BOSS free; BASE-01 claimed elsewhere; CRAFT #36 and INTERACT #37 left for Grok Bot; WORLD-* untouched).
+- Deliverable: `gameplay/boss.js` multi-stage telegraphs + checkpoint/escape + supplies/rewards + design audit + Node/Python tests. Runtime unwired; live damage unchanged by design.
+- Next: open PR; ChatGPT boundary review; Grok Bot when requested.
