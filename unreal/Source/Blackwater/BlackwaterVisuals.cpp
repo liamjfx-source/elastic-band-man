@@ -348,7 +348,7 @@ void BlackwaterUpgradeImportedMaterials(UStaticMeshComponent* Component)
     }
 #endif
 }
-void BlackwaterEnsureAtmosphereRig(UWorld* World, const FVector& Origin)
+void BlackwaterEnsureAtmosphereRig(UWorld* World, const FVector& Origin, bool bImportedWorld)
 {
     if (!World) return;
 
@@ -378,7 +378,7 @@ void BlackwaterEnsureAtmosphereRig(UWorld* World, const FVector& Origin)
     FActorSpawnParameters Params;
     Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
-    auto ConfigureSun = [](UDirectionalLightComponent* Comp)
+    auto ConfigureSun = [bImportedWorld](UDirectionalLightComponent* Comp)
     {
         if (!Comp) return;
         Comp->SetMobility(EComponentMobility::Movable);
@@ -386,8 +386,14 @@ void BlackwaterEnsureAtmosphereRig(UWorld* World, const FVector& Origin)
         Comp->SetLightColor(FLinearColor(0.84f, 0.89f, 0.96f));
         Comp->SetAtmosphereSunLight(true);
         Comp->SetAtmosphereSunLightIndex(0);
-        Comp->DynamicShadowDistanceMovableLight = 12000.f;
-        Comp->DynamicShadowCascades = 3;
+        // The imported town is one large mesh. The preview's 120 m cascade aliases into road stripes.
+        Comp->DynamicShadowDistanceMovableLight = bImportedWorld ? 48000.f : 12000.f;
+        Comp->DynamicShadowCascades = bImportedWorld ? 4 : 3;
+        if (bImportedWorld)
+        {
+            Comp->ShadowSlopeBias = 1.35f;
+            Comp->ContactShadowLength = 0.08f;
+        }
         Comp->SetCastShadows(true);
     };
 
@@ -447,8 +453,11 @@ void BlackwaterEnsureAtmosphereRig(UWorld* World, const FVector& Origin)
     {
         if (ADirectionalLight* Sun = Cast<ADirectionalLight>(ExistingSun))
         {
+            // Directional lights store a -46 pitch on the component, so Euler compare is unstable.
+            // Keep the light's forward direction across the stationary-to-movable change.
+            const FVector AuthoredForward = Sun->GetActorForwardVector();
             ConfigureSun(Cast<UDirectionalLightComponent>(Sun->GetLightComponent()));
-            Sun->SetActorRotation(FRotator(-34.f, -142.f, 0.f));
+            Sun->SetActorRotation(bImportedWorld ? AuthoredForward.Rotation() : FRotator(-34.f, -142.f, 0.f));
         }
     }
     else if (ADirectionalLight* Sun = World->SpawnActor<ADirectionalLight>(Origin + FVector(0.f, 0.f, 2000.f), FRotator(-34.f, -142.f, 0.f), Params))

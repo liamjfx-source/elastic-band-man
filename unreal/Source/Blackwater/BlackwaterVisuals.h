@@ -41,9 +41,10 @@ FBWSurfaceDefaults BlackwaterSurfaceDefaults(EBWSurfaceKind Kind);
 // surface kind and sRGB/linear base tint. Mobile-Forward safe (no heavy 3D noise).
 UMaterialInstanceDynamic* BlackwaterCreateSurfaceMID(UObject* Outer, EBWSurfaceKind Kind, const FLinearColor& Tint, UMaterialInterface* Fallback = nullptr);
 
-// Retunes existing Untitled-map lights when present (QA-02 crushed-shadow fix), otherwise
+// Retunes existing lights when present (QA-02 crushed-shadow fix), otherwise
 // spawns DirectionalLight / SkyAtmosphere / SkyLight / ExponentialHeightFog / PostProcessVolume.
-void BlackwaterEnsureAtmosphereRig(UWorld* World, const FVector& Origin);
+// bImportedWorld keeps the imported map's sun aim and widens cascades for the town mesh.
+void BlackwaterEnsureAtmosphereRig(UWorld* World, const FVector& Origin, bool bImportedWorld = false);
 
 // Apply physically scaled surface detail to the already installed R3 world, preserving sign/foliage atlases.
 void BlackwaterUpgradeImportedMaterials(UStaticMeshComponent* Component);
