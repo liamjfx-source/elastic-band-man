@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blackwater 0.16.1 · Ashwick Urban</title><link rel="icon" href="data:,">
+<title>Blackwater 0.16.2 · Ashwick Urban</title><link rel="icon" href="data:,">
 <style>body{margin:0;display:grid;min-height:100svh;place-items:center;background:#080e0c;color:#efdbaf;font:16px system-ui;text-align:center}main{padding:20px}a{color:#b7e2c9}</style></head>
 <body><main><h1>BLACKWATER</h1><p>Developed by Frankie Little and his Dad</p><p id="status">Loading game and models…</p><button type="button" onclick="location.reload()">Retry loading</button></main>
-<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.16.1 Ashwick Urban</title><style>
+<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.16.2 Ashwick Urban</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#e8e7d6;font:14px system-ui,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;top:14px;left:16px;right:16px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;text-shadow:0 2px 4px black}#health{width:min(260px,48vw)}.bar{height:12px;background:#291c1b;border:1px solid #827a61;margin:5px 0}.fill{height:100%;background:#d8b36a;transition:width .15s}#zone{text-align:right;max-width:45vw}small{color:#aab1a4}#notice{position:absolute;top:20%;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none;color:#d8eaaa}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d1cfad;opacity:.5;pointer-events:none}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 4px #000;pointer-events:none;color:#bfc6b6;font-size:12px}#overlay{position:absolute;inset:0;background:radial-gradient(ellipse,#0a1111d9,#030505f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:4}h1{font-size:clamp(28px,7vw,68px);letter-spacing:.12em;margin:0;color:#dfd0a5;text-shadow:2px 4px #3d3325}h2{font-size:13px;letter-spacing:.3em;color:#97be62;margin:10px 0 22px}p{max-width:530px;line-height:1.5;color:#b8bdb4;margin:8px 0}button{font:inherit;color:#e9e7d4;background:#26322a;border:1px solid #788568;border-radius:7px;padding:12px 20px;font-weight:700;touch-action:none}#start{margin-top:20px;letter-spacing:.15em}#mobile{display:none;position:absolute;inset:0;pointer-events:none}#stick{position:absolute;bottom:22px;left:22px;width:110px;height:110px;border:1px solid #b9c4a555;background:#0005;border-radius:50%;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#c5c6ad88;border:1px solid #ddd}#actions{position:absolute;bottom:20px;right:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#actions button{padding:14px 12px;background:#111b19bb}#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px 20px #9bdf00;opacity:0}#error{display:none;color:#f9b3a4} @media(pointer:coarse){#mobile{display:block}#hint{bottom:6px;font-size:10px}#cross{display:none}}@media(max-height:440px){#overlay h2{margin:4px 0 8px}#overlay p{font-size:12px;margin:3px}#start{margin-top:8px}}
 #survival{position:absolute;left:16px;top:85px;max-width:65vw;pointer-events:none;text-shadow:0 2px 5px #000;font-size:12px;color:#e5e3cd}#survivalActions{position:absolute;right:12px;top:83px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:42vw}#survivalActions button{padding:7px 9px;font-size:11px;background:#111b19dd}#panel{position:absolute;inset:0;background:#080d0ded;z-index:3;display:none;align-items:center;justify-content:center}#panel article{max-width:550px;width:92%;max-height:90%;overflow:auto;padding:15px;border:1px solid #6c7765;background:#151d1a}#panel button{padding:9px;margin:3px}#panel p{font-size:12px} @media(max-height:440px){#survival{top:61px;font-size:10px}#survivalActions{top:59px}#actions button{padding:9px}#stick{width:90px;height:90px}#knob{top:25px;left:25px}}
 @@ASSET_0@@
@@ -486,7 +486,7 @@ body.planning #missionTrackerNext{display:none}
 <section id="missionTracker" aria-label="Current mission objectives" hidden><div id="missionTrackerHeader"><button type="button" id="missionTrackerTitle" title="Open mission journal"></button><button type="button" id="missionTrackerToggle" aria-expanded="true" aria-controls="missionTrackerGoals" aria-label="Minimise mission objectives">−</button></div><p id="missionTrackerNext" hidden></p><ul id="missionTrackerGoals"></ul><div id="missionTrackerRoute"></div></section>
 <div id="storySigns" aria-hidden="true" hidden></div><dialog id="storyDialog" aria-labelledby="storyTitle"><header><h2 id="storyTitle">Mission journal</h2><button id="storyClose">Close</button></header><nav id="storyTabs"><button id="storyJournalTab">Missions</button><button id="storyCraftTab">Crafting</button><button id="storyGridTab">Power</button></nav><div id="storyBody"></div></dialog>
 
-<div id="panel"><article><div id="kitHead"><div><b>Game menu</b><p id="details"></p></div><button id="closePanel">Play</button></div><div id="kitTabs"><button data-tab="quick">Play</button><button data-tab="base">My base</button><button data-tab="controls">Settings</button></div><div id="kitBody"><p id="stock"></p><p id="stats"></p><p id="guide">Drag to look. Pinch to zoom. Tap doors and supplies. Tap Bounce to spring up or climb. Hold the scene, aim and release to Stretch. Tap Grab to hang, then Drop to let go.&#10;Tap an enemy to engage it; attacks repeat within 3.5 m. Move to disengage. X also attacks. Interrupt attacks or dodge the glowing circles. Claim a base for shelter.&#10;Tap Run beside the joystick to switch between running and walking.&#10;Keyboard · WASD move · Shift run · Space bounce · E stretch · F grab · X attack · Q use · M map · B build · I inventory · K kit</p><div id="viewOptions"><label>Camera speed <select id="speed"><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label> <label><input type="checkbox" id="reverse"> Reverse left/right</label> <button id="centerView">Center camera</button></div><div id="panelButtons"></div></div></article></div><div id="overlay"><h1 id="heading">ELASTIC BAND MAN</h1><h2 id="sub">BLACKWATER · 0.16.1 ASHWICK URBAN</h2><div id="developerCredit"><span>DEVELOPED BY</span><strong>Frankie Little and his Dad</strong></div><p id="intro">You escaped containment. Recover your bands, find the Resistance, and learn why Blackwater is hunting you. Speak to Mara near the starting road.</p><p id="controls">Drag to look. Pinch to zoom. Tap doors and supplies. Tap enemies to fight. Double-tap to bounce. Hold the scene to stretch. Tap Run by the joystick to run. Tap Build to plan or Inventory to see supplies.</p><label style="padding:8px"><input id="sandbox" type="checkbox"> Sandbox (unlimited materials and health)</label><label>Graphics <select id="quality"><option value="0.65">Mobile adaptive</option><option value="0.8">Performance</option><option value="1.2">Balanced</option><option value="1.5">High</option></select></label><div class="fg-launchers"><button id="start" type="button">PLAY</button><button id="tutorialLaunch" type="button">TUTORIAL</button></div><button id="newWorld" style="margin-top:7px;padding:7px 12px;font-size:11px">CLEAR SELECTED MODE SAVE</button><p id="error"></p></div>
+<div id="panel"><article><div id="kitHead"><div><b>Game menu</b><p id="details"></p></div><button id="closePanel">Play</button></div><div id="kitTabs"><button data-tab="quick">Play</button><button data-tab="base">My base</button><button data-tab="controls">Settings</button></div><div id="kitBody"><p id="stock"></p><p id="stats"></p><p id="guide">Drag to look. Pinch to zoom. Tap doors and supplies. Tap Bounce to spring up or climb. Hold the scene, aim and release to Stretch. Tap Grab to hang, then Drop to let go.&#10;Tap an enemy to engage it; attacks repeat within 3.5 m. Move to disengage. X also attacks. Interrupt attacks or dodge the glowing circles. Claim a base for shelter.&#10;Tap Run beside the joystick to switch between running and walking.&#10;Keyboard · WASD move · Shift run · Space bounce · E stretch · F grab · X attack · Q use · M map · B build · I inventory · K kit</p><div id="viewOptions"><label>Camera speed <select id="speed"><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label> <label><input type="checkbox" id="reverse"> Reverse left/right</label> <button id="centerView">Center camera</button></div><div id="panelButtons"></div></div></article></div><div id="overlay"><h1 id="heading">ELASTIC BAND MAN</h1><h2 id="sub">BLACKWATER · 0.16.2 ASHWICK URBAN</h2><div id="developerCredit"><span>DEVELOPED BY</span><strong>Frankie Little and his Dad</strong></div><p id="intro">You escaped containment. Recover your bands, find the Resistance, and learn why Blackwater is hunting you. Speak to Mara near the starting road.</p><p id="controls">Drag to look. Pinch to zoom. Tap doors and supplies. Tap enemies to fight. Double-tap to bounce. Hold the scene to stretch. Tap Run by the joystick to run. Tap Build to plan or Inventory to see supplies.</p><label style="padding:8px"><input id="sandbox" type="checkbox"> Sandbox (unlimited materials and health)</label><label>Graphics <select id="quality"><option value="0.65">Mobile adaptive</option><option value="0.8">Performance</option><option value="1.2">Balanced</option><option value="1.5">High</option></select></label><div class="fg-launchers"><button id="start" type="button">PLAY</button><button id="tutorialLaunch" type="button">TUTORIAL</button></div><button id="newWorld" style="margin-top:7px;padding:7px 12px;font-size:11px">CLEAR SELECTED MODE SAVE</button><p id="error"></p></div>
 <dialog id="fieldGuide" aria-labelledby="fieldGuideTitle">
   <header class="fg-head">
     <div><small>BLACKWATER · FIELD GUIDE</small><h2 id="fieldGuideTitle">How to play</h2></div>
@@ -7515,20 +7515,21 @@ function storyMapIcon(g,pt,active,full){
  }
  g.restore();
 }
-function storyMapContacts(g,X,Y,w,h,full,player,contacts,target,manual,label){
+function storyMapContacts(g,X,Y,w,h,full,player,contacts,target,manual,label,project){
+ const point=(x,z)=>project?project(x,z):{x:X(x),y:Y(z)};
  // Draw contact icons after resources and waypoint; mission icon remains topmost.
  for(const n of contacts){
   if(n.id===target?.id)continue;
-  const pt=storyMapPoint(X(n.x),Y(n.z),w,h,full);
+  const pos=point(n.x,n.z),pt=storyMapPoint(pos.x,pos.y,w,h,full);
   if(pt.off)continue;
   storyMapIcon(g,pt,false,full);
   if(full)label(n.name,pt.x,pt.y-12,'#a9ddff');
  }
  if(!target)return;
- const pt=storyMapPoint(X(target.x),Y(target.z),w,h,full);
+ const pos=point(target.x,target.z),pt=storyMapPoint(pos.x,pos.y,w,h,full);
  if(!manual){
   g.save();g.strokeStyle='#ffda6299';g.lineWidth=full?2:1.5;g.setLineDash([4,4]);
-  g.beginPath();g.moveTo(X(player.x),Y(player.z));g.lineTo(pt.x,pt.y);g.stroke();g.restore();
+  const from=point(player.x,player.z);g.beginPath();g.moveTo(from.x,from.y);g.lineTo(pt.x,pt.y);g.stroke();g.restore();
  }
  storyMapIcon(g,pt,true,full);
  if(full)label('! '+target.name,pt.x,pt.y-15,'#ffde70');
@@ -8244,6 +8245,11 @@ $('grapple').textContent=grip?'DROP':'GRAB';$('grapple').dataset.holding=String(
 const atlas=$('atlas');
 let chart=null,lastMini=-1;
 function region(){return underground?'Dungeon':typeof bwFacilityOn=='function'&&bwFacilityOn()?'Training Facility':p.z>14?'Blackwater':annex()?.name||'Lab & caves'}
+// Heading-up local radar; atlas and its click inverse remain north-up.
+function bwRadarPoint(x,z,cx,cz,scale,w,h,heading){
+ const dx=(x-cx)*scale,dz=(z-cz)*scale,c=Math.cos(heading),s=Math.sin(heading);
+ return {x:w/2+dx*c+dz*s,y:h/2-dx*s+dz*c};
+}
 function plotMap(full){
  const area=region(),surface=area==='Blackwater',pin=pins[area],fac=typeof bwFacilityOn=='function'&&bwFacilityOn()&&!underground;
  const missionContact=story.step<storyMissions.length?storyTarget(area):null;
@@ -8263,6 +8269,8 @@ function plotMap(full){
  const cx=mapState?mapState.cx:full?(left+right)/2:p.x,cz=mapState?mapState.cz:full?(top+bottom)/2:p.z;
  const X=x=>w/2+(x-cx)*scale,Y=z=>h/2+(z-cz)*scale;
  if(full)chart={cx,cz,scale,w,h,left,right,top,bottom,area};
+ const heading=full?0:Number.isFinite(p.face)?p.face:yaw;
+ const project=(x,z)=>bwRadarPoint(x,z,cx,cz,scale,w,h,heading);
  function rect(x,z,a,b,color){
   g.fillStyle=color;g.fillRect(X(x-a/2),Y(z-b/2),a*scale,b*scale);
  }
@@ -8276,6 +8284,7 @@ function plotMap(full){
   g.lineWidth=3;g.strokeStyle='#091714';g.strokeText(text,x,y);g.fillStyle=color;g.fillText(text,x,y);
  }
  g.fillStyle='#081513';g.fillRect(0,0,w,h);
+ if(!full){g.save();g.translate(w/2,h/2);g.rotate(-heading);g.translate(-w/2,-h/2);}
  rect((left+right)/2,(top+bottom)/2,right-left,bottom-top,surface?'#203e35':'#273639');
  for(let x=Math.ceil(left/10)*10;x<=right;x+=10)rect(x,cz,.18,h/scale,'#abcdef18');
  for(let z=Math.floor(top/10)*10;z<=bottom;z+=10)rect(cx,z,w/scale,.18,'#abcdef18');
@@ -8335,17 +8344,19 @@ function plotMap(full){
  }
  const distance=pin?Math.hypot(pin.x-p.x,pin.z-p.z):0;
  if(pin){
-  const f=full?1:Math.min(1,(w/2-8)/(distance*scale||1));
+  const f=full?1:Math.min(1,Math.max(1,Math.min(w,h)/2-9)/(distance*scale||1));
   const x=p.x+(pin.x-p.x)*f,z=p.z+(pin.z-p.z)*f;
   g.strokeStyle='#ff9767';g.lineWidth=2;g.setLineDash([4,4]);g.beginPath();g.moveTo(X(p.x),Y(p.z));g.lineTo(X(x),Y(z));g.stroke();g.setLineDash([]);
   dot(x,z,6,'#ff8855');dot(x,z,2,'#241711');
  }
- g.save();g.translate(X(p.x),Y(p.z));g.rotate(yaw);
+ if(!full)g.restore(); // end rotated world layer before upright player and mission icons
+ const playerPt=project(p.x,p.z);
+ g.save();g.translate(playerPt.x,playerPt.y);g.rotate(full?yaw:0);
  g.fillStyle='#70ffff44';g.beginPath();g.moveTo(0,0);g.arc(0,0,full?32:22,-2.09,-1.05);g.fill();
  g.beginPath();g.moveTo(0,-11);g.lineTo(8,8);g.lineTo(0,5);g.lineTo(-8,8);g.closePath();
  g.strokeStyle='#031e25';g.lineWidth=3;g.stroke();g.fillStyle='#77ffff';g.fill();g.restore();
- if(surface||missionContact)storyMapContacts(g,X,Y,w,h,full,p,surface?storyContacts:[],missionContact,pin,label);
- label('N',w/2,13);
+ if(surface||missionContact)storyMapContacts(g,X,Y,w,h,full,p,surface?storyContacts:[],missionContact,pin,label,project);
+ if(full)label('N',w/2,13);else{const r=Math.max(1,Math.min(w,h)/2-12);label('N',w/2-r*Math.sin(heading),h/2-r*Math.cos(heading)+4);}
  if(full){
   const align=X(p.x)>w/2?'right':'left';
   label('YOU',X(p.x)+(align==='right'?-14:14),Y(p.z)+4,'#77ffff',align);

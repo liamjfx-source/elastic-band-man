@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.16.1 Ashwick Urban
+**Current source release:** 0.16.2 Ashwick Urban
+
+## 0.16.2 · Heading-up minimap
+- Minimap follows character movement heading; player arrow stays up, world geometry and route markers rotate together, north indicator moves with heading. Full atlas stays north-up and touch waypoint inverse unchanged.
+- Focused source tests and complete assembled JavaScript syntax passed. Actual browser/device smoke test pending. Rollback e0aac14596bb0380206eec638802b013055fd4cd.
 
 ## 0.16.1 · Ashwick Urban (owner-directed beta)
 - Full western footprint, 22 plots, urban pavement, varied facades, cars, bus shelters and school courtyard. Pilot saves migrate by appending new records.

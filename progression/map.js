@@ -29,20 +29,21 @@ function storyMapIcon(g,pt,active,full){
  }
  g.restore();
 }
-function storyMapContacts(g,X,Y,w,h,full,player,contacts,target,manual,label){
+function storyMapContacts(g,X,Y,w,h,full,player,contacts,target,manual,label,project){
+ const point=(x,z)=>project?project(x,z):{x:X(x),y:Y(z)};
  // Draw contact icons after resources and waypoint; mission icon remains topmost.
  for(const n of contacts){
   if(n.id===target?.id)continue;
-  const pt=storyMapPoint(X(n.x),Y(n.z),w,h,full);
+  const pos=point(n.x,n.z),pt=storyMapPoint(pos.x,pos.y,w,h,full);
   if(pt.off)continue;
   storyMapIcon(g,pt,false,full);
   if(full)label(n.name,pt.x,pt.y-12,'#a9ddff');
  }
  if(!target)return;
- const pt=storyMapPoint(X(target.x),Y(target.z),w,h,full);
+ const pos=point(target.x,target.z),pt=storyMapPoint(pos.x,pos.y,w,h,full);
  if(!manual){
   g.save();g.strokeStyle='#ffda6299';g.lineWidth=full?2:1.5;g.setLineDash([4,4]);
-  g.beginPath();g.moveTo(X(player.x),Y(player.z));g.lineTo(pt.x,pt.y);g.stroke();g.restore();
+  const from=point(player.x,player.z);g.beginPath();g.moveTo(from.x,from.y);g.lineTo(pt.x,pt.y);g.stroke();g.restore();
  }
  storyMapIcon(g,pt,true,full);
  if(full)label('! '+target.name,pt.x,pt.y-15,'#ffde70');
