@@ -39,6 +39,35 @@ CAPTURE = """
     for (const q of structures)
       if (q.n > 0) facade(q,q.h*q.n/3);
   });
+  const extra={};const frontagePlots=[];
+  if(__CAPTURE_FRONTAGE__){
+    const previousInterior=interior,originalLettering=plotLettering;
+    try{
+      // Source strokes advance +X. The authored shop front is on +browser Z,
+      // so glTF's -Z-facing visitor sees their reverse. Mirror only the
+      // captured glyph triangles around the sign centre, not boards or trim.
+      plotLettering=function(name,x,...tail){
+        const start=mesh.length;
+        originalLettering(name,x,...tail);
+        if((mesh.length-start)%18)throw new Error('Unexpected sign vertex format');
+        for(let i=start;i<mesh.length;i+=18){
+          for(let j=0;j<18;j+=6)mesh[i+j]=2*x-mesh[i+j];
+          for(let j=0;j<6;j++){
+            const a=mesh[i+6+j];mesh[i+6+j]=mesh[i+12+j];mesh[i+12+j]=a;
+          }
+        }
+      };
+      interior=null;
+      extra.ashwick_frontage=take(()=>{
+        for(const b of plots.filter(b=>b.ashwick)){
+          const parts=structures.filter(q=>q.plot===b.name&&q.n===3&&!q.kind);
+          if(!parts.some(q=>q.z===b.z+4)) throw new Error('Missing Ashwick frontage '+b.name);
+          bwAshwickDressPlot(b,parts,0);
+          frontagePlots.push(b.name);
+        }
+      });
+    }finally{interior=previousInterior;plotLettering=originalLettering;}
+  }
   const placards={};
   for(let i=0;i<protestSigns.length;i++)
     placards['placard_'+String(i+1).padStart(2,'0')]=take(()=>drawProtestPlacard(i,0,0,0,1.05,.6,.055));
@@ -55,7 +84,8 @@ CAPTURE = """
     surfaceBounds, ashwickBounds:bwAshwickLimits
   };
   window.__bwWorldExport = {
-    buffers:{static:window.__bwPinnedStatic,tutorial:tut,structures:district,vegetation:forest,...dungeon,...placards},
+    buffers:{static:window.__bwPinnedStatic,tutorial:tut,structures:district,vegetation:forest,...dungeon,...placards,...extra},
+    frontagePlots,
     batches:batches.map(({first,count,zone,region,sky})=>({first,count,zone,region,sky})),
     registry,
     atlases:window.__bwWorldAtlases,
@@ -66,7 +96,7 @@ CAPTURE = """
 """
 
 
-def read_data(browser_root: Path, chromium: str, scratch: Path):
+def read_data(browser_root: Path, chromium: str, scratch: Path, include_frontage=False):
     # Instrument only a temporary file. The canonical build and browser saves are never modified.
     import shutil
     from playwright.sync_api import sync_playwright
@@ -84,7 +114,8 @@ def read_data(browser_root: Path, chromium: str, scratch: Path):
     if html.count(atlas_anchor)!=1:raise ValueError('Pinned atlas capture anchor changed')
     html=html.replace(atlas_anchor,atlas_anchor+
       "if(id==='signs'||id==='bough'){window.__bwWorldAtlases??={};window.__bwWorldAtlases[id]=tile.toDataURL('image/png');}")
-    html = html.replace('</script>', CAPTURE + '\n</script>')
+    capture=CAPTURE.replace('__CAPTURE_FRONTAGE__','true' if include_frontage else 'false')
+    html = html.replace('</script>', capture + '\n</script>')
     f.write_text(html, encoding='utf-8')
     if (browser_root/'docs/assets').is_dir():
         shutil.copytree(browser_root/'docs/assets',scratch/'assets')
@@ -215,7 +246,7 @@ class Glb:
             struct.pack('<I4s',len(head),b'JSON')+head+struct.pack('<I4s',len(data),b'BIN\0')+data)
 
 
-def export(root, chromium, out):
+def export(root, chromium, out, include_frontage=False):
     commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
     status=subprocess.check_output(['git','status','--porcelain','--untracked-files=no'],cwd=root,text=True)
     if commit!=SOURCE_PIN or status:
@@ -231,7 +262,7 @@ def export(root, chromium, out):
         subprocess.run(['tar','-x','-C',str(materialized)],stdin=git.stdout,check=True)
         git.stdout.close()
         if git.wait():raise RuntimeError('Cannot export pinned browser checkout')
-        meta=read_data(materialized,chromium,temp)
+        meta=read_data(materialized,chromium,temp,include_frontage)
         if not all(meta['flags'].values()):raise ValueError('Pinned districts unexpectedly disabled')
         atlases={}
         for k in ('signs','bough'):
@@ -306,6 +337,11 @@ def export(root, chromium, out):
             missing=['Browser shader lighting and dirt materials; Unreal atlas/alpha import not yet verified','Original prop normalization and placement in Unreal, imported character rig',
                      'Native collision/interaction parity','Editable structure state','Dungeon builder',
                      'Native levels, actor placement, UE compile/PIE and physical devices'])
+        if include_frontage:
+            authored=[p['name'] for p in registry['plots'] if p.get('ashwick')]
+            if meta['frontagePlots']!=authored or 'ashwick_frontage' not in assets:
+                raise ValueError('Incomplete Ashwick frontage export')
+            summary['ashwick_frontage_plots']=authored
         (out/'world-export.json').write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n',encoding='utf-8')
         print(json.dumps(summary,indent=2,sort_keys=True))
 
@@ -315,5 +351,6 @@ if __name__=='__main__':
     parser.add_argument('browser_checkout',type=Path)
     parser.add_argument('output',type=Path)
     parser.add_argument('--chromium',required=True)
+    parser.add_argument('--include-ashwick-frontage',action='store_true',help='capture original dynamic exterior sign/dressing mesh')
     args=parser.parse_args()
-    export(args.browser_checkout.resolve(),args.chromium,args.output.resolve())
+    export(args.browser_checkout.resolve(),args.chromium,args.output.resolve(),args.include_ashwick_frontage)
