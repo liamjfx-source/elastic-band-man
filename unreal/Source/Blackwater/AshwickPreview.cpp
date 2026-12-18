@@ -1,5 +1,6 @@
 #include "AshwickPreview.h"
 #include "BlackwaterPreviewGameplay.h"
+#include "BlackwaterVisuals.h"
 #include "BlackwaterSurvivalActors.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SceneComponent.h"
@@ -66,10 +67,22 @@ struct FBuilder
     explicit FBuilder(AActor* InRoot, UStaticMesh* InCube, UMaterialInterface* InMaterial) : Root(InRoot), Cube(InCube), PaletteMaterial(InMaterial) {}
     // Browser X/Z metres -> Unreal Y/X centimetres. Local coordinates preserve source grid.
     FVector Pos(float X, float Z, float H) const { return FVector((Z-97.f)*100.f,(X+134.f)*100.f,H*100.f); }
-    void Box(float X,float Z,float H,float W,float D,float Height,FColor Color,bool Solid=true)
+    void PointLamp(float X,float Z,float H,const FLinearColor& Color,float Intensity,float Radius)
+    {
+        UPointLightComponent* Light=NewObject<UPointLightComponent>(Root);
+        Root->AddInstanceComponent(Light);
+        Light->SetupAttachment(Root->GetRootComponent());
+        Light->SetRelativeLocation(Pos(X,Z,H));
+        Light->SetIntensity(Intensity);
+        Light->SetAttenuationRadius(Radius);
+        Light->SetLightColor(Color);
+        Light->SetCastShadows(false);
+        Light->RegisterComponent();
+    }
+    void Box(float X,float Z,float H,float W,float D,float Height,FColor Color,bool Solid=true,EBWSurfaceKind Surface=EBWSurfaceKind::Concrete)
     {
         if(W<=0 || D<=0 || Height<=0) return;
-        const uint64 Key=(uint64(Color.DWColor())<<1) | uint64(Solid);
+        const uint64 Key=(uint64(Color.DWColor())<<6) | (uint64(Surface)<<1) | uint64(Solid);
         UInstancedStaticMeshComponent*& Batch=Batches.FindOrAdd(Key);
         if(!Batch)
         {
@@ -79,14 +92,10 @@ struct FBuilder
             Batch->SetMobility(EComponentMobility::Movable);
             Batch->SetStaticMesh(Cube);
             Batch->SetCollisionProfileName(Solid?FName(TEXT("BlockAll")):FName(TEXT("NoCollision")));
-            // Do not inherit the checker/default material from the engine cube.
-            if(UMaterialInterface* Base=PaletteMaterial?PaletteMaterial:Cube->GetMaterial(0))
+            // Physically-inspired surface differentiation instead of flat plastic default material.
+            if(UMaterialInstanceDynamic* Mat=BlackwaterCreateSurfaceMID(Batch,Surface,FLinearColor(Color),PaletteMaterial?PaletteMaterial:Cube->GetMaterial(0)))
             {
-                if(UMaterialInstanceDynamic* Mat=UMaterialInstanceDynamic::Create(Base,Batch))
-                {
-                    Mat->SetVectorParameterValue(TEXT("Color"),FLinearColor(Color));
-                    Batch->SetMaterial(0,Mat);
-                }
+                Batch->SetMaterial(0,Mat);
             }
             Batch->RegisterComponent();
         }
@@ -110,17 +119,17 @@ struct FBuilder
     }
     void Desk(float X,float Z,float W,float D,FColor C)
     {
-        Box(X,Z,.77f,W,D,.12f,C);
-        for(float A:{-1.f,1.f}) for(float B:{-1.f,1.f}) Box(X+A*(W*.5f-.09f),Z+B*(D*.5f-.09f),.36f,.10f,.10f,.72f,Steel);
+        Box(X,Z,.77f,W,D,.12f,C,true,EBWSurfaceKind::WoodTimber);
+        for(float A:{-1.f,1.f}) for(float B:{-1.f,1.f}) Box(X+A*(W*.5f-.09f),Z+B*(D*.5f-.09f),.36f,.10f,.10f,.72f,Steel,true,EBWSurfaceKind::IndustrialMetal);
     }
     void Rack(float X,float Z,float W,float D,FColor Frame)
     {
         for(int32 I=0;I<4;++I)
         {
-            Box(X,Z,.22f+I*.45f,W,D,.09f,Frame);
-            for(int32 J=0;J<3;++J) Box(X+(J-1)*W*.27f,Z,.39f+I*.45f,W*.21f,D*.72f,.24f,J%2?Cream:Wood,false);
+            Box(X,Z,.22f+I*.45f,W,D,.09f,Frame,true,EBWSurfaceKind::IndustrialMetal);
+            for(int32 J=0;J<3;++J) Box(X+(J-1)*W*.27f,Z,.39f+I*.45f,W*.21f,D*.72f,.24f,J%2?Cream:Wood,false,EBWSurfaceKind::WoodTimber);
         }
-        for(float A:{-1.f,1.f}) for(float B:{-1.f,1.f}) Box(X+A*W*.46f,Z+B*D*.43f,.88f,.10f,.10f,1.76f,Frame);
+        for(float A:{-1.f,1.f}) for(float B:{-1.f,1.f}) Box(X+A*W*.46f,Z+B*D*.43f,.88f,.10f,.10f,1.76f,Frame,true,EBWSurfaceKind::IndustrialMetal);
     }
     void Sofa(float X,float Z,FColor C)
     {
@@ -174,39 +183,43 @@ struct FBuilder
     void Building(const FSite& S)
     {
         const float X=S.X,Z=S.Z,W=S.Width,D=S.Depth,Half=W*.5f,Front=Z+D*.5f,Back=Z-D*.5f,Floor=3.2f;
-        Box(X,Z,.04f,W,D,.08f,Concrete);
+        const EBWSurfaceKind WallKind=(S.Look==ELook::Home || S.Look==ELook::Pub || S.Look==ELook::Civic || S.Look==ELook::Fire)?EBWSurfaceKind::MatteBrick:EBWSurfaceKind::Concrete;
+        const FColor WarmGlass(216,168,94);
+        Box(X,Z,.04f,W,D,.08f,Concrete,true,EBWSurfaceKind::Concrete);
         for(int32 K=0;K<S.Floors;++K)
         {
             const float H=K*Floor;
             const float Inset=(S.Look==ELook::Tower && K>=9)?.55f:(S.Look==ELook::Office && K>=7)?.45f:0.f;
             const float A=Half-Inset,B=D*.5f-Inset;
-            if(K>0) Box(X,Z,H-.12f,2*A,2*B,.24f,Concrete);
-            for(float Side:{-1.f,1.f}) Box(X+Side*(A-.12f),Z,H+1.55f,.24f,2*B,3.1f,S.Wall);
-            Box(X,Z-B+.12f,H+1.55f,2*A,.24f,3.1f,S.Wall);
+            if(K>0) Box(X,Z,H-.12f,2*A,2*B,.24f,Concrete,true,EBWSurfaceKind::Concrete);
+            for(float Side:{-1.f,1.f}) Box(X+Side*(A-.12f),Z,H+1.55f,.24f,2*B,3.1f,S.Wall,true,WallKind);
+            Box(X,Z-B+.12f,H+1.55f,2*A,.24f,3.1f,S.Wall,true,WallKind);
             const float Door=K==0?(S.Look==ELook::Fire || S.Look==ELook::Market?3.3f:2.3f):0.f;
             if(Door>0)
             {
                 const float Span=(2*A-Door)*.5f;
-                for(float Side:{-1.f,1.f}) Box(X+Side*(Door*.5f+Span*.5f),Z+B-.12f,H+1.55f,Span,.24f,3.1f,S.Wall);
-                Box(X,Z+B-.12f,H+2.95f,Door,.24f,.30f,S.Wall);
+                for(float Side:{-1.f,1.f}) Box(X+Side*(Door*.5f+Span*.5f),Z+B-.12f,H+1.55f,Span,.24f,3.1f,S.Wall,true,WallKind);
+                Box(X,Z+B-.12f,H+2.95f,Door,.24f,.30f,S.Wall,true,WallKind);
             }
-            else Box(X,Z+B-.12f,H+1.55f,2*A,.24f,3.1f,S.Wall);
+            else Box(X,Z+B-.12f,H+1.55f,2*A,.24f,3.1f,S.Wall,true,WallKind);
             const bool Ribbon=S.Look==ELook::Office || S.Look==ELook::Tower;
             const int32 Windows=FMath::Max(2,FMath::FloorToInt(2*A/(Ribbon?1.5f:2.f)));
             for(int32 I=0;I<Windows;++I)
             {
                 const float WX=X-A+(I+.5f)*2*A/Windows;
                 if(K==0 && FMath::Abs(WX-X)<Door*.5f+.75f)continue;
-                Box(WX,Z+B+.015f,H+1.64f,Ribbon?2*A/Windows-.13f:1.25f,.045f,1.3f,Glass,false);
-                Box(WX,Z+B+.06f,H+.95f,1.45f,.14f,.10f,Cream,false);
-                Box(WX,Z+B+.05f,H+2.29f,1.45f,.13f,.10f,Cream,false);
-                if(S.Look==ELook::Civic)for(float Side:{-1.f,1.f})Box(WX+Side*.66f,Z+B+.05f,H+1.64f,.10f,.13f,1.30f,Cream,false);
-                if(S.Look==ELook::Home && (I+K)%3==0) for(float Row:{1.36f,1.85f})Box(WX,Z+B+.09f,H+Row,1.28f,.10f,.13f,Wood,false);
-                if(S.Look==ELook::Home)Box(WX,Z+B+.06f,H+1.60f,.055f,.09f,1.3f,Cream,false);
+                // Deterministic sparse warm interior glow on select windows for dusk realism.
+                const bool bLitWindow=((FMath::Abs(FMath::RoundToInt(X))+I*7+K*13)%9==0);
+                Box(WX,Z+B+.015f,H+1.64f,Ribbon?2*A/Windows-.13f:1.25f,.045f,1.3f,bLitWindow?WarmGlass:Glass,false,bLitWindow?EBWSurfaceKind::LitWindowGlass:EBWSurfaceKind::WindowGlass);
+                Box(WX,Z+B+.06f,H+.95f,1.45f,.14f,.10f,Cream,false,EBWSurfaceKind::Concrete);
+                Box(WX,Z+B+.05f,H+2.29f,1.45f,.13f,.10f,Cream,false,EBWSurfaceKind::Concrete);
+                if(S.Look==ELook::Civic)for(float Side:{-1.f,1.f})Box(WX+Side*.66f,Z+B+.05f,H+1.64f,.10f,.13f,1.30f,Cream,false,EBWSurfaceKind::Concrete);
+                if(S.Look==ELook::Home && (I+K)%3==0) for(float Row:{1.36f,1.85f})Box(WX,Z+B+.09f,H+Row,1.28f,.10f,.13f,Wood,false,EBWSurfaceKind::WoodTimber);
+                if(S.Look==ELook::Home)Box(WX,Z+B+.06f,H+1.60f,.055f,.09f,1.3f,Cream,false,EBWSurfaceKind::Concrete);
                 if(S.Look==ELook::Tower && K>0 && I%2==0)
                 {
-                    Box(WX,Z+B+.48f,H+.08f,1.42f,.95f,.16f,Concrete,false);
-                    Box(WX,Z+B+.88f,H+.56f,1.42f,.09f,.82f,Steel,false);
+                    Box(WX,Z+B+.48f,H+.08f,1.42f,.95f,.16f,Concrete,false,EBWSurfaceKind::Concrete);
+                    Box(WX,Z+B+.88f,H+.56f,1.42f,.09f,.82f,Steel,false,EBWSurfaceKind::IndustrialMetal);
                 }
             }
             // Side and rear elevations are no longer blank walls.
@@ -216,17 +229,17 @@ struct FBuilder
                 for(int32 I=0;I<SideWindows;++I)
                 {
                     const float WZ=Z-B+(I+.5f)*2*B/SideWindows;
-                    Box(X+Side*(A+.018f),WZ,H+1.64f,.045f,Ribbon?1.65f:1.14f,1.27f,Glass,false);
-                    Box(X+Side*(A+.055f),WZ,H+.95f,.14f,1.32f,.10f,Cream,false);
+                    Box(X+Side*(A+.018f),WZ,H+1.64f,.045f,Ribbon?1.65f:1.14f,1.27f,Glass,false,EBWSurfaceKind::WindowGlass);
+                    Box(X+Side*(A+.055f),WZ,H+.95f,.14f,1.32f,.10f,Cream,false,EBWSurfaceKind::Concrete);
                 }
-                Box(X+Side*(A+.02f),Z,H+3.06f,.14f,2*B,.18f,Concrete,false);
+                Box(X+Side*(A+.02f),Z,H+3.06f,.14f,2*B,.18f,Concrete,false,EBWSurfaceKind::Concrete);
             }
             for(int32 I=0;I<Windows;++I)
             {
                 const float WX=X-A+(I+.5f)*2*A/Windows;
-                Box(WX,Z-B-.025f,H+1.64f,1.25f,.045f,1.27f,Glass,false);
+                Box(WX,Z-B-.025f,H+1.64f,1.25f,.045f,1.27f,Glass,false,EBWSurfaceKind::WindowGlass);
             }
-            Box(X,Z+B+.03f,H+3.06f,2*A,.14f,.18f,Concrete,false);
+            Box(X,Z+B+.03f,H+3.06f,2*A,.14f,.18f,Concrete,false,EBWSurfaceKind::Concrete);
             if(S.Look==ELook::Home || S.Look==ELook::Pub || S.Look==ELook::Civic)
             {
                 // Shallow horizontal courses, no collision; use existing colour palette.
@@ -237,64 +250,65 @@ struct FBuilder
                     if(K==0)
                     {
                         const float Span=(2*A-Door)*.5f;
-                        for(float Side:{-1.f,1.f})Box(X+Side*(Door*.5f+Span*.5f),Z+B+.004f,Y,Span,.01f,.022f,Mortar,false);
+                        for(float Side:{-1.f,1.f})Box(X+Side*(Door*.5f+Span*.5f),Z+B+.004f,Y,Span,.01f,.022f,Mortar,false,EBWSurfaceKind::MatteBrick);
                     }
-                    else Box(X,Z+B+.004f,Y,2*A,.01f,.022f,Mortar,false);
+                    else Box(X,Z+B+.004f,Y,2*A,.01f,.022f,Mortar,false,EBWSurfaceKind::MatteBrick);
                 }
             }
         }
         const float Roof=S.Floors*Floor;
         const float RInset=S.Look==ELook::Tower?.55f:S.Look==ELook::Office?.45f:0.f;
-        Box(X,Z,Roof-.10f,W-2*RInset,D-2*RInset,.20f,Concrete);
-        if(S.Look==ELook::Home) for(float Side:{-1.f,1.f}) Box(X+Side*(Half-1),Z-1,Roof+.65f,.65f,.78f,1.3f,S.Wall);
+        Box(X,Z,Roof-.10f,W-2*RInset,D-2*RInset,.20f,Concrete,true,EBWSurfaceKind::Concrete);
+        if(S.Look==ELook::Home) for(float Side:{-1.f,1.f}) Box(X+Side*(Half-1),Z-1,Roof+.65f,.65f,.78f,1.3f,S.Wall,true,EBWSurfaceKind::MatteBrick);
         if(S.Look==ELook::Tower || S.Look==ELook::Office)
         {
-            Box(X-1,Z-1,Roof+.75f,2.2f,2.0f,1.5f,Steel);
-            Box(X+1.2f,Z-1,Roof+2.f,.12f,.12f,4.f,Steel,false);
+            Box(X-1,Z-1,Roof+.75f,2.2f,2.0f,1.5f,Steel,true,EBWSurfaceKind::IndustrialMetal);
+            Box(X+1.2f,Z-1,Roof+2.f,.12f,.12f,4.f,Steel,false,EBWSurfaceKind::IndustrialMetal);
         }
-        if(S.Look==ELook::Industrial || S.Look==ELook::Market) for(float Side:{-1.f,1.f}) Box(X+Side*W*.24f,Z-1,Roof+.40f,1.4f,2.1f,.80f,Steel);
+        if(S.Look==ELook::Industrial || S.Look==ELook::Market) for(float Side:{-1.f,1.f}) Box(X+Side*W*.24f,Z-1,Roof+.40f,1.4f,2.1f,.80f,Steel,true,EBWSurfaceKind::IndustrialMetal);
         const float BoardW=W*.91f,SignH=Roof>3.3f?3.40f:2.86f;
-        Box(X,Front+.18f,SignH,BoardW,.24f,.90f,S.Sign,false);
+        Box(X,Front+.18f,SignH,BoardW,.24f,.90f,S.Sign,false,EBWSurfaceKind::IndustrialMetal);
         Text(S.Name,X,Front+.32f,SignH,FMath::Min(.72f,BoardW/(FMath::Max(1,FCString::Strlen(S.Name))*.63f)),White);
         if(S.Look==ELook::Shop || S.Look==ELook::Pub || S.Look==ELook::Market)
         {
-            for(int32 I=0;I<12;++I)Box(X-W*.45f+(I+.5f)*W*.9f/12,Front+.55f,2.52f,W*.9f/12-.01f,1.05f,.15f,I%2?Cream:S.Sign,false);
+            for(int32 I=0;I<12;++I)Box(X-W*.45f+(I+.5f)*W*.9f/12,Front+.55f,2.52f,W*.9f/12-.01f,1.05f,.15f,I%2?Cream:S.Sign,false,EBWSurfaceKind::MatteBrick);
         }
         if(FString(S.Name)==TEXT("PHARMACY"))
         {
-            Box(X+Half-.6f,Front+.35f,4.35f,1.1f,.22f,.33f,FColor(30,240,98),false);
-            Box(X+Half-.6f,Front+.35f,4.35f,.33f,.22f,1.1f,FColor(30,240,98),false);
+            Box(X+Half-.6f,Front+.35f,4.35f,1.1f,.22f,.33f,FColor(30,240,98),false,EBWSurfaceKind::EmissiveSign);
+            Box(X+Half-.6f,Front+.35f,4.35f,.33f,.22f,1.1f,FColor(30,240,98),false,EBWSurfaceKind::EmissiveSign);
         }
-        if(S.Look==ELook::Fire) for(float Side:{-1.f,1.f})Box(X+Side*(Half-1.0f),Front+.03f,1.5f,1.4f,.16f,2.75f,S.Sign,false);
-        if(S.Look==ELook::Civic)for(float Side:{-1.f,1.f})Box(X+Side*(Half-.35f),Front+.12f,1.52f,.3f,.42f,3.04f,Cream,false);
+        if(S.Look==ELook::Fire) for(float Side:{-1.f,1.f})Box(X+Side*(Half-1.0f),Front+.03f,1.5f,1.4f,.16f,2.75f,S.Sign,false,EBWSurfaceKind::IndustrialMetal);
+        if(S.Look==ELook::Civic)for(float Side:{-1.f,1.f})Box(X+Side*(Half-.35f),Front+.12f,1.52f,.3f,.42f,3.04f,Cream,false,EBWSurfaceKind::Concrete);
         // Dedicated street-facing identity features; avoid blocking the central entry.
         const FString Name(S.Name);
         if(Name==TEXT("CROWN PUB"))
         {
-            Box(X+Half-.7f,Front+.65f,3.12f,.12f,1.2f,.10f,Steel,false);
-            Box(X+Half-.7f,Front+1.08f,2.78f,.18f,.72f,.68f,S.Sign,false);
-            for(float Side:{-1.f,1.f})Box(X+Side*1.65f,Front+.20f,2.30f,.25f,.28f,.44f,FColor(239,176,75),false);
+            Box(X+Half-.7f,Front+.65f,3.12f,.12f,1.2f,.10f,Steel,false,EBWSurfaceKind::IndustrialMetal);
+            Box(X+Half-.7f,Front+1.08f,2.78f,.18f,.72f,.68f,S.Sign,false,EBWSurfaceKind::WoodTimber);
+            for(float Side:{-1.f,1.f})Box(X+Side*1.65f,Front+.20f,2.30f,.25f,.28f,.44f,FColor(239,176,75),false,EBWSurfaceKind::EmissiveWarm);
+            PointLamp(X,Front+1.0f,2.6f,FLinearColor(1.f,.70f,.34f),1800.f,750.f);
         }
         if(Name==TEXT("SUPERMARKET") || Name==TEXT("ASHWICK SHOP"))
         {
             for(float Side:{-1.f,1.f})
             {
                 const float WX=X+Side*(W*.30f);
-                Box(WX,Front+.06f,1.48f,W*.26f,.10f,2.0f,Glass,false);
-                for(float Mullion:{-1.f,0.f,1.f})Box(WX+Mullion*W*.115f,Front+.13f,1.48f,.06f,.10f,2.06f,Steel,false);
+                Box(WX,Front+.06f,1.48f,W*.26f,.10f,2.0f,Glass,false,EBWSurfaceKind::WindowGlass);
+                for(float Mullion:{-1.f,0.f,1.f})Box(WX+Mullion*W*.115f,Front+.13f,1.48f,.06f,.10f,2.06f,Steel,false,EBWSurfaceKind::IndustrialMetal);
             }
         }
         if(Name==TEXT("POLICE STATION"))for(float Side:{-1.f,1.f})
-            Box(X+Side*1.75f,Front+.22f,2.45f,.36f,.38f,.27f,FColor(38,95,230),false);
+            Box(X+Side*1.75f,Front+.22f,2.45f,.36f,.38f,.27f,FColor(38,95,230),false,EBWSurfaceKind::EmissiveSign);
         if(Name==TEXT("CLINIC"))
         {
-            Box(X+Half-.8f,Front+.30f,4.24f,1.0f,.12f,.32f,FColor(202,30,30),false);
-            Box(X+Half-.8f,Front+.30f,4.24f,.32f,.12f,1.0f,FColor(202,30,30),false);
+            Box(X+Half-.8f,Front+.30f,4.24f,1.0f,.12f,.32f,FColor(202,30,30),false,EBWSurfaceKind::EmissiveSign);
+            Box(X+Half-.8f,Front+.30f,4.24f,.32f,.12f,1.0f,FColor(202,30,30),false,EBWSurfaceKind::EmissiveSign);
         }
         if(S.Look==ELook::Industrial || S.Look==ELook::Fire)
         {
             for(float Side:{-1.f,1.f})for(int32 Row=0;Row<9;++Row)
-                Box(X+Side*(Half-1.0f),Front+.135f,.28f+Row*.28f,1.42f,.055f,.045f,Steel,false);
+                Box(X+Side*(Half-1.0f),Front+.135f,.28f+Row*.28f,1.42f,.055f,.045f,Steel,false,EBWSurfaceKind::IndustrialMetal);
         }
         if(S.Look==ELook::Home)
         {
@@ -303,9 +317,9 @@ struct FBuilder
             for(int32 Step=0;Step<4;++Step)
             {
                 const float Width=RoofSpan*(1.f-Step*.21f);
-                Box(X,Z,Roof+.10f+Step*.22f,Width,D+.28f,.24f,FColor(73,67,61),false);
+                Box(X,Z,Roof+.10f+Step*.22f,Width,D+.28f,.24f,FColor(73,67,61),false,EBWSurfaceKind::CaveRock);
             }
-            Box(X,Front+.48f,2.58f,2.75f,1.15f,.18f,S.Sign,false);
+            Box(X,Front+.48f,2.58f,2.75f,1.15f,.18f,S.Sign,false,EBWSurfaceKind::WoodTimber);
         }
         Interior(S);
     }
@@ -345,60 +359,70 @@ void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin)
         }
     }
     FBuilder B(Root,Cube,Palette);
-    B.Box(-134,76.5f,-.15f,134,123,.30f,Concrete);
+    BlackwaterEnsureAtmosphereRig(World,Origin);
+    B.Box(-134,76.5f,-.15f,134,123,.30f,Concrete,true,EBWSurfaceKind::Concrete);
     for(float Z:{48.f,68.f,89.f,97.f,119.f,136.f})
     {
-        B.Box(-134,Z,.035f,132,4.8f,.07f,Asphalt);
-        for(float Side:{-1.f,1.f}) B.Box(-134,Z+Side*3.0f,.08f,132,1.15f,.10f,Concrete);
-        for(float X=-197;X<-70;X+=5) B.Box(X,Z,.079f,2.0f,.10f,.008f,Cream,false);
+        B.Box(-134,Z,.035f,132,4.8f,.07f,Asphalt,true,EBWSurfaceKind::WetAsphalt);
+        for(float Side:{-1.f,1.f}) B.Box(-134,Z+Side*3.0f,.08f,132,1.15f,.10f,Concrete,true,EBWSurfaceKind::Concrete);
+        for(float X=-197;X<-70;X+=5) B.Box(X,Z,.079f,2.0f,.10f,.008f,Cream,false,EBWSurfaceKind::Concrete);
     }
     for(float X:{-163.f,-134.f})
     {
-        B.Box(X,76.5f,.036f,4.6f,121,.07f,Asphalt);
-        for(float Z=19;Z<136;Z+=5) B.Box(X,Z,.080f,.10f,2.0f,.008f,Cream,false);
+        B.Box(X,76.5f,.036f,4.6f,121,.07f,Asphalt,true,EBWSurfaceKind::WetAsphalt);
+        for(float Z=19;Z<136;Z+=5) B.Box(X,Z,.080f,.10f,2.0f,.008f,Cream,false,EBWSurfaceKind::Concrete);
     }
     for(const FSite& S:Sites)B.Building(S);
     for(float X:{-138.f,-167.f})for(float Z:{30.f,54.f,74.f,104.f,126.f})
     {
-        B.Box(X,Z,1.75f,.16f,.16f,3.5f,Steel);
-        B.Box(X+.28f,Z,3.55f,.75f,.25f,.18f,Steel);
-        B.Box(X+.48f,Z,3.44f,.26f,.25f,.07f,Cream,false);
+        B.Box(X,Z,1.75f,.16f,.16f,3.5f,Steel,true,EBWSurfaceKind::IndustrialMetal);
+        B.Box(X+.28f,Z,3.55f,.75f,.25f,.18f,Steel,true,EBWSurfaceKind::IndustrialMetal);
+        B.Box(X+.48f,Z,3.44f,.26f,.25f,.07f,FColor(255,196,112),false,EBWSurfaceKind::EmissiveWarm);
+        // Warm sodium-vapour streetlight pools onto wet asphalt (no shadows for mobile perf).
+        B.PointLamp(X+.48f,Z,3.15f,FLinearColor(1.f,.68f,.32f),3400.f,1200.f);
     }
     for(float X:{-183.f,-112.f,-105.f}) 
     {
-        B.Box(X,105,.48f,1.8f,4.1f,.66f,FColor(92,64,50));
-        B.Box(X,105-.25f,1.04f,1.5f,2.0f,.52f,Glass);
-        for(float A:{-1.f,1.f})for(float D:{-1.f,1.f}) B.Box(X+A*.90f,105+D*1.35f,.26f,.20f,.55f,.52f,Steel);
+        B.Box(X,105,.48f,1.8f,4.1f,.66f,FColor(92,64,50),true,EBWSurfaceKind::IndustrialMetal);
+        B.Box(X,105-.25f,1.04f,1.5f,2.0f,.52f,Glass,true,EBWSurfaceKind::WindowGlass);
+        for(float A:{-1.f,1.f})for(float D:{-1.f,1.f}) B.Box(X+A*.90f,105+D*1.35f,.26f,.20f,.55f,.52f,Steel,true,EBWSurfaceKind::IndustrialMetal);
     }
-    B.Box(-134,100.1f,1.6f,5.3f,.18f,1.0f,FColor(26,55,59),false);
+    B.Box(-134,100.1f,1.6f,5.3f,.18f,1.0f,FColor(26,55,59),false,EBWSurfaceKind::IndustrialMetal);
     B.Text(TEXT("ASHWICK"),-134,100.21f,1.6f,.68f,White);
     // Seamless eastern district using the canonical 134 x 123 metre bounds.
     const FColor Soil(72,78,53),Dirt(101,91,70),Bark(77,56,39),Needles(33,66,41),Rock(94,97,89),Toxic(57,164,55);
-    B.Box(0,76.5f,-.16f,134,123,.32f,Soil);
+    B.Box(0,76.5f,-.16f,134,123,.32f,Soil,true,EBWSurfaceKind::CaveRock);
     const float Roads[][4]={{0,49,7,68},{0,110,7,54},{-50,80,4,26},{52,65,4,51},{0,97,134,5},{0,125,76,4}};
-    for(const auto& Road:Roads) B.Box(Road[0],Road[1],.035f,Road[2],Road[3],.07f,Dirt);
-    for(float X=-65;X<=65;X+=5)B.Box(X,97,.079f,2,.10f,.008f,Cream,false);
+    for(const auto& Road:Roads) B.Box(Road[0],Road[1],.035f,Road[2],Road[3],.07f,Dirt,true,EBWSurfaceKind::Concrete);
+    for(float X=-65;X<=65;X+=5)B.Box(X,97,.079f,2,.10f,.008f,Cream,false,EBWSurfaceKind::Concrete);
     for(const FSite& S:BlackwaterSites)B.Building(S);
+    // Warm beacon lamps at Blackwater crossroads and research bunker approach.
+    for(const FVector2D& LampXY:TArray<FVector2D>{{0.f,97.f},{-13.f,42.f},{15.f,53.f},{0.f,22.f}})
+    {
+        B.Box(LampXY.X+3.2f,LampXY.Y,1.75f,.16f,.16f,3.5f,Steel,true,EBWSurfaceKind::IndustrialMetal);
+        B.Box(LampXY.X+3.2f,LampXY.Y,3.52f,.28f,.28f,.12f,FColor(255,196,112),false,EBWSurfaceKind::EmissiveWarm);
+        B.PointLamp(LampXY.X+3.2f,LampXY.Y,3.2f,FLinearColor(1.f,.70f,.34f),3000.f,1200.f);
+    }
 
     // Actual cone/cylinder engine meshes for trees, batched separately from cubes.
-    auto TreeBatch=[&](const TCHAR* Asset,FColor Tint,bool Solid)->UInstancedStaticMeshComponent*
+    auto TreeBatch=[&](const TCHAR* Asset,FColor Tint,bool Solid,EBWSurfaceKind Surface)->UInstancedStaticMeshComponent*
     {
         UStaticMesh* MeshAsset=LoadObject<UStaticMesh>(nullptr,Asset);
         if(!MeshAsset)return nullptr;
         UInstancedStaticMeshComponent* Batch=NewObject<UInstancedStaticMeshComponent>(Root);
         Root->AddInstanceComponent(Batch);
         Batch->SetupAttachment(Scene);
+        Batch->SetMobility(EComponentMobility::Movable);
         Batch->SetStaticMesh(MeshAsset);
         Batch->SetCollisionProfileName(Solid?FName(TEXT("BlockAll")):FName(TEXT("NoCollision")));
-        if(Palette)
+        if(UMaterialInstanceDynamic* Mat=BlackwaterCreateSurfaceMID(Batch,Surface,FLinearColor(Tint),Palette))
         {
-            UMaterialInstanceDynamic* Mat=UMaterialInstanceDynamic::Create(Palette,Batch);
-            if(Mat){Mat->SetVectorParameterValue(TEXT("Color"),FLinearColor(Tint));Batch->SetMaterial(0,Mat);}
+            Batch->SetMaterial(0,Mat);
         }
         Batch->RegisterComponent();return Batch;
     };
-    UInstancedStaticMeshComponent* Trunks=TreeBatch(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"),Bark,true);
-    UInstancedStaticMeshComponent* Crowns=TreeBatch(TEXT("/Engine/BasicShapes/Cone.Cone"),Needles,false);
+    UInstancedStaticMeshComponent* Trunks=TreeBatch(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"),Bark,true,EBWSurfaceKind::WoodTimber);
+    UInstancedStaticMeshComponent* Crowns=TreeBatch(TEXT("/Engine/BasicShapes/Cone.Cone"),Needles,false,EBWSurfaceKind::PineFoliage);
     FRandomStream Forest(18062026);
     int32 TreeCount=0;
     const FVector2D Entrances[]={{0,18},{30,69},{-59,38},{56,60},{-54,119},{51,123}};
@@ -457,32 +481,39 @@ void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin)
         {
             B.Rack(Side*6.6f,Z,1.8f,.8f,Steel);
             B.Desk(Side*4.3f,Z-2.0f,1.8f,.8f,Concrete);
-            B.Box(Side*4.3f,Z-2.3f,1.12f,.60f,.12f,.55f,Glass,false);
+            B.Box(Side*4.3f,Z-2.3f,1.12f,.60f,.12f,.55f,Glass,false,EBWSurfaceKind::WindowGlass);
         }
-        B.Box(0,Z,4.4f,1.8f,.24f,.12f,FColor(191,226,199),false);
+        B.Box(0,Z,4.4f,1.8f,.24f,.12f,FColor(191,226,199),false,EBWSurfaceKind::EmissiveSign);
+        B.PointLamp(0,Z,4.0f,FLinearColor(.74f,.94f,.82f),2500.f,1200.f);
     }
     B.Text(TEXT("LABORATORY A"),0,14.76f,3.7f,.45f,White);
-    B.Box(0,-60,-.2f,20,70,.4f,Rock);
+    B.Box(0,-60,-.2f,20,70,.4f,Rock,true,EBWSurfaceKind::CaveRock);
     for(int32 I=0;I<14;++I)
     {
         const float Z=-28.f-I*4.8f;
         for(float Side:{-1.f,1.f})
         {
             const float W=Forest.FRandRange(2.4f,4.5f);
-            B.Box(Side*9.0f,Z,2.45f,W,5.1f,4.9f,Rock);
-            B.Box(Side*7.6f,Z,4.65f,5.0f,5.1f,.55f,Rock);
+            B.Box(Side*9.0f,Z,2.45f,W,5.1f,4.9f,Rock,true,EBWSurfaceKind::CaveRock);
+            B.Box(Side*7.6f,Z,4.65f,5.0f,5.1f,.55f,Rock,true,EBWSurfaceKind::CaveRock);
         }
-        B.Box(0,Z,5.3f,11,5.1f,.35f,Rock);
+        B.Box(0,Z,5.3f,11,5.1f,.35f,Rock,true,EBWSurfaceKind::CaveRock);
+    }
+    for(float Z:{-34.f,-54.f,-74.f})
+    {
+        // Dim cool-slate cave ceiling fill so rock walls and walkway remain ominously readable.
+        B.PointLamp(2.0f,Z,3.8f,FLinearColor(.42f,.56f,.68f),1350.f,1800.f);
     }
     for(float Z:{-41.f,-60.f,-80.f})
     {
-        // Native preview damage volume; submerged traversal remains a separate task.
-        B.Box(-5.4f,Z,.024f,5.8f,7,.045f,Toxic,false);
+        // Visible glowing OZ-13 hazard pools with animated ripples and toxic cave wall illumination.
+        B.Box(-5.4f,Z,.024f,5.8f,7,.045f,Toxic,false,EBWSurfaceKind::ChemicalOZ13);
         if(auto* Hazard=World->SpawnActor<ABWChemicalHazard>(Origin+B.Pos(-5.4f,Z,.25f),FRotator::ZeroRotator))
             Hazard->Configure(FVector(290,350,25),15.f);
-        B.Box(-2.45f,Z,.10f,.18f,7,.2f,Rock);
+        B.PointLamp(-5.4f,Z,1.4f,FLinearColor(.14f,.95f,.24f),2400.f,1100.f);
+        B.Box(-2.45f,Z,.10f,.18f,7,.2f,Rock,true,EBWSurfaceKind::CaveRock);
     }
-    B.Box(0,-95,2.5f,20,.45f,5,Rock);
+    B.Box(0,-95,2.5f,20,.45f,5,Rock,true,EBWSurfaceKind::CaveRock);
     B.Text(TEXT("OZ-13 CAVE NETWORK"),0,-25.2f,3.7f,.43f,White);
     World->SpawnActor<ABWCombatTarget>(Origin+B.Pos(2.f,-34.f,.75f),FRotator::ZeroRotator);
     // Native preview interaction markers, all using the exact world origin.

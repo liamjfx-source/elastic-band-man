@@ -2,7 +2,7 @@
 """Run existing Blackwater native automation and verify all requested tests ran.
 
 Use a compiled Editor checkout with --editor pointing to UnrealEditor-Cmd.exe
-on Windows or UnrealEditor on Linux. No PIE, GPU, packaging or save test claims.
+on Windows or UnrealEditor on Linux. Uses offscreen rendering for the combined GPU-enabled test suite. No PIE or packaging claims.
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 import subprocess
 
-GAMEPLAY = {'Blackwater.Gameplay.StorageAndPayment', 'Blackwater.Gameplay.IndustryBalance'}
+GAMEPLAY = {'Blackwater.Gameplay.StorageAndPayment', 'Blackwater.Gameplay.IndustryBalance', 'Blackwater.Gameplay.CatalogAndRecipes', 'Blackwater.Gameplay.CharacterAndVisual', 'Blackwater.Gameplay.WorldAndSurvivalLoop', 'Blackwater.Gameplay.ConstructionStorageReclaimAndSave', 'Blackwater.Visuals.PBRAndAtmosphereRig', 'Blackwater.Visuals.CaptureGPU'}
 GRAPHICS = {'Blackwater.Graphics.PBRCatalog', 'Blackwater.Graphics.AtmosphereScalability'}
 COMPLETE = re.compile(
     r'Test Completed\.\s+Result=\{(?P<result>[^}]+)\}.*?Path=\{(?P<path>Blackwater\.[^}]+)\}')
@@ -35,7 +35,7 @@ def run(editor, project, evidence, expected):
     evidence.mkdir(parents=True, exist_ok=False)
     logfile = evidence / 'UnrealAutomation.log'
     args = [str(editor), str(project), '-Unattended', '-NoSplash', '-NoSound',
-            '-NullRHI', '-NoLiveCoding', '-NoCrashDialog', '-stdout', '-FullStdOutLogOutput',
+            '-RenderOffscreen', '-NoLiveCoding', '-NoCrashDialog', '-stdout', '-FullStdOutLogOutput',
             f'-abslog={logfile}', f'-ReportExportPath={evidence / "Report"}',
             '-ExecCmds=Automation RunTests Blackwater.',
             '-TestExit=Automation Test Queue Empty']
@@ -51,7 +51,7 @@ def run(editor, project, evidence, expected):
     except ValueError as err:
         raise SystemExit(f'{err}\nReview {evidence}.') from None
     print('Native headless checks passed: '+', '.join(passed))
-    print('Not tested by this command: PIE, renderer, cooked content, packaging or device performance.')
+    print('Not tested by this command: interactive PIE, cooked content, packaging or device performance.')
 
 
 def self_test():

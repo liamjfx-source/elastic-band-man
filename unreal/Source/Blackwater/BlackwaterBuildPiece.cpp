@@ -1,4 +1,5 @@
 #include "BlackwaterBuildPiece.h"
+#include "BlackwaterVisuals.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -54,9 +55,10 @@ void ABWBuildPiece::Box(const FVector& Center,const FVector& Size,const FLinearC
     Mesh->SetRelativeScale3D(Size/100.f);
     Mesh->SetCollisionProfileName(TEXT("BlockAll"));
     Mesh->RegisterComponent();
-    if(auto* Base=Mesh->GetMaterial(0))
-        if(auto* Mat=UMaterialInstanceDynamic::Create(Base,Mesh))
-        {Mat->SetVectorParameterValue(TEXT("Color"),Tint);Mesh->SetMaterial(0,Mat);}
+    const bool bStone=Record.Kind==FName(TEXT("brick_wall"))||Record.Kind==FName(TEXT("doorway"));
+    const EBWSurfaceKind Surface=bStone?EBWSurfaceKind::MatteBrick:EBWSurfaceKind::WoodTimber;
+    if(auto* Mat=BlackwaterCreateSurfaceMID(Mesh,Surface,Tint,Mesh->GetMaterial(0)))
+        Mesh->SetMaterial(0,Mat);
 }
 bool ABWBuildPiece::Configure(const FBWPlacedPiece& InRecord)
 {

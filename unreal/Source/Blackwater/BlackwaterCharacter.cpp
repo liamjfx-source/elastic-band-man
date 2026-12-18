@@ -375,7 +375,7 @@ void ABlackwaterCharacter::SavePreview()
     Save->Position=GetActorLocation();
     Save->Rotation=GetActorRotation();
     for(const auto& Pair:Pickups)if(Pair.Value->bConsumed)Save->ConsumedPickups.Add(Pair.Key);
-    const bool bSaved=UGameplayStatics::SaveGameToSlot(Save,BWPreviewSlot,0);
+    const bool bSaved=UGameplayStatics::SaveGameToSlot(Save,PreviewTestSlot.IsEmpty()?BWPreviewSlot:PreviewTestSlot,0);
     NotifySurvival(bSaved?TEXT("Blackwater progress saved"):TEXT("Save failed; progress remains in this session"));
 }
 void ABlackwaterCharacter::LoadPreview()
@@ -384,12 +384,15 @@ void ABlackwaterCharacter::LoadPreview()
     TMap<FName,ABWPreviewInteractable*> Pickups;
     if(!GatherPreviewPickups(GetWorld(),Pickups))
     {NotifySurvival(TEXT("Preview load unavailable: world markers not ready"));return;}
-    FString Slot=BWPreviewSlot;
+    FString Slot=PreviewTestSlot.IsEmpty()?BWPreviewSlot:PreviewTestSlot;
     int32 Version=6;
-    for(;Version>=3;--Version)
+    if(PreviewTestSlot.IsEmpty())
     {
-        Slot=FString::Printf(TEXT("Blackwater_Unreal_Preview_v%d"),Version);
-        if(UGameplayStatics::DoesSaveGameExist(Slot,0))break;
+        for(;Version>=3;--Version)
+        {
+            Slot=FString::Printf(TEXT("Blackwater_Unreal_Preview_v%d"),Version);
+            if(UGameplayStatics::DoesSaveGameExist(Slot,0))break;
+        }
     }
     if(Version<3||!UGameplayStatics::DoesSaveGameExist(Slot,0))
     {NotifySurvival(TEXT("No preview save yet"));return;}

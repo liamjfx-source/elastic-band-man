@@ -43,6 +43,9 @@ public:
     UFUNCTION(BlueprintPure,Category="Blackwater|Crafting") int32 ToolTier(FName Gear) const;
     int32 StoredResourceCount(FName Key) const;
     bool IsAtBase() const;
+#if WITH_DEV_AUTOMATION_TESTS
+    friend struct FBWGameplayTestAccess;
+#endif
 protected:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 private:
@@ -75,6 +78,8 @@ private:
     ABWPreviewInteractable* FindInteraction() const;
     void Interact();
     void CraftHammer();
+    // Nonempty only in an automation fixture; never fall back to user saves.
+    FString PreviewTestSlot;
     void SavePreview();
     void LoadPreview();
     void NotifySurvival(const FString& Message);
