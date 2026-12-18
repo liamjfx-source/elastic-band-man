@@ -9,6 +9,7 @@
 #include "Engine/SkyLight.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "HAL/IConsoleManager.h"
 #include "Materials/Material.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -28,15 +29,16 @@ FBWSurfaceDefaults BlackwaterSurfaceDefaults(EBWSurfaceKind Kind)
 {
     switch (Kind)
     {
-    case EBWSurfaceKind::MatteBrick:      return { 0.86f, 0.00f, 0.34f, 0.0f, 0.09f, false, false };
-    case EBWSurfaceKind::Concrete:        return { 0.82f, 0.00f, 0.38f, 0.0f, 0.08f, false, false };
-    case EBWSurfaceKind::WetAsphalt:      return { 0.28f, 0.03f, 0.62f, 0.0f, 0.11f, false, false };
+    // Keep weathering tiny: larger values produced visible road/facade striping in real PIE.
+    case EBWSurfaceKind::MatteBrick:      return { 0.86f, 0.00f, 0.34f, 0.0f, 0.035f, false, false };
+    case EBWSurfaceKind::Concrete:        return { 0.82f, 0.00f, 0.38f, 0.0f, 0.030f, false, false };
+    case EBWSurfaceKind::WetAsphalt:      return { 0.32f, 0.02f, 0.55f, 0.0f, 0.020f, false, false };
     case EBWSurfaceKind::WindowGlass:     return { 0.07f, 0.12f, 0.88f, 0.0f, 0.00f, false, false };
     case EBWSurfaceKind::LitWindowGlass:  return { 0.12f, 0.06f, 0.78f, 1.85f, 0.00f, false, false };
-    case EBWSurfaceKind::IndustrialMetal: return { 0.36f, 0.84f, 0.56f, 0.0f, 0.07f, false, false };
-    case EBWSurfaceKind::WoodTimber:      return { 0.78f, 0.00f, 0.36f, 0.0f, 0.08f, false, false };
-    case EBWSurfaceKind::PineFoliage:     return { 0.72f, 0.00f, 0.32f, 0.0f, 0.06f, true,  false };
-    case EBWSurfaceKind::CaveRock:        return { 0.88f, 0.00f, 0.34f, 0.0f, 0.12f, false, false };
+    case EBWSurfaceKind::IndustrialMetal: return { 0.36f, 0.84f, 0.56f, 0.0f, 0.025f, false, false };
+    case EBWSurfaceKind::WoodTimber:      return { 0.78f, 0.00f, 0.36f, 0.0f, 0.030f, false, false };
+    case EBWSurfaceKind::PineFoliage:     return { 0.72f, 0.00f, 0.32f, 0.0f, 0.020f, true,  false };
+    case EBWSurfaceKind::CaveRock:        return { 0.88f, 0.00f, 0.34f, 0.0f, 0.040f, false, false };
     case EBWSurfaceKind::EmissiveWarm:    return { 0.18f, 0.00f, 0.50f, 5.5f, 0.00f, false, false };
     case EBWSurfaceKind::EmissiveSign:    return { 0.20f, 0.00f, 0.50f, 4.2f, 0.00f, false, false };
     case EBWSurfaceKind::ChemicalOZ13:    return { 0.10f, 0.02f, 0.80f, 2.15f, 0.00f, false, true  };
@@ -65,6 +67,8 @@ UMaterial* BuildPbrMaster(bool bTwoSided, bool bChemicalRipple)
 {
     UMaterial* Mat = NewObject<UMaterial>(GetTransientPackage());
     Mat->TwoSided = bTwoSided;
+    // Explicit ISM usage prevents WorldGridMaterial / white fallback when batches are instanced.
+    Mat->SetMaterialUsage(MATUSAGE_InstancedStaticMeshes);
     Mat->CheckMaterialUsage(MATUSAGE_InstancedStaticMeshes);
 
     auto* ColorParam = AddExpr<UMaterialExpressionVectorParameter>(Mat);
@@ -95,8 +99,9 @@ UMaterial* BuildPbrMaster(bool bTwoSided, bool bChemicalRipple)
     auto* WorldPos = AddExpr<UMaterialExpressionWorldPosition>(Mat);
     auto* Noise = AddExpr<UMaterialExpressionNoise>(Mat);
     Noise->NoiseFunction = NOISEFUNCTION_GradientALU;
-    Noise->Scale = bChemicalRipple ? 0.0085f : 0.0022f;
-    Noise->Levels = 2;
+    // Higher spatial frequency + tiny weathering amplitude avoids low-frequency road/facade stripes in PIE.
+    Noise->Scale = bChemicalRipple ? 0.0085f : 0.011f;
+    Noise->Levels = 1;
     Noise->bTurbulence = false;
     Noise->OutputMin = -1.0f;
     Noise->OutputMax = 1.0f;
@@ -213,107 +218,172 @@ void BlackwaterEnsureAtmosphereRig(UWorld* World, const FVector& Origin)
 {
     if (!World) return;
 
-    auto HasActorOfClass = [&](UClass* Cls) -> bool
+    // Apply Liam's accepted QA-02 temporal workaround even if DefaultEngine.ini was overridden by Editor prefs.
+    if (IConsoleVariable* AA = IConsoleManager::Get().FindConsoleVariable(TEXT("r.AntiAliasingMethod")))
+    {
+        AA->Set(1, ECVF_SetByCode);
+    }
+    if (IConsoleVariable* MB = IConsoleManager::Get().FindConsoleVariable(TEXT("r.MotionBlurQuality")))
+    {
+        MB->Set(0, ECVF_SetByCode);
+    }
+    if (IConsoleVariable* SP = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ScreenPercentage")))
+    {
+        SP->Set(100.f, ECVF_SetByCode);
+    }
+
+    auto FindFirst = [&](UClass* Cls) -> AActor*
     {
         for (TActorIterator<AActor> It(World, Cls); It; ++It)
         {
-            if (IsValid(*It) && !It->IsActorBeingDestroyed()) return true;
+            if (IsValid(*It) && !It->IsActorBeingDestroyed()) return *It;
         }
-        return false;
+        return nullptr;
     };
 
     FActorSpawnParameters Params;
     Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 
-    // 1. Overcast late-afternoon raking directional light aimed onto Ashwick & Blackwater street facades.
-    if (!HasActorOfClass(ADirectionalLight::StaticClass()))
+    auto ConfigureSun = [](UDirectionalLightComponent* Comp)
     {
-        if (ADirectionalLight* Sun = World->SpawnActor<ADirectionalLight>(Origin + FVector(0.f, 0.f, 2000.f), FRotator(-34.f, -142.f, 0.f), Params))
+        if (!Comp) return;
+        Comp->SetMobility(EComponentMobility::Movable);
+        Comp->SetIntensity(3.1f);
+        Comp->SetLightColor(FLinearColor(0.84f, 0.89f, 0.96f));
+        Comp->SetAtmosphereSunLight(true);
+        Comp->SetAtmosphereSunLightIndex(0);
+        Comp->DynamicShadowDistanceMovableLight = 12000.f;
+        Comp->DynamicShadowCascades = 3;
+        Comp->SetCastShadows(true);
+    };
+
+    auto ConfigureSky = [](USkyLightComponent* Comp)
+    {
+        if (!Comp) return;
+        Comp->SetMobility(EComponentMobility::Movable);
+        Comp->SourceType = ESkyLightSourceType::SLS_CapturedScene;
+        Comp->bRealTimeCapture = false;
+        // Untitled PIE maps often ship with LowerHemisphereIsBlack=true → crushed blue-black facade shadows.
+        Comp->bLowerHemisphereIsBlack = false;
+        Comp->LowerHemisphereColor = FLinearColor(0.16f, 0.19f, 0.24f);
+        Comp->SetIntensity(1.55f);
+        Comp->SetLightColor(FLinearColor(0.78f, 0.85f, 0.96f));
+        Comp->RecaptureSky();
+    };
+
+    auto ConfigureFog = [](UExponentialHeightFogComponent* Comp)
+    {
+        if (!Comp) return;
+        Comp->SetMobility(EComponentMobility::Movable);
+        Comp->SetFogDensity(0.0085f);
+        Comp->SetFogHeightFalloff(0.24f);
+        Comp->SetFogInscatteringColor(FLinearColor(0.18f, 0.23f, 0.28f));
+        Comp->SetFogMaxOpacity(0.70f);
+        Comp->SetStartDistance(1100.f);
+    };
+
+    auto ApplyPostProcess = [](FPostProcessSettings& S)
+    {
+        S.bOverride_BloomIntensity = true;
+        S.BloomIntensity = 0.42f;
+        S.bOverride_BloomThreshold = true;
+        S.BloomThreshold = 1.05f;
+        S.bOverride_VignetteIntensity = true;
+        S.VignetteIntensity = 0.22f;
+        S.bOverride_ColorSaturation = true;
+        S.ColorSaturation = FVector4(1.02f, 1.03f, 1.02f, 1.0f);
+        S.bOverride_ColorContrast = true;
+        S.ColorContrast = FVector4(1.04f, 1.04f, 1.05f, 1.0f);
+        S.bOverride_ColorGamma = true;
+        S.ColorGamma = FVector4(0.98f, 0.99f, 1.01f, 1.0f);
+        S.bOverride_AutoExposureMinBrightness = true;
+        S.AutoExposureMinBrightness = 0.45f;
+        S.bOverride_AutoExposureMaxBrightness = true;
+        S.AutoExposureMaxBrightness = 1.35f;
+        S.bOverride_AmbientOcclusionIntensity = true;
+        S.AmbientOcclusionIntensity = 0.40f;
+        S.bOverride_AmbientOcclusionRadius = true;
+        S.AmbientOcclusionRadius = 160.f;
+        S.bOverride_MotionBlurAmount = true;
+        S.MotionBlurAmount = 0.f;
+    };
+
+    // 1. Directional sun: tune existing Untitled map light or spawn one.
+    if (AActor* ExistingSun = FindFirst(ADirectionalLight::StaticClass()))
+    {
+        if (ADirectionalLight* Sun = Cast<ADirectionalLight>(ExistingSun))
         {
-            if (UDirectionalLightComponent* Comp = Cast<UDirectionalLightComponent>(Sun->GetLightComponent()))
-            {
-                Comp->SetMobility(EComponentMobility::Movable);
-                Comp->SetIntensity(3.1f);
-                Comp->SetLightColor(FLinearColor(0.84f, 0.89f, 0.96f));
-                Comp->SetAtmosphereSunLight(true);
-                Comp->SetAtmosphereSunLightIndex(0);
-                Comp->DynamicShadowDistanceMovableLight = 12000.f;
-                Comp->DynamicShadowCascades = 3;
-                Comp->SetCastShadows(true);
-            }
+            ConfigureSun(Cast<UDirectionalLightComponent>(Sun->GetLightComponent()));
+            Sun->SetActorRotation(FRotator(-34.f, -142.f, 0.f));
         }
     }
+    else if (ADirectionalLight* Sun = World->SpawnActor<ADirectionalLight>(Origin + FVector(0.f, 0.f, 2000.f), FRotator(-34.f, -142.f, 0.f), Params))
+    {
+        ConfigureSun(Cast<UDirectionalLightComponent>(Sun->GetLightComponent()));
+    }
 
-    // 2. Physical sky atmosphere + cool overcast sky light fill (captured scene works in both PIE and offscreen captures).
-    if (!HasActorOfClass(ASkyAtmosphere::StaticClass()))
+    // 2. Sky atmosphere + skylight fill (always retune existing skylight — this was the QA-02 crushed-shadow cause).
+    if (!FindFirst(ASkyAtmosphere::StaticClass()))
     {
         World->SpawnActor<ASkyAtmosphere>(Origin, FRotator::ZeroRotator, Params);
     }
-    if (!HasActorOfClass(ASkyLight::StaticClass()))
+    if (AActor* ExistingSky = FindFirst(ASkyLight::StaticClass()))
     {
-        if (ASkyLight* Sky = World->SpawnActor<ASkyLight>(Origin + FVector(0.f, 0.f, 1500.f), FRotator::ZeroRotator, Params))
+        if (ASkyLight* Sky = Cast<ASkyLight>(ExistingSky))
         {
-            if (USkyLightComponent* Comp = Sky->GetLightComponent())
+            ConfigureSky(Sky->GetLightComponent());
+        }
+    }
+    else if (ASkyLight* Sky = World->SpawnActor<ASkyLight>(Origin + FVector(0.f, 0.f, 1500.f), FRotator::ZeroRotator, Params))
+    {
+        ConfigureSky(Sky->GetLightComponent());
+    }
+
+    // 3. Height fog: retune existing or spawn.
+    if (AActor* ExistingFog = FindFirst(AExponentialHeightFog::StaticClass()))
+    {
+        if (AExponentialHeightFog* Fog = Cast<AExponentialHeightFog>(ExistingFog))
+        {
+            ConfigureFog(Fog->GetComponent());
+        }
+    }
+    else if (AExponentialHeightFog* Fog = World->SpawnActor<AExponentialHeightFog>(Origin + FVector(0.f, 0.f, 220.f), FRotator::ZeroRotator, Params))
+    {
+        ConfigureFog(Fog->GetComponent());
+    }
+
+    // 4. Post-process: prefer a tagged Blackwater volume; otherwise retune one unbound volume or spawn.
+    APostProcessVolume* BWVolume = nullptr;
+    for (TActorIterator<APostProcessVolume> It(World); It; ++It)
+    {
+        if (IsValid(*It) && It->ActorHasTag(FName(TEXT("BWAtmosphere"))))
+        {
+            BWVolume = *It;
+            break;
+        }
+    }
+    if (!BWVolume)
+    {
+        for (TActorIterator<APostProcessVolume> It(World); It; ++It)
+        {
+            if (IsValid(*It) && It->bUnbound)
             {
-                Comp->SetMobility(EComponentMobility::Movable);
-                Comp->SourceType = ESkyLightSourceType::SLS_CapturedScene;
-                Comp->bRealTimeCapture = false;
-                Comp->bLowerHemisphereIsBlack = false;
-                Comp->LowerHemisphereColor = FLinearColor(0.14f, 0.17f, 0.22f);
-                Comp->SetIntensity(1.35f);
-                Comp->SetLightColor(FLinearColor(0.76f, 0.84f, 0.96f));
-                Comp->RecaptureSky();
+                BWVolume = *It;
+                break;
             }
         }
     }
-
-    // 3. Eerie coastal/industrial exponential mist for tower & forest depth.
-    if (!HasActorOfClass(AExponentialHeightFog::StaticClass()))
+    if (!BWVolume)
     {
-        if (AExponentialHeightFog* Fog = World->SpawnActor<AExponentialHeightFog>(Origin + FVector(0.f, 0.f, 220.f), FRotator::ZeroRotator, Params))
-        {
-            if (UExponentialHeightFogComponent* Comp = Fog->GetComponent())
-            {
-                Comp->SetMobility(EComponentMobility::Movable);
-                Comp->SetFogDensity(0.010f);
-                Comp->SetFogHeightFalloff(0.24f);
-                Comp->SetFogInscatteringColor(FLinearColor(0.15f, 0.21f, 0.27f));
-                Comp->SetFogMaxOpacity(0.76f);
-                Comp->SetStartDistance(950.f);
-            }
-        }
+        BWVolume = World->SpawnActor<APostProcessVolume>(Origin, FRotator::ZeroRotator, Params);
+    }
+    if (BWVolume)
+    {
+        BWVolume->Tags.AddUnique(FName(TEXT("BWAtmosphere")));
+        BWVolume->bUnbound = true;
+        BWVolume->Priority = 5.0f;
+        ApplyPostProcess(BWVolume->Settings);
     }
 
-    // 4. Moody survival-horror filmic post-process grade with controlled emissive bloom.
-    if (!HasActorOfClass(APostProcessVolume::StaticClass()))
-    {
-        if (APostProcessVolume* PP = World->SpawnActor<APostProcessVolume>(Origin, FRotator::ZeroRotator, Params))
-        {
-            PP->bUnbound = true;
-            PP->Priority = 5.0f;
-            FPostProcessSettings& S = PP->Settings;
-            S.bOverride_BloomIntensity = true;
-            S.BloomIntensity = 0.58f;
-            S.bOverride_BloomThreshold = true;
-            S.BloomThreshold = 0.95f;
-            S.bOverride_VignetteIntensity = true;
-            S.VignetteIntensity = 0.34f;
-            S.bOverride_ColorSaturation = true;
-            S.ColorSaturation = FVector4(0.90f, 0.93f, 0.95f, 1.0f);
-            S.bOverride_ColorContrast = true;
-            S.ColorContrast = FVector4(1.06f, 1.06f, 1.08f, 1.0f);
-            S.bOverride_ColorGamma = true;
-            S.ColorGamma = FVector4(0.96f, 0.98f, 1.02f, 1.0f);
-            S.bOverride_AutoExposureMinBrightness = true;
-            S.AutoExposureMinBrightness = 0.30f;
-            S.bOverride_AutoExposureMaxBrightness = true;
-            S.AutoExposureMaxBrightness = 1.65f;
-            S.bOverride_AmbientOcclusionIntensity = true;
-            S.AmbientOcclusionIntensity = 0.55f;
-            S.bOverride_AmbientOcclusionRadius = true;
-            S.AmbientOcclusionRadius = 180.f;
-        }
-    }
-
-    UE_LOG(LogTemp, Display, TEXT("Blackwater visuals: PBR surface cache and dusk survival-horror atmosphere rig ready"));
+    UE_LOG(LogTemp, Display, TEXT("Blackwater visuals: retuned existing or spawned dusk survival-horror atmosphere rig"));
 }
