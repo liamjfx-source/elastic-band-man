@@ -84,6 +84,7 @@ body.simple #actions #smart.engaged{background:#fac47c;border:2px solid #ffe1bf;
 @@GUIDE_HTML@@
 <script>
 'use strict';const canvas=document.getElementById('game'),gl=canvas.getContext('webgl',{antialias:false,alpha:false});const $=id=>document.getElementById(id);if(!gl){$('error').style.display='block';$('error').textContent='This device or preview does not support WebGL. Open this file in a WebGL-enabled browser.';throw Error('WebGL unavailable')}
+@@WORLD_RUNTIME@@
 // Material codes travel in the upper bits of the blue channel so the static
 // world, loose scenery and rubber animation share one interleaved buffer.
 const deriv=gl.getExtension('OES_standard_derivatives');
@@ -2232,6 +2233,12 @@ for(const side of [-1,1]){
  for(let z=9;z>=-23;z-=4)blocks.push({x:14*side,z,w:.55,d:.42,h:14});
  for(let z=9;z>=-22;z-=6)blocks.push({x:14.3*side,z,w:.55,d:.6,h:4.8});
 }
+// WORLD-03B1: existing region selection and exact static predicate.
+function bwStaticBlocked(x,z,y){
+ const region=p.z>14?'surface':annex()?'annex':'lab';
+ return typeof BWWorldRuntime==='undefined'?blocks.some(b=>inside(b,x,z,.31)&&y<b.h-.05):
+  BWWorldRuntime.blocked(blocks,region,x,z,y,inside);
+}
 function ground(x,z){let g=0;for(let a of safe)if(inside(a,x,z))g=Math.max(g,a.h);return g}function blocked(x,z,y){
  if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&!underground)return bwFacilityBlocked(x,z,y);
  if(outside(x,z))return true;
@@ -2242,7 +2249,7 @@ function ground(x,z){let g=0;for(let a of safe)if(inside(a,x,z))g=Math.max(g,a.h
  if(overhead.some(b=>y+2.1>b.y&&y<b.y+b.h&&inside(b,x,z,.3)))return true;
  if(!underground&&z<=14&&roomBlocked(x,z,y))return true;
  if(!underground&&platforms.some(b=>inside(b,x,z,.26)&&y<b.h-.025&&y+2.1>b.h-.22))return true;
- return blocks.some(b=>inside(b,x,z,.31)&&y<b.h-.05)||furniture.some(b=>!b.dungeon&&!bwDungeonKind(b.kind)&&b.kind!=='floor'&&b.kind!=='light'&&(b.kind==='doorway'?bwDoorBlocked(b,x,z,y,.22):inside(b,x,z,.22)&&y<b.h))||structures.some(q=>{if(q.kind==='doorway')return q.n>0&&bwDoorBlocked(q,x,z,y);const b=cabinCollider(q,x);if(q.plot===cabinPlot.name&&q.kind!=="roof"&&y<2.5&&isInCabinDoorVolume(x,z)&&cabinPart(q)?.startsWith("front:"))return false;return b.n>0&&inside(b,x,z,.31)&&y<b.h+(b.y||0)-.05&&y+2.1>(b.y||0)&&b.kind!=='floor'&&b.kind!=='light'})}
+ return bwStaticBlocked(x,z,y)||furniture.some(b=>!b.dungeon&&!bwDungeonKind(b.kind)&&b.kind!=='floor'&&b.kind!=='light'&&(b.kind==='doorway'?bwDoorBlocked(b,x,z,y,.22):inside(b,x,z,.22)&&y<b.h))||structures.some(q=>{if(q.kind==='doorway')return q.n>0&&bwDoorBlocked(q,x,z,y);const b=cabinCollider(q,x);if(q.plot===cabinPlot.name&&q.kind!=="roof"&&y<2.5&&isInCabinDoorVolume(x,z)&&cabinPart(q)?.startsWith("front:"))return false;return b.n>0&&inside(b,x,z,.31)&&y<b.h+(b.y||0)-.05&&y+2.1>(b.y||0)&&b.kind!=='floor'&&b.kind!=='light'})}
 // Resolve shared pool seams once. Islands above the liquid are safe.
 function chemicalAt(x,z,pad=0){
  // bwFacilityOn is hoisted; catch TDZ until training consts finish initializing (early island()).

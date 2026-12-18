@@ -22,6 +22,15 @@ def build(standalone):
     js='\n'.join(read(SRC/file) for file in ['pieces.js','placement.js','stock.js','controls.js','plant.js','render.js'])
     story='\n'.join(read(ROOT/'progression'/file) for file in ['story.js','power.js','grid.js','interface.js','map.js'])
     game=read(ROOT/'source.html').replace('@@BUILD@@',js).replace('@@PROGRESSION@@',story)
+    # Isolate CommonJS world modules so their constants cannot collide with
+    # each other or the existing browser script. Both builds use this source.
+    def world_module(file):
+        content=read(ROOT/'world'/file)
+        assert '</script>' not in content and '@@' not in content
+        return '(function(){const module={exports:{}};\n'+content+'\nreturn module.exports;})()'
+    world='const BWWorldRuntime=(function(){const spatial='+world_module('spatial-index.js')+';const regions='+world_module('regions.js')+';const host='+world_module('runtime-static.js')+';return host.createStaticCollisionHost(spatial,regions);})();'
+    assert game.count('@@WORLD_RUNTIME@@')==1
+    game=game.replace('@@WORLD_RUNTIME@@',world)
     game=game.replace('@@CSS@@',read(SRC/'build.css')).replace('@@UI@@',read(SRC/'interface.html'))
     for key,file in [('@@GUIDE_HTML@@','guide.html'),('@@GUIDE_CSS@@','guide.css'),('@@GUIDE_JS@@','guide.js'),('@@TRAINING_JS@@','training.js')]:
         assert game.count(key)==1
