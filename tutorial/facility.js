@@ -40,6 +40,8 @@ const BW_FAC_ANCHORS=Object.freeze({
  'b4-metal':{x:1.2,z:412.6,label:'SCRAP'},
  'b4-bench':{x:-5.2,z:415,label:'BENCH'},
  'gate-4':{x:-4.5,z:406.4,label:'DOOR'},
+ 'b5-hut':{x:0,z:400,label:'HUT'},
+ 'b5-build':{x:2.2,z:400,label:'WALL'},
  'b5-hatch':{x:-4,z:398,label:'HATCH'},
  'gate-5':{x:4.5,z:392.4,label:'DOOR'},
  'b6-console':{x:5.2,z:387,label:'CONSOLE'},
@@ -59,6 +61,8 @@ const BW_FAC_NODES=Object.freeze([
  Object.freeze({id:'b4-stone',type:'stone',x:5.2,z:412.2,n:4,max:4,bwFac:true}),
  Object.freeze({id:'b4-metal',type:'metal',x:1.2,z:412.6,n:3,max:3,bwFac:true})
 ]);
+// Bay 5 claimable practice hut (synced into live plots so claim()/atBase()/build use real rules).
+const BW_FAC_PLOT=Object.freeze({name:'TRAINING HUT',x:0,z:400,owned:false,bwFac:true});
 // Bay 3 deep OZ-13 pool + stepping stones / banks (same depth constants as main-world pools).
 const BW_FAC_POOLS=Object.freeze([Object.freeze({x:0,z:427.4,w:11.5,d:5.2,flow:0})]);
 const BW_FAC_SAFE=Object.freeze([
@@ -103,6 +107,15 @@ function bwFacilityBlocked(x,z,y){
  for(const b of BW_FAC_SOLIDS)if(Math.abs(x-b.x)<b.w/2+pad&&Math.abs(z-b.z)<b.d/2+pad&&y<b.h-.05)return true;
  // Deck solids match main-world platform lips: block the volume under the walkable top.
  for(const d of BW_FAC_DECKS)if(bwFacilityInside(d,x,z,.26)&&y<d.h-.025&&y+2.1>d.h-.22)return true;
+ // Player-built practice pieces (walls/furniture flagged bwFac) collide inside the facility.
+ if(typeof structures!=='undefined')for(const q of structures){
+  if(!q||!q.bwFac||!(q.n>0))continue;
+  if(Math.abs(x-q.x)<q.w/2+pad&&Math.abs(z-q.z)<q.d/2+pad&&y<q.h-.05)return true;
+ }
+ if(typeof furniture!=='undefined')for(const q of furniture){
+  if(!q||!q.bwFac||q.dungeon)continue;
+  if(Math.abs(x-q.x)<q.w/2+pad&&Math.abs(z-q.z)<q.d/2+pad&&y<(q.h||1)-.05)return true;
+ }
  return false;
 }
 function bwFacilityChemical(x,z,pad=0){return BW_FAC_POOLS.find(a=>bwFacilityInside(a,x,z,pad))||null}
@@ -129,6 +142,31 @@ function bwFacilityResetNodes(){
  if(typeof nodes==='undefined'||!Array.isArray(nodes))return;
  for(const n of nodes)if(n&&n.bwFac)n.n=n.max;
 }
+// Push Bay 5 practice hut into plots; clear training builds on leave/reset.
+function bwFacilitySyncPlot(on){
+ if(typeof plots!=='undefined'&&Array.isArray(plots)){
+  for(let i=plots.length-1;i>=0;i--)if(plots[i]&&plots[i].bwFac)plots.splice(i,1);
+  if(on)plots.push({name:BW_FAC_PLOT.name,x:BW_FAC_PLOT.x,z:BW_FAC_PLOT.z,owned:false,bwFac:true});
+ }
+ if(typeof structures!=='undefined'&&Array.isArray(structures)){
+  for(let i=structures.length-1;i>=0;i--)if(structures[i]&&structures[i].bwFac)structures.splice(i,1);
+ }
+ if(typeof furniture!=='undefined'&&Array.isArray(furniture)){
+  for(let i=furniture.length-1;i>=0;i--)if(furniture[i]&&furniture[i].bwFac)furniture.splice(i,1);
+ }
+ if(!on&&typeof base!=='undefined'&&base&&base.bwFac)base=null;
+}
+function bwFacilitySeedBuildStock(){
+ if(typeof inv==='undefined')return;
+ inv.wood=Math.max(inv.wood||0,12);inv.stone=Math.max(inv.stone||0,6);inv.metal=Math.max(inv.metal||0,2);
+ if(typeof store==='undefined')return;
+ store.wood=store.wood||0;store.stone=store.stone||0;store.metal=store.metal||0;
+}
+function bwFacilityMarkBuild(b){if(b)b.bwFac=true;return b}
+function bwFacilityOnClaim(){if(bwFacilityOn()&&bwFac.engine)bwFac.engine.event('claim-base')}
+function bwFacilityOnPlanOpen(){if(bwFacilityOn()&&bwFac.engine)bwFac.engine.event('plan-open')}
+function bwFacilityOnPlace(kind){if(bwFacilityOn()&&bwFac.engine&&kind==='wall')bwFac.engine.event('place-wall')}
+function bwFacilityOnStore(){if(bwFacilityOn()&&bwFac.engine)bwFac.engine.event('store-supplies')}
 // Push Bay 3 pool + stones into the live pools/safe arrays so bwPoolGrip / ground / dryFooting reuse main-world climb-out rules.
 function bwFacilitySyncPools(on){
  if(typeof pools!=='undefined'&&Array.isArray(pools)){
@@ -248,6 +286,9 @@ function bwRenderFacility(){
  box(wn.x,.55,wn.z,.7,1.1,.7,t&&t.anchor==='b4-wood'?[1.1,.55,.22]:[.48,.30,.14]);box(wn.x,1.35,wn.z,.95,.55,.95,[.22,.42,.18]);
  box(sn.x,.45,sn.z,1.1,.9,1.0,t&&t.anchor==='b4-stone'?[.72,.72,.68]:[.42,.42,.40]);
  box(mn.x,.35,mn.z,.95,.7,.85,t&&t.anchor==='b4-metal'?[.85,.55,.28]:[.45,.32,.22]);box(mn.x,.75,mn.z,.55,.15,.55,[.55,.55,.52]);
+ // Bay 5 practice hut pad + claim ring (real claim uses synced plot).
+ const hut=BW_FAC_PLOT;box(hut.x,.03,hut.z,5.2,.06,5.2,t&&t.anchor==='b5-hut'?[1.7,1.35,.35]:[.32,.34,.33]);
+ box(hut.x,.08,hut.z,3.6,.04,3.6,[.55,.48,.28]);box(hut.x,1.1,hut.z-2.4,.2,2.2,.2,steel);box(hut.x,2.3,hut.z-2.4,1.4,.5,.08,t&&t.anchor==='b5-hut'?gold:[1.5,1.2,.35]);
  box(-4,.02,398,1.6,.04,1.6,[.36,.38,.40]);box(-4,.05,398,1.2,.02,1.2,[.24,.25,.27]);
  box(0,1.8,BW_FAC.z0+.05,3,3.6,.1,[.06,.07,.07]);box(0,3.75,BW_FAC.z0+.08,3.4,.25,.12,[.35,1.6,1.25]);
  // Active objective: beacon + floor ring on the exact target and chevrons along the routed path.
@@ -269,6 +310,7 @@ function bwFacilityPlot(full,rect,dot,label,X,Y,g){
  for(const s of BW_FAC_SAFE)rect(s.x,s.z,s.w,s.d,'#8a8a7a');
  for(const d of BW_FAC_DECKS)rect(d.x,d.z,d.w,d.d,d.id==='b2-roof'?'#d4a84a':'#c46a32');
  for(const n of BW_FAC_NODES)rect(n.x,n.z,1.1,1.1,n.type==='wood'?'#6b3e1a':n.type==='stone'?'#8a8a84':'#8a5a32');
+ rect(BW_FAC_PLOT.x,BW_FAC_PLOT.z,5.2,5.2,'#c9a24a');
  rect(BW_FAC_PAD.x,BW_FAC_PAD.z,2.2,2.2,'#6aa0ff');
  BW_FAC_GATES.forEach((gx,k)=>rect(gx,z1-(k+1)*BW_FAC.bayDepth,BW_FAC.gateW,.7,'#f2c14e'));
  if(full)for(const bay of BW_FAC_BAYS)label('BAY '+bay.bay,X(x0)+6,Y((bay.zMin+bay.zMax)/2)+4,'#c4d9df','left');
@@ -284,6 +326,7 @@ function bwFacilitySpawn(phaseId){const ph=BW_TUT_COURSE.phases.find(x=>x.id===p
  if(ph.bay===2&&(p.bands||0)<3){p.bands=3;if(typeof sync==='function')sync()}
  if(ph.bay===3)bwFacilitySyncFoe(true);
  if(ph.bay===4){bwFacilityResetNodes();if(typeof story!=='undefined'&&story&&story.gear){delete story.gear.axe;if(typeof storyUpdateTool==='function')storyUpdateTool()}}
+ if(ph.bay===5){bwFacilitySyncPlot(true);bwFacilitySeedBuildStock();if(typeof base!=='undefined'&&base&&base.bwFac){base.owned=false;base=null}}
  if(typeof sceneryKey!=='undefined')sceneryKey=null;if(typeof lastMini!=='undefined')lastMini=-1}
 function bwFacilitySoftResetPad(){
  if(typeof bwResetMotion==='function')bwResetMotion();grip=null;flight=null;charging=false;charge=0;
@@ -305,13 +348,13 @@ function bwTutReadSaved(){try{const raw=bwSaveRead(BW_TRAINING_KEY);if(!raw)retu
 function bwFacilityEnter(resumed){bwFac.on=true;bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.pitCool=0;bwFac.wasPool=false;bwFac.engine=bwTutNewEngine();
  const res=bwFac.engine.restore(resumed?bwTutReadSaved():null);bwFac.loadRecovered=res.recovered;
  worldTime=typeof dayLength!=='undefined'?dayLength*.04:0;
- bwFacilitySyncPlatforms(true);bwFacilitySyncPools(true);bwFacilitySyncNodes(true);bwFacilitySyncFoe(true);
+ bwFacilitySyncPlatforms(true);bwFacilitySyncPools(true);bwFacilitySyncNodes(true);bwFacilitySyncPlot(true);bwFacilitySyncFoe(true);
  bwFac.invWatch=null;
  if(!(resumed&&bwFacilityContains(p.x,p.z,-.4)&&!bwFacilityBlocked(p.x,p.z,0)))bwFacilitySpawn(bwFac.engine.checkpoint());
  if(typeof sceneryKey!=='undefined')sceneryKey=null;bwFac.dirty=true;
  if(typeof bwGuidanceShow==='function')bwGuidanceShow(true)}
-function bwFacilityExit(){if(typeof bwGuidanceShow==='function')bwGuidanceShow(false);bwFacilitySyncPlatforms(false);bwFacilitySyncPools(false);bwFacilitySyncNodes(false);bwFacilitySyncFoe(false);bwFac.engine=null;bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.wasPool=false;bwFac.invWatch=null;if(typeof sceneryKey!=='undefined')sceneryKey=null}
-function bwFacilityReset(){bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.pitCool=0;bwFac.wasPool=false;bwFac.invWatch=null;bwFac.engine=bwTutNewEngine();bwFac.loadRecovered=null;worldTime=typeof dayLength!=='undefined'?dayLength*.04:0;bwFacilitySyncPlatforms(true);bwFacilitySyncPools(true);bwFacilitySyncNodes(true);bwFacilitySyncFoe(true);bwFacilitySpawn('bay1');bwFac.dirty=true;if(typeof bwGuidanceShow==='function')bwGuidanceShow(true)}
+function bwFacilityExit(){if(typeof bwGuidanceShow==='function')bwGuidanceShow(false);bwFacilitySyncPlatforms(false);bwFacilitySyncPools(false);bwFacilitySyncNodes(false);bwFacilitySyncPlot(false);bwFacilitySyncFoe(false);bwFac.engine=null;bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.wasPool=false;bwFac.invWatch=null;if(typeof sceneryKey!=='undefined')sceneryKey=null}
+function bwFacilityReset(){bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.pitCool=0;bwFac.wasPool=false;bwFac.invWatch=null;bwFac.engine=bwTutNewEngine();bwFac.loadRecovered=null;worldTime=typeof dayLength!=='undefined'?dayLength*.04:0;bwFacilitySyncPlatforms(true);bwFacilitySyncPools(true);bwFacilitySyncNodes(true);bwFacilitySyncPlot(true);bwFacilitySyncFoe(true);bwFacilitySpawn('bay1');bwFac.dirty=true;if(typeof bwGuidanceShow==='function')bwGuidanceShow(true)}
 // Per-update hook (first line of update()): keep the player inside the facility, fixed indoor daylight,
 // evaluate objectives from real state (bands, traversal, pool escape, practice foe), refresh guidance.
 function bwTrainingTick(dt){if(!bwFacilityOn()||!bwFac.engine)return;

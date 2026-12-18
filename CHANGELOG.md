@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.22 Training Workshop (candidate on cursor/bw-tut-06-2509; live Pages remains 0.15.19 until stacked tut PRs merge)
+**Current source release:** 0.15.23 Training Construction (candidate on cursor/bw-tut-07-2509; live Pages remains 0.15.19 until stacked tut PRs merge)
+
+## 0.15.23 · Training Construction
+- Bay 5 teaches base building: claim the TRAINING HUT, open Build, place a real wooden wall, store leftover supplies, check the hatch teaser, then exit to Bay 6.
+- Practice plot syncs into live `plots`; placed walls collide inside the facility. Stock is seeded for the lesson. Bay 1–4 lessons and save isolation are unchanged.
 
 ## 0.15.22 · Training Workshop
 - Bay 4 teaches gathering and crafting: chop wood, mine stone, salvage scrap, open Bag, craft a Stone axe with real recipe costs, then exit to Bay 5.

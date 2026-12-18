@@ -62,8 +62,16 @@ const BW_TUT_COURSE=Object.freeze({id:'bw-tut-orientation-r1',version:1,phases:[
    target:{type:'spot',anchor:'gate-4'},success:{type:'reach',r:1.8},hints:[{after:10,text:'Follow the yellow arrows to the door.'},{after:30,text:'Tap SKIP to move on.',offerSkip:true}]}
  ]},
  {id:'bay5',bay:5,title:'Bay 5 · Construction',steps:[
+  {id:'b5-claim',title:'Claim the hut',text:'Walk to the TRAINING HUT pad and Claim it.',keys:'Walk to the TRAINING HUT pad and press Claim (Q nearby).',
+   target:{type:'spot',anchor:'b5-hut'},success:{type:'event',event:'claim-base'},hints:[{after:8,text:'Stand on the gold pad in the middle of this bay.'},{after:20,text:'Tap USE / Claim when you are close. Your base marker appears.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b5-build',title:'Open Build mode',text:'Open Build to start the construction planner.',keys:'Press B to open Build mode.',
+   target:{type:'ui',el:['buildQuick']},success:{type:'event',event:'plan-open'},hints:[{after:6,text:'Tap Build (or press B).'},{after:18,text:'You will place a wall at your claimed hut.'},{after:35,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b5-wall',title:'Place a wall',text:'Place one wooden wall near your hut.',keys:'Place one wooden wall near your hut (Place in the planner).',
+   target:{type:'spot',anchor:'b5-build'},success:{type:'event',event:'place-wall'},hints:[{after:8,text:'Aim near the hut pad. Tap Place (costs 3 wood · 1 stone).'},{after:20,text:'If it says Outside base, move closer to the gold pad.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b5-store',title:'Store supplies',text:'Open Bag and Store All at your base.',keys:'Open Bag (I), then Store All to fill base storage.',
+   target:{type:'ui',el:['inventoryQuick']},success:{type:'event',event:'store-supplies'},hints:[{after:8,text:'Open Inventory / Bag, then tap Store All.'},{after:20,text:'You must be at your claimed hut for storage.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
   {id:'b5-hatch',title:'Check the hatch',text:'Walk to the metal hatch on the floor.',keys:'Walk to the metal hatch on the floor.',
-   target:{type:'spot',anchor:'b5-hatch'},success:{type:'reach',r:1.6},hints:[{after:10,text:'Look for the glowing ring near the left side.'},{after:25,text:'In Blackwater you can build shelters and dig down.'},{after:45,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+   target:{type:'spot',anchor:'b5-hatch'},success:{type:'reach',r:1.6},hints:[{after:8,text:'The hatch is on the left. Digging underground comes later.'},{after:22,text:'In Blackwater you dig rooms under your own base.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
   {id:'b5-gate',title:'Go to Bay 6',text:'Go through the last striped door.',keys:'Go through the last striped door.',
    target:{type:'spot',anchor:'gate-5'},success:{type:'reach',r:1.8},hints:[{after:10,text:'Follow the arrows around the yellow scaffolding.'},{after:30,text:'Tap SKIP to move on.',offerSkip:true}]}
  ]},

@@ -309,7 +309,11 @@ BW-TUT-05 | Dot | RELEASE CANDIDATE 0.15.21 Training Hazards | cursor/bw-tut-05-
 
 BW-TUT-06 | Dot | CLAIMED 2026-12-17 22:58 UTC | Bay 4 Workshop — gather wood/stone/metal, Bag, craft starter tools with real recipes (no sandbox bypass). Base tut-05 tip 2d59929580151b906f65f27eaaa0d36d941652bb; branch cursor/bw-tut-06-2509 (stacked on #16). Scope: tutorial objectives/facility Bay 4 nodes + craft hooks, minimal source typeof-guards, tests. Preserve TUT-05 hazards and save isolation. No BW-TUT-07+ yet. No paid assets.
 
-BW-TUT-06 | Dot | RELEASE CANDIDATE 0.15.22 Training Workshop | cursor/bw-tut-06-2509 stacked on #16. Bay 4: wood/stone/metal gather, Bag, stone-axe craft, gate→Bay 5. Nodes sync; workshop base + starter recipe gates. Tests: workshop node + engine 28-step. No BW-TUT-07+ in this PR. No paid assets.
+BW-TUT-06 | Dot | RELEASE CANDIDATE 0.15.22 Training Workshop | cursor/bw-tut-06-2509 stacked on #16. Bay 4: wood/stone/metal gather, Bag, stone-axe craft, gate→Bay 5. Nodes sync; workshop base + starter recipe gates. Tests: workshop node + engine 28-step. No BW-TUT-07+ in this PR. No paid assets. PR #18.
+
+BW-TUT-07 | Dot | CLAIMED 2026-12-17 23:01 UTC | Bay 5 Construction — claim practice hut, open Build, place wall, store supplies, hatch teaser. Base tut-06 tip 7d6dcd78cc3038e915917146e35b361add127270; branch cursor/bw-tut-07-2509 (stacked on #18). Scope: facility plot sync, claim/build/deposit hooks, objectives, tests. Preserve TUT-06 and save isolation. No BW-TUT-08+ yet. No paid assets.
+
+BW-TUT-07 | Dot | RELEASE CANDIDATE 0.15.23 Training Construction | cursor/bw-tut-07-2509 stacked on #18. Bay 5: claim hut, Build, place wall, store, hatch, gate→Bay 6. Plot sync + collision. Tests: build node + engine 32-step + browser both layouts. No BW-TUT-08+ in this PR. No paid assets.
 
 
 BW-WORLD-01 | ChatGPT | CLAIMED | Base 3f694dc276afd95673ba0abb5339a845e9532e2b; branch ai/chatgpt/bw-world-01-design; design-only world audit, coordinate manifest, reusable asset catalogue and phased implementation gates under BW-DISPATCH-01. Scope design/BW-WORLD-01.md and design/BW-WORLD-01.json only (plus coordination records). Preserve current tutorial/animation/other active tasks, no runtime changes, no spending. Existing surface bounds 134 x 123m; target sixfold footprint, actual traversable area measured later. Latest Dot log reports owner reassignment of tutorial to Dot; do not make conflicting tutorial claim or instruct Build to duplicate. Verify actual accepted ownership before further dispatch.
