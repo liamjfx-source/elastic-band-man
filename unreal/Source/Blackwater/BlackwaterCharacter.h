@@ -27,6 +27,9 @@ public:
     FString BuildSelection() const;
     int32 StoredResourceCount(FName Key) const;
     bool IsAtBase() const;
+#if WITH_DEV_AUTOMATION_TESTS
+    friend struct FBWGameplayTestAccess;
+#endif
 protected:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 private:
