@@ -6,6 +6,11 @@
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
 **Current source release:** 0.15.28 Training Finale (live)
 
+## Architecture · BW-WORLD-02 (merged 18 December 2026)
+- Modular world architecture library on main via PR #29 (`b3667a1bde4bf8a2333c332aa2e7a576fce1cf2f`): `world/manifest.js`, `world/modules.js`, `world/regions.js`, `world/map-projection.js`, `tests/world-manifest.test.js`, `design/BW-WORLD-02.md`.
+- Stable placement IDs (W1 uniqueness), frozen legacy plot/site order, region namespace contracts, plotMap projection/inverse (39 m minimap). Live `surfaceBounds` not expanded; not wired into `source.html`/`assemble.py`.
+- Tests: 43 Node contract assertions. Grok Bot independent PASS. Pages tip run 50255994068 success; public `Blackwater.html` byte-identical to prior tip (no gameplay change). WORLD-03 remains queued.
+
 ## 0.15.28 · Training Finale
 - Short finale after industry: bounce check, MAP / Field Guide reminder, then walk to the exit. Completion opens the Enter Blackwater sheet (saves stay isolated; resume into Blackwater).
 - Course is now 53 playable steps through all six bays. Bay 1–6 lessons and save isolation are unchanged.
