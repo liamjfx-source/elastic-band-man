@@ -256,5 +256,5 @@ void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin)
     }
     B.Box(-134,100.1f,1.6f,5.3f,.18f,1.0f,FColor(26,55,59),false);
     B.Text(TEXT("ASHWICK"),-134,100.21f,1.6f,.68f,White);
-    UE_LOG(LogTemp,Display,TEXT("Ashwick preview: %d buildings, %d instanced pieces"),UE_ARRAY_COUNT(Sites),B.PieceCount);
+    UE_LOG(LogTemp,Display,TEXT("Ashwick preview: %d buildings, %d instanced pieces"),static_cast<int32>(UE_ARRAY_COUNT(Sites)),B.PieceCount);
 }
