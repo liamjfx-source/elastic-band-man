@@ -1,0 +1,39 @@
+{
+  "source_commit": "40a5704f87b0580be3f73e978b5c2a1d4aa1cf13",
+  "source_file": "docs/Blackwater-v0.12.7.html",
+  "mesh_sha256": "716d45c52f8424fe6690ee0a6b70810ad5b628a4f86c9ee41afa15f404c4e3b7",
+  "vertices": 8707,
+  "triangles": 10000,
+  "palette_joints": 26,
+  "synthetic_root": true,
+  "original_texture_sha256": {
+    "base_color": "66157847630fc91d8a282faf9d7c684198ef639bfdaf86b7a255a77f6c7340b6",
+    "normal": "a055cf96b655eb7246c9cf4e3176ed9158773fdc396672a96d58f9d05937c9c3",
+    "roughness": "2f06071321d18a8d4d981f1bdacd4390309666e5a7a3b53f0a697ebb23d9cfd3"
+  },
+  "clips": {
+    "idle": {
+      "frames": 121,
+      "seconds": 4.0
+    },
+    "jump": {
+      "frames": 92,
+      "seconds": 3.0333333015441895
+    },
+    "run": {
+      "frames": 20,
+      "seconds": 0.6333333253860474
+    },
+    "walk": {
+      "frames": 32,
+      "seconds": 1.0333333015441895
+    }
+  },
+  "max_sample_error_m": 2.0749977367963927e-07,
+  "validated": "all weighted vertices at all sampled keys",
+  "not_validated": [
+    "Unreal import/cook",
+    "runtime pose selection/blends or arm stretch",
+    "exact browser shader lighting or between-key matrix interpolation"
+  ]
+}
