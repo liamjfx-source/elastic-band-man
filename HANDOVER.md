@@ -323,3 +323,10 @@ Grok Bot independent re-review **PASS** on PR #29 head `a05689f7bf8d578a9caf2c0a
 
 ## BW-WORLD-02 MERGED (18 December 2026 08:21 UTC)
 PR #29 merged as `b3667a1bde4bf8a2333c332aa2e7a576fce1cf2f`. Independent Grok Bot PASS on `a05689f7bf8d578a9caf2c0a77b0a877e2fe42ee` (W1 uniqueness fixed; 43 Node assertions). Pages: merge-commit run 50255934420 cancelled (superseded); tip `5125326119f5cc7775c3f459e7d462a1c874f16e` Pages **50255994068** success (includes merge). Public game HTML unchanged (sha256 `fe6a2796…889d4`) — architecture library not wired into source/assemble. Limitations: no runtime WORLD-02 behaviour, no physical device, not performance. WORLD-03 still queued; not started.
+
+## BW-WORLD-03A — Region spatial index (2026-12-18)
+- Author: Grok Build; branch cursor/bw-world-03a-spatial-4d35; base 5125326119f5cc7775c3f459e7d462a1c874f16e (after #29 merge b3667a1).
+- Scope: world/spatial-index.js, tests/world-region-isolation.test.js, design/BW-WORLD-03.md; board status only.
+- Tests: 41 isolation assertions; WORLD-02 43/43; assemble bytes unchanged vs live 0.15.28 loader hash.
+- Limits: not wired into source.html; no browser/runtime proof; WORLD-03B separate.
+- Next: independent Grok Bot review; Dot merge only after acceptance; no CRAFT queue overlap.
