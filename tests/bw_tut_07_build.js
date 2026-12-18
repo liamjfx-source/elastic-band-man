@@ -77,7 +77,7 @@ vm.runInContext(`p.x=${pure.BW_FAC_ANCHORS['b5-hatch'].x};p.z=${pure.BW_FAC_ANCH
 ok(vm.runInContext("bwFac.engine.current().id==='b5-gate'",ctx),'hatch reach advances to gate');
 
 vm.runInContext(`p.x=${pure.BW_FAC_ANCHORS['gate-5'].x};p.z=${pure.BW_FAC_ANCHORS['gate-5'].z};bwTrainingTick(.1)`,ctx);
-ok(vm.runInContext("bwFac.engine.current().id==='b6-console'&&bwFac.engine.progress().bay===6",ctx),'gate-5 → Bay 6');
+ok(vm.runInContext("bwFac.engine.current().id==='b6-bench'&&bwFac.engine.progress().bay===6",ctx),'gate-5 → Bay 6');
 
 ok(JSON.stringify([ls.getItem(K.s),ls.getItem(K.b)])===preMain,'survival & sandbox saves byte-identical during Bay 5');
 vm.runInContext('bwTutLeave({resume:true})',ctx);

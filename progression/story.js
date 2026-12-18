@@ -100,7 +100,7 @@ function storyCraft(id){
  if(!pay(r.cost))return false;
  if(r.gear)story.gear[r.gear]=Math.max(story.gear[r.gear]||0,r.tier);
  if(r.output)for(const [k,n] of Object.entries(r.output))inv[k]=(inv[k]||0)+n;
- xp.crafting+=20;storyUpdateTool();if(story.step===7&&r.id==='steel_shovel')storyClearTracking();saveWorld();note('CRAFTED '+r.name.toUpperCase());return true;
+ xp.crafting+=20;storyUpdateTool();if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnCraft==='function')bwFacilityOnCraft(r.id);if(story.step===7&&r.id==='steel_shovel')storyClearTracking();saveWorld();note('CRAFTED '+r.name.toUpperCase());return true;
 }
 function storyBuildIssue(kind,moving){
  if(sandbox||moving)return '';

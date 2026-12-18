@@ -44,6 +44,8 @@ const BW_FAC_ANCHORS=Object.freeze({
  'b5-build':{x:2.2,z:400,label:'WALL'},
  'b5-hatch':{x:-4,z:398,label:'HATCH'},
  'gate-5':{x:4.5,z:392.4,label:'DOOR'},
+ 'b6-bench':{x:-2.2,z:386.5,label:'BENCH'},
+ 'b6-furnace':{x:1.2,z:386.5,label:'FURNACE'},
  'b6-console':{x:5.2,z:387,label:'CONSOLE'},
  'exit':{x:0,z:382,label:'EXIT'}
 });
@@ -96,7 +98,9 @@ const bwFac={on:true,engine:null,spawns:0,lastBay:0,ui:null,loadRecovered:null,k
 function bwFacilityOn(){try{return !!(bwTraining&&bwTraining.active&&bwFac&&bwFac.on)}catch(e){return false}}
 // Bay 4 craft uses real recipes inside the isolated training world (starter blueprints only).
 function bwFacilityWorkshopBase(){return bwFacilityOn()&&bwFacilityBayAt(p.x,p.z)===4}
-function bwFacilityKnownRecipe(r){return bwFacilityOn()&&!!r&&(r.step||0)<=3}
+// Claimed training hut counts as base anywhere inside the facility (Bay 6 stations stay in range).
+function bwFacilityTrainingBase(){return bwFacilityOn()&&typeof base!=='undefined'&&base&&base.bwFac&&bwFacilityContains(p.x,p.z)}
+function bwFacilityKnownRecipe(r){return bwFacilityOn()&&!!r&&(r.step||0)<=4}
 function bwFacilityLimits(){return [BW_FAC.x0,BW_FAC.x1,BW_FAC.z0,BW_FAC.z1]}
 function bwFacilityContains(x,z,pad=0){return x>=BW_FAC.x0-pad&&x<=BW_FAC.x1+pad&&z>=BW_FAC.z0-pad&&z<=BW_FAC.z1+pad}
 function bwFacilityBayAt(x,z){if(!bwFacilityContains(x,z))return 0;return Math.max(1,Math.min(6,1+Math.floor((BW_FAC.z1-z)/BW_FAC.bayDepth)))}
@@ -162,11 +166,32 @@ function bwFacilitySeedBuildStock(){
  if(typeof store==='undefined')return;
  store.wood=store.wood||0;store.stone=store.stone||0;store.metal=store.metal||0;
 }
+function bwFacilitySeedStationStock(){
+ if(typeof inv==='undefined')return;
+ inv.wood=Math.max(inv.wood||0,16);inv.stone=Math.max(inv.stone||0,12);inv.metal=Math.max(inv.metal||0,6);
+ if(typeof story!=='undefined'&&story){story.gear=story.gear||{};story.gear.hammer=Math.max(story.gear.hammer||0,2);if(typeof storyUpdateTool==='function')storyUpdateTool()}
+ // Ensure a claimed training hut exists so station range / atBase work in Bay 6.
+ if(typeof plots!=='undefined'&&Array.isArray(plots)){
+  let hut=plots.find(a=>a&&a.bwFac&&a.name===BW_FAC_PLOT.name);
+  if(!hut){hut={name:BW_FAC_PLOT.name,x:BW_FAC_PLOT.x,z:BW_FAC_PLOT.z,owned:true,bwFac:true};plots.push(hut)}
+  hut.owned=true;if(typeof base!=='undefined')base=hut;
+ }
+}
 function bwFacilityMarkBuild(b){if(b)b.bwFac=true;return b}
 function bwFacilityOnClaim(){if(bwFacilityOn()&&bwFac.engine)bwFac.engine.event('claim-base')}
 function bwFacilityOnPlanOpen(){if(bwFacilityOn()&&bwFac.engine)bwFac.engine.event('plan-open')}
-function bwFacilityOnPlace(kind){if(bwFacilityOn()&&bwFac.engine&&kind==='wall')bwFac.engine.event('place-wall')}
+function bwFacilityOnPlace(kind){
+ if(!bwFacilityOn()||!bwFac.engine)return;
+ if(kind==='wall')bwFac.engine.event('place-wall');
+ if(kind==='workbench')bwFac.engine.event('place-workbench');
+ if(kind==='furnace')bwFac.engine.event('place-furnace');
+}
 function bwFacilityOnStore(){if(bwFacilityOn()&&bwFac.engine)bwFac.engine.event('store-supplies')}
+function bwFacilityOnCraft(id){
+ if(!bwFacilityOn()||!bwFac.engine)return;
+ if(id==='steel')bwFac.engine.event('craft-steel');
+ if(id==='steel_axe')bwFac.engine.event('craft-steel-axe');
+}
 // Push Bay 3 pool + stones into the live pools/safe arrays so bwPoolGrip / ground / dryFooting reuse main-world climb-out rules.
 function bwFacilitySyncPools(on){
  if(typeof pools!=='undefined'&&Array.isArray(pools)){
@@ -290,6 +315,10 @@ function bwRenderFacility(){
  const hut=BW_FAC_PLOT;box(hut.x,.03,hut.z,5.2,.06,5.2,t&&t.anchor==='b5-hut'?[1.7,1.35,.35]:[.32,.34,.33]);
  box(hut.x,.08,hut.z,3.6,.04,3.6,[.55,.48,.28]);box(hut.x,1.1,hut.z-2.4,.2,2.2,.2,steel);box(hut.x,2.3,hut.z-2.4,1.4,.5,.08,t&&t.anchor==='b5-hut'?gold:[1.5,1.2,.35]);
  box(-4,.02,398,1.6,.04,1.6,[.36,.38,.40]);box(-4,.05,398,1.2,.02,1.2,[.24,.25,.27]);
+ // Bay 6 station pads (placement uses real workbench/furnace furniture).
+ const bb=BW_FAC_ANCHORS['b6-bench'],ff=BW_FAC_ANCHORS['b6-furnace'];
+ box(bb.x,.04,bb.z,2.2,.08,1.6,t&&t.anchor==='b6-bench'?[1.7,1.2,.35]:[.40,.32,.18]);
+ box(ff.x,.04,ff.z,1.8,.08,1.8,t&&t.anchor==='b6-furnace'?[1.8,.7,.25]:[.35,.28,.24]);
  box(0,1.8,BW_FAC.z0+.05,3,3.6,.1,[.06,.07,.07]);box(0,3.75,BW_FAC.z0+.08,3.4,.25,.12,[.35,1.6,1.25]);
  // Active objective: beacon + floor ring on the exact target and chevrons along the routed path.
  if(t&&t.kind==='spot'&&typeof p!=='undefined'){
@@ -327,6 +356,7 @@ function bwFacilitySpawn(phaseId){const ph=BW_TUT_COURSE.phases.find(x=>x.id===p
  if(ph.bay===3)bwFacilitySyncFoe(true);
  if(ph.bay===4){bwFacilityResetNodes();if(typeof story!=='undefined'&&story&&story.gear){delete story.gear.axe;if(typeof storyUpdateTool==='function')storyUpdateTool()}}
  if(ph.bay===5){bwFacilitySyncPlot(true);bwFacilitySeedBuildStock();if(typeof base!=='undefined'&&base&&base.bwFac){base.owned=false;base=null}}
+ if(ph.bay===6){bwFacilitySyncPlot(true);bwFacilitySeedStationStock()}
  if(typeof sceneryKey!=='undefined')sceneryKey=null;if(typeof lastMini!=='undefined')lastMini=-1}
 function bwFacilitySoftResetPad(){
  if(typeof bwResetMotion==='function')bwResetMotion();grip=null;flight=null;charging=false;charge=0;
