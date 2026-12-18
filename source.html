@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.16.2 Ashwick Urban</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.16.3 Ashwick Vertical</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#e8e7d6;font:14px system-ui,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;top:14px;left:16px;right:16px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;text-shadow:0 2px 4px black}#health{width:min(260px,48vw)}.bar{height:12px;background:#291c1b;border:1px solid #827a61;margin:5px 0}.fill{height:100%;background:#d8b36a;transition:width .15s}#zone{text-align:right;max-width:45vw}small{color:#aab1a4}#notice{position:absolute;top:20%;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none;color:#d8eaaa}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d1cfad;opacity:.5;pointer-events:none}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 4px #000;pointer-events:none;color:#bfc6b6;font-size:12px}#overlay{position:absolute;inset:0;background:radial-gradient(ellipse,#0a1111d9,#030505f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:4}h1{font-size:clamp(28px,7vw,68px);letter-spacing:.12em;margin:0;color:#dfd0a5;text-shadow:2px 4px #3d3325}h2{font-size:13px;letter-spacing:.3em;color:#97be62;margin:10px 0 22px}p{max-width:530px;line-height:1.5;color:#b8bdb4;margin:8px 0}button{font:inherit;color:#e9e7d4;background:#26322a;border:1px solid #788568;border-radius:7px;padding:12px 20px;font-weight:700;touch-action:none}#start{margin-top:20px;letter-spacing:.15em}#mobile{display:none;position:absolute;inset:0;pointer-events:none}#stick{position:absolute;bottom:22px;left:22px;width:110px;height:110px;border:1px solid #b9c4a555;background:#0005;border-radius:50%;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#c5c6ad88;border:1px solid #ddd}#actions{position:absolute;bottom:20px;right:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#actions button{padding:14px 12px;background:#111b19bb}#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px 20px #9bdf00;opacity:0}#error{display:none;color:#f9b3a4} @media(pointer:coarse){#mobile{display:block}#hint{bottom:6px;font-size:10px}#cross{display:none}}@media(max-height:440px){#overlay h2{margin:4px 0 8px}#overlay p{font-size:12px;margin:3px}#start{margin-top:8px}}
 #survival{position:absolute;left:16px;top:85px;max-width:65vw;pointer-events:none;text-shadow:0 2px 5px #000;font-size:12px;color:#e5e3cd}#survivalActions{position:absolute;right:12px;top:83px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:42vw}#survivalActions button{padding:7px 9px;font-size:11px;background:#111b19dd}#panel{position:absolute;inset:0;background:#080d0ded;z-index:3;display:none;align-items:center;justify-content:center}#panel article{max-width:550px;width:92%;max-height:90%;overflow:auto;padding:15px;border:1px solid #6c7765;background:#151d1a}#panel button{padding:9px;margin:3px}#panel p{font-size:12px} @media(max-height:440px){#survival{top:61px;font-size:10px}#survivalActions{top:59px}#actions button{padding:9px}#stick{width:90px;height:90px}#knob{top:25px;left:25px}}
 @@ASSET_0@@
@@ -80,7 +80,7 @@ body.simple #actions #smart.engaged{background:#fac47c;border:2px solid #ffe1bf;
 @@GUIDE_CSS@@
 </style></head><body><canvas id="game"></canvas><div id="hurt"></div><div id="hud"><div id="health"><b>ELASTIC INTEGRITY <span id="hp">100</span>%</b><div class="bar"><div class="fill" id="fill" style="width:100%"></div></div><div id="growth"></div><small id="bands">Bands recovered: 0 · Stretch: 100%</small><div class="bar" style="height:5px"><div class="fill" id="charge" style="width:0%;background:#a4c9c2"></div></div></div><div id="zone"><b id="area">LABORATORY A</b><br><small id="objective">Find the exit into the caves</small></div></div><aside hidden id="encounter"><div><span id="foeName"></span><span id="foeTell"></span></div><div id="foeRail"><div id="foeLife"></div></div></aside><div id="notice"></div><div id="cross">+</div><div id="enemyBars" aria-hidden="true" hidden></div><div id="worldPrompts" aria-label="Nearby world interactions" hidden></div><div id="hint">WASD move · Shift run · Drag to look · Space bounce · E stretch · I inventory · B build · K kit</div><div id="mobile"><div id="stick"><div id="knob"></div></div><button id="runToggle" type="button" aria-pressed="false">Run</button><div id="actions"><button id="bounce">BOUNCE</button><button id="smart">Attack</button><button id="grapple">GRAB</button><button id="attack" style="grid-column:span 2">LASH ATTACK</button><button id="stretch" style="grid-column:span 2">HOLD / RELEASE STRETCH</button></div></div><div id="survival"></div><div id="context"></div><dialog id="atlas" aria-label="Area map"><header><strong id="mapArea"></strong><button id="closeMap">CLOSE ×</button></header><canvas id="chart"></canvas><div id="legend">▲ You · Gold dots are bands · Orange pin is your waypoint</div><footer><span id="pinText"></span><button id="clearPin">CLEAR</button></footer></dialog><div id="time"></div><div id="survivalActions"><button id="use">USE / GATHER</button><button id="buildQuick">Build</button><button id="inventoryQuick">Inventory</button><button id="menu">Menu</button><button id="mapToggle">MAP</button><button id="mini" aria-label="Open area map"><canvas id="radar"></canvas><span id="distance">MAP</span></button></div>
 @@UI@@
-<div id="panel"><article><div id="kitHead"><div><b>Game menu</b><p id="details"></p></div><button id="closePanel">Play</button></div><div id="kitTabs"><button data-tab="quick">Play</button><button data-tab="base">My base</button><button data-tab="controls">Settings</button></div><div id="kitBody"><p id="stock"></p><p id="stats"></p><p id="guide">Drag to look. Pinch to zoom. Tap doors and supplies. Tap Bounce to spring up or climb. Hold the scene, aim and release to Stretch. Tap Grab to hang, then Drop to let go.&#10;Tap an enemy to engage it; attacks repeat within 3.5 m. Move to disengage. X also attacks. Interrupt attacks or dodge the glowing circles. Claim a base for shelter.&#10;Tap Run beside the joystick to switch between running and walking.&#10;Keyboard · WASD move · Shift run · Space bounce · E stretch · F grab · X attack · Q use · M map · B build · I inventory · K kit</p><div id="viewOptions"><label>Camera speed <select id="speed"><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label> <label><input type="checkbox" id="reverse"> Reverse left/right</label> <button id="centerView">Center camera</button></div><div id="panelButtons"></div></div></article></div><div id="overlay"><h1 id="heading">ELASTIC BAND MAN</h1><h2 id="sub">BLACKWATER · 0.16.2 ASHWICK URBAN</h2><div id="developerCredit"><span>DEVELOPED BY</span><strong>Frankie Little and his Dad</strong></div><p id="intro">You escaped containment. Recover your bands, find the Resistance, and learn why Blackwater is hunting you. Speak to Mara near the starting road.</p><p id="controls">Drag to look. Pinch to zoom. Tap doors and supplies. Tap enemies to fight. Double-tap to bounce. Hold the scene to stretch. Tap Run by the joystick to run. Tap Build to plan or Inventory to see supplies.</p><label style="padding:8px"><input id="sandbox" type="checkbox"> Sandbox (unlimited materials and health)</label><label>Graphics <select id="quality"><option value="0.65">Mobile adaptive</option><option value="0.8">Performance</option><option value="1.2">Balanced</option><option value="1.5">High</option></select></label><div class="fg-launchers"><button id="start" type="button">PLAY</button><button id="tutorialLaunch" type="button">TUTORIAL</button></div><button id="newWorld" style="margin-top:7px;padding:7px 12px;font-size:11px">CLEAR SELECTED MODE SAVE</button><p id="error"></p></div>
+<div id="panel"><article><div id="kitHead"><div><b>Game menu</b><p id="details"></p></div><button id="closePanel">Play</button></div><div id="kitTabs"><button data-tab="quick">Play</button><button data-tab="base">My base</button><button data-tab="controls">Settings</button></div><div id="kitBody"><p id="stock"></p><p id="stats"></p><p id="guide">Drag to look. Pinch to zoom. Tap doors and supplies. Tap Bounce to spring up or climb. Hold the scene, aim and release to Stretch. Tap Grab to hang, then Drop to let go.&#10;Tap an enemy to engage it; attacks repeat within 3.5 m. Move to disengage. X also attacks. Interrupt attacks or dodge the glowing circles. Claim a base for shelter.&#10;Tap Run beside the joystick to switch between running and walking.&#10;Keyboard · WASD move · Shift run · Space bounce · E stretch · F grab · X attack · Q use · M map · B build · I inventory · K kit</p><div id="viewOptions"><label>Camera speed <select id="speed"><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label> <label><input type="checkbox" id="reverse"> Reverse left/right</label> <button id="centerView">Center camera</button></div><div id="panelButtons"></div></div></article></div><div id="overlay"><h1 id="heading">ELASTIC BAND MAN</h1><h2 id="sub">BLACKWATER · 0.16.3 ASHWICK VERTICAL</h2><div id="developerCredit"><span>DEVELOPED BY</span><strong>Frankie Little and his Dad</strong></div><p id="intro">You escaped containment. Recover your bands, find the Resistance, and learn why Blackwater is hunting you. Speak to Mara near the starting road.</p><p id="controls">Drag to look. Pinch to zoom. Tap doors and supplies. Tap enemies to fight. Double-tap to bounce. Hold the scene to stretch. Tap Run by the joystick to run. Tap Build to plan or Inventory to see supplies.</p><label style="padding:8px"><input id="sandbox" type="checkbox"> Sandbox (unlimited materials and health)</label><label>Graphics <select id="quality"><option value="0.65">Mobile adaptive</option><option value="0.8">Performance</option><option value="1.2">Balanced</option><option value="1.5">High</option></select></label><div class="fg-launchers"><button id="start" type="button">PLAY</button><button id="tutorialLaunch" type="button">TUTORIAL</button></div><button id="newWorld" style="margin-top:7px;padding:7px 12px;font-size:11px">CLEAR SELECTED MODE SAVE</button><p id="error"></p></div>
 @@GUIDE_HTML@@
 <script>
 'use strict';const canvas=document.getElementById('game'),gl=canvas.getContext('webgl',{antialias:false,alpha:false});const $=id=>document.getElementById(id);if(!gl){$('error').style.display='block';$('error').textContent='This device or preview does not support WebGL. Open this file in a WebGL-enabled browser.';throw Error('WebGL unavailable')}
@@ -111,6 +111,25 @@ void main(){
  gl_Position=uVP*vec4(pt,1.);
  if(aCol.r<0.)gl_Position.z=gl_Position.w*.99998;
 }`;
+// Global camera view corridor; shared by world, static model and foliage shaders.
+const bwCameraCutGLSL=`
+uniform vec4 uBWCameraCut;
+bool bwCameraObstruction(vec3 point,vec3 lens){
+ if(uBWCameraCut.w<.5)return false;
+ vec3 ray=uBWCameraCut.xyz-lens;
+ float len=length(ray);
+ if(len<.5)return false;
+ vec3 dir=ray/len,delta=point-lens;
+ float along=dot(delta,dir);
+ if(along<-.05||along>len+.12)return false;
+ if(point.y<uBWCameraCut.y-1.05&&along>len-1.8)return false; // keep the support beneath the player
+ vec3 offset=delta-dir*along;
+ float r=mix(.78,1.45,clamp(along/len,0.,1.));
+ return dot(offset,offset)<r*r;
+}`;
+function bwNoCameraCut(fragment){return fragment.replace(bwCameraCutGLSL,'').replace(' if(vCol.r>=0.&&bwCameraObstruction(P,uEye))discard;','').replace(' if(bwCameraObstruction(cameraLeafPos,eye))discard;','');}
+const bwCameraCutData=new Float32Array(4),bwCameraCutOff=new Float32Array(4);
+let bwCameraActorPass=false;
 const fs=(deriv?'#extension GL_OES_standard_derivatives : enable\n':'')+`#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -120,6 +139,7 @@ varying mediump vec3 vCol;
 varying vec3 vPos;
 varying mediump float vMat;
 uniform vec3 uEye,uPlayer;
+${bwCameraCutGLSL}
 uniform vec4 uPlot,uWet,uEnemyFeet;
 uniform vec4 uGridLights[3];
 uniform float uDay,uSurface,uClock;
@@ -131,6 +151,7 @@ float lobe(vec3 a,vec3 n,vec3 v,float gloss){
 }
 void main(){
  vec3 P=vPos,V=normalize(uEye-P);
+ if(vCol.r>=0.&&bwCameraObstruction(P,uEye))discard;
  float d=length(uEye-P),day=uSurface*(uDay-.18)*1.22;
  vec3 N=${deriv?'normalize(cross(dFdx(P),dFdy(P)))':'vec3(0.,1.,0.)'};
  float facing=clamp(dot(N,V),0.,1.);
@@ -373,9 +394,9 @@ function bwLinkWorld(fragment){
  finally{gl.deleteShader(vertex);if(pixel)gl.deleteShader(pixel)}
 }
 let pr;
-try{pr=bwLinkWorld(fsWorld)}catch(e){if(fsWorld===fs)throw e;console.warn('BW-39 world shader fallback:',e.message);pr=bwLinkWorld(fs)}
-gl.useProgram(pr);let apos=gl.getAttribLocation(pr,'aPos'),acol=gl.getAttribLocation(pr,'aCol'),uvp=gl.getUniformLocation(pr,'uVP'),ueye=gl.getUniformLocation(pr,'uEye'),upl=gl.getUniformLocation(pr,'uPlayer'),uGrid=gl.getUniformLocation(pr,'uGridLights[0]'),uday=gl.getUniformLocation(pr,'uDay'),usurface=gl.getUniformLocation(pr,'uSurface'),uclock=gl.getUniformLocation(pr,'uClock');const bwShadowFeet=gl.getUniformLocation(pr,'uBWShadowFeet');const bwContactView=gl.getUniformLocation(pr,'uBWContactView');gl.enable(gl.DEPTH_TEST);gl.clearColor(.027,.038,.04,1);let sb=gl.createBuffer(),db=gl.createBuffer(),mesh=[];
-const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/(Math.hypot(...a)||1)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function matmul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o}function look(e,t){let z=norm(sub(e,t)),x=norm(cross([0,1,0],z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]}function perspective(a){let f=zoom/Math.tan(Math.PI/6),n=.09,far=125;return [f/a,0,0,0,0,f,0,0,0,blueprint?(innerHeight<500?-.18:-.12):0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]}
+try{pr=bwLinkWorld(fsWorld)}catch(e){console.warn('World shader fallback:',e.message);try{pr=bwLinkWorld(fs)}catch(e2){console.warn('Camera cutaway shader unsupported; retaining player-priority rendering:',e2.message);pr=bwLinkWorld(bwNoCameraCut(fs));}}
+gl.useProgram(pr);let apos=gl.getAttribLocation(pr,'aPos'),acol=gl.getAttribLocation(pr,'aCol'),uvp=gl.getUniformLocation(pr,'uVP'),ueye=gl.getUniformLocation(pr,'uEye'),upl=gl.getUniformLocation(pr,'uPlayer'),uGrid=gl.getUniformLocation(pr,'uGridLights[0]'),uday=gl.getUniformLocation(pr,'uDay'),usurface=gl.getUniformLocation(pr,'uSurface'),uclock=gl.getUniformLocation(pr,'uClock');const bwCameraCutUniform=gl.getUniformLocation(pr,'uBWCameraCut');const bwShadowFeet=gl.getUniformLocation(pr,'uBWShadowFeet');const bwContactView=gl.getUniformLocation(pr,'uBWContactView');gl.enable(gl.DEPTH_TEST);gl.clearColor(.027,.038,.04,1);let sb=gl.createBuffer(),db=gl.createBuffer(),mesh=[];
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/(Math.hypot(...a)||1)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function matmul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o}function look(e,t){let z=norm(sub(e,t)),x=norm(cross([0,1,0],z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]}function perspective(a){let f=Math.max(.72,zoom)/Math.tan(Math.PI/6),n=.09,far=155;return [f/a,0,0,0,0,f,0,0,0,blueprint?(innerHeight<500?-.18:-.12):0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]}
 function tri(a,b,c,col){let [r,g,bv]=col;mesh.push(a[0],a[1],a[2],r,g,bv,b[0],b[1],b[2],r,g,bv,c[0],c[1],c[2],r,g,bv)}function quad(a,b,c,d,col){tri(a,b,c,col);tri(a,c,d,col)}function oriented(c,u,v,w,col){let p=[];for(let j=0;j<8;j++)p.push(add(c,add(mul(u,j&1?1:-1),add(mul(v,j&2?1:-1),mul(w,j&4?1:-1)))));for(let [a,b,c,d,s] of [[0,1,3,2,.66],[4,6,7,5,.79],[0,4,5,1,.52],[2,3,7,6,1.05],[0,2,6,4,.73],[1,5,7,3,.88]])quad(p[a],p[b],p[c],p[d],mul(col,s))}function box(x,y,z,w,h,d,col){oriented([x,y,z],[w/2,0,0],[0,h/2,0],[0,0,d/2],col)}function rod(a,b,r,col){let axis=sub(b,a),n=norm(axis),u=norm(cross(n,Math.abs(n[1])>.9?[1,0,0]:[0,1,0])),v=cross(n,u);oriented(mul(add(a,b),.5),mul(u,r),mul(axis,.5),mul(v,r),col)}function ring(c,r1,r2,rot,col,th=.035,segments=16){
  const axis=mul(norm(cross(rot[0],rot[1])),th);
  let prev;
@@ -477,6 +498,66 @@ const bwAshwickUrbanSites=Object.freeze([
  ['POLICE STATION',-190,110,'civic',119],['WAREHOUSE',-176,110,'garage',119],['REPAIR YARD',-151,110,'garage',119],
  ['NORTH TERRACE',-176,130,'house',136],['ASHWICK FLATS',-151,130,'house',136]
 ]);
+// Architectural profiles preserve the existing 22 plot names and ground entrances.
+const bwUrbanArchitecture=Object.freeze({
+ 'MARKET HALL':[1,false,'market'],'ASHWICK SHOP':[2,false,'shop'],'FIRE STATION':[2,true,'fire'],'ASHWICK GARAGE':[1,false,'garage'],
+ 'ASHWICK SCHOOL':[3,true,'civic'],'COUNCIL HOUSE':[10,true,'office'],'WEST TERRACE':[2,false,'house'],'ELM TERRACE':[2,false,'house'],'IVY TERRACE':[3,false,'house'],
+ 'CLINIC':[4,true,'civic'],'PHARMACY':[2,false,'shop'],'SUPERMARKET':[1,true,'market'],'BAKERY':[1,false,'shop'],'POST OFFICE':[3,false,'civic'],
+ 'LIBRARY':[3,true,'civic'],'BIRCH TERRACE':[2,false,'house'],'CROWN PUB':[2,true,'pub'],'POLICE STATION':[4,true,'civic'],'WAREHOUSE':[1,true,'garage'],
+ 'REPAIR YARD':[1,false,'garage'],'NORTH TERRACE':[3,false,'house'],'ASHWICK FLATS':[14,true,'tower']
+});
+function bwUrbanSpec(b){return bwAshwickUrbanEnabled&&b?.ashwick?bwUrbanArchitecture[b.name]:null;}
+function bwUrbanY(level){return level<0?-3.25:level===0?0:3.34+(level-1)*3.2;}
+function bwUrbanFootprint(b,k){
+ const spec=bwUrbanSpec(b),style=spec?.[2];
+ if(k<=0||!spec)return {x:b.x,z:b.z,w:8,d:8};
+ if(style==='tower')return {x:b.x,z:b.z,w:k>=10?5.8:k>=5?6.8:7.6,d:k>=10?5.8:7.4};
+ if(style==='office')return {x:b.x,z:b.z,w:k>=7?5.6:7.8,d:k>=7?6.4:7.2};
+ if(style==='house')return {x:b.x,z:b.z,w:k>=2?6.8:7.6,d:7.6};
+ if(style==='civic')return {x:b.x,z:b.z,w:k>=3?6.4:7.8,d:7.2};
+ return {x:b.x,z:b.z,w:7.6,d:7.4};
+}
+function bwUrbanPlot(x,z,pad=0){return bwAshwickUrbanEnabled&&x<-67&&z>=15&&z<=138?plots.find(b=>bwUrbanSpec(b)&&Math.abs(x-b.x)<=4+pad&&Math.abs(z-b.z)<=4+pad):null;}
+function bwUrbanInside(r,x,z,pad=0){return Math.abs(x-r.x)<=r.w/2+pad&&Math.abs(z-r.z)<=r.d/2+pad;}
+const bwUrbanWings=Object.freeze([
+ ['ASHWICK SCHOOL',-169.1,35,5.6,8,'civic'],['SUPERMARKET',-157.8,58,5.5,8,'market'],
+ ['MARKET HALL',-110.7,79,8.2,8,'market'],['WAREHOUSE',-169.1,110,5.6,8,'garage'],
+ ['FIRE STATION',-84.4,112,8.8,8,'fire'],['POLICE STATION',-196.8,110,5.4,8,'civic'],
+ ['CLINIC',-196.8,58,5.4,8,'civic'],['ASHWICK GARAGE',-126.6,110,6.5,8,'garage']
+].map(([name,x,z,w,d,style])=>Object.freeze({name,x,z,w,d,style})));
+function bwUrbanWingAt(x,z,pad=0){return bwAshwickEnabled&&bwAshwickUrbanEnabled&&x<-67?bwUrbanWings.find(r=>bwUrbanInside(r,x,z,pad)):null;}
+function bwUrbanFurniture(b,k){
+ const r=bwUrbanFootprint(b,k),style=bwUrbanSpec(b)?.[2],x=r.x+Math.min(1.7,r.w/2-1.05),z=r.z-1.5,y=bwUrbanY(k);
+ if(k<0)return [{x,z,y,w:.78,d:1.48,h:1.45,kind:'rack'}];
+ if(k===bwUrbanSpec(b)?.[0])return style==='tower'||style==='office'?[{x:r.x-1.55,z:r.z-1.55,y,w:1,d:1,h:.6,kind:'plant'}]:[];
+ return [{x,z,y,w:style==='house'?1.0:1.20,d:style==='house'?1.75:1.06,h:style==='house'?.50:.79,kind:style==='house'?'bed':style==='civic'?'cabinet':style==='garage'?'rack':'desk'}];
+}
+function bwUrbanFurnitureBlocked(b,k,x,z,y){
+ return bwUrbanFurniture(b,k).some(r=>y<r.y+r.h-.04&&y+2.1>r.y&&bwUrbanInside(r,x,z,.24));
+}
+function bwUrbanDeck(x,z,y){
+ const wing=bwUrbanWingAt(x,z,.10);if(wing&&y>=bwUrbanY(1)-.26)return bwUrbanY(1);
+ const b=bwUrbanPlot(x,z),spec=bwUrbanSpec(b);if(!spec)return null;
+ if(y<-.11&&spec[1]&&Math.abs(x-b.x)<3.5&&Math.abs(z-b.z)<3.5)return bwUrbanY(-1);
+ for(let k=spec[0];k>=1;k--){const h=bwUrbanY(k),r=bwUrbanFootprint(b,k);if(y>=h-.26&&bwUrbanInside(r,x,z,.10))return h;}
+ return null;
+}
+function bwUrbanCollision(x,z,y){
+ if(y+2.1<bwUrbanY(1)-.22)return false;
+ const wing=bwUrbanWingAt(x,z,.25);if(wing&&y<bwUrbanY(1)-.045&&y+2.1>bwUrbanY(1)-.22)return true;
+ const b=bwUrbanPlot(x,z,.35),spec=bwUrbanSpec(b);
+ if(!spec)return false;
+ for(let k=1;k<=spec[0];k++){
+  const h=bwUrbanY(k),r=bwUrbanFootprint(b,k);
+  if(!bwUrbanInside(r,x,z,.25))continue;
+  if(y<h-.045&&y+2.1>h-.22)return true;
+  if(k<spec[0]&&y<h+2.96&&y+2.1>h+.04&&(!bwUrbanInside(r,x,z,-.51)))return true;
+  if(y<h+1.7&&y+2.1>h&&bwUrbanFurnitureBlocked(b,k,x,z,y))return true;
+ }
+ return false;
+}
+function bwUrbanBasementHere(){const b=bwUrbanPlot(p.x,p.z);return p.y<-.11&&bwUrbanSpec(b)?.[1]?b:null;}
+function bwUrbanCellarAllows(b,x,z,y){return !!b&&Math.abs(x-b.x)<3.48&&Math.abs(z-b.z)<3.48&&y>=bwUrbanY(-1)-.06&&y<=-2.16&&!bwUrbanFurnitureBlocked(b,-1,x,z,y);}
 function bwAshwickStyle(b){return b?.urbanStyle||({'MARKET HALL':'market','ASHWICK SHOP':'shop','FIRE STATION':'fire','ASHWICK GARAGE':'garage'}[b?.name])||'house';}
 function bwAshwickPalette(style){
  return ({house:[.52,.26,.17],shop:[.39,.23,.16],civic:[.55,.49,.36],pub:[.46,.20,.17],market:[.61,.37,.22],fire:[.58,.14,.11],garage:[.33,.35,.34]})[style]||[.48,.28,.19];
@@ -602,6 +683,7 @@ function stairHeight(a,x,z){
  return a.base+fraction*3.45;
 }
 function walkHeight(x,z,y){
+ if(!underground&&z>14&&bwAshwickUrbanEnabled){const floor=bwUrbanDeck(x,z,y);if(floor!==null)return floor;}
  let h=bwPoolShaft(x,z)?bwPoolBottom:ground(x,z);
  for(const a of stairs){
   const next=stairHeight(a,x,z);
@@ -1959,6 +2041,106 @@ function bwAshwickStreetProps(){
   prop(x+2.1,z,.48,.48,.82);box(x+2.1,.40,z,.48,.80,.48,[.19,.31,.25]);box(x+2.1,.82,z,.55,.10,.55,iron);
  }
 }
+// Low-poly upper structures have independent, fixed architectural collision.
+function bwUrbanDrawFurniture(r){
+ const wood=[.43,.32,.22],metal=[.27,.30,.31],fabric=[.44,.47,.38];
+ if(r.kind==='bed'){box(r.x,r.y+.24,r.z,r.w,.45,r.d,wood);box(r.x,r.y+.46,r.z,r.w-.08,.10,r.d-.08,fabric);box(r.x,r.y+.54,r.z-r.d*.28,r.w*.7,.10,.35,[.64,.61,.52]);return;}
+ if(r.kind==='desk'){box(r.x,r.y+r.h-.055,r.z,r.w,.11,r.d,wood);for(const a of [-1,1])for(const b of [-1,1])box(r.x+a*(r.w/2-.12),r.y+r.h*.43,r.z+b*(r.d/2-.12),.12,r.h*.86,.12,metal);box(r.x,r.y+r.h+.13,r.z-.28,.45,.25,.07,[.10,.20,.23]);return;}
+ if(r.kind==='rack'){for(let i=0;i<3;i++){box(r.x,r.y+.16+i*.48,r.z,r.w,.08,r.d,metal);box(r.x,r.y+.31+i*.48,r.z,r.w*.67,.24,r.d*.62,wood);}for(const a of [-1,1])for(const b of [-1,1])box(r.x+a*r.w*.43,r.y+r.h/2,r.z+b*r.d*.43,.10,r.h,.10,metal);return;}
+ box(r.x,r.y+r.h/2,r.z,r.w,r.h,r.d,metal);for(let i=0;i<3;i++)box(r.x,r.y+.18+i*.20,r.z+r.d/2+.01,r.w*.8,.03,.03,wood);
+}
+function bwUrbanBuildWings(){
+ for(const r of bwUrbanWings){
+  const {x,z,w,d,style}=r,c=bwAshwickPalette(style),h=2.86,door=2.5;
+  box(x,.04,z,w,.12,d,[.42,.41,.38]);
+  for(const side of [-1,1])block(x+side*(w/2-.15),z,.30,d,h,c);
+  block(x,z-d/2+.15,w,.30,h,c);
+  const span=(w-door)/2;
+  for(const side of [-1,1]){const X=x+side*(door/2+span/2);block(X,z+d/2-.15,span,.30,h,c);box(X,1.60,z+d/2+.02,Math.max(.6,span-.22),1.16,.06,[.10,.20,.23]);}
+  box(x,2.78,z+d/2-.15,door,.16,.30,mul(c,.65));
+  box(x,bwUrbanY(1)-.11,z,w,.22,d,[.47,.46,.43]);
+  for(const side of [-1,1])box(x+side*(w/2-.20),3.32,z,.22,.18,d,mul(c,.70));
+  // Accessible separate frontage gives these complexes a wider plan without moving saved doors.
+  box(x,.03,z+d/2+1.0,2.65,.05,2,[.52,.49,.41]);
+  box(x,2.52,z+d/2+.13,Math.min(w-.25,3.9),.28,.12,[.19,.25,.25]);
+ }
+}
+function bwUrbanArchitectureBuild(){
+ if(!bwAshwickEnabled||!bwAshwickUrbanEnabled)return;
+ const concrete=[.48,.47,.44],iron=[.20,.23,.24],glass=[.12,.24,.28],lit=[.72,.60,.38];
+ for(const b of plots){
+  const spec=bwUrbanSpec(b);if(!spec)continue;
+  const [levels,cellar,style]=spec,color=style==='tower'?[.48,.49,.46]:style==='office'?[.27,.33,.36]:bwAshwickPalette(bwAshwickStyle(b));
+  for(let k=1;k<=levels;k++){
+   const r=bwUrbanFootprint(b,k),y=bwUrbanY(k);
+   box(r.x,y-.11,r.z,r.w,.22,r.d,concrete);
+   if(k===levels){
+    // Distinct roof silhouette: low plant housing, civic cornices and apartment parapets.
+    if(levels>=4){for(const side of [-1,1]){box(r.x+side*(r.w/2-.12),y+.17,r.z,.19,.34,r.d,iron);box(r.x,y+.17,r.z+side*(r.d/2-.12),r.w,.34,.19,iron);}}
+    if(style==='office'||style==='tower')box(r.x-1.55,y+.30,r.z-1.55,1.0,.6,1.0,iron);
+    continue;
+   }
+   const h=2.98;
+   for(const side of [-1,1]){
+    const X=r.x+side*(r.w/2-.16),Z=r.z+side*(r.d/2-.16);
+    box(X,y+h/2,r.z,.32,h,r.d,color);box(r.x,y+h/2,Z,r.w,h,.32,color);
+    const band=style==='office'||style==='tower'?[.38,.42,.42]:mul(color,.65);
+    box(X,y+2.86,r.z,.36,.17,r.d,band);box(r.x,y+2.86,Z,r.w,.17,.36,band);
+    // Recessed horizontal glass on offices, paired windows on residential and civic elevations.
+    const nx=Math.max(2,Math.floor(r.w/1.9)),nz=Math.max(2,Math.floor(r.d/1.9));
+    for(let i=0;i<nx;i++){const x=r.x-r.w/2+(i+.5)*r.w/nx;box(x,y+1.59,Z+side*.18,style==='office'?r.w/nx-.14:1.19,1.18,.045,(k+i)%7===0?lit:glass);box(x,y+.97,Z+side*.21,1.32,.085,.12,concrete);}
+    for(let i=0;i<nz;i++){const z=r.z-r.d/2+(i+.5)*r.d/nz;box(X+side*.18,y+1.59,z,.045,1.18,style==='office'?r.d/nz-.14:1.19,(k+i)%7===0?lit:glass);}
+   }
+   // Interior floor striping and lift doorway on every accessible floor.
+   box(r.x,y+.012,r.z+1.6,1.8,.025,1.3,[.46,.45,.35]);
+   box(r.x,y+.045,r.z+1.6,.12,.03,1.18,[.76,.69,.44]);
+   for(const prop of bwUrbanFurniture(b,k))bwUrbanDrawFurniture(prop);
+   const loot={x:r.x-1.3,z:r.z-1.4,y:y+.72,floorY:y,taken:false,material:k%3===0?'stone':'metal',region:'surface',urbanLoot:b.name+':'+k};
+   pickups.push(loot);initialPickups.push({...loot});
+  }
+  if(cellar){
+   const y=bwUrbanY(-1);
+   box(b.x,y-.13,b.z,7.2,.26,7.2,[.28,.29,.29]);
+   for(const side of [-1,1]){box(b.x+side*3.60,y+1.48,b.z,.24,2.96,7.2,[.34,.32,.29]);box(b.x,y+1.48,b.z+side*3.6,7.2,2.96,.24,[.34,.32,.29]);}
+   for(let i=-2;i<=2;i++)box(b.x+i*1.1,y+.015,b.z,.06,.026,6.8,[.47,.41,.30]);
+   for(const prop of bwUrbanFurniture(b,-1))bwUrbanDrawFurniture(prop);
+   const loot={x:b.x-1.3,z:b.z-1.4,y:y+.72,floorY:y,taken:false,material:'metal',region:'surface',urbanLoot:b.name+':cellar'};
+   pickups.push(loot);initialPickups.push({...loot});
+  }
+ }
+}
+function bwUrbanLiftNear(){
+ if(underground||p.z<=14||typeof bwFacilityOn==='function'&&bwFacilityOn())return null;
+ const b=bwUrbanPlot(p.x,p.z),spec=bwUrbanSpec(b);if(!spec||spec[0]===1&&!spec[1])return null;
+ const k=p.y<-.11?-1:p.y<1?0:Math.round((p.y-3.34)/3.2)+1;
+ if(k< -1||k>spec[0]||Math.abs(p.y-bwUrbanY(k))>.38||Math.hypot(p.x-b.x,p.z-b.z-1.6)>2.3)return null;
+ return {b,k,x:b.x,z:b.z+1.6};
+}
+function bwUrbanTravel(b,k){
+ const lift=bwUrbanLiftNear(),spec=bwUrbanSpec(b);
+ if(!lift||lift.b!==b||!Number.isInteger(k)||k< -1||k>spec[0]||k===-1&&!spec[1]||flight||grip||charging||blueprint)return false;
+ if(k===lift.k)return true;
+ const saved={x:p.x,y:p.y,z:p.z};let landing=null;
+ for(const [dx,dz] of [[0,0],[-.65,0],[.65,0],[0,-.65],[0,.65]]){
+  p.x=b.x+dx;p.z=b.z+1.6+dz;p.y=bwUrbanY(k);
+  if(!blocked(p.x,p.z,p.y)&&Math.abs(walkHeight(p.x,p.z,p.y)-p.y)<.04){landing={x:p.x,y:p.y,z:p.z};break;}
+ }
+ Object.assign(p,saved);
+ if(!landing){note('LIFT EXIT BLOCKED — CLEAR THE LANDING');return false;}
+ clearWalkTask();clearFoeSelection();bwResetMotion();stopInput();Object.assign(p,landing);p.vx=p.vy=p.vz=0;
+ sceneryKey=null;lastMini=-1;note(b.name+' · '+(k===-1?'BASEMENT':k===0?'GROUND':k===spec[0]?'ROOF':'FLOOR '+k),2);saveWorld();return true;
+}
+function bwOpenUrbanLift(){
+ const lift=bwUrbanLiftNear();if(!lift||!playing||flight||grip||charging||blueprint)return false;
+ const {b,k}=lift,spec=bwUrbanSpec(b);
+ let panel=document.getElementById('urbanFloors');
+ if(!panel){panel=document.createElement('dialog');panel.id='urbanFloors';panel.style.cssText='max-width:min(90vw,370px);width:90%;max-height:82vh;overflow:auto;color:#e5e8df;background:#152025;border:1px solid #8aafa8;padding:14px;border-radius:10px;';document.body.append(panel);}
+ panel.replaceChildren();const title=document.createElement('h2');title.textContent=b.name+' · FLOOR ACCESS';panel.append(title);
+ const info=document.createElement('p');info.textContent='Choose a floor or roof. Your position and supplies are saved.';panel.append(info);
+ for(let f=spec[0];f>=(spec[1]?-1:0);f--){const button=document.createElement('button');button.type='button';button.style.cssText='width:100%;min-height:40px;margin:3px 0;';button.textContent=(f===-1?'BASEMENT':f===0?'GROUND FLOOR':f===spec[0]?'ROOF':'FLOOR '+f)+(f===k?' · YOU ARE HERE':'');button.onclick=()=>{panel.close();playing=true;bwUrbanTravel(b,f)};panel.append(button);}
+ const cancel=document.createElement('button');cancel.textContent='CLOSE';cancel.onclick=()=>panel.close();panel.append(cancel);panel.onclose=()=>{playing=true;lastMini=-1;};
+ cancelScene();cancelHold();keys={};joy=[0,0];playing=false;panel.showModal();return true;
+}
 function bwAshwickMigrate(a){
  if(!bwAshwickEnabled)return;
  const names=new Set(plots.filter(b=>b.ashwick&&(!a.ashwickPilot||b.ashwickUrban&&!a.ashwickUrban)).map(b=>b.name));
@@ -1969,19 +2151,22 @@ function bwAshwickMigrate(a){
 }
 bwAshwickBuild();
 bwAshwickUrbanBuild();
+bwUrbanArchitectureBuild();
+if(bwAshwickEnabled&&bwAshwickUrbanEnabled)bwUrbanBuildWings();
 initialNodes.push(...nodes.map(n=>n.n));let staticMesh=packWorld();
 // Drawing cutouts separately lets opaque surfaces use the GPU's early depth
 // rejection. The moving camera reuses the same batches for both passes.
-const canopy=gl.createProgram();
-gl.attachShader(canopy,shader(gl.VERTEX_SHADER,`
+const bwCanopyVertex=`
 attribute vec3 aPos,aCol;
 uniform mat4 vp;
-uniform vec3 eye;
+uniform mediump vec3 eye;
 uniform float day;
 varying mediump vec3 leaf;
 varying mediump vec3 haze;
 varying mediump float veil;
+varying mediump vec3 cameraLeafPos;
 void main(){
+ cameraLeafPos=aPos;
  gl_Position=vp*vec4(aPos,1.);
  vec3 delta=aPos-eye;
  float d=length(delta);
@@ -1990,29 +2175,32 @@ void main(){
  float glow=pow(max(0.,dot(normalize(delta),normalize(vec3(-.46,.44,-.76)))),9.);
  haze+=vec3(1.,.67,.32)*glow*day*.52;
  veil=1.-exp(-d*d*mix(.00132,.00069,day));
-}`));
-gl.attachShader(canopy,shader(gl.FRAGMENT_SHADER,`
+}`;
+const bwCanopyFragment=`
 precision mediump float;
 uniform sampler2D pine;
+uniform mediump vec3 eye;
+${bwCameraCutGLSL}
+varying mediump vec3 cameraLeafPos;
 varying mediump vec3 leaf;
 varying mediump vec3 haze;
 varying mediump float veil;
 void main(){
+ if(bwCameraObstruction(cameraLeafPos,eye))discard;
  vec4 sampleLeaf=texture2D(pine,leaf.xy);
  if(sampleLeaf.a<.27)discard;
  vec3 col=sampleLeaf.rgb*vec3(.84,.95,.89)*leaf.z;
  gl_FragColor=vec4(mix(col,haze,veil),1.);
-}`));
-gl.bindAttribLocation(canopy,apos,'aPos');gl.bindAttribLocation(canopy,acol,'aCol');
-gl.linkProgram(canopy);
-if(!gl.getProgramParameter(canopy,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(canopy));
-const canopyVP=gl.getUniformLocation(canopy,'vp'),canopyEye=gl.getUniformLocation(canopy,'eye'),canopyDay=gl.getUniformLocation(canopy,'day');
+}`;
+function bwLinkCanopy(v,f){const program=gl.createProgram();let vertex,pixel;try{vertex=shader(gl.VERTEX_SHADER,v);pixel=shader(gl.FRAGMENT_SHADER,f);gl.attachShader(program,vertex);gl.attachShader(program,pixel);gl.bindAttribLocation(program,apos,'aPos');gl.bindAttribLocation(program,acol,'aCol');gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));return program;}catch(e){gl.deleteProgram(program);throw e;}finally{if(vertex)gl.deleteShader(vertex);if(pixel)gl.deleteShader(pixel);}}
+let canopy;try{canopy=bwLinkCanopy(bwCanopyVertex,bwCanopyFragment)}catch(e){console.warn('Foliage cutaway fallback:',e.message);canopy=bwLinkCanopy(bwCanopyVertex,bwNoCameraCut(bwCanopyFragment));}
+const canopyVP=gl.getUniformLocation(canopy,'vp'),canopyEye=gl.getUniformLocation(canopy,'eye'),canopyDay=gl.getUniformLocation(canopy,'day'),canopyCut=gl.getUniformLocation(canopy,'uBWCameraCut');
 gl.useProgram(canopy);gl.uniform1i(gl.getUniformLocation(canopy,'pine'),4);gl.useProgram(pr);
 let sprayStart=0;
 function drawCanopy(eye){
  if(underground||p.z<=14)return;
  gl.useProgram(canopy);gl.uniformMatrix4fv(canopyVP,false,cameraMatrix);
- gl.uniform3fv(canopyEye,eye);gl.uniform1f(canopyDay,(daylight()-.18)/.82);
+ gl.uniform3fv(canopyEye,eye);gl.uniform4fv(canopyCut,bwCameraCutData);gl.uniform1f(canopyDay,(daylight()-.18)/.82);
  if(sceneryCount>sprayStart){
   draw(scenery,0);
   gl.drawArrays(gl.TRIANGLES,sprayStart/6,(sceneryCount-sprayStart)/6);
@@ -2043,7 +2231,7 @@ function drawWorld(eye,aspect){
   if(!bwStaticBatchAllows(b,zone,currentAnnex?.kind))continue;
   if(!b.wide){
    let dx=b.X-eye[0],dz=b.Z-eye[2],depth=dx*sin-dz*cos;
-   if(depth < -15 || depth>(bwFast()?45:quality<1?58:68) || Math.abs(dx*cos+dz*sin)>16+Math.max(0,depth)*aspect*.68+aspect*9)continue;
+   if(depth < -15 || depth>(bwFast()?45:quality<1?58:68)+Math.max(0,arm-6.6) || Math.abs(dx*cos+dz*sin)>16+Math.max(0,depth)*aspect*.68+aspect*9)continue;
   }
   b.depth=b.sky?10000:b.wide?9000:Math.abs(b.X-eye[0])+Math.abs(b.Z-eye[2]);
   (b.card?visibleCanopy:visible).push(b);
@@ -2483,7 +2671,9 @@ function ground(x,z){let g=0;for(let a of safe)if(inside(a,x,z))g=Math.max(g,a.h
  if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&!underground)return bwFacilityBlocked(x,z,y);
  if(outside(x,z))return true;
  if(underground)return y>bwDungeonHeight-2.25||furniture.some(b=>bwDynamicRegionAllows(b)&&b.dungeon&&b.kind!=='floor'&&(b.kind==='doorway'?bwDoorBlocked(b,x,z,y,.25):inside(b,x,z,.25)&&y<b.h));
+ if(p.y<-.11&&p.z>14&&bwAshwickUrbanEnabled){const cellar=bwUrbanBasementHere();if(cellar)return !bwUrbanCellarAllows(cellar,x,z,y);}
  if(y<-.11&&!bwPoolShaft(x,z))return true;
+ if(z>14&&bwAshwickUrbanEnabled&&bwUrbanCollision(x,z,y))return true;
  if(annex()&&y+2.1>7.85)return true;
  if(z<=12&&z>=-24.5&&Math.abs(x)<15&&y+2.1>14.325)return true;
  if(overhead.some(b=>y+2.1>b.y&&y<b.y+b.h&&inside(b,x,z,.3)))return true;
@@ -2634,6 +2824,7 @@ if(liquid){
  }
 }
 for(let b of beams)if(p.y<3.6&&Math.abs(p.x-b.x)<.8&&Math.abs(p.z-b.z)<1.1){danger=true;damage(dt*19)}if(danger&&!lastHurt){note(liquid?'OZ-13 · MOVE TO A BANK, GRAB, THEN CLIMB':'OZ-13 · BOUNCE CLEAR',2);tone(55,.35,.1)}lastHurt=danger;for(let b of pickups)if(!b.taken&&bwPickupHere(b)&&!bwLooseSupply(b)&&(sandbox||!(caches[b.cache]?.need>p.bands))&&(b.cache==null||(!flight&&Math.abs(p.y+.72-b.y)<.25))&&Math.hypot(p.x-b.x,p.z-b.z,p.y+.7-b.y)<1.3){bwCollect(b);}if(p.z<-27&&!checkpoint){checkpoint=true;note('THE CAVES — SOMETHING IS FOLLOWING',3)}if(!playing)return;updateEncounters(dt);if(!playing)return;if(p.z<-95&&Math.abs(p.x)<3.5&&playing){leaveSite();note('RETURNED TO THE SURFACE',3)}flash=Math.max(0,flash-dt*.8);$('hurt').style.opacity=flash*.65;$('hp').textContent=Math.ceil(p.hp);$('fill').style.width=p.hp+'%';$('charge').style.width=charge*100+'%';$('growth').textContent=progress();$('bands').textContent='Bands recovered: '+p.bands+' · Stretch: '+Math.round(48+.52*p.hp)+'%';$('area').textContent=underground?'PRIVATE DUNGEON':p.z>14?'THE SURFACE':p.z<-26?'OZ-13 CAVE NETWORK':'LABORATORY A';$('objective').textContent=underground?'Build rooms or return to base':p.z>14?(base?'Base: '+base.name:'Claim a building or find the bunker entrance'):p.z<-26?'Grab a rock ledge':'Stairs to the left • Grab a ledge';const tier=onTier();
+ const city=bwUrbanPlot(p.x,p.z),spec=bwUrbanSpec(city);if(!underground&&spec&&p.z>14){$('area').textContent=city.name+' · '+(p.y<-.11?'BASEMENT':p.y<2.9?'GROUND':p.y>=bwUrbanY(spec[0])-.3?'ROOF':'FLOOR '+Math.max(1,Math.round((p.y-3.34)/3.2)+1));if(bwUrbanLiftNear())$('objective').textContent='Use floors · choose a level';}
  if(annex()){
   $('area').textContent=annex().name;
   $('objective').textContent='Cross the spills · Return to the green light';
@@ -2849,26 +3040,22 @@ function cutaway(q){
  if(!interior||q.plot!==interior.name||(interior===cabinPlot&&cabinActive())||bwBuildingActive(interior))return false;
  return (cutRoom&&q.kind==='partition')||q.kind==='roof'||(!q.kind&&(cutX*(q.x-interior.x)>3.9||cutZ*(q.z-interior.z)>3.9));
 }
+function bwCameraDistance(z,base=6.6){return base*Math.max(1,Math.pow(.72/Math.max(.28,z),1.35));}
 function cameraPose(){
  interior=!underground&&p.y<2.95&&plots.find(b=>Math.abs(p.x-b.x)<(b===cabinPlot&&cabinActive()?3.55:4)&&Math.abs(p.z-b.z)<(b===cabinPlot&&cabinActive()?3.2:4)&&structures.some(q=>q.plot===b.name&&q.n>0&&!q.kind));
  cutX=cutZ=0;cutRoom=false;
  if(blueprint)return constructionCamera();
- if(!underground&&p.y<2.35&&(bwBuildingActive(interior)||(cabinActive()&&(interior===cabinPlot||(Math.abs(p.x-cabinDoor().x)<.92&&Math.abs(p.z-cabinDoor().z)<.95))))){
-  const a=clamp(pitch,-.8,.8),eye=[p.x,p.y+1.70,p.z];
-  const dir=[Math.sin(yaw)*Math.cos(a),-Math.sin(a),-Math.cos(yaw)*Math.cos(a)];
-  arm=.6;armTime=now;return {eye,target:add(eye,dir)};
- }
  if(interior){
   const angle=clamp(.53+pitch*.61,.42,1.12);
   const target=[p.x,p.y+1.04,p.z];
-  arm=5.9;armTime=now;
+  arm=bwCameraDistance(zoom,5.9);armTime=now;
   const eye=add(target,mul([-Math.sin(yaw)*Math.cos(angle),Math.sin(angle),Math.cos(yaw)*Math.cos(angle)],arm));
   const side=d=>Math.abs(d)>(interior===cabinPlot&&cabinActive()?2.85:3.32)?Math.sign(d):0;
   cutRoom=(eye[2]-interior.z+1.25)*(p.z-interior.z+1.25)<0;cutX=side(eye[0]-interior.x);cutZ=side(eye[2]-interior.z);
   return {target,eye};
  }
  // Pivot to a clear sightline when looking steeply up at a mast.
- if(pitch<-.18&&p.z>14&&!underground){
+ if(pitch<-.18&&p.z>14&&!underground&&zoom>=1){
   const eye=[p.x,p.y+1.64,p.z],dir=[Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)];
   arm=1;armTime=now;
   return {eye,target:add(eye,dir)};
@@ -2877,19 +3064,12 @@ function cameraPose(){
  // or touching the player's pinch setting. Keep the usual collision ray.
  const poolView=bwPoolTrapped(),baseAngle=pitch+fightLift*Math.max(0,Math.min(.35,.84-pitch));
  const recoveryView=poolView?clamp((-p.y-.11)/1.2,0,1):0;
- const angle=baseAngle+recoveryView*Math.max(0,.87-baseAngle);
+ const angle=Math.max(.12,baseAngle+recoveryView*Math.max(0,.87-baseAngle));
  const target=[p.x,poolView?Math.max(.22,p.y+1.54):p.y+1.54,p.z],dir=[-Math.sin(yaw)*Math.cos(angle),Math.sin(angle),Math.cos(yaw)*Math.cos(angle)];
- const limit=6.6;
- let free=limit;
- for(let i=1;i<=32;i++){
-  let d=limit*i/32;
-  if(cameraBlocked(target[0]+dir[0]*d,target[1]+dir[1]*d,target[2]+dir[2]*d)){
-   free=Math.max(.18,d-limit/32);break;
-  }
- }
- // Pull in immediately to avoid clipping. Ease out after clearing a wall.
- let dt=Math.max(0,now-armTime);armTime=now;
- arm=Math.min(free,arm+(free-arm)*(1-Math.exp(-9*dt)));
+ // Occluding geometry yields to the camera rather than collapsing its arm.
+ const limit=bwCameraDistance(zoom);
+ const dt=Math.max(0,now-armTime);armTime=now;
+ arm=arm+(limit-arm)*(1-Math.exp(-12*dt));
  return {target,eye:add(target,mul(dir,arm))};
 }
 // Omit a suspended section only when it lies between the lens and the player.
@@ -3167,7 +3347,7 @@ function createMeshyRenderer(data,rigged){
    }
    function animate(time,speed,work,origin,face,size){const gait=bwLocomotionStep(bwGait,speed,time,p,origin);let name=grip?'grabHold':flight?.visualMantle?'mantle':charging?'stretchCharge':work?'toolStroke':((flight&&(!flight.high||bwRigStretch()))||bwBounceAir)?'jump':gait;if(name!==lastClip){previousPose.set(pose);blendStart=lastClip?time:-1;const blend=bwLocomotionBlend(lastClip,name);bwGaitBlend=blend.duration;bwGaitEase=blend.ease;clipTime=bwLocomotionCarry(lastClip,name,clipTime,clips);lastClip=name;}else clipTime+=Math.max(0,Math.min(.08,time-lastTime))*(name==='walk'?Math.max(.45,Math.min(1.35,speed/5.8)):1);lastTime=time;let c=clips[name==='grabHold'?'idle':['mantle','stretchCharge','toolStroke'].includes(name)?'jump':name],phase=name==='grabHold'?0:name==='mantle'?.42+.58*clamp(flight.time/flight.duration,0,1):name==='stretchCharge'?.18*charge:name==='toolStroke'?(.10+.42*work.lift+.14*work.impact):name==='jump'?(flight?Math.min(1,flight.time/flight.duration):bwBouncePhase()):(clipTime%c.duration)/c.duration;let f=phase*(c.count-1),i=Math.floor(f),j=Math.min(i+1,c.count-1),mix=f-i,b=blendStart<0?1:bwLocomotionWeight(time-blendStart,bwGaitBlend,bwGaitEase);for(let k=0;k<pose.length;k++){let v=c.data[i*pose.length+k]*(1-mix)+c.data[j*pose.length+k]*mix;pose[k]=previousPose[k]*(1-b)+v*b;}if(name==='grabHold')poseGrab(b,origin,face,size);gl.uniformMatrix4fv(locations.uBones,false,pose);}
   const ext=gl.getExtension('OES_standard_derivatives');
-  const originalFragment=fs;
+  const originalFragment=bwCameraCutUniform===null?bwNoCameraCut(fs):fs;
   const meshFragment=originalFragment
     .replace('varying mediump vec3 vCol;', 'varying mediump vec3 vNormal;varying mediump vec2 vUV;uniform sampler2D uBase,uNormal,uRough;')
     .replace('void main(){\n vec3 P=', 'void main(){\n vec3 vCol=texture2D(uBase,vUV).rgb;\n vec3 P=')
@@ -3180,8 +3360,8 @@ function createMeshyRenderer(data,rigged){
   function decode(s,Type){let a=atob(s), bytes=new Uint8Array(a.length);for(let i=0;i<a.length;i++)bytes[i]=a.charCodeAt(i);return new Type(bytes.buffer);}
   function buffer(data,target){let b=gl.createBuffer();gl.bindBuffer(target,b);gl.bufferData(target,data,gl.STATIC_DRAW);return b;}
   function loadTexture(url){return new Promise((resolve,reject)=>{let image=new Image();image.onload=()=>{try{let t=gl.createTexture();let active=gl.getParameter(gl.ACTIVE_TEXTURE);gl.activeTexture(gl.TEXTURE0);let old=gl.getParameter(gl.TEXTURE_BINDING_2D),flip=gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.generateMipmap(gl.TEXTURE_2D);gl.bindTexture(gl.TEXTURE_2D,old);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,flip);gl.activeTexture(active);resolve(t);}catch(e){reject(e);}};image.onerror=()=>reject(Error('Texture decoding failed'));image.src=url;});}
-  async function init(){try{status('Loading Meshy character…');let pos=decode(data.positions,Float32Array),norm=decode(data.normals,Float32Array),uv=decode(data.uvs,Float32Array),idx=decode(data.indices,Uint16Array);if(pos.length!==norm.length||uv.length*3!==pos.length*2||idx.length%3)throw Error('Invalid mesh arrays');program=gl.createProgram();const a=makeShader(gl.VERTEX_SHADER,vs),b=makeShader(gl.FRAGMENT_SHADER,meshFragment);gl.attachShader(program,a);gl.attachShader(program,b);gl.linkProgram(program);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));locations={};for(let n of (rigged?['aPosition','aNormal','aUV','aJoints','aWeights']:['aPosition','aNormal','aUV']))locations[n]=gl.getAttribLocation(program,n);for(let n of ['uVP','uOrigin','uFacing','uTime','uSpeed','uHealth','uAttack','uCharge','uSize','uLanding','uBase','uNormal','uRough','uGridLights[0]','uEye','uDay','uSurface','uPlayer','uClock','uPlot','uWet','uEnemyFeet','grain','shadowMap','signs','soil'])locations[n]=gl.getUniformLocation(program,n);if(rigged)locations.uBones=gl.getUniformLocation(program,'uBones[0]');const oldAB=gl.getParameter(gl.ARRAY_BUFFER_BINDING),oldEB=gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING);buffers=[buffer(pos,gl.ARRAY_BUFFER),buffer(norm,gl.ARRAY_BUFFER),buffer(uv,gl.ARRAY_BUFFER),buffer(idx,gl.ELEMENT_ARRAY_BUFFER)];if(rigged){buffers.push(buffer(decode(data.joints,Float32Array),gl.ARRAY_BUFFER),buffer(decode(data.weights,Float32Array),gl.ARRAY_BUFFER));for(let [name,c] of Object.entries(data.clips))clips[name]={...c,data:decode(c.matrices,Float32Array)};}gl.bindBuffer(gl.ARRAY_BUFFER,oldAB);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,oldEB);count=idx.length;textures=await Promise.all(data.textures.map(loadTexture));ready=true;status('Meshy character · ready');}catch(e){failed=true;console.warn('Meshy fallback:',e);status('Procedural character · fallback');}}
-  function draw(vp,eye,origin,face,time,speed,health,attack,charge,day,surface,size,ranges=null,work=null){if(!ready)return;const prev=gl.getParameter(gl.CURRENT_PROGRAM),oldArray=gl.getParameter(gl.ARRAY_BUFFER_BINDING),oldElement=gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING),oldActive=gl.getParameter(gl.ACTIVE_TEXTURE);const priorTextures=[];for(let i=0;i<3;i++){gl.activeTexture(gl.TEXTURE0+5+i);priorTextures.push(gl.getParameter(gl.TEXTURE_BINDING_2D));}const priorAttrs=(rigged?['aPosition','aNormal','aUV','aJoints','aWeights']:['aPosition','aNormal','aUV']).map(n=>{const a=locations[n];return {a,enabled:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_ENABLED),buffer:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING),size:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_SIZE),type:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_TYPE),normalized:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_NORMALIZED),stride:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_STRIDE),offset:gl.getVertexAttribOffset(a,gl.VERTEX_ATTRIB_ARRAY_POINTER)}});try{gl.useProgram(program);let attrs=[['aPosition',3],['aNormal',3],['aUV',2]];attrs.forEach(([name,size],i)=>{let a=locations[name];gl.bindBuffer(gl.ARRAY_BUFFER,buffers[i]);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,size,gl.FLOAT,false,0,0);});if(rigged){for(const [name,idx] of [['aJoints',4],['aWeights',5]]){let a=locations[name];gl.bindBuffer(gl.ARRAY_BUFFER,buffers[idx]);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,4,gl.FLOAT,false,0,0);}animate(time,speed,work,origin,face,size);drawSquash=bwComposeHurtShape(bwElasticShape(time)+(work?.impact||0)*.055,bwHurtFrame);gl.uniform1f(locations.uLanding,drawSquash);}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffers[3]);gl.uniformMatrix4fv(locations.uVP,false,vp);gl.uniform3fv(locations.uEye,eye);gl.uniform4fv(locations['uGridLights[0]'],gridLightData);gl.uniform3fv(locations.uOrigin,origin);gl.uniform2f(locations.uFacing,Math.sin(face),Math.cos(face));for(let [k,v] of Object.entries({uTime:time,uSpeed:speed,uHealth:health,uAttack:attack,uCharge:charge,uDay:day,uSurface:surface,uSize:size,uClock:time}))gl.uniform1f(locations[k],v);for(const name of ['uPlayer','uPlot','uWet','uEnemyFeet']){const v=gl.getUniform(pr,gl.getUniformLocation(pr,name));if(name==='uPlayer')gl.uniform3fv(locations[name],v);else gl.uniform4fv(locations[name],v);}for(const name of ['grain','shadowMap','signs','soil'])gl.uniform1i(locations[name],gl.getUniform(pr,gl.getUniformLocation(pr,name)));for(let i=0;i<3;i++){gl.activeTexture(gl.TEXTURE0+5+i);gl.bindTexture(gl.TEXTURE_2D,textures[i]);gl.uniform1i(locations[['uBase','uNormal','uRough'][i]],5+i);}if(ranges){for(const [start,length] of ranges)gl.drawElements(gl.TRIANGLES,length,gl.UNSIGNED_SHORT,start*2);}else gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);}finally{for(const a of priorAttrs){if(a.buffer){gl.bindBuffer(gl.ARRAY_BUFFER,a.buffer);gl.vertexAttribPointer(a.a,a.size,a.type,a.normalized,a.stride,a.offset);}if(a.enabled)gl.enableVertexAttribArray(a.a);else gl.disableVertexAttribArray(a.a);}gl.bindBuffer(gl.ARRAY_BUFFER,oldArray);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,oldElement);for(let i=0;i<3;i++){gl.activeTexture(gl.TEXTURE0+5+i);gl.bindTexture(gl.TEXTURE_2D,priorTextures[i]);}gl.activeTexture(oldActive);gl.useProgram(prev);}}
+  async function init(){try{status('Loading Meshy character…');let pos=decode(data.positions,Float32Array),norm=decode(data.normals,Float32Array),uv=decode(data.uvs,Float32Array),idx=decode(data.indices,Uint16Array);if(pos.length!==norm.length||uv.length*3!==pos.length*2||idx.length%3)throw Error('Invalid mesh arrays');program=gl.createProgram();const a=makeShader(gl.VERTEX_SHADER,vs),b=makeShader(gl.FRAGMENT_SHADER,meshFragment);gl.attachShader(program,a);gl.attachShader(program,b);gl.linkProgram(program);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));locations={};for(let n of (rigged?['aPosition','aNormal','aUV','aJoints','aWeights']:['aPosition','aNormal','aUV']))locations[n]=gl.getAttribLocation(program,n);for(let n of ['uVP','uOrigin','uFacing','uTime','uSpeed','uHealth','uAttack','uCharge','uSize','uLanding','uBase','uNormal','uRough','uGridLights[0]','uBWCameraCut','uEye','uDay','uSurface','uPlayer','uClock','uPlot','uWet','uEnemyFeet','grain','shadowMap','signs','soil'])locations[n]=gl.getUniformLocation(program,n);if(rigged)locations.uBones=gl.getUniformLocation(program,'uBones[0]');const oldAB=gl.getParameter(gl.ARRAY_BUFFER_BINDING),oldEB=gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING);buffers=[buffer(pos,gl.ARRAY_BUFFER),buffer(norm,gl.ARRAY_BUFFER),buffer(uv,gl.ARRAY_BUFFER),buffer(idx,gl.ELEMENT_ARRAY_BUFFER)];if(rigged){buffers.push(buffer(decode(data.joints,Float32Array),gl.ARRAY_BUFFER),buffer(decode(data.weights,Float32Array),gl.ARRAY_BUFFER));for(let [name,c] of Object.entries(data.clips))clips[name]={...c,data:decode(c.matrices,Float32Array)};}gl.bindBuffer(gl.ARRAY_BUFFER,oldAB);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,oldEB);count=idx.length;textures=await Promise.all(data.textures.map(loadTexture));ready=true;status('Meshy character · ready');}catch(e){failed=true;console.warn('Meshy fallback:',e);status('Procedural character · fallback');}}
+  function draw(vp,eye,origin,face,time,speed,health,attack,charge,day,surface,size,ranges=null,work=null){if(!ready)return;const prev=gl.getParameter(gl.CURRENT_PROGRAM),oldArray=gl.getParameter(gl.ARRAY_BUFFER_BINDING),oldElement=gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING),oldActive=gl.getParameter(gl.ACTIVE_TEXTURE);const priorTextures=[];for(let i=0;i<3;i++){gl.activeTexture(gl.TEXTURE0+5+i);priorTextures.push(gl.getParameter(gl.TEXTURE_BINDING_2D));}const priorAttrs=(rigged?['aPosition','aNormal','aUV','aJoints','aWeights']:['aPosition','aNormal','aUV']).map(n=>{const a=locations[n];return {a,enabled:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_ENABLED),buffer:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING),size:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_SIZE),type:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_TYPE),normalized:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_NORMALIZED),stride:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_STRIDE),offset:gl.getVertexAttribOffset(a,gl.VERTEX_ATTRIB_ARRAY_POINTER)}});try{gl.useProgram(program);let attrs=[['aPosition',3],['aNormal',3],['aUV',2]];attrs.forEach(([name,size],i)=>{let a=locations[name];gl.bindBuffer(gl.ARRAY_BUFFER,buffers[i]);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,size,gl.FLOAT,false,0,0);});if(rigged){for(const [name,idx] of [['aJoints',4],['aWeights',5]]){let a=locations[name];gl.bindBuffer(gl.ARRAY_BUFFER,buffers[idx]);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,4,gl.FLOAT,false,0,0);}animate(time,speed,work,origin,face,size);drawSquash=bwComposeHurtShape(bwElasticShape(time)+(work?.impact||0)*.055,bwHurtFrame);gl.uniform1f(locations.uLanding,drawSquash);}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffers[3]);gl.uniformMatrix4fv(locations.uVP,false,vp);gl.uniform3fv(locations.uEye,eye);gl.uniform4fv(locations.uBWCameraCut,rigged||bwCameraActorPass?bwCameraCutOff:bwCameraCutData);gl.uniform4fv(locations['uGridLights[0]'],gridLightData);gl.uniform3fv(locations.uOrigin,origin);gl.uniform2f(locations.uFacing,Math.sin(face),Math.cos(face));for(let [k,v] of Object.entries({uTime:time,uSpeed:speed,uHealth:health,uAttack:attack,uCharge:charge,uDay:day,uSurface:surface,uSize:size,uClock:time}))gl.uniform1f(locations[k],v);for(const name of ['uPlayer','uPlot','uWet','uEnemyFeet']){const v=gl.getUniform(pr,gl.getUniformLocation(pr,name));if(name==='uPlayer')gl.uniform3fv(locations[name],v);else gl.uniform4fv(locations[name],v);}for(const name of ['grain','shadowMap','signs','soil'])gl.uniform1i(locations[name],gl.getUniform(pr,gl.getUniformLocation(pr,name)));for(let i=0;i<3;i++){gl.activeTexture(gl.TEXTURE0+5+i);gl.bindTexture(gl.TEXTURE_2D,textures[i]);gl.uniform1i(locations[['uBase','uNormal','uRough'][i]],5+i);}if(ranges){for(const [start,length] of ranges)gl.drawElements(gl.TRIANGLES,length,gl.UNSIGNED_SHORT,start*2);}else gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);}finally{for(const a of priorAttrs){if(a.buffer){gl.bindBuffer(gl.ARRAY_BUFFER,a.buffer);gl.vertexAttribPointer(a.a,a.size,a.type,a.normalized,a.stride,a.offset);}if(a.enabled)gl.enableVertexAttribArray(a.a);else gl.disableVertexAttribArray(a.a);}gl.bindBuffer(gl.ARRAY_BUFFER,oldArray);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,oldElement);for(let i=0;i<3;i++){gl.activeTexture(gl.TEXTURE0+5+i);gl.bindTexture(gl.TEXTURE_2D,priorTextures[i]);}gl.activeTexture(oldActive);gl.useProgram(prev);}}
   const loaded=init();return {get ready(){return ready&&!failed},get failed(){return failed},loaded,draw,get clip(){return lastClip},get landing(){return bwRigStretch()?0:drawSquash},get shape(){return drawSquash},jointPoint(index,point,origin,face,size){if(!rigged||!ready)return null;let o=index*16,m=pose,[x,y,z]=point,scale=1.34*size,X=(m[o]*x+m[o+4]*y+m[o+8]*z+m[o+12])*scale,Y=(m[o+1]*x+m[o+5]*y+m[o+9]*z+m[o+13])*scale,Z=(m[o+2]*x+m[o+6]*y+m[o+10]*z+m[o+14])*scale;const wide=1+drawSquash*.5;return [origin[0]+(-Math.cos(face)*X+Math.sin(face)*Z)*wide,origin[1]+Y*(1-drawSquash),origin[2]+(-Math.sin(face)*X-Math.cos(face)*Z)*wide];}};
 }
 /* Blackwater static Meshy asset import: visual replacements only. Never changes world state. */
@@ -3361,7 +3541,7 @@ function useMeshyPose(work=bwWorkPose()){
  return useMeshyCharacter&&meshyPlayer.ready&&(bwRigClimb()||bwRigStretch()||!!work||(!grip&&!flight?.high&&!(now-attackAt>=0&&now-attackAt<.28)));
 }
 
-function render(dialogueFrame=false){bwSyncRuntimeRegion();if(!dialogueFrame)bwUpdateHurtVisual(now);let scale=Math.min(bwFast()?bwScale:quality,devicePixelRatio,1500/canvas.clientWidth,1200/canvas.clientHeight),w=Math.max(1,Math.floor(canvas.clientWidth*scale)),h=Math.max(1,Math.floor(canvas.clientHeight*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}const {target,eye}=cameraPose();gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(uvp,false,cameraMatrix=matmul(perspective(w/Math.max(1,h)),look(eye,target)));gl.uniform3fv(ueye,eye);gl.uniform3fv(upl,target);if(bwShadowFeet!==null){const bodyVisible=arm>Math.max(1.6,2.25*zoom*fightLift);const supportedHeight=p.y>.3?walkHeight(p.x,p.z,p.y):0;const h=clamp(p.y,0,10),sun=clamp((daylight()-.18)/.82,0,1);
+function render(dialogueFrame=false){bwSyncRuntimeRegion();if(!dialogueFrame)bwUpdateHurtVisual(now);let scale=Math.min(bwFast()?bwScale:quality,devicePixelRatio,1500/canvas.clientWidth,1200/canvas.clientHeight),w=Math.max(1,Math.floor(canvas.clientWidth*scale)),h=Math.max(1,Math.floor(canvas.clientHeight*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}const {target,eye}=cameraPose();bwCameraCutData[0]=p.x;bwCameraCutData[1]=p.y+1.10;bwCameraCutData[2]=p.z;bwCameraCutData[3]=arm>1.6?1:0;gl.uniform4fv(bwCameraCutUniform,bwCameraCutData);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(uvp,false,cameraMatrix=matmul(perspective(w/Math.max(1,h)),look(eye,target)));gl.uniform3fv(ueye,eye);gl.uniform3fv(upl,target);if(bwShadowFeet!==null){const bodyVisible=arm>Math.max(1.6,2.25*zoom*fightLift);const supportedHeight=p.y>.3?walkHeight(p.x,p.z,p.y):0;const h=clamp(p.y,0,10),sun=clamp((daylight()-.18)/.82,0,1);
  const fade=clamp((h-2)/7,0,1),opacity=.30*sun*(1-fade*fade*(3-2*fade));
  gl.uniform4f(bwShadowFeet,p.x+1.05*(.35+h),p.z+1.73*(.35+h),1/(1.25+.06*h),
   bwShadowEnabled(p,underground,interior,blueprint,grip,bodyVisible,supportedHeight)?opacity:0);}gl.uniform3f(bwContactView,p.x,p.z,!underground&&p.z>14&&!interior&&!blueprint?1:0);gl.uniform1f(uday,daylight());gl.uniform1f(usurface,(!underground&&p.z>14)?1:0);gl.uniform1f(uclock,now);gridLights();lightScene();gl.clearColor(.025+daylight()*.15*(p.z>14&&!underground),.038+daylight()*.18*(p.z>14&&!underground),.041+daylight()*.16*(p.z>14&&!underground),1);sunMap();mesh=[];
@@ -3392,7 +3572,7 @@ function render(dialogueFrame=false){bwSyncRuntimeRegion();if(!dialogueFrame)bwU
    const y=b.material?b.y-.3:b.y-.53;
    for(let i=0;i<(Math.hypot(b.x-p.x,b.z-p.z)>15?2:5);i++)ring([b.x,y+i*.043,b.z],.24,.19,[[1,0,0],[0,.12*Math.sin(i),1]],amber,.032,12);
   }else if(!imported)for(let i=0;i<(Math.hypot(b.x-p.x,b.z-p.z)>17?1:3);i++)ring([b.x,b.y+.12*Math.sin(now*3+b.z),b.z],.32,.32,[[Math.cos(a+i*.7),0,Math.sin(a+i*.7)],[0,1,0]],b.material?[1.7,1.14,.29]:[.95,.69,.27],.037,14);if(b.material){
-  if(!dialogueFrame)b.y=topAt(b.x,b.z)+.72;
+  if(!dialogueFrame)b.y=b.urbanLoot?b.floorY+.72:b.ashwickLoot ? .72 : topAt(b.x,b.z)+.72;
   if(!bwReady(bwMaterial[b.material])){box(b.x,b.y-.51,b.z,.85,.4,.56,[.48,.31,.14]);
   for(let sign of [-1,1])box(b.x+sign*.28,b.y-.51,b.z,.06,.43,.61,metal);
   box(b.x,b.y-.45,b.z+.29,.24,.075,.025,[1.5,.85,.25]);}
@@ -3407,19 +3587,26 @@ function render(dialogueFrame=false){bwSyncRuntimeRegion();if(!dialogueFrame)bwU
 }
 if(charging)previewStretch();
 const workPose=dialogueFrame?null:bwWorkPose(),showMeshy=arm>Math.max(1.6,2.25*zoom*fightLift)&&useMeshyPose(workPose);
-if(arm>Math.max(1.6,2.25*zoom*fightLift)&&!showMeshy)model(p.x,p.y,p.z,p.face,p.hp,now);
+const actorVisible=arm>Math.max(1.6,2.25*zoom*fightLift);
+ let actorMesh=null;if(actorVisible&&!showMeshy){const savedMesh=mesh;mesh=[];model(p.x,p.y,p.z,p.face,p.hp,now);actorMesh=new Float32Array(mesh);mesh=savedMesh;}
 drawEncounters();drawStoryWorld();drawGrid();
 if(frameData.length<mesh.length)frameData=new Float32Array(2**Math.ceil(Math.log2(mesh.length)));
  frameData.set(mesh);
  const dynamic=frameData.subarray(0,mesh.length);gl.bindBuffer(gl.ARRAY_BUFFER,db);gl.bufferData(gl.ARRAY_BUFFER,dynamic,gl.DYNAMIC_DRAW);draw(db,dynamic.length);
  draw(scenery,sprayStart);
- drawWorld(eye,w/h/Math.min(1,zoom));
+ drawWorld(eye,w/h/Math.min(1,Math.max(.72,zoom)));
  drawCanopy(eye);
  if(useCabin())meshyCabin.draw(cameraMatrix,eye,[cabinPlot.x,.12,cabinPlot.z],Math.PI,now,0,1,0,0,daylight(),1,1,cabinRanges());
-  if(showMeshy)meshyPlayer.draw(cameraMatrix,eye,[p.x,bwPlayerLookY(),p.z],workPose?.face??p.face,now,Math.hypot(p.vx,p.vz),p.hp/100,0,0,daylight(),(!underground&&p.z>14)?1:0,.84+.067*stage(),null,workPose);
- bwDrawWorld(eye);bwDrawBuildings(eye);bwDecor(eye);bwDrawEquipment(eye,showMeshy,workPose);
+ bwDrawWorld(eye);bwDrawBuildings(eye);bwDecor(eye);
  if(bwPreview&&bwPreviewAt)bwDrawAsset(bwPreview,eye,bwPreviewAt.x,bwPreviewAt.y,bwPreviewAt.z,bwPreviewSize,now*.16);
  if(!bwFast())drawHaze(eye,target);
+ // Isolated final actor pass retains self-depth and prevents any scenery hiding the actor.
+ if(actorVisible){gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniform4fv(bwCameraCutUniform,bwCameraCutOff);bwCameraActorPass=true;
+  try{if(showMeshy)meshyPlayer.draw(cameraMatrix,eye,[p.x,bwPlayerLookY(),p.z],workPose?.face??p.face,now,Math.hypot(p.vx,p.vz),p.hp/100,0,0,daylight(),(!underground&&p.z>14)?1:0,.84+.067*stage(),null,workPose);
+   else if(actorMesh){gl.bindBuffer(gl.ARRAY_BUFFER,db);gl.bufferData(gl.ARRAY_BUFFER,actorMesh,gl.DYNAMIC_DRAW);draw(db,actorMesh.length);}
+   bwDrawEquipment(eye,showMeshy,workPose);
+  }finally{bwCameraActorPass=false;gl.uniform4fv(bwCameraCutUniform,bwCameraCutData);}
+ }
  if(blueprint)drawPlanner();drawEnemyBars();}
 
 function level(k){return sandbox?99:Math.min(99,1+Math.floor(Math.sqrt(xp[k]/4)))}
@@ -3437,7 +3624,7 @@ function bwResourceTarget(o){
 }
 function bwMachineHere(o){return bwResourceAllows(o)&&furniture.includes(o)&&!!o.dungeon===underground;}
 function bwOpenLocalMachine(o){if(!bwMachineHere(o))return note('MOVE CLOSER');return gridDevice(o)?gridOpen(o):storyOpen(o.kind==='research_station'?'journal':'craft');}
-function gather(target=null){if(!playing||flight||grip)return;if(target&&!bwResourceTarget(target))return note('MOVE CLOSER');if(target&&bwDungeonKind(target.kind))return enterDungeon();if(!target&&bwDungeonInReach())return enterDungeon();if(!target&&storyEvidenceNearby()){storyCollectEvidence(storyEvidenceNearby());return}if(!target&&storyNearby()){storyTalk(storyNearby());return}if(!target&&interactSite())return;if(!target&&enterExitCabin())return;if(underground){let b=nearest(furniture.filter(b=>bwResourceAllows(b)&&b.dungeon),3);if(b){if(gridDevice(b))return gridOpen(b);furniture.splice(furniture.indexOf(b),1);inv[b.mat==='stone'?'stone':'wood']+=1;xp.demolition+=20;bwStartWork('crowbar',b);note('RECLAIMED '+b.kind.toUpperCase());saveWorld();}else note('USE FIELD KIT TO BUILD UNDERGROUND');return;}let n=nearest(nodes.filter(n=>bwResourceAllows(n)&&n.n>0),4),q=nearest(structures.filter(n=>bwResourceAllows(n)&&n.n>0),3),b=nearest(furniture.filter(b=>bwResourceAllows(b)&&!b.dungeon&&!bwDungeonKind(b.kind)),2);if(target){n=q=b=null;if(nodes.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=4)n=target;else if(structures.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=3)q=target;else if(furniture.includes(target)&&!target.dungeon&&Math.hypot(target.x-p.x,target.z-p.z)<=2)b=target;else return note("MOVE CLOSER");}if(b&&(!n||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-n.x,p.z-n.z))&&(!q||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-q.x,p.z-q.z))){if(gridDevice(b))return gridOpen(b);furniture.splice(furniture.indexOf(b),1);inv.wood+=1;xp.demolition+=20;bwStartWork('crowbar',b);note('RECLAIMED '+b.kind.toUpperCase());saveWorld();return;}if(q&&(!n||Math.hypot(p.x-q.x,p.z-q.z)<Math.hypot(p.x-n.x,p.z-n.z))){if(q.plot&&plots.find(b=>b.name===q.plot)?.owned&&q.plot!==base?.name){note('PROTECTED STRUCTURE');return}let amt=Math.min(q.n,storyGear('crowbar'));selectedTool='crowbar';q.n-=amt;inv[q.mat]+=amt;xp.demolition+=amt*20;note('SALVAGED '+amt+' '+q.mat.toUpperCase());bwStartWork('crowbar',q);}else if(n){let amt=Math.min(n.n,storyGear(n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar'));selectedTool=n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar';n.n-=amt;inv[n.type]+=amt;xp[n.type]+=amt*20;note('HARVESTED '+amt+' '+n.type.toUpperCase());bwStartWork(selectedTool,n);}else{note('MOVE CLOSER TO A RESOURCE');return}tone(120,.1);saveWorld()}
+function gather(target=null){if(!playing||flight||grip)return;if(target&&(!bwResourceTarget(target)||bwUrbanPlot(p.x,p.z)&&(Math.abs(p.y-(target.y||0))>=2||p.y<-.11)))return note('MOVE CLOSER');if(target&&bwDungeonKind(target.kind))return enterDungeon();if(!target&&bwUrbanLiftNear())return bwOpenUrbanLift();if(!target&&bwDungeonInReach())return enterDungeon();if(!target&&storyEvidenceNearby()){storyCollectEvidence(storyEvidenceNearby());return}if(!target&&storyNearby()){storyTalk(storyNearby());return}if(!target&&interactSite())return;if(!target&&enterExitCabin())return;if(underground){let b=nearest(furniture.filter(b=>bwResourceAllows(b)&&b.dungeon),3);if(b){if(gridDevice(b))return gridOpen(b);furniture.splice(furniture.indexOf(b),1);inv[b.mat==='stone'?'stone':'wood']+=1;xp.demolition+=20;bwStartWork('crowbar',b);note('RECLAIMED '+b.kind.toUpperCase());saveWorld();}else note('USE FIELD KIT TO BUILD UNDERGROUND');return;}const cityLevel=bwUrbanPlot(p.x,p.z);let n=(!cityLevel||p.y>=-.11&&p.y<2)?nearest(nodes.filter(n=>bwResourceAllows(n)&&n.n>0),4):null,q=(!cityLevel||p.y>=-.11)?nearest(structures.filter(n=>bwResourceAllows(n)&&n.n>0&&(!cityLevel||Math.abs(p.y-(n.y||0))<2)),3):null,b=(!cityLevel||p.y>=-.11&&p.y<2)?nearest(furniture.filter(b=>bwResourceAllows(b)&&!b.dungeon&&!bwDungeonKind(b.kind)),2):null;if(target){n=q=b=null;if(nodes.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=4)n=target;else if(structures.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=3)q=target;else if(furniture.includes(target)&&!target.dungeon&&Math.hypot(target.x-p.x,target.z-p.z)<=2)b=target;else return note("MOVE CLOSER");}if(b&&(!n||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-n.x,p.z-n.z))&&(!q||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-q.x,p.z-q.z))){if(gridDevice(b))return gridOpen(b);furniture.splice(furniture.indexOf(b),1);inv.wood+=1;xp.demolition+=20;bwStartWork('crowbar',b);note('RECLAIMED '+b.kind.toUpperCase());saveWorld();return;}if(q&&(!n||Math.hypot(p.x-q.x,p.z-q.z)<Math.hypot(p.x-n.x,p.z-n.z))){if(q.plot&&plots.find(b=>b.name===q.plot)?.owned&&q.plot!==base?.name){note('PROTECTED STRUCTURE');return}let amt=Math.min(q.n,storyGear('crowbar'));selectedTool='crowbar';q.n-=amt;inv[q.mat]+=amt;xp.demolition+=amt*20;note('SALVAGED '+amt+' '+q.mat.toUpperCase());bwStartWork('crowbar',q);}else if(n){let amt=Math.min(n.n,storyGear(n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar'));selectedTool=n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar';n.n-=amt;inv[n.type]+=amt;xp[n.type]+=amt*20;note('HARVESTED '+amt+' '+n.type.toUpperCase());bwStartWork(selectedTool,n);}else{note('MOVE CLOSER TO A RESOURCE');return}tone(120,.1);saveWorld()}
 function pay(cost){if(sandbox)return true;let useStorage=atBase();if(Object.entries(cost).some(([k,v])=>(inv[k]||0)+(useStorage?store[k]||0:0)<v)){note('NOT ENOUGH MATERIALS');return false}for(let k in cost){let take=Math.min(inv[k]||0,cost[k]);inv[k]=(inv[k]||0)-take;if(useStorage)store[k]=(store[k]||0)-(cost[k]-take);}return true}
 function claim(){if(underground)return;let b=nearest(plots.filter(b=>bwResourceAllows(b)),8);if(!b){note('APPROACH A BUILDING');return}if(base&&base!==b){base.owned=false}base=b;b.owned=true;note('CLAIMED '+b.name);if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnClaim==='function')bwFacilityOnClaim();saveWorld()}
 function atBase(){if(typeof bwFacilityOn=='function'&&bwFacilityOn()){if(typeof bwFacilityWorkshopBase==='function'&&bwFacilityWorkshopBase())return true;if(typeof bwFacilityTrainingBase==='function'&&bwFacilityTrainingBase())return true}return !!base&&(underground||bwResourceAllows(base)&&Math.hypot(p.x-base.x,p.z-base.z)<12)}
@@ -3494,6 +3681,7 @@ if(!a.expanded){
 }
 for(const b of initialPickups)if(b.cache!=null&&!pickups.some(a=>a.cache===b.cache))pickups.push({...b});
 bwAshwickMigrate(a);
+for(const b of initialPickups)if(b.urbanLoot&&!pickups.some(q=>q.urbanLoot===b.urbanLoot))pickups.push({...b});
 if(!underground&&p.z>14&&blocked(p.x,p.z,p.y)){
  // Older saves can lie inside a newly solid entrance or on top of a wall.
  for(let radius=.5;radius<=20&&blocked(p.x,p.z,0);radius+=.5){
@@ -3553,6 +3741,7 @@ function useBench(){
 function action(){
  if(grip)return ['Let go',grapple];
  if(bwPoolTrapped())return ['Grab',grapple];
+ if(bwUrbanLiftNear())return ['Floors',bwOpenUrbanLift];
  if(bwDungeonInReach())return [bwDungeonLabel(),enterDungeon];
  if(storyEvidenceNearby())return ['Collect',()=>storyCollectEvidence(storyEvidenceNearby())];
 
@@ -3571,8 +3760,9 @@ function action(){
  if(gridDevice(machine))return ['Power',()=>bwOpenLocalMachine(machine)];
  if(machine)return ['Use',()=>bwOpenLocalMachine(machine)];
  const item=nearest(furniture.filter(b=>bwResourceAllows(b)&&b.dungeon===underground&&!bwDungeonKind(b.kind)),underground?3:2);
- const resource=!underground&&nearest(nodes.filter(n=>bwResourceAllows(n)&&n.n>0),4);
- const wall=!underground&&nearest(structures.filter(q=>bwResourceAllows(q)&&q.n>0),3);
+ const cityLevel=bwUrbanPlot(p.x,p.z);
+ const resource=!underground&&(!cityLevel||p.y>=-.11&&p.y<2)&&nearest(nodes.filter(n=>bwResourceAllows(n)&&n.n>0),4);
+ const wall=!underground&&(!cityLevel||p.y>=-.11)&&nearest(structures.filter(q=>bwResourceAllows(q)&&q.n>0&&(!cityLevel||Math.abs(p.y-(q.y||0))<2)),3);
  if(item||wall||resource){
   const dist=b=>b?Math.hypot(p.x-b.x,p.z-b.z):Infinity;
   return [dist(resource)<=Math.min(dist(wall),dist(item))?'Gather':'Salvage',gather];
@@ -4462,6 +4652,7 @@ function plotMap(full){
    if(bwAshwickUrbanEnabled){rect(-134,76.5,134,123,'#494844');if(full)label('ASHWICK',X(-134),Y(19),'#e9d5b3');}else{rect(-104.25,42,74.5,56,'#081513');rect(-104.25,131.5,74.5,15,'#081513');if(full)label('ASHWICK',X(-104),Y(73),'#b8d6bf');}
   }
   for(const a of roads)rect(...a,"#566361");
+  if(bwAshwickEnabled&&bwAshwickUrbanEnabled)for(const r of bwUrbanWings){rect(r.x,r.z,r.w,r.d,'#c6b396');rect(r.x,r.z,r.w-.5,r.d-.5,'#6c665c');}
   rect(0,49,7,68,'#566361');
   for(let z=17;z<83;z+=4)rect(0,z,.32,2,'#c7bc8e');
   for(const n of nodes)if(bwResourceAllows(n)&&n.n>0)dot(n.x,n.z,1.6,n.type==='wood'?'#588565':'#96a39a');
@@ -4588,7 +4779,7 @@ function tick(t){
  const elapsed=t-last;if(bwFast()&&elapsed<30)return;if(!playing&&elapsed<100)return;last=t;now=t/1000;if(bwFast()&&playing&&elapsed<250){bwFrameMs=.94*bwFrameMs+.06*elapsed;if(t-bwTuneAt>2200){if(bwFrameMs>44)bwScale=Math.max(.45,bwScale-.05);else if(bwFrameMs<35)bwScale=Math.min(.65,bwScale+.025);bwTuneAt=t;}}let dt=Math.min(.12,elapsed/1000);if(playing){const steps=Math.max(1,Math.ceil(dt/.04));for(let i=0;i<steps;i++)update(dt/steps);}bwNpcFrame(t,null);render();bwPrompts();
 }
 requestAnimationFrame(tick);
-if(new URLSearchParams(location.search).has('test'))window.__ebm={get assets(){return {character:meshyPlayer.ready,cabin:meshyCabin.ready,clip:meshyPlayer.clip,cabinVisible:useCabin(),cabinSections:cabinRanges().length,insideCabin:interior===cabinPlot}},blocked,enterExitCabin,cameraPose,bwValidateShell,bwParseGLB,get modular(){return {ready:bwModulesReady,error:bwModuleError,assets:[...bwModuleData.keys()]}},get meshLibrary(){return {loaded:[...bwAssets.keys()],worldHooks:[...bwWorldMapped],activeBuildings:plots.filter(bwBuildingActive).map(b=>b.name),errors:[...bwErrors]}},get state(){return {p,inv,store,xp,tool,rooms,base:base?.name,underground,structures,furniture,sites,discoveries:[...discoveries],enemyHP,worldTime,nodes,sandbox}},move(x,z){p.x=x;p.z=z;p.y=0;p.vx=p.vy=p.vz=0},gather,claim,deposit,dig,enterDungeon,upgrade,placeBuild,saveWorld,loadWorld,lash,damage,interactSite,step(dt){update(dt)},setTime(t){worldTime=t},training:{get state(){return {active:bwTraining.active,key:bwSaveKey(sandbox),entries:bwTraining.entries,guarded:bwTraining.guarded,guardError:bwTraining.guardError,corruptCount:bwTraining.corruptCount,fromTitle:bwTraining.fromTitle,titleSandbox:bwTraining.titleSandbox,activeSandbox:bwTraining.activeSandbox,resumeSandbox:bwTraining.resumeSandbox,rejected:bwTraining.rejected.map(r=>({...r})),audit:bwTraining.audit}},enter:bwEnterTraining,exit:bwExitTraining,reset:bwResetTraining}};
+if(new URLSearchParams(location.search).has('test'))window.__ebm={get assets(){return {character:meshyPlayer.ready,cabin:meshyCabin.ready,clip:meshyPlayer.clip,cabinVisible:useCabin(),cabinSections:cabinRanges().length,insideCabin:interior===cabinPlot}},blocked,enterExitCabin,cameraPose,bwCameraDistance,bwUrbanLiftNear,bwUrbanTravel,bwUrbanDeck,bwValidateShell,bwParseGLB,get modular(){return {ready:bwModulesReady,error:bwModuleError,assets:[...bwModuleData.keys()]}},get meshLibrary(){return {loaded:[...bwAssets.keys()],worldHooks:[...bwWorldMapped],activeBuildings:plots.filter(bwBuildingActive).map(b=>b.name),errors:[...bwErrors]}},get state(){return {p,inv,store,xp,tool,rooms,base:base?.name,underground,structures,furniture,sites,discoveries:[...discoveries],enemyHP,worldTime,nodes,sandbox}},move(x,z){p.x=x;p.z=z;p.y=0;p.vx=p.vy=p.vz=0},gather,claim,deposit,dig,enterDungeon,upgrade,placeBuild,saveWorld,loadWorld,lash,damage,interactSite,step(dt){update(dt)},setTime(t){worldTime=t},training:{get state(){return {active:bwTraining.active,key:bwSaveKey(sandbox),entries:bwTraining.entries,guarded:bwTraining.guarded,guardError:bwTraining.guardError,corruptCount:bwTraining.corruptCount,fromTitle:bwTraining.fromTitle,titleSandbox:bwTraining.titleSandbox,activeSandbox:bwTraining.activeSandbox,resumeSandbox:bwTraining.resumeSandbox,rejected:bwTraining.rejected.map(r=>({...r})),audit:bwTraining.audit}},enter:bwEnterTraining,exit:bwExitTraining,reset:bwResetTraining}};
 window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='Space')bounce();if(e.code==='KeyE')begin();if(e.code==='KeyF')grapple();if(e.code==='KeyR'&&playing&&typeof bwFacilityOn==='function'&&bwFacilityOn()){bwFacilitySpawn(bwFac.engine?bwFac.engine.checkpoint():'bay1');note('BACK TO CHECKPOINT');return}if(e.code==='KeyR'&&playing&&p.z<=14&&!underground&&!dryFooting(p.x,p.z)){unstick();return}if(e.code==='KeyR'&&playing){bwClearReleaseVisual();grip=null;flight=null;p.hp=100;p.x=base?base.x:0;p.z=base?base.z+2:30;p.y=p.vx=p.vy=p.vz=0;underground=false;checkpoint=false;bwSyncRuntimeRegion(true);saveWorld();note('RETURNED TO SAFE AREA')}});window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyE')release()});window.addEventListener('blur',()=>{keys={};joy=[0,0];charging=false;charge=0});
 // Screen coordinates use the actual collision-adjusted camera.
 let zoom=1;
@@ -4597,16 +4788,17 @@ try{
  const prefs=JSON.parse(localStorage.getItem('ebm-camera')||'{}');
  if(['.65','1','1.5'].includes(prefs.speed))speedSelect.value=prefs.speed;
  reverseLook.checked=!!prefs.reverse;
- if(Number.isFinite(prefs.zoom))zoom=clamp(prefs.zoom,.72,1.85);
+ if(Number.isFinite(prefs.zoom))zoom=clamp(prefs.zoom,.28,1.85);
 }catch{}
 speedSelect.onchange=reverseLook.onchange=saveCamera;
 function saveCamera(){if(blueprint)return;
  try{localStorage.setItem('ebm-camera',JSON.stringify({speed:speedSelect.value,reverse:reverseLook.checked,zoom}))}catch{}
 };
 function centerView(){yaw=p.face;pitch=.38;zoom=1;saveCamera()}
+canvas.addEventListener('wheel',e=>{if(!playing||blueprint)return;e.preventDefault();zoom=clamp(zoom*Math.exp(-clamp(e.deltaY,-120,120)*.0025),.28,1.85);saveCamera()},{passive:false});
 $('centerView').onclick=()=>{centerView();$('closePanel').click()};
 function saveActiveSession(){
- if(playing||mapOn||$('storyDialog').open||$('inventory').open||$('panel').style.display==='flex')saveWorld();
+ if(playing||mapOn||$('storyDialog').open||$('inventory').open||$('urbanFloors')?.open||$('panel').style.display==='flex')saveWorld();
 }
 window.addEventListener('pagehide',saveActiveSession);
 document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden)saveActiveSession()});
@@ -4617,7 +4809,7 @@ function project(x,y,z){
  if(!m)return null;
  const row=i=>m[i]*x+m[i+4]*y+m[i+8]*z+m[i+12],w=row(3);
  if(w<.1)return null;
- return {x:(1+row(0)/w)*canvas.clientWidth/2,y:(1-row(1)/w)*canvas.clientHeight/2,unit:canvas.clientHeight*.866*zoom/w};
+ return {x:(1+row(0)/w)*canvas.clientWidth/2,y:(1-row(1)/w)*canvas.clientHeight/2,unit:canvas.clientHeight*.866*Math.max(.72,zoom)/w};
 }
 // Direct tap uses the same range checks and interactions as contextual buttons.
 // BW-26: bounded, cancellable direct approach. No path through walls or chemicals.
@@ -4673,6 +4865,7 @@ function pickNearbyThing(x,y){
   if(d<=1&&d+dist*.008<score){score=d+dist*.008;best=run}
  }
  if(!underground&&p.z>14){
+  const lift=bwUrbanLiftNear();if(lift)add(lift,p.y+1.25,bwOpenUrbanLift,1.3);
   for(const n of storyContacts)add(n,1.2,bwTaskAction(n,3.3,()=>storyTalk(n),()=>!underground&&p.z>14));
   for(const n of nodes)if(bwResourceAllows(n)&&n.n>0&&p.y<2)add(n,n.type==='wood'&&!cutLogs.has(n)?2:.45,bwGatherAction(n,3.6),n.type==='wood'?1.05:.72);
   for(const q of structures)if(bwResourceAllows(q)&&q.n>0&&q.kind!=='bench'&&Math.abs(p.y-(q.y||0))<2)add(q,(q.y||0)+Math.min(1.3,q.h*.6),bwGatherAction(q,2.7),.65);
@@ -4791,6 +4984,7 @@ function bwPrompts(){
  if(grip){add({x:grip.x,z:grip.z},grip.h,'Climb',3,bounce,10);}
  else if(!underground){
  if(p.z>14){
+ const lift=bwUrbanLiftNear();if(lift)add(lift,bwUrbanY(lift.k)+1.25,'Use floors',2.3,bwOpenUrbanLift,30);
  const target=storyTarget(region());
  for(const n of storyContacts)add(n,2.05,'Talk · '+n.name,3.5,()=>storyTalk(n),n.id===target?.id?18:6,n.id===target?.id);
  for(const site of sites)add(site,1.25,'Enter '+site.name,4,()=>{if(nearest(sites,4)===site)interactSite()},3);
@@ -4883,7 +5077,7 @@ canvas.onpointermove=e=>{
  if(sceneTouches.has(e.pointerId)){
   sceneTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch){
-   if(sceneTouches.size===2)zoom=clamp(pinch.start*separation()/pinch.span,.72,1.85);
+   if(sceneTouches.size===2)zoom=clamp(pinch.start*separation()/Math.max(1,pinch.span),.28,1.85);
    return;
   }
  }

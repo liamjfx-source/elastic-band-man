@@ -4,7 +4,13 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.16.2 Ashwick Urban
+**Current source release:** 0.16.3 Ashwick Vertical
+
+## 0.16.3 · Ashwick Vertical (beta)
+- 22 architectural height profiles, 67 storeys, 10 accessible basements, 8 additional ground-floor wings and 55 upper-floor/basement loot records. Floor-selection interaction, roof access, destination collision checks and preserved plot/save records. Upper architectural shell is fixed rather than independently salvageable.
+- World, static asset and foliage cutaway shaders, final player-priority pass and pinch/wheel zoom range 0.28–1.85; prior heading-up minimap retained. Shader fallback keeps the game playable if cutaway compilation is unsupported.
+- 2,855 focused architectural/camera assertions, 41,457 urban layout, 2,547 pilot, 1,360 dynamic collision, 2,016 resource and 1,169 lifecycle assertions passed in extracted-source harnesses. Both lighting-string transformations and complete assembled JavaScript syntax passed. No real game browser/GPU or phone performance verification; local Chromium could not initialise WebGL. Rollback b346c70748e0f9c76917fddf9f845bd2fa04264f.
+- Owner's existing instruction to prioritise playable publication over repeated QA; beta release.
 
 ## 0.16.2 · Heading-up minimap
 - Minimap follows character movement heading; player arrow stays up, world geometry and route markers rotate together, north indicator moves with heading. Full atlas stays north-up and touch waypoint inverse unchanged.
