@@ -1,0 +1,5 @@
+# QA-03 visual integration candidate (not release)
+
+Includes Cursor's QA-02 visual fixes #62 (321bd4e83df56b9f97fc030b019247df37ea3fb1), Dot's R3 world review #61 (77b11d4937e1bbba4cccc9c87bd8b81ec3e83b95) and the isolated HD import #60 (cf1e548e83387b9b7287883f38ec142cf6ef8a4a). The renderer defaults are FXAA, motion blur off, full-resolution; actual cause of smear is not isolated. Cursor reports standalone build success only; editor link was blocked by Liam's running editor. The imported world and HD character remain optional review assets, not silently swapped into the current gameplay preview. See world-port/README.md and character-hd/README.md. The 150k character needs authenticated Drive archive, retargeting, skeletal LODs and native import. Preserve all v6 gameplay and saves, do not overwrite the current editor map. Browser main unchanged.
+
+Next gate: fresh Editor compile, interactive PIE actual-player-camera screenshots with street/forest/cave, R3 independent visual/collision review, HD import and locomotion review. No claim of visual parity, cook or mobile readiness.
