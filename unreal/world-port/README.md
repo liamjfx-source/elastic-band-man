@@ -91,3 +91,17 @@ Ashwick sign/foliage art in the actual UE viewport. The second command above
 covers geometry/material-selection rules only; GPU appearance and capsule
 sweeps have not been verified. Do not use this map to test saves or claim
 streaming, physics, gameplay or material parity.
+
+### Explicit original foliage and sign materials
+
+For a side-by-side visual review, append `--repair-atlases` to the
+`--preview world --walk --native-review` command. This creates a separate
+`NativeLooks_world` map and imports the exact original sign and pine PNGs
+from the R2 GLBs, verified against the two manifest SHA-256 values. It wires
+two-sided unlit signs plus two-sided masked pine cards (original 0.27 alpha
+cutoff and vertex tint). It only overrides known source slots and reports
+each binding in the Editor Output Log. No new textures, downloads, colour
+grading, or changes to the regular PIE preview. Unknown mixed slots remain
+unchanged and need manual inspection; validate the actual viewport before
+using this look in gameplay. This doesn't diagnose the separate PIE
+smearing or road striping in the native prototype.
