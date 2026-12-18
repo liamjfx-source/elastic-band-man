@@ -87,7 +87,13 @@ bool ABlackwaterCharacter::LoadHDVisual()
     GetMesh()->SetVisibility(true);
     GetMesh()->SetHiddenInGame(false);
     GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+    GetMesh()->VisibilityBasedAnimTickOption=EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+    GetMesh()->SetComponentTickEnabled(true);
+    GetMesh()->bPauseAnims=false;
+    GetMesh()->bNoSkeletonUpdate=false;
     GetMesh()->PlayAnimation(HDWalk,true);
+    if(auto* Instance=GetMesh()->GetSingleNodeInstance())
+        Instance->SetRootMotionMode(ERootMotionMode::IgnoreRootMotion);
     PrototypeVisual->SetVisibility(false);
     ElasticVisual->SetVisibility(false);
     ElasticVisual->SetComponentTickEnabled(false);
@@ -107,10 +113,14 @@ void ABlackwaterCharacter::TickHDVisual()
     {
         HDMotion=Desired;
         GetMesh()->PlayAnimation(Desired==2?HDRun:HDWalk,true);
-        if(Desired==0)
-            if(auto* Instance=GetMesh()->GetSingleNodeInstance())Instance->SetPosition(HDWalk->GetPlayLength()*.20f,false);
+        if(auto* Instance=GetMesh()->GetSingleNodeInstance())
+        {
+            Instance->SetRootMotionMode(ERootMotionMode::IgnoreRootMotion);
+            if(Desired==0)Instance->SetPosition(HDWalk->GetPlayLength()*.35f,false);
+        }
     }
-    GetMesh()->SetPlayRate(Desired==0?0.f:FMath::Clamp(Speed/(Desired==2?750.f:450.f),.35f,1.65f));
+    // A small idle playback rate keeps the imported pose evaluated instead of freezing before the first skeletal update.
+    GetMesh()->SetPlayRate(Desired==0?.08f:FMath::Clamp(Speed/(Desired==2?750.f:450.f),.35f,1.65f));
 }
 void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 {
