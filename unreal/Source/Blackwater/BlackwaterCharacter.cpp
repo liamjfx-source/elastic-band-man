@@ -1,4 +1,4 @@
-#include "BlackwaterCharacter.h"
+﻿#include "BlackwaterCharacter.h"
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -32,8 +32,8 @@ ABlackwaterCharacter::ABlackwaterCharacter()
     PrototypeVisual->SetupAttachment(RootComponent);
     PrototypeVisual->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     PrototypeVisual->SetRelativeScale3D(FVector(0.65f, 0.65f, 1.5f));
-    static ConstructorHelpers::FObjectFinder<UStaticMesh> Mesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
-    if (Mesh.Succeeded()) PrototypeVisual->SetStaticMesh(Mesh.Object);
+    static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+    if (SphereMesh.Succeeded()) PrototypeVisual->SetStaticMesh(SphereMesh.Object);
 }
 void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 {
@@ -64,3 +64,4 @@ void ABlackwaterCharacter::Zoom(float Value)
 }
 void ABlackwaterCharacter::StartRun() { GetCharacterMovement()->MaxWalkSpeed = 750.f; }
 void ABlackwaterCharacter::StopRun() { GetCharacterMovement()->MaxWalkSpeed = 450.f; }
+
