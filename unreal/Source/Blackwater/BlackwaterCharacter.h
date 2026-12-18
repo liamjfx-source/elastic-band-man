@@ -7,6 +7,7 @@ class USpringArmComponent;
 class UCameraComponent;
 class UStaticMeshComponent;
 class UElasticBandVisual;
+class ABWPreviewInteractable;
 
 UCLASS()
 class BLACKWATER_API ABlackwaterCharacter : public ACharacter
@@ -15,6 +16,12 @@ class BLACKWATER_API ABlackwaterCharacter : public ACharacter
 public:
     ABlackwaterCharacter();
     virtual void BeginPlay() override;
+    int32 ResourceCount(FName Key) const;
+    FString InteractionPrompt() const;
+    FString SurvivalNotice() const;
+    FString Objective() const;
+    FString BaseName() const { return ClaimedBase; }
+    bool HasHammer() const { return bHammer; }
 protected:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 private:
@@ -22,6 +29,15 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UCameraComponent> FollowCamera;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> PrototypeVisual;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UElasticBandVisual> ElasticVisual;
+    TMap<FName,int32> Resources;
+    FString ClaimedBase,Notice;
+    float NoticeUntil=0.f;
+    int32 CollectedPiles=0;
+    bool bHammer=false,bVisitedInterior=false;
+    ABWPreviewInteractable* FindInteraction() const;
+    void Interact();
+    void CraftHammer();
+    void NotifySurvival(const FString& Message);
     float StretchStarted = -1.f;
     void StartStretch();
     void ReleaseStretch();

@@ -1,0 +1,3 @@
+# BW-UE-04 — Native survival preview
+
+Adds proximity E interactions (range 230 cm, line of sight), one-use resource pickups, four inventory counters, C hammer recipe (2 wood + 2 stone, provisional preview economy), single base claim, sequential starter objectives and canvas HUD. Six surface entrance markers lead to separate enclosed underground rooms with lighting, band loot and paired surface return points. Capsule overlap and TeleportTo guard travel. These are native test chambers, not the full original caves or missions. Inventory/base/session state is transient; no save migration or construction yet. Runtime test map only. Existing original character rendering and browser game unaffected. Local Unreal compile and PIE verification required; source checks only.

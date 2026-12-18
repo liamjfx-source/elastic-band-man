@@ -1,7 +1,9 @@
 #include "AshwickPreview.h"
+#include "BlackwaterPreviewGameplay.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/TextRenderComponent.h"
+#include "Components/PointLightComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
@@ -479,5 +481,58 @@ void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin)
     }
     B.Box(0,-95,2.5f,20,.45f,5,Rock);
     B.Text(TEXT("OZ-13 CAVE NETWORK"),0,-25.2f,3.7f,.43f,White);
+    // Native preview interaction markers, all using the exact world origin.
+    auto MarkerAt=[&](float X,float Z,float H,EBWPreviewKind Kind,const FString& Label,FName Resource,int32 Amount,FVector Destination,bool Enter)
+    {
+        const FVector Location=Origin+B.Pos(X,Z,H);
+        if(ABWPreviewInteractable* MarkerActor=World->SpawnActor<ABWPreviewInteractable>(Location,FRotator::ZeroRotator))
+            MarkerActor->Configure(Kind,Label,Resource,Amount,Destination,Enter);
+    };
+    const FName WoodKey(TEXT("wood")),StoneKey(TEXT("stone")),MetalKey(TEXT("metal")),BandKey(TEXT("bands"));
+    // Starter supplies near the spawn road; repeated elsewhere at building approaches.
+    MarkerAt(-137,101,.5f,EBWPreviewKind::Resource,TEXT("wood"),WoodKey,3,FVector::ZeroVector,false);
+    MarkerAt(-131,103,.5f,EBWPreviewKind::Resource,TEXT("stone"),StoneKey,3,FVector::ZeroVector,false);
+    MarkerAt(-137,105,.5f,EBWPreviewKind::Resource,TEXT("metal"),MetalKey,3,FVector::ZeroVector,false);
+    for(const FSite& S:Sites)
+    {
+        MarkerAt(S.X,S.Z+S.Depth*.5f+1.1f,.55f,EBWPreviewKind::Claim,S.Name,NAME_None,0,FVector::ZeroVector,false);
+        MarkerAt(S.X+S.Width*.36f,S.Z+S.Depth*.5f+1.0f,.5f,EBWPreviewKind::Resource,TEXT("metal"),MetalKey,2,FVector::ZeroVector,false);
+    }
+    for(const FSite& S:BlackwaterSites)
+    {
+        MarkerAt(S.X,S.Z+S.Depth*.5f+1.1f,.55f,EBWPreviewKind::Claim,S.Name,NAME_None,0,FVector::ZeroVector,false);
+        MarkerAt(S.X+2.7f,S.Z+S.Depth*.5f+1.4f,.5f,EBWPreviewKind::Resource,TEXT("wood"),WoodKey,3,FVector::ZeroVector,false);
+        MarkerAt(S.X-2.7f,S.Z+S.Depth*.5f+1.4f,.5f,EBWPreviewKind::Resource,TEXT("stone"),StoneKey,3,FVector::ZeroVector,false);
+    }
+    // All six entrances now have a paired, separate underground preview room.
+    // Stable slot spacing keeps the rooms and their return markers isolated.
+    for(int32 I=0;I<6;++I)
+    {
+        const float X=Entrances[I].X,Z=Entrances[I].Y;
+        const float RoomX=-55.f+I*22.f,RoomZ=-12.f,Level=-22.f;
+        const FColor RoomColor=I%2?Rock:Steel;
+        B.Box(RoomX,RoomZ,Level-.16f,16,18,.32f,Concrete);
+        B.Box(RoomX,RoomZ,Level+4.5f,16,18,.30f,RoomColor);
+        for(float Side:{-1.f,1.f})
+        {
+            B.Box(RoomX+Side*7.85f,RoomZ,Level+2.2f,.3f,18,4.4f,RoomColor);
+            B.Box(RoomX,RoomZ+Side*8.85f,Level+2.2f,16,.3f,4.4f,RoomColor);
+            for(float Row:{-4.f,0.f,4.f})
+            {
+                B.Box(RoomX+Side*5.5f,RoomZ+Row,Level+.55f,1.8f,1.1f,1.1f,Steel);
+                B.Box(RoomX+Side*5.5f,RoomZ+Row,Level+1.18f,1.9f,1.2f,.16f,RoomColor);
+            }
+        }
+        // Point lights provide actual local illumination below the landscape.
+        UPointLightComponent* Light=NewObject<UPointLightComponent>(Root);
+        Root->AddInstanceComponent(Light);Light->SetupAttachment(Scene);
+        Light->SetRelativeLocation(B.Pos(RoomX,RoomZ,Level+3.7f));
+        Light->SetIntensity(3500.f);Light->SetAttenuationRadius(1600.f);
+        Light->SetLightColor(I%2?FLinearColor(.60f,.82f,.52f):FLinearColor(.62f,.82f,1.f));
+        Light->SetCastShadows(false);Light->RegisterComponent();
+        MarkerAt(X,Z+2.7f,.6f,EBWPreviewKind::Travel,FString(TEXT("Enter "))+PortalNames[I],NAME_None,0,Origin+B.Pos(RoomX,RoomZ+5.f,Level+.05f),true);
+        MarkerAt(RoomX,RoomZ+7.f,Level+.55f,EBWPreviewKind::Travel,TEXT("Return to surface"),NAME_None,0,Origin+B.Pos(X,Z+4.0f,.15f),false);
+        MarkerAt(RoomX,RoomZ-4.f,Level+.55f,EBWPreviewKind::Resource,TEXT("bands"),BandKey,5,FVector::ZeroVector,false);
+    }
     UE_LOG(LogTemp,Display,TEXT("Blackwater native preview: %d Ashwick buildings, %d Blackwater buildings, %d trees, %d pieces"),static_cast<int32>(UE_ARRAY_COUNT(Sites)),static_cast<int32>(UE_ARRAY_COUNT(BlackwaterSites)),TreeCount,B.PieceCount);
 }

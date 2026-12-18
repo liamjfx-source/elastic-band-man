@@ -1,5 +1,8 @@
 ﻿#include "BlackwaterCharacter.h"
 #include "ElasticBandVisual.h"
+#include "BlackwaterPreviewGameplay.h"
+#include "EngineUtils.h"
+#include "Components/CapsuleComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -58,6 +61,8 @@ void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindAction("Run", IE_Released, this, &ABlackwaterCharacter::StopRun);
     Input->BindAction("Stretch", IE_Pressed, this, &ABlackwaterCharacter::StartStretch);
     Input->BindAction("Stretch", IE_Released, this, &ABlackwaterCharacter::ReleaseStretch);
+    Input->BindAction("Interact", IE_Pressed, this, &ABlackwaterCharacter::Interact);
+    Input->BindAction("CraftHammer", IE_Pressed, this, &ABlackwaterCharacter::CraftHammer);
 }
 void ABlackwaterCharacter::MoveForward(float Value)
 {
@@ -90,4 +95,95 @@ void ABlackwaterCharacter::ReleaseStretch()
     const FRotator View=Controller?Controller->GetControlRotation():GetActorRotation();
     const FVector Forward=FRotationMatrix(FRotator(0.f,View.Yaw,0.f)).GetUnitAxis(EAxis::X);
     LaunchCharacter(Forward*FMath::Lerp(450.f,1550.f,Charge)+FVector(0,0,FMath::Lerp(520.f,1050.f,Charge)),true,true);
+}
+
+int32 ABlackwaterCharacter::ResourceCount(FName Key) const { return Resources.FindRef(Key); }
+void ABlackwaterCharacter::NotifySurvival(const FString& Message)
+{
+    Notice=Message;
+    NoticeUntil=GetWorld()?GetWorld()->GetTimeSeconds()+4.f:0.f;
+}
+FString ABlackwaterCharacter::SurvivalNotice() const
+{
+    return GetWorld()&&GetWorld()->GetTimeSeconds()<NoticeUntil?Notice:FString();
+}
+ABWPreviewInteractable* ABlackwaterCharacter::FindInteraction() const
+{
+    if(!GetWorld())return nullptr;
+    ABWPreviewInteractable* Best=nullptr;
+    double Distance=230.0*230.0;
+    for(TActorIterator<ABWPreviewInteractable> It(GetWorld());It;++It)
+    {
+        ABWPreviewInteractable* Item=*It;
+        if(!IsValid(Item)||Item->IsActorBeingDestroyed())continue;
+        const double D=FVector::DistSquared(GetActorLocation(),Item->GetActorLocation());
+        if(D>=Distance)continue;
+        FCollisionQueryParams Query;
+        Query.AddIgnoredActor(this);
+        Query.AddIgnoredActor(Item);
+        if(GetWorld()->LineTraceTestByChannel(GetActorLocation(),Item->GetActorLocation(),ECC_Visibility,Query))continue;
+        Best=Item;Distance=D;
+    }
+    return Best;
+}
+FString ABlackwaterCharacter::InteractionPrompt() const
+{
+    const ABWPreviewInteractable* Item=FindInteraction();
+    if(!Item)return FString();
+    if(Item->Kind==EBWPreviewKind::Resource)return FString::Printf(TEXT("E  Collect %s (+%d)"),*Item->Label,Item->Amount);
+    if(Item->Kind==EBWPreviewKind::Claim)return FString::Printf(TEXT("E  Claim %s as base"),*Item->Label);
+    return FString::Printf(TEXT("E  %s"),*Item->Label);
+}
+FString ABlackwaterCharacter::Objective() const
+{
+    if(CollectedPiles<3)return TEXT("01  Find and collect three supply piles");
+    if(!bHammer)return TEXT("02  Craft a hammer (C): 2 wood + 2 stone");
+    if(ClaimedBase.IsEmpty())return TEXT("03  Claim an abandoned building");
+    if(!bVisitedInterior)return TEXT("04  Explore an underground entrance");
+    return TEXT("Preview objectives complete — explore Blackwater and Ashwick");
+}
+void ABlackwaterCharacter::Interact()
+{
+    ABWPreviewInteractable* Item=FindInteraction();
+    if(!Item){NotifySurvival(TEXT("Move closer to an interaction marker"));return;}
+    if(Item->Kind==EBWPreviewKind::Resource)
+    {
+        Resources.FindOrAdd(Item->Resource)+=Item->Amount;
+        ++CollectedPiles;
+        NotifySurvival(FString::Printf(TEXT("Collected %d %s"),Item->Amount,*Item->Label));
+        Item->Destroy();
+        return;
+    }
+    if(Item->Kind==EBWPreviewKind::Claim)
+    {
+        if(ClaimedBase==Item->Label){NotifySurvival(TEXT("This is already your base"));return;}
+        if(!ClaimedBase.IsEmpty()){NotifySurvival(TEXT("A base is already claimed in this preview"));return;}
+        ClaimedBase=Item->Label;
+        NotifySurvival(FString::Printf(TEXT("Base claimed: %s"),*ClaimedBase));
+        return;
+    }
+    const FVector Target=Item->Destination+FVector(0,0,GetCapsuleComponent()->GetScaledCapsuleHalfHeight()+5.f);
+    FCollisionQueryParams Query;
+    Query.AddIgnoredActor(this);
+    if(GetWorld()->OverlapBlockingTestByChannel(Target,FQuat::Identity,ECC_Pawn,
+       FCollisionShape::MakeCapsule(GetCapsuleComponent()->GetScaledCapsuleRadius(),GetCapsuleComponent()->GetScaledCapsuleHalfHeight()),Query))
+    {NotifySurvival(TEXT("Entrance blocked; travel cancelled"));return;}
+    if(TeleportTo(Target,GetActorRotation(),false,false))
+    {
+        GetCharacterMovement()->StopMovementImmediately();
+        StretchStarted=-1.f;
+        if(Item->bEnterInterior)bVisitedInterior=true;
+        NotifySurvival(Item->Label);
+    }
+}
+void ABlackwaterCharacter::CraftHammer()
+{
+    const FName WoodKey(TEXT("wood")),StoneKey(TEXT("stone"));
+    if(bHammer){NotifySurvival(TEXT("Hammer already crafted"));return;}
+    if(ResourceCount(WoodKey)<2||ResourceCount(StoneKey)<2)
+    {NotifySurvival(TEXT("Hammer requires 2 wood and 2 stone"));return;}
+    Resources.FindOrAdd(WoodKey)-=2;
+    Resources.FindOrAdd(StoneKey)-=2;
+    bHammer=true;
+    NotifySurvival(TEXT("Crafted hammer"));
 }

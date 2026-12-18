@@ -1,6 +1,7 @@
 #include "BlackwaterGameMode.h"
 #include "BlackwaterCharacter.h"
 #include "AshwickPreview.h"
+#include "BlackwaterPreviewGameplay.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -8,6 +9,7 @@
 ABlackwaterGameMode::ABlackwaterGameMode()
 {
     DefaultPawnClass = ABlackwaterCharacter::StaticClass();
+    HUDClass = ABWPreviewHUD::StaticClass();
 }
 
 void ABlackwaterGameMode::StartPlay()
