@@ -127,6 +127,7 @@ bool bwCameraObstruction(vec3 point,vec3 lens){
  float r=mix(.78,1.45,clamp(along/len,0.,1.));
  return dot(offset,offset)<r*r;
 }`;
+function bwNoCameraCut(fragment){return fragment.replace(bwCameraCutGLSL,'').replace(' if(vCol.r>=0.&&bwCameraObstruction(P,uEye))discard;','').replace(' if(bwCameraObstruction(cameraLeafPos,eye))discard;','');}
 const bwCameraCutData=new Float32Array(4),bwCameraCutOff=new Float32Array(4);
 let bwCameraActorPass=false;
 const fs=(deriv?'#extension GL_OES_standard_derivatives : enable\n':'')+`#ifdef GL_FRAGMENT_PRECISION_HIGH
@@ -393,7 +394,7 @@ function bwLinkWorld(fragment){
  finally{gl.deleteShader(vertex);if(pixel)gl.deleteShader(pixel)}
 }
 let pr;
-try{pr=bwLinkWorld(fsWorld)}catch(e){if(fsWorld===fs)throw e;console.warn('BW-39 world shader fallback:',e.message);pr=bwLinkWorld(fs)}
+try{pr=bwLinkWorld(fsWorld)}catch(e){console.warn('World shader fallback:',e.message);try{pr=bwLinkWorld(fs)}catch(e2){console.warn('Camera cutaway shader unsupported; retaining player-priority rendering:',e2.message);pr=bwLinkWorld(bwNoCameraCut(fs));}}
 gl.useProgram(pr);let apos=gl.getAttribLocation(pr,'aPos'),acol=gl.getAttribLocation(pr,'aCol'),uvp=gl.getUniformLocation(pr,'uVP'),ueye=gl.getUniformLocation(pr,'uEye'),upl=gl.getUniformLocation(pr,'uPlayer'),uGrid=gl.getUniformLocation(pr,'uGridLights[0]'),uday=gl.getUniformLocation(pr,'uDay'),usurface=gl.getUniformLocation(pr,'uSurface'),uclock=gl.getUniformLocation(pr,'uClock');const bwCameraCutUniform=gl.getUniformLocation(pr,'uBWCameraCut');const bwShadowFeet=gl.getUniformLocation(pr,'uBWShadowFeet');const bwContactView=gl.getUniformLocation(pr,'uBWContactView');gl.enable(gl.DEPTH_TEST);gl.clearColor(.027,.038,.04,1);let sb=gl.createBuffer(),db=gl.createBuffer(),mesh=[];
 const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/(Math.hypot(...a)||1)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function matmul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o}function look(e,t){let z=norm(sub(e,t)),x=norm(cross([0,1,0],z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]}function perspective(a){let f=Math.max(.72,zoom)/Math.tan(Math.PI/6),n=.09,far=155;return [f/a,0,0,0,0,f,0,0,0,blueprint?(innerHeight<500?-.18:-.12):0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]}
 function tri(a,b,c,col){let [r,g,bv]=col;mesh.push(a[0],a[1],a[2],r,g,bv,b[0],b[1],b[2],r,g,bv,c[0],c[1],c[2],r,g,bv)}function quad(a,b,c,d,col){tri(a,b,c,col);tri(a,c,d,col)}function oriented(c,u,v,w,col){let p=[];for(let j=0;j<8;j++)p.push(add(c,add(mul(u,j&1?1:-1),add(mul(v,j&2?1:-1),mul(w,j&4?1:-1)))));for(let [a,b,c,d,s] of [[0,1,3,2,.66],[4,6,7,5,.79],[0,4,5,1,.52],[2,3,7,6,1.05],[0,2,6,4,.73],[1,5,7,3,.88]])quad(p[a],p[b],p[c],p[d],mul(col,s))}function box(x,y,z,w,h,d,col){oriented([x,y,z],[w/2,0,0],[0,h/2,0],[0,0,d/2],col)}function rod(a,b,r,col){let axis=sub(b,a),n=norm(axis),u=norm(cross(n,Math.abs(n[1])>.9?[1,0,0]:[0,1,0])),v=cross(n,u);oriented(mul(add(a,b),.5),mul(u,r),mul(axis,.5),mul(v,r),col)}function ring(c,r1,r2,rot,col,th=.035,segments=16){
@@ -2155,8 +2156,7 @@ if(bwAshwickEnabled&&bwAshwickUrbanEnabled)bwUrbanBuildWings();
 initialNodes.push(...nodes.map(n=>n.n));let staticMesh=packWorld();
 // Drawing cutouts separately lets opaque surfaces use the GPU's early depth
 // rejection. The moving camera reuses the same batches for both passes.
-const canopy=gl.createProgram();
-gl.attachShader(canopy,shader(gl.VERTEX_SHADER,`
+const bwCanopyVertex=`
 attribute vec3 aPos,aCol;
 uniform mat4 vp;
 uniform mediump vec3 eye;
@@ -2175,8 +2175,8 @@ void main(){
  float glow=pow(max(0.,dot(normalize(delta),normalize(vec3(-.46,.44,-.76)))),9.);
  haze+=vec3(1.,.67,.32)*glow*day*.52;
  veil=1.-exp(-d*d*mix(.00132,.00069,day));
-}`));
-gl.attachShader(canopy,shader(gl.FRAGMENT_SHADER,`
+}`;
+const bwCanopyFragment=`
 precision mediump float;
 uniform sampler2D pine;
 uniform mediump vec3 eye;
@@ -2191,10 +2191,9 @@ void main(){
  if(sampleLeaf.a<.27)discard;
  vec3 col=sampleLeaf.rgb*vec3(.84,.95,.89)*leaf.z;
  gl_FragColor=vec4(mix(col,haze,veil),1.);
-}`));
-gl.bindAttribLocation(canopy,apos,'aPos');gl.bindAttribLocation(canopy,acol,'aCol');
-gl.linkProgram(canopy);
-if(!gl.getProgramParameter(canopy,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(canopy));
+}`;
+function bwLinkCanopy(v,f){const program=gl.createProgram();let vertex,pixel;try{vertex=shader(gl.VERTEX_SHADER,v);pixel=shader(gl.FRAGMENT_SHADER,f);gl.attachShader(program,vertex);gl.attachShader(program,pixel);gl.bindAttribLocation(program,apos,'aPos');gl.bindAttribLocation(program,acol,'aCol');gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));return program;}catch(e){gl.deleteProgram(program);throw e;}finally{if(vertex)gl.deleteShader(vertex);if(pixel)gl.deleteShader(pixel);}}
+let canopy;try{canopy=bwLinkCanopy(bwCanopyVertex,bwCanopyFragment)}catch(e){console.warn('Foliage cutaway fallback:',e.message);canopy=bwLinkCanopy(bwCanopyVertex,bwNoCameraCut(bwCanopyFragment));}
 const canopyVP=gl.getUniformLocation(canopy,'vp'),canopyEye=gl.getUniformLocation(canopy,'eye'),canopyDay=gl.getUniformLocation(canopy,'day'),canopyCut=gl.getUniformLocation(canopy,'uBWCameraCut');
 gl.useProgram(canopy);gl.uniform1i(gl.getUniformLocation(canopy,'pine'),4);gl.useProgram(pr);
 let sprayStart=0;
@@ -2232,7 +2231,7 @@ function drawWorld(eye,aspect){
   if(!bwStaticBatchAllows(b,zone,currentAnnex?.kind))continue;
   if(!b.wide){
    let dx=b.X-eye[0],dz=b.Z-eye[2],depth=dx*sin-dz*cos;
-   if(depth < -15 || depth>(bwFast()?45:quality<1?58:68) || Math.abs(dx*cos+dz*sin)>16+Math.max(0,depth)*aspect*.68+aspect*9)continue;
+   if(depth < -15 || depth>(bwFast()?45:quality<1?58:68)+Math.max(0,arm-6.6) || Math.abs(dx*cos+dz*sin)>16+Math.max(0,depth)*aspect*.68+aspect*9)continue;
   }
   b.depth=b.sky?10000:b.wide?9000:Math.abs(b.X-eye[0])+Math.abs(b.Z-eye[2]);
   (b.card?visibleCanopy:visible).push(b);
@@ -3348,7 +3347,7 @@ function createMeshyRenderer(data,rigged){
    }
    function animate(time,speed,work,origin,face,size){const gait=bwLocomotionStep(bwGait,speed,time,p,origin);let name=grip?'grabHold':flight?.visualMantle?'mantle':charging?'stretchCharge':work?'toolStroke':((flight&&(!flight.high||bwRigStretch()))||bwBounceAir)?'jump':gait;if(name!==lastClip){previousPose.set(pose);blendStart=lastClip?time:-1;const blend=bwLocomotionBlend(lastClip,name);bwGaitBlend=blend.duration;bwGaitEase=blend.ease;clipTime=bwLocomotionCarry(lastClip,name,clipTime,clips);lastClip=name;}else clipTime+=Math.max(0,Math.min(.08,time-lastTime))*(name==='walk'?Math.max(.45,Math.min(1.35,speed/5.8)):1);lastTime=time;let c=clips[name==='grabHold'?'idle':['mantle','stretchCharge','toolStroke'].includes(name)?'jump':name],phase=name==='grabHold'?0:name==='mantle'?.42+.58*clamp(flight.time/flight.duration,0,1):name==='stretchCharge'?.18*charge:name==='toolStroke'?(.10+.42*work.lift+.14*work.impact):name==='jump'?(flight?Math.min(1,flight.time/flight.duration):bwBouncePhase()):(clipTime%c.duration)/c.duration;let f=phase*(c.count-1),i=Math.floor(f),j=Math.min(i+1,c.count-1),mix=f-i,b=blendStart<0?1:bwLocomotionWeight(time-blendStart,bwGaitBlend,bwGaitEase);for(let k=0;k<pose.length;k++){let v=c.data[i*pose.length+k]*(1-mix)+c.data[j*pose.length+k]*mix;pose[k]=previousPose[k]*(1-b)+v*b;}if(name==='grabHold')poseGrab(b,origin,face,size);gl.uniformMatrix4fv(locations.uBones,false,pose);}
   const ext=gl.getExtension('OES_standard_derivatives');
-  const originalFragment=fs;
+  const originalFragment=bwCameraCutUniform===null?bwNoCameraCut(fs):fs;
   const meshFragment=originalFragment
     .replace('varying mediump vec3 vCol;', 'varying mediump vec3 vNormal;varying mediump vec2 vUV;uniform sampler2D uBase,uNormal,uRough;')
     .replace('void main(){\n vec3 P=', 'void main(){\n vec3 vCol=texture2D(uBase,vUV).rgb;\n vec3 P=')
@@ -3595,7 +3594,7 @@ if(frameData.length<mesh.length)frameData=new Float32Array(2**Math.ceil(Math.log
  frameData.set(mesh);
  const dynamic=frameData.subarray(0,mesh.length);gl.bindBuffer(gl.ARRAY_BUFFER,db);gl.bufferData(gl.ARRAY_BUFFER,dynamic,gl.DYNAMIC_DRAW);draw(db,dynamic.length);
  draw(scenery,sprayStart);
- drawWorld(eye,w/h/Math.min(1,zoom));
+ drawWorld(eye,w/h/Math.min(1,Math.max(.72,zoom)));
  drawCanopy(eye);
  if(useCabin())meshyCabin.draw(cameraMatrix,eye,[cabinPlot.x,.12,cabinPlot.z],Math.PI,now,0,1,0,0,daylight(),1,1,cabinRanges());
  bwDrawWorld(eye);bwDrawBuildings(eye);bwDecor(eye);
