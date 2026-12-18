@@ -355,6 +355,7 @@ def apply_review_materials(actor, overrides, materials_in_source):
 def spawn_walk_preview(spawn, mode, meshes, registry, pos, dims, cube, axis,
                        native_review=False, vertex_tint=None, material_map=None):
     selected,(x,z),boxes=walk_layout(mode,registry,legacy_structure_collision=native_review)
+    if mode=='world' and 'ashwick_frontage' in meshes:selected=selected|{'ashwick_frontage'}
     mesh_origin=unreal.Vector()
     mesh_rotation=unreal.Rotator()
     if native_review:
@@ -452,6 +453,7 @@ def run(directory, mode, walk=False, native_review=False, repair_atlases=False):
     if walk:
         # Validate before creating packages. Import only geometry placed in this level.
         selected,_,_=walk_layout(mode,registry)
+        if mode=='world' and 'ashwick_frontage' in files:selected=selected|{'ashwick_frontage'}
         files={k:files[k] for k in sorted(selected|{'axis_probe'})}
     atlas_bytes=read_original_atlases(files,manifest['atlas_sha256']) if repair_atlases else None
     if repair_atlases and mode=='world' and set(atlas_bytes)!={'signs','bough'}:
