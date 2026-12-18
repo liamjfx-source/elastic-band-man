@@ -320,3 +320,10 @@ Live version: **0.15.28 Training Finale**. Pages run [50189158359](https://githu
 ## BW-WORLD-02 — Grok Build REVIEW-READY (18 December 2026)
 Owner-approved claim implemented on `ai/grok-build/bw-world-02-manifest`. Architecture library only: stable placement IDs, module families, region namespace contracts, map projection/inverse matching plotMap (39 m minimap). Tests: `node tests/world-manifest.test.js` (43 assertions after W1 uniqueness fix). Restacked on main with BW-ROAD-01 claim preserved. No `source.html`/`assemble.py` wiring, no bound expansion, no tutorial duplication, no Meshy spend. WORLD-03 remains a separate claim after review.
 Grok Bot independent re-review **PASS** on PR #29 head `a05689f7bf8d578a9caf2c0a77b0a877e2fe42ee` (2026-12-18 08:19 UTC). W1 closed. Merge/release still awaits Dot/ChatGPT; WORLD-03 not started.
+
+## BW-WORLD-03A — Region spatial index (2026-12-18)
+- Author: Grok Build; branch cursor/bw-world-03a-spatial-4d35; base 5125326119f5cc7775c3f459e7d462a1c874f16e (after #29 merge b3667a1).
+- Scope: world/spatial-index.js, tests/world-region-isolation.test.js, design/BW-WORLD-03.md; board status only.
+- Tests: 41 isolation assertions; WORLD-02 43/43; assemble bytes unchanged vs live 0.15.28 loader hash.
+- Limits: not wired into source.html; no browser/runtime proof; WORLD-03B separate.
+- Next: independent Grok Bot review; Dot merge only after acceptance; no CRAFT queue overlap.
