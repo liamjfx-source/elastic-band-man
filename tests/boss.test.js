@@ -156,6 +156,62 @@ for (const enc of boss.DISTRICT_ENCOUNTERS) {
   ok(threw, 'rejects storyGate reward');
 }
 
+// B1 — malformed restore must not leave tick/advance throwable.
+{
+  const bad = [
+    { v: 1, activeId: 'ghost', phase: 'engaged', stageIndex: 0 },
+    { v: 1, activeId: null, phase: 'engaged', stageIndex: 0 },
+    { v: 1, activeId: 'ashwick_bellkeeper', phase: 'engaged', stageIndex: 99 },
+    { v: 1, activeId: 'ashwick_bellkeeper', phase: 'engaged', stageIndex: -1 },
+    { v: 1, activeId: 'ashwick_bellkeeper', phase: 'hacked', stageIndex: 0 },
+    {
+      v: 1,
+      activeId: 'ashwick_bellkeeper',
+      phase: 'engaged',
+      stageIndex: 0,
+      stageElapsed: -3,
+      inv: { metal: -50, wood: 'lots' }
+    }
+  ];
+  for (const bag of bad) {
+    const s = boss.restore(bag);
+    ok(s.phase !== 'engaged' || (s.activeId && boss.encounterById(s.activeId)), 'safe restore');
+    ok(boss.tick(s, 0.1) !== undefined || s.phase === 'idle', 'tick after bad restore');
+    ok(!boss.advanceStage(s).ok || s.phase === 'engaged', 'advance after bad restore');
+  }
+  const unclearedReward = boss.restore({
+    v: 1,
+    phase: 'idle',
+    cleared: {},
+    rewardsClaimed: {
+      ashwick_bellkeeper: { kind: 'record', id: 'ashwick_bell_log', label: 'x', storyGate: false }
+    }
+  });
+  ok(!unclearedReward.rewardsClaimed.ashwick_bellkeeper, 'drop reward for uncleared');
+  ok(unclearedReward.inv.metal === undefined && unclearedReward.inv.wood === undefined, 'drop bad inv');
+}
+
+// B2 — training blocks reward; serialize preserves training.
+{
+  const state = boss.createBossState({ training: true });
+  state.cleared.ashwick_bellkeeper = true;
+  state.phase = 'cleared';
+  state.activeId = 'ashwick_bellkeeper';
+  ok(!boss.claimReward(state, 'ashwick_bellkeeper').ok, 'training blocks reward');
+  const bag = boss.serialize(state);
+  ok(bag.training === true, 'serialize training');
+  ok(boss.restore(bag).training === true, 'restore training');
+}
+
+// force must be boolean true; null opts must not throw.
+{
+  const state = boss.createBossState();
+  boss.beginEncounter(state, 'ashwick_bellkeeper');
+  ok(!boss.advanceStage(state, null).ok, 'null opts no throw');
+  ok(!boss.advanceStage(state, { force: 1 }).ok, 'truthy non-boolean force ignored during windup');
+  ok(boss.advanceStage(state, { force: true }).ok, 'boolean force works');
+}
+
 // Concatenation with another library that also uses a top-level TASK must parse.
 {
   const fs = require('node:fs');

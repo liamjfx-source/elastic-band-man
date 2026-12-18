@@ -322,7 +322,7 @@ function createBossState(seed = {}) {
     suppliesTaken: Object.create(null),
     rewardsClaimed: Object.create(null),
     cleared: Object.create(null),
-    inv: Object.assign(Object.create(null), seed.inv || {}),
+    inv: sanitizeInv(seed.inv),
     log: [],
     training: !!seed.training,
     // Explicit: this module never mutates live damage numbers.
@@ -398,7 +398,15 @@ function tick(state, dt) {
   if (state.phase !== 'engaged') return currentTelegraph(state);
   requireValid(Number.isFinite(dt) && dt >= 0 && dt < 5, 'tick dt');
   const enc = activeEncounter(state);
-  const stage = enc.stages[state.stageIndex];
+  const stage = enc && enc.stages[state.stageIndex];
+  if (!enc || !stage) {
+    // Defensive: malformed engaged state → idle rather than throw.
+    state.phase = 'idle';
+    state.activeId = null;
+    state.stageIndex = 0;
+    state.stageElapsed = 0;
+    return null;
+  }
   state.stageElapsed += dt;
   const total = stage.windupSec + stage.safeWindowSec;
   if (state.stageElapsed >= total) {
@@ -432,18 +440,20 @@ function _completeStage(state, enc, reason) {
 /**
  * Player resolves the current stage during the safe window (or host override).
  */
-function advanceStage(state, opts = {}) {
+function advanceStage(state, opts) {
+  opts = opts && typeof opts === 'object' ? opts : {};
   const blocked = issue(state, 'advance');
   if (blocked) return { ok: false, issue: blocked };
   const enc = activeEncounter(state);
-  const stage = enc.stages[state.stageIndex];
+  const stage = enc && enc.stages[state.stageIndex];
+  if (!enc || !stage) return { ok: false, issue: 'No active encounter' };
   const inSafe =
     state.stageElapsed >= stage.windupSec &&
     state.stageElapsed < stage.windupSec + stage.safeWindowSec;
-  if (!opts.force && !inSafe) {
+  if (opts.force !== true && !inSafe) {
     return { ok: false, issue: 'Wait for the safe window' };
   }
-  _completeStage(state, enc, opts.force ? 'forced' : 'player');
+  _completeStage(state, enc, opts.force === true ? 'forced' : 'player');
   return { ok: true, phase: state.phase, stageIndex: state.stageIndex };
 }
 
@@ -488,6 +498,7 @@ function escapeEncounter(state) {
 }
 
 function claimReward(state, encounterId) {
+  if (state.training) return { ok: false, issue: 'Unavailable in training' };
   const id = encounterId || state.activeId;
   const enc = encounterById(id);
   if (!enc) return { ok: false, issue: 'Unknown encounter' };
@@ -519,22 +530,109 @@ function serialize(state) {
     rewardsClaimed: { ...state.rewardsClaimed },
     cleared: { ...state.cleared },
     inv: { ...state.inv },
+    training: !!state.training,
     liveDamageUnchanged: true
   };
 }
 
+const KNOWN_PHASES = Object.freeze(['idle', 'engaged', 'cleared', 'escaped']);
+
+function sanitizeInv(raw) {
+  const out = Object.create(null);
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const [k, v] of Object.entries(raw)) {
+    if (safeKey(k) && Number.isSafeInteger(v) && v >= 0) out[k] = v;
+  }
+  return out;
+}
+
+function knownSupplyIds() {
+  const ids = new Set();
+  for (const enc of DISTRICT_ENCOUNTERS) {
+    for (const stage of enc.stages) {
+      if (stage.supplyCache?.id) ids.add(stage.supplyCache.id);
+    }
+  }
+  return ids;
+}
+
+/**
+ * Restore from a same-version bag. Malformed fields fall back to a safe idle
+ * state so tick/advance never throw on null encounter/stage.
+ */
 function restore(saved) {
-  const state = createBossState({ inv: saved?.inv });
-  if (!saved || saved.v !== REGISTRY_VERSION) return state;
-  state.activeId = saved.activeId || null;
-  state.phase = saved.phase || 'idle';
-  state.stageIndex = Number.isInteger(saved.stageIndex) ? saved.stageIndex : 0;
-  state.stageElapsed = Number.isFinite(saved.stageElapsed) ? saved.stageElapsed : 0;
-  state.checkpointReached = !!saved.checkpointReached;
-  state.escapeOpen = !!saved.escapeOpen;
-  Object.assign(state.suppliesTaken, saved.suppliesTaken || {});
-  Object.assign(state.rewardsClaimed, saved.rewardsClaimed || {});
-  Object.assign(state.cleared, saved.cleared || {});
+  const training = !!(saved && saved.training);
+  if (!saved || saved.v !== REGISTRY_VERSION || typeof saved !== 'object') {
+    return createBossState({ training });
+  }
+
+  const state = createBossState({ training, inv: sanitizeInv(saved.inv) });
+  const supplyIds = knownSupplyIds();
+
+  for (const [id, flag] of Object.entries(saved.cleared || {})) {
+    if (encounterById(id) && flag) state.cleared[id] = true;
+  }
+  for (const [id, flag] of Object.entries(saved.suppliesTaken || {})) {
+    if (supplyIds.has(id) && flag) state.suppliesTaken[id] = true;
+  }
+  for (const [id, reward] of Object.entries(saved.rewardsClaimed || {})) {
+    const enc = encounterById(id);
+    if (!state.cleared[id] || !enc || !reward || typeof reward !== 'object') continue;
+    if (!REWARD_KINDS.includes(reward.kind) || reward.id !== enc.reward.id) continue;
+    state.rewardsClaimed[id] = {
+      kind: enc.reward.kind,
+      id: enc.reward.id,
+      label: enc.reward.label,
+      storyGate: false
+    };
+  }
+
+  let phase = KNOWN_PHASES.includes(saved.phase) ? saved.phase : 'idle';
+  let activeId =
+    typeof saved.activeId === 'string' && encounterById(saved.activeId) ? saved.activeId : null;
+  let stageIndex = Number.isInteger(saved.stageIndex) ? saved.stageIndex : 0;
+  let stageElapsed =
+    Number.isFinite(saved.stageElapsed) && saved.stageElapsed >= 0 ? saved.stageElapsed : 0;
+  let checkpointReached = !!saved.checkpointReached;
+  let escapeOpen = !!saved.escapeOpen;
+
+  if (phase === 'engaged') {
+    const enc = activeId ? encounterById(activeId) : null;
+    if (
+      !enc ||
+      state.cleared[activeId] ||
+      stageIndex < 0 ||
+      stageIndex >= enc.stages.length ||
+      !Number.isFinite(stageElapsed) ||
+      stageElapsed < 0
+    ) {
+      phase = 'idle';
+      activeId = null;
+      stageIndex = 0;
+      stageElapsed = 0;
+      checkpointReached = false;
+      escapeOpen = false;
+    }
+  } else if (phase === 'cleared') {
+    if (activeId && !state.cleared[activeId]) activeId = null;
+    stageIndex = 0;
+    stageElapsed = 0;
+  } else if (phase === 'escaped' || phase === 'idle') {
+    activeId = null;
+    stageIndex = 0;
+    stageElapsed = 0;
+    if (phase === 'idle') {
+      checkpointReached = false;
+      escapeOpen = false;
+    }
+  }
+
+  state.phase = phase;
+  state.activeId = activeId;
+  state.stageIndex = stageIndex;
+  state.stageElapsed = stageElapsed;
+  state.checkpointReached = checkpointReached;
+  state.escapeOpen = escapeOpen;
   state.liveDamageUnchanged = true;
   return state;
 }
