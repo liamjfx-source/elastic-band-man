@@ -12,6 +12,7 @@ import json
 import math
 from pathlib import Path
 import re
+import struct
 
 import unreal
 
@@ -20,6 +21,8 @@ MODES=('world','lab','annex0','annex1','annex2','annex3','training',
        'dungeon_1_bays','dungeon_4_bays','dungeon_12_bays')
 SURFACE_MESHES={'blackwater','ashwick','structures','vegetation'}
 POOL_BOTTOM=-2.45
+TINT_SLOTS=('VertexTint','Timber','Brick','Road','Earth','Water')
+ATLAS_SLOTS=('OriginalSignAtlas','OriginalFoliageCutout')
 PIN='40a5704f87b0580be3f73e978b5c2a1d4aa1cf13'
 
 
@@ -71,8 +74,8 @@ def calibrated_axes(mesh, probe):
     return result,pos,size
 
 
-def static_actor(spawn, label, mesh, loc, scale=None, collider=False):
-    a=spawn(unreal.StaticMeshActor,loc,unreal.Rotator())
+def static_actor(spawn, label, mesh, loc, scale=None, collider=False, rotation=None):
+    a=spawn(unreal.StaticMeshActor,loc,rotation if rotation is not None else unreal.Rotator())
     a.set_actor_label(label)
     comp=a.get_editor_property('static_mesh_component')
     comp.set_static_mesh(mesh)
@@ -110,7 +113,7 @@ def cut_rect(rect, cuts):
     return pieces
 
 
-def walk_layout(mode, registry):
+def walk_layout(mode, registry, legacy_structure_collision=False):
     """Pure metre-space preview layout; source surfaces, pools and scoped solids."""
     fac=registry['tutorial']
     if mode=='world':
@@ -181,18 +184,107 @@ def walk_layout(mode, registry):
             if kind=='deck':slab(label,footprint(row),h,.18)
             elif kind=='island':slab(label,footprint(row),h,max(h,.18)-POOL_BOTTOM)
             else:boxes.append((label,row['x'],row.get('y',h/2),row['z'],row['w'],h,row['d']))
+    if mode=='world' and legacy_structure_collision:
+        # Ashwick's hand-authored interiors need their own collider export.
+        # Applying these legacy fallbacks there can close the authored doors.
+        legacy={p['name'] for p in registry['plots'] if not p.get('ashwick')}
+        for row in registry['structures']:
+            if row['plot'] not in legacy or row.get('kind','wall') not in ('wall','roof','partition'):
+                continue
+            h=row['h']*row['n']/3
+            if h<=0 or not overlaps(row):continue
+            boxes.append(('structure '+row['sourceId'],row['x'],row.get('y',0)+h/2,row['z'],row['w'],h,row['d']))
     return meshes,point,boxes
 
 
-def spawn_walk_preview(spawn, mode, meshes, registry, pos, dims, cube):
-    selected,(x,z),boxes=walk_layout(mode,registry)
+def native_cm(x,h,z):
+    # Same relative coordinate convention as FBuilder::Pos in AshwickPreview;
+    # no live ACharacter-specific origin is implied in this level.
+    return ((z-97)*100,(x+134)*100,h*100)
+
+
+def apply_axis(axis, xyz):
+    return tuple(xyz[k]*sign for k,sign in axis)
+
+
+def mesh_native_yaw(axis):
+    x,z,up=(apply_axis(axis,v) for v in ((1,0,0),(0,0,1),(0,1,0)))
+    angle=math.atan2(x[0],x[1])
+    c,s=math.cos(angle),math.sin(angle)
+    def rotate(v):return (c*v[0]-s*v[1],s*v[0]+c*v[1],v[2])
+    expects=((0,1,0),(1,0,0),(0,0,1))
+    if not all(abs(a-b)<1e-6 for vec,expected in zip((x,z,up),expects) for a,b in zip(rotate(vec),expected)):
+        raise ValueError('Native QA cannot map this imported basis by a single upright rotation')
+    return round(math.degrees(angle))
+
+
+def source_materials(file):
+    with file.open('rb') as stream:
+        magic,version,_=struct.unpack('<4sII',stream.read(12))
+        length,kind=struct.unpack('<I4s',stream.read(8))
+        if magic!=b'glTF' or version!=2 or kind!=b'JSON' or not 0<length<5_000_000:
+            raise ValueError(f'Unexpected glTF material header: {file.name}')
+        return {m['name'] for m in json.loads(stream.read(length))['materials']}
+
+
+def slot_is_tinted(slot, material, source):
+    atlas={x.casefold() for x in ATLAS_SLOTS}&{x.casefold() for x in source}
+    tint={x.casefold() for x in TINT_SLOTS}&{x.casefold() for x in source}
+    def identifies(value, candidates):
+        chunks=re.split(r'[^a-z0-9]+',value.casefold())
+        return bool(set(chunks)&candidates)
+    if any(identifies(n,atlas) for n in (slot,material)):return False
+    if not atlas:return bool(tint)  # all slots in this verified GLB are untextured
+    return any(identifies(n,tint) for n in (slot,material))
+
+
+def make_tint_material(tools, assets, dest):
+    name='M_BW_SourceVertexTint'
+    material=tools.create_asset(name,dest,unreal.Material,unreal.MaterialFactoryNew())
+    if material is None:raise RuntimeError('Could not create isolated vertex tint material')
+    lib=unreal.MaterialEditingLibrary
+    color=lib.create_material_expression(material,unreal.MaterialExpressionVertexColor,-360,0)
+    rough=lib.create_material_expression(material,unreal.MaterialExpressionConstant,-360,180)
+    rough.set_editor_property('r',.9)
+    if not (lib.connect_material_property(color,'RGB',unreal.MaterialProperty.MP_BASE_COLOR) and
+            lib.connect_material_property(rough,'',unreal.MaterialProperty.MP_ROUGHNESS)):
+        raise RuntimeError('Could not wire vertex tint and roughness')
+    material.set_editor_property('two_sided',True)
+    lib.recompile_material(material)
+    if not assets.save_loaded_asset(material):raise RuntimeError('Could not save vertex tint material')
+    return material
+
+
+def apply_vertex_tint(actor, material, materials_in_source):
+    comp=actor.get_editor_property('static_mesh_component')
+    replaced=0
+    for i,slot in enumerate(comp.get_material_slot_names()):
+        current=comp.get_material(i)
+        name=current.get_name() if current is not None else ''
+        if slot_is_tinted(str(slot),name,materials_in_source):
+            comp.set_material(i,material)
+            replaced+=1
+    unreal.log(f'{actor.get_actor_label()}: {replaced} vertex-tint overrides; original atlas slots retained')
+
+
+def spawn_walk_preview(spawn, mode, meshes, registry, pos, dims, cube, axis,
+                       native_review=False, vertex_tint=None, material_map=None):
+    selected,(x,z),boxes=walk_layout(mode,registry,legacy_structure_collision=native_review)
+    mesh_origin=unreal.Vector()
+    mesh_rotation=unreal.Rotator()
+    if native_review:
+        mesh_origin=unreal.Vector(*native_cm(0,0,0))
+        mesh_rotation=unreal.Rotator(yaw=mesh_native_yaw(axis))
+        pos=lambda x,h,z:unreal.Vector(*native_cm(x,h,z))
+        dims=lambda w,h,d:unreal.Vector(d,w,h)
     for name in sorted(selected):
-        static_actor(spawn,f'BW source mesh: {name}',meshes[name],unreal.Vector())
+        actor=static_actor(spawn,f'BW source mesh: {name}',meshes[name],mesh_origin,rotation=mesh_rotation)
+        if vertex_tint is not None:
+            apply_vertex_tint(actor,vertex_tint,material_map[name])
     for label,x0,y0,z0,w,h,d in boxes:
         static_actor(spawn,'BW '+label,cube,pos(x0,y0,z0),dims(w,h,d),True)
-    # Heading matches browser forward (-Z) after calibration, including when
-    # Interchange mirrors/permutes axes. Starter pawn comes from project mode.
-    heading=pos(0,0,-1)
+    # Subtract translation by taking the difference between two points.
+    heading=pos(0,0,-1)-pos(0,0,0)
     yaw=math.degrees(math.atan2(heading.y,heading.x))
     a=spawn(unreal.PlayerStart,pos(x,1.3,z),unreal.Rotator(yaw=yaw))
     a.set_actor_label('Blackwater walk test start')
@@ -202,24 +294,26 @@ def spawn_walk_preview(spawn, mode, meshes, registry, pos, dims, cube):
     light.set_actor_label('Blackwater preview start fill')
 
 
-def preview(mode, meshes, registry, probe, path_root, walk=False):
+def preview(mode, meshes, registry, probe, path_root, walk=False, native_review=False,
+            vertex_tint=None, material_map=None):
     lvl=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     asset=unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
     actors=unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
     if lvl.is_in_play_in_editor():raise RuntimeError('Stop Play In Editor first')
     if unreal.EditorLoadingAndSavingUtils.get_dirty_map_packages():
         raise RuntimeError('Save the current level before creating this isolated preview')
-    prefix='Walk' if walk else 'Preview'
+    prefix='NativeWalk' if native_review else 'Walk' if walk else 'Preview'
     path=f'{path_root}/Maps/{prefix}_{mode}'
     if asset.does_asset_exist(path):raise RuntimeError(f'Refusing to overwrite {path}')
     axis,pos,dims=calibrated_axes(meshes['axis_probe'],probe)
     unreal.log(f'Browser coordinate routing (index, sign): {axis}')
     cube=asset.load_asset('/Engine/BasicShapes/Cube.Cube')
     if cube is None:raise RuntimeError('Missing Engine Cube collision proxy')
+    if native_review:mesh_native_yaw(axis)
     if not lvl.new_level(path):raise RuntimeError(f'Cannot create isolated preview {path}')
     spawn=actors.spawn_actor_from_class
     if walk:
-        spawn_walk_preview(spawn,mode,meshes,registry,pos,dims,cube)
+        spawn_walk_preview(spawn,mode,meshes,registry,pos,dims,cube,axis,native_review,vertex_tint,material_map)
         if not lvl.save_current_level():raise RuntimeError(f'Cannot save walk test {path}')
         unreal.log(f'Created {path}. Layout and movement test only; no gameplay parity or save compatibility claim.')
         return
@@ -252,7 +346,7 @@ def preview(mode, meshes, registry, probe, path_root, walk=False):
     unreal.log(f'Created {path}. Geometry/selected static collision only; not a gameplay-ready map.')
 
 
-def run(directory, mode, walk=False):
+def run(directory, mode, walk=False, native_review=False):
     manifest=json.loads((directory/'world-export.json').read_text(encoding='utf-8'))
     if manifest.get('schema')!=1 or manifest.get('browser_commit')!=PIN:
         raise ValueError('Unexpected world schema or browser commit')
@@ -265,6 +359,7 @@ def run(directory, mode, walk=False):
     files={k:verified_asset(directory,v) for k,v in assets.items()}
     editor_assets=unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
     stem=f'{ROOT}/Source_{PIN[:8]}'
+    if native_review and not walk:raise ValueError('--native-review requires --walk')
     if walk and mode is None:raise ValueError('--walk requires --preview')
     if not walk and mode in ('lab','annex0','annex1','annex2','annex3'):
         raise ValueError('Isolated lab/annex levels require --walk')
@@ -272,12 +367,15 @@ def run(directory, mode, walk=False):
         # Validate before creating packages. Import only geometry placed in this level.
         selected,_,_=walk_layout(mode,registry)
         files={k:files[k] for k in sorted(selected|{'axis_probe'})}
-    folder=('walk_'+mode) if walk else mode
+    folder=('native_walk_'+mode) if native_review else ('walk_'+mode) if walk else mode
     dest=stem+('/Assets' if folder is None else '/'+folder+'/Assets')
     if editor_assets.does_directory_exist(dest):raise RuntimeError(f'Refusing to overwrite {dest}')
     tools=unreal.AssetToolsHelpers.get_asset_tools()
     meshes={name:import_mesh(tools,files[name],f'{dest}/{name}') for name in sorted(files)}
-    if mode is not None:preview(mode,meshes,registry,manifest['axis_probe'],stem,walk=walk)
+    surface_material=make_tint_material(tools,editor_assets,dest) if native_review else None
+    material_map={k:source_materials(p) for k,p in files.items()} if native_review else None
+    if mode is not None:
+        preview(mode,meshes,registry,manifest['axis_probe'],stem,walk,native_review,surface_material,material_map)
     unreal.log(f'Imported {len(meshes)} verified meshes into {dest}')
 
 
@@ -286,5 +384,6 @@ if __name__=='__main__':
     cli.add_argument('export_directory',type=Path)
     cli.add_argument('--preview',choices=MODES)
     cli.add_argument('--walk',action='store_true',help='create an isolated layout/movement QA level')
+    cli.add_argument('--native-review',action='store_true',help='use the native preview frame, R3 collision and vertex tint')
     ns=cli.parse_args()
-    run(ns.export_directory.resolve(),ns.preview,ns.walk)
+    run(ns.export_directory.resolve(),ns.preview,ns.walk,ns.native_review)
