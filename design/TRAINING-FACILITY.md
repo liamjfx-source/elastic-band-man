@@ -18,7 +18,7 @@ BW-TUT-03..12 and plug into the same engine as more steps.
 - Six 14 m bays in order: 1 Containment, 2 Traversal, 3 Hazard & Combat, 4 Workshop, 5 Construction & Underground, 6 Industrial Lab. Each divider has one 3.4 m striped door, alternating sides so routes go around walls. Each bay has a deterministic spawn/checkpoint and frozen data (`BW_FAC*`).
 - Small, typeof-guarded source.html hooks are active only while `bwTraining.active`: `limits()`, `blocked()`, `region()` ('Training Facility'), `renderSurvival()` (facility scenery instead of the world), scenery cache key, `update()` (`bwTrainingTick`), and `plotMap()` (bounds and drawing). Outside training every hook is a no-op.
 - Real renderer (`box`/`ring`/`oriented`), real player physics and movement, and `blocked()` collision. Any escape to a non-facility coordinate (for example the R safe-area reset, or Play Again before a training save exists) respawns the player at the current bay checkpoint. Indoor daylight is fixed, but only in the training world.
-- Bay 3's green patch is painted and does no damage. Real OZ-13 behaviour is taught in BW-TUT-05.
+- Bay 3 uses a real deep OZ-13 pool with stepping stones and Grab/Climb escape (BW-TUT-05). Liquid damages; stones and banks are dry footing.
 
 ## Objective engine
 - Step schema: `id`, bay (from phase), `title`, short `text` (touch) / `keys` (keyboard) for ages 7–11, `requires` (implicitly the previous step), `target` (`spot` anchor or `ui` real button ids), `success` (`look` camera-turn result, `reach` radius, `event` such as `map-open` / `jump`), and a `hints` ladder with increasing training-clock delays (the last hint offers Skip). Phase = bay checkpoint.
