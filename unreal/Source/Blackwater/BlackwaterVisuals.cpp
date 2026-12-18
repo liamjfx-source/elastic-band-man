@@ -8,6 +8,10 @@
 #include "Engine/PostProcessVolume.h"
 #include "Engine/SkyLight.h"
 #include "Engine/World.h"
+#include "Engine/Texture2D.h"
+#include "Misc/Paths.h"
+#include "Misc/FileHelper.h"
+#include "ImageUtils.h"
 #include "EngineUtils.h"
 #include "HAL/IConsoleManager.h"
 #include "Materials/Material.h"
@@ -23,6 +27,9 @@
 #include "Materials/MaterialExpressionTime.h"
 #include "Materials/MaterialExpressionVectorParameter.h"
 #include "Materials/MaterialExpressionWorldPosition.h"
+#include "Materials/MaterialExpressionTextureObjectParameter.h"
+#include "Materials/MaterialExpressionCustom.h"
+#include "Materials/MaterialExpressionPixelNormalWS.h"
 #endif
 
 FBWSurfaceDefaults BlackwaterSurfaceDefaults(EBWSurfaceKind Kind)
@@ -61,6 +68,62 @@ TExpr* AddExpr(UMaterial* Mat)
     TExpr* Expr = NewObject<TExpr>(Mat);
     Mat->GetExpressionCollection().AddExpression(Expr);
     return Expr;
+}
+
+// Reuse the approved brick source art; generate neutral aggregate/grain textures
+// for the other preview surfaces without purchasing assets. Texture lifetime is
+// held by the material/MID; these weak caches do not own world objects.
+TMap<EBWSurfaceKind,TWeakObjectPtr<UTexture2D>> CachedSurfaceTextures;
+
+UTexture2D* SurfaceTexture(EBWSurfaceKind Kind)
+{
+    if (const auto* Existing=CachedSurfaceTextures.Find(Kind))
+        if (Existing->IsValid()) return Existing->Get();
+    UTexture2D* Tex=nullptr;
+    if (Kind==EBWSurfaceKind::MatteBrick)
+    {
+        TArray<uint8> Bytes;
+        const FString Path=FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectDir(),TEXT("../docs/assets/modular/brick-planar.jpg")));
+        if(FFileHelper::LoadFileToArray(Bytes,*Path)) Tex=FImageUtils::ImportBufferAsTexture2D(Bytes);
+    }
+    else if (Kind==EBWSurfaceKind::Concrete || Kind==EBWSurfaceKind::WetAsphalt || Kind==EBWSurfaceKind::WoodTimber || Kind==EBWSurfaceKind::CaveRock || Kind==EBWSurfaceKind::PineFoliage)
+    {
+        constexpr int32 Size=256;
+        Tex=UTexture2D::CreateTransient(Size,Size,PF_B8G8R8A8);
+        if(Tex && Tex->GetPlatformData() && Tex->GetPlatformData()->Mips.Num())
+        {
+            auto& Mip=Tex->GetPlatformData()->Mips[0];
+            FColor* Pixels=static_cast<FColor*>(Mip.BulkData.Lock(LOCK_READ_WRITE));
+            FRandomStream RNG(792031+int32(Kind)*173);
+            for(int32 Y=0;Y<Size;++Y) for(int32 X=0;X<Size;++X)
+            {
+                const float U=2.f*PI*float(X)/Size,V=2.f*PI*float(Y)/Size;
+                const float N=RNG.FRandRange(-1.f,1.f);
+                float Value=0.85f;
+                switch(Kind)
+                {
+                case EBWSurfaceKind::WetAsphalt: Value=.78f+.14f*N+.05f*FMath::Sin(U*7+FMath::Sin(V*5));break;
+                case EBWSurfaceKind::Concrete: Value=.90f+.07f*N+.05f*FMath::Sin(U*3+V*2);break;
+                case EBWSurfaceKind::WoodTimber: Value=.85f+.12f*FMath::Sin(U*11+1.7f*FMath::Sin(V*2))+.035f*N;break;
+                case EBWSurfaceKind::CaveRock: Value=.78f+.08f*N+.13f*FMath::Sin(U*3+V*4+FMath::Sin(U*7));break;
+                case EBWSurfaceKind::PineFoliage: Value=.84f+.12f*N+.04f*FMath::Sin(U*13+V*9);break;
+                default: break;
+                }
+                const uint8 C=uint8(FMath::Clamp(Value,0.f,1.f)*255.f);
+                Pixels[Y*Size+X]=FColor(C,C,C,255);
+            }
+            Mip.BulkData.Unlock();
+        }
+    }
+    if(Tex)
+    {
+        Tex->SRGB=true;
+        Tex->AddressX=TA_Wrap; Tex->AddressY=TA_Wrap;
+        Tex->Filter=TF_Bilinear; Tex->NeverStream=true;
+        Tex->UpdateResource();
+        CachedSurfaceTextures.Add(Kind,Tex);
+    }
+    return Tex;
 }
 
 UMaterial* BuildPbrMaster(bool bTwoSided, bool bChemicalRipple)
@@ -144,7 +207,25 @@ UMaterial* BuildPbrMaster(bool bTwoSided, bool bChemicalRipple)
     FinalRough->A.Connect(0, RoughParam); FinalRough->B.Connect(0, RoughDelta);
 
     auto* EditorData = Mat->GetEditorOnlyData();
-    EditorData->BaseColor.Connect(0, FinalColor);
+    // World-space triplanar colour projection: consistent physical texel size
+    // across long roads and differently sized instanced wall meshes.
+    // A white default preserves all untextured surface types.
+    auto* DetailTexture=AddExpr<UMaterialExpressionTextureObjectParameter>(Mat);
+    DetailTexture->ParameterName=TEXT("SurfaceDetail");
+    DetailTexture->Texture=LoadObject<UTexture>(nullptr,TEXT("/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture"));
+    auto* TileSize=AddExpr<UMaterialExpressionScalarParameter>(Mat);
+    TileSize->ParameterName=TEXT("DetailTileCm");
+    TileSize->DefaultValue=100.f;
+    auto* SurfaceNormal=AddExpr<UMaterialExpressionPixelNormalWS>(Mat);
+    auto* Projection=AddExpr<UMaterialExpressionCustom>(Mat);
+    Projection->OutputType=CMOT_Float3;
+    Projection->Code=TEXT("float3 p=(float3)Position/max(Tile,1.0); float3 w=pow(abs(Normal),4.0); w/=max(w.x+w.y+w.z,0.0001); return Texture2DSample(Detail,DetailSampler,p.yz).rgb*w.x+Texture2DSample(Detail,DetailSampler,p.xz).rgb*w.y+Texture2DSample(Detail,DetailSampler,p.xy).rgb*w.z;");
+    auto Input=[&](FName Name,UMaterialExpression* Expr){FCustomInput I; I.InputName=Name; I.Input.Connect(0,Expr); Projection->Inputs.Add(I);};
+    Input(TEXT("Detail"),DetailTexture); Input(TEXT("Position"),WorldPos);
+    Input(TEXT("Normal"),SurfaceNormal); Input(TEXT("Tile"),TileSize);
+    auto* TexturedColor=AddExpr<UMaterialExpressionMultiply>(Mat);
+    TexturedColor->A.Connect(0,FinalColor); TexturedColor->B.Connect(0,Projection);
+    EditorData->BaseColor.Connect(0,TexturedColor);
     EditorData->Roughness.Connect(0, FinalRough);
     EditorData->Metallic.Connect(0, MetalParam);
     EditorData->Specular.Connect(0, SpecParam);
@@ -205,6 +286,16 @@ UMaterialInstanceDynamic* BlackwaterCreateSurfaceMID(UObject* Outer, EBWSurfaceK
     UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(Base, Outer);
     if (!Mid) return nullptr;
     Mid->SetVectorParameterValue(TEXT("Color"), Tint);
+#if WITH_EDITOR
+    if(UTexture2D* Detail=SurfaceTexture(Kind))
+    {
+        Mid->SetTextureParameterValue(TEXT("SurfaceDetail"),Detail);
+        const float Tile=Kind==EBWSurfaceKind::MatteBrick?120.f:Kind==EBWSurfaceKind::WoodTimber?85.f:Kind==EBWSurfaceKind::CaveRock?180.f:Kind==EBWSurfaceKind::PineFoliage?45.f:90.f;
+        Mid->SetScalarParameterValue(TEXT("DetailTileCm"),Tile);
+        if(Kind==EBWSurfaceKind::MatteBrick)
+            Mid->SetVectorParameterValue(TEXT("Color"),FMath::Lerp(Tint,FLinearColor::White,.65f));
+    }
+#endif
     Mid->SetScalarParameterValue(TEXT("Roughness"), Def.Roughness);
     Mid->SetScalarParameterValue(TEXT("Metallic"), Def.Metallic);
     Mid->SetScalarParameterValue(TEXT("Specular"), Def.Specular);
