@@ -242,3 +242,12 @@ Claimed by Dot on `cursor/bw-53-release-2509` from main `d81f68d5a271b263b61a8a4
 
 ## BW-53R — live verification and phone-browser gate
 PR #13 merged as `3f694dc276afd95673ba0abb5339a845e9532e2b`; Pages run [50174877458](https://github.com/liamjfx-source/elastic-band-man/actions/runs/50174877458). Both public game and launcher bytes matched that commit. Rebuilt 0.15.18 and 0.15.19 from their exact commits; assembled game bytes matched each checked-in build. Seven matched scene PNGs were byte-identical. Real Chromium WebGL roof release at 390×844 and 844×390 had 0 m same-frame jump, normal easing, pause freeze, no GL errors and training hooks intact. Full fixed .65-scale timing (five pairs × 30 frames): portrait median/p95 78.60/94.50→78.90/95.50 ms; landscape 107.00/136.90→103.70/124.90 ms. Baseline spreads 7.57%/12.43% exceed the 4% control limit: inconclusive performance, no speed or regression claim. No change to live files. BW-54R waits for reconciliation of reported in-flight work, and existing BW-50R is being rechecked separately on 0.15.19. No new feature, merge, or spending.
+
+## BW-TUT-04 handoff accepted · 2026-12-17 22:41 UTC
+Owner (Liam) assigned Dot to accept Grok Bot tutorial handover and implement BW-TUT-04..12 sequentially. Base main `3f694dc276afd95673ba0abb5339a845e9532e2b`. Branch `cursor/bw-tut-04-2509`. PR #13 (BW-53R) already merged/deployed 0.15.19. Local BW-54 WIP stashed as `wip-bw54-paused-for-tut04`. Starting Bay 2 traversal on existing 0.15.18/19 facility (no rebuild of Bay 1).
+
+## BW-TUT-04 · Bay 2 Traversal RC · 2026-12-17 23:05 UTC
+Candidate 0.15.20 Training Traversal on `cursor/bw-tut-04-2509`. Facility decks + trench; objectives stretch-land/grab/climb from real grip/flight; soft pad reset; assemble rebuild. Node: isolation 289, engine 180, playable 21, traversal 28. Browser gate both layouts. PR #14. Dot retains deploy.
+
+## BW-TUT-QA-04 addressed · 2026-12-17 23:25 UTC
+Grok BW-TUT-QA-04 CHANGES REQUESTED on PR #14 (pinned f0e1c88). Fixed on tip: F1 roof→caches aim snap; F2 pad–roof ≤8.5 m + Bay 2 practice bands; F3 stretch HUD ≤54 chars; F4 KeyR→facility checkpoint; F5 merge conflicts already cleared on e349b7e. Browser proof both layouts. Restack #16–#24 next.

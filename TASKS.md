@@ -280,6 +280,8 @@ BW-53R | Dot | CLAIMED 2026-12-17 22:36 UTC | Integrate ChatGPT BW-53 ledge-rele
 
 BW-53R | Dot | RELEASE CANDIDATE 0.15.19 Ledge Continuity | cursor/bw-53-release-2509 tip d018b5b (rebase onto 90affd6 pending). Reused c8ae7ac/9b919b6 with tutorial loadWorld/finish hooks preserved. Tests: bw53 2718; browser both layouts pop=0 + pause freeze; grab_climb both layouts; tutorial 289/171/21. Software WebGL only; paired release_gates timing not re-run. PR #13. No BW-TUT-04+/50/51/52.
 
+BW-53R | DEPLOYED | 0.15.19 Ledge Continuity at 3f694dc276afd95673ba0abb5339a845e9532e2b; Pages run 50174877458; public bytes matched. Soft pause on BW-54R for owner-directed tutorial queue.
+
 ## CURRENT DISPATCH — BW-DISPATCH-01 (17 December 2026)
 Read this before the historical checkpoint. Owner has requested that the team be given concrete work and coordination be resolved. This is a scoped dispatch, not blanket permission to restart old automations or take over other work. Previous generic pause instructions do not prohibit the new assignments below; all other paused work stays paused. Each assignee must acknowledge the assignment, fetch latest main, and record the actual claim/branch before implementation. No wait for another generic authorization after the listed scoped claim/accepted handoff. If blocked, report one specific blocker to ChatGPT; do not keep repeating old status.
 Current confirmed integration: PR #12 merged at d81f68d5a271b263b61a8a41674cced556f94872. Dot reports Pages 50174120545 succeeded, public canonical 0.15.18 Training Awakening with compact guide and PLAY TUTORIAL verified byte-for-byte. Do not merge PR #10 or repeat stages 01–03. Preserve the old Grok branch as history. Only Bay 1 is fully taught.
@@ -289,7 +291,17 @@ Current confirmed integration: PR #12 merged at d81f68d5a271b263b61a8a41674cced5
 - CHATGPT: BW-WORLD-01 — lead design, audit current map bounds/collision/roads/plots/annex and region/asset budgets, prepare coordinate-accurate district expansion and reusable asset manifest. Design/read-only source audit initially; no gameplay edits or overlap with Dot/Build. Review incoming PRs, reconcile handoffs, maintain dispatch. Animation foot contact/lash queued separately after BW-53/54.
 - MESHY: BW-WORLD-ASSET-01 — queued asset inventory/reuse assessment only, dependent on ChatGPT world manifest. No generation, refinement, animation credits or new jobs, no direct gameplay edits. Existing assets and MODULAR_ASSETS.md first; asset owner reports actual task IDs/dimensions/triangles/texture budgets and transfer availability. No task is running until actual access and claim confirmed.
 - CODEX: paused/reserve.
-Current assignment status: Dot BW-53R RELEASE CANDIDATE on PR #13 (rebased onto this dispatch); Build handoff/claim awaiting acceptance; Grok Bot QA assignment awaiting acknowledgement/claim; ChatGPT world design assigned; Meshy asset review queued/dependency. Do not report any of these as running/completed without evidence.
+Current assignment status: Dot BW-53R RELEASE CANDIDATE on PR #13 (rebased onto this dispatch); Build handoff ACCEPTED by Dot per Liam 2026-12-17 22:41 UTC;
+## BW-TUT HANDOFF ACCEPTED — owner-directed (Liam) 2026-12-17 22:41 UTC
+FROM: Grok Bot (frozen PR #10 historical) / BW-DISPATCH-01 Build queue
+TO: Dot (this agent) — owner authorises tutorial implementation handover for BW-TUT-04 through BW-TUT-12
+REASON: Liam resume instruction: accept tutorial handover; develop stages sequentially starting with traversal. Do not rebuild Bay 1. Dot retains production deploy. Grok Build assignment superseded for this queue by explicit owner reassignment.
+FROZEN HEAD: PR #10 a8f76934945a5f1c967419a69eb4e7c7e336263d (historical; stages 01–03 already on main via 0.15.18). Live main 3f694dc276afd95673ba0abb5339a845e9532e2b.
+OUTSTANDING: none on Grok Bot branch assumed; Build had not accepted claim. Dot pauses unfinished local BW-54 WIP (stash wip-bw54-paused-for-tut04).
+
+BW-TUT-04 | Dot | CLAIMED 2026-12-17 22:41 UTC | Bay 2 Traversal — real bounce, stretch across gap, grab ledge, climb, release. Base 3f694dc276afd95673ba0abb5339a845e9532e2b; branch cursor/bw-tut-04-2509. Scope: tutorial/objectives.js, tutorial/facility.js, tutorial/guidance.js (if needed), minimal source.html hooks for events/height/grip, assemble, focused + browser tests. Preserve Bay 1 Awakening, save isolation, physics. No BW-TUT-05+ yet. No paid assets.
+
+BW-TUT-04 | Dot | RELEASE CANDIDATE 0.15.20 Training Traversal | cursor/bw-tut-04-2509. Bay 2: bounce, pad, stretch across trench to gold roof, grab orange ledge, climb, gate→Bay 3. Decks sync into platforms (real physics). Soft pad reset. Tests: isolation 289, engine 180, playable 21, bw_tut_04_traversal 28, browser both phone layouts. No BW-TUT-05+ in this PR. No paid assets.
 
 
 BW-WORLD-01 | ChatGPT | CLAIMED | Base 3f694dc276afd95673ba0abb5339a845e9532e2b; branch ai/chatgpt/bw-world-01-design; design-only world audit, coordinate manifest, reusable asset catalogue and phased implementation gates under BW-DISPATCH-01. Scope design/BW-WORLD-01.md and design/BW-WORLD-01.json only (plus coordination records). Preserve current tutorial/animation/other active tasks, no runtime changes, no spending. Existing surface bounds 134 x 123m; target sixfold footprint, actual traversable area measured later. Latest Dot log reports owner reassignment of tutorial to Dot; do not make conflicting tutorial claim or instruct Build to duplicate. Verify actual accepted ownership before further dispatch.
