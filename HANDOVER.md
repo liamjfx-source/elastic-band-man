@@ -330,10 +330,12 @@ PR #29 merged as `b3667a1bde4bf8a2333c332aa2e7a576fce1cf2f`. Independent Grok Bo
 - Tests: 41 isolation assertions; WORLD-02 43/43; assemble bytes unchanged vs live 0.15.28 loader hash.
 - Limits: not wired into source.html; no browser/runtime proof; WORLD-03B separate.
 - Next: independent Grok Bot review; Dot merge only after acceptance; no CRAFT queue overlap.
-- MERGED to main as `4702045c9144f6f5825b7c0240285a62fb6dcabc` (PR #34).
+
+## BW-WORLD-03A MERGED (18 December 2026 08:53 UTC)
+PR #34 merged as `4702045c9144f6f5825b7c0240285a62fb6dcabc` (reviewed head `97196a3a5a5024ced4c314b621b5459589aea60e`). Grok Bot independent PASS (105 external checks; 41 + 43 Node; all `tests/*.js`). Pages tip run **50260870629** success on merge SHA. Public `Blackwater.html` unchanged (sha256 `fe6a2796…889d4`) — library not wired into source/assemble. Non-blocking follow-ups deferred; WORLD-03B not claimed/started. No Meshy spend; no Codex CRAFT/BASE/INTERACT/BOSS takeover.
 
 ## BW-BOSS-01-DISTRICT — Build/Cursor (2026-12-18 08:31:18 UTC)
 - Claimed from main `7c2d17df86ac1d8d068989ec1972b5b5c9b1b829` on `ai/codex/bw-boss-01`.
 - Deliverable: `gameplay/boss.js` multi-stage telegraphs + checkpoint/escape + supplies/rewards + design audit + Node/Python tests. Runtime unwired; live damage unchanged.
 - PR #39 https://github.com/liamjfx-source/elastic-band-man/pull/39 tip `5e9e227152e82920ad2da01f530ccf7cd9628f7b` (Grok B1/B2 fixes). No Voss/BASE takeover.
-- Merged main `4702045` (WORLD-03A) for CLEAN mergeability; kept WORLD-03A and OWNERSHIP-01 board lines.
+- Merged main through WORLD-03A Pages record (`6c98acd`) for CLEAN mergeability; kept WORLD-03A QA/MERGED and OWNERSHIP-01 board lines.
