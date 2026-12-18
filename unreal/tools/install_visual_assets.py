@@ -6,6 +6,9 @@ from pathlib import Path
 import argparse
 import importlib.util
 import tempfile
+import os
+from zipfile import ZipFile
+from pathlib import PurePosixPath
 import unreal
 
 def module(name, path):
@@ -16,8 +19,8 @@ def module(name, path):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('world_directory',type=Path)
-    parser.add_argument('character_zip',type=Path)
+    parser.add_argument('world_directory',type=Path,nargs='?',default=os.environ.get('BW_WORLD_ASSETS'))
+    parser.add_argument('character_zip',type=Path,nargs='?',default=os.environ.get('BW_CHARACTER_ZIP'))
     args=parser.parse_args()
     editor=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     assets=unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
@@ -38,7 +41,23 @@ def main():
         unreal.log('Existing canonical HD character retained.')
     level=world.ROOT+'/Source_'+world.PIN[:8]+'/Maps/NativeLooks_world'
     if not assets.does_asset_exist(level):
-        world.run(args.world_directory.resolve(),'world',walk=True,native_review=True,repair_atlases=True)
+        source=args.world_directory.resolve()
+        if source.is_dir():
+            world.run(source,'world',walk=True,native_review=True,repair_atlases=True)
+        else:
+            with tempfile.TemporaryDirectory(prefix='blackwater-world-') as tmp:
+                root=Path(tmp)
+                with ZipFile(source) as archive:
+                    total=0
+                    for item in archive.infolist():
+                        name=PurePosixPath(item.filename)
+                        total+=item.file_size
+                        if name.is_absolute() or '..' in name.parts or '\\' in item.filename or ':' in item.filename or total>500_000_000:
+                            raise ValueError('Unsafe or oversized world archive')
+                    archive.extractall(root)
+                manifests=list(root.rglob('world-export.json'))
+                if len(manifests)!=1:raise RuntimeError('Expected exactly one world-export.json')
+                world.run(manifests[0].parent,'world',walk=True,native_review=True,repair_atlases=True)
     else:
         if not editor.load_level(level):raise RuntimeError('Unable to open existing imported world')
     unreal.log('Blackwater visual assets installed. Press Play at Default Player Start.')
