@@ -385,7 +385,7 @@ def spawn_walk_preview(spawn, mode, meshes, registry, pos, dims, cube, axis,
 
 
 def preview(mode, meshes, registry, probe, path_root, walk=False, native_review=False,
-            vertex_tint=None, material_map=None, repair_atlases=False):
+            vertex_tint=None, material_map=None, repair_atlases=False, map_suffix='', dress_callback=None):
     lvl=unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     asset=unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
     actors=unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -393,7 +393,7 @@ def preview(mode, meshes, registry, probe, path_root, walk=False, native_review=
     if unreal.EditorLoadingAndSavingUtils.get_dirty_map_packages():
         raise RuntimeError('Save the current level before creating this isolated preview')
     prefix='NativeLooks' if repair_atlases else 'NativeWalk' if native_review else 'Walk' if walk else 'Preview'
-    path=f'{path_root}/Maps/{prefix}_{mode}'
+    path=f'{path_root}/Maps/{prefix}_{mode}{map_suffix}'
     if asset.does_asset_exist(path):raise RuntimeError(f'Refusing to overwrite {path}')
     axis,pos,dims=calibrated_axes(meshes['axis_probe'],probe)
     unreal.log(f'Browser coordinate routing (index, sign): {axis}')
@@ -404,6 +404,7 @@ def preview(mode, meshes, registry, probe, path_root, walk=False, native_review=
     spawn=actors.spawn_actor_from_class
     if walk:
         spawn_walk_preview(spawn,mode,meshes,registry,pos,dims,cube,axis,native_review,vertex_tint,material_map)
+        if dress_callback is not None:dress_callback(axis)
         if not lvl.save_current_level():raise RuntimeError(f'Cannot save walk test {path}')
         unreal.log(f'Created {path}. Layout and movement test only; no gameplay parity or save compatibility claim.')
         return

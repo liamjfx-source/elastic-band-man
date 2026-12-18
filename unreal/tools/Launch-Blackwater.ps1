@@ -10,8 +10,8 @@ $Editor = Join-Path $Engine 'Engine\Binaries\Win64\UnrealEditor.exe'
 $Build = Join-Path $Engine 'Engine\Build\BatchFiles\Build.bat'
 if (!(Test-Path $Editor) -or !(Test-Path $Build)) { throw "UE 5.9 not found at $Engine; use -Engine with its installed folder." }
 if (Get-Process UnrealEditor -ErrorAction SilentlyContinue) { throw 'Close Unreal Editor before rebuilding. Save any unsaved maps first.' }
-$MapAsset = '/Game/BlackwaterWorldPort/RecoveryR4/Source_40a5704f/Maps/NativeLooks_world'
-$MapFile = Join-Path $ProjectRoot 'Content\BlackwaterWorldPort\RecoveryR4\Source_40a5704f\Maps\NativeLooks_world.umap'
+$MapAsset = '/Game/BlackwaterWorldPort/RecoveryR4/Source_40a5704f/Maps/NativeLooks_world_Dressed'
+$MapFile = Join-Path $ProjectRoot 'Content\BlackwaterWorldPort\RecoveryR4\Source_40a5704f\Maps\NativeLooks_world_Dressed.umap'
 $HD = Join-Path $ProjectRoot 'Content\BlackwaterCharacterPort\Tanglewraith_HD_Review'
 $HDInstalled = (Test-Path (Join-Path $HD 'Mesh\SK_Tanglewraith.uasset')) -and (Test-Path (Join-Path $HD 'Motion\A_Tanglewraith_Walk.uasset')) -and (Test-Path (Join-Path $HD 'Motion\A_Tanglewraith_Run.uasset'))
 function Find-SourceFile([string]$Name, [string]$Title) {
@@ -43,7 +43,11 @@ if (!(Test-Path $MapFile) -or !$HDInstalled) {
     $Installer = Join-Path $PSScriptRoot 'install_visual_assets.py'
     Write-Host 'Installing the character and world into the Unreal project...'
     $p = Start-Process -FilePath $Editor -ArgumentList @('"' + $Project + '"', '-ExecutePythonScript="' + $Installer + '"', '-Unattended', '-NoSplash') -Wait -PassThru
-    if ($p.ExitCode -ne 0) { throw "Unreal asset installation exited $($p.ExitCode)." }
+    if ($p.ExitCode -ne 0) {
+        $log = Join-Path $ProjectRoot 'Saved\Logs\Blackwater.log'
+        if (!(Test-Path $MapFile) -or !(Test-Path $log) -or !(Select-String -LiteralPath $log -SimpleMatch 'Python script executed successfully' -Quiet)) { throw "Unreal asset installation exited $($p.ExitCode)." }
+        Write-Warning "Editor returned $($p.ExitCode) after reporting successful Python execution; generated map exists. Check the log for any engine shutdown warnings."
+    }
 }
 if (!(Test-Path $MapFile)) { throw 'Imported level was not created. See unreal\Saved\Logs\Blackwater.log.' }
 foreach ($asset in @('Mesh\SK_Tanglewraith.uasset','Motion\A_Tanglewraith_Walk.uasset','Motion\A_Tanglewraith_Run.uasset')) {

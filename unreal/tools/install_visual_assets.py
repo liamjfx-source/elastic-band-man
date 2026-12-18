@@ -41,16 +41,25 @@ def main():
         unreal.log('Existing canonical HD character retained.')
     world.ROOT=world.ROOT+'/RecoveryR4'
     level=world.ROOT+'/Source_'+world.PIN[:8]+'/Maps/NativeLooks_world'
-    if not assets.does_asset_exist(level):
+    dressed=level+'_Dressed'
+    if assets.does_asset_exist(dressed):
+        if not editor.load_level(dressed):raise RuntimeError('Unable to open dressed recovery world')
+    else:
         source=args.world_directory.resolve()
         repair=module('bw_geometry_repair',here/'repair_world_geometry.py')
+        decorate=module('bw_decorate',here/'dress_recovery_world.py')
+        def install(source_folder):
+            if not assets.does_asset_exist(level):
+                # Repair a copy: retain original source manifest for prop validation.
+                import shutil
+                with tempfile.TemporaryDirectory(prefix='blackwater-repair-r4-') as tmp:
+                    stage=Path(tmp)/'source'
+                    shutil.copytree(source_folder,stage)
+                    unreal.log(f'Recovery R4 duplicate faces removed: {repair.clean(stage)}')
+                    world.run(stage,'world',walk=True,native_review=True,repair_atlases=True)
+            decorate.run(world,source_folder)
         if source.is_dir():
-            import shutil
-            with tempfile.TemporaryDirectory(prefix='blackwater-repair-r4-') as tmp:
-                stage=Path(tmp)/'source'
-                shutil.copytree(source,stage)
-                unreal.log(f'Recovery R4 duplicate faces removed: {repair.clean(stage)}')
-                world.run(stage,'world',walk=True,native_review=True,repair_atlases=True)
+            install(source)
         else:
             with tempfile.TemporaryDirectory(prefix='blackwater-world-') as tmp:
                 root=Path(tmp)
@@ -64,10 +73,7 @@ def main():
                     archive.extractall(root)
                 manifests=list(root.rglob('world-export.json'))
                 if len(manifests)!=1:raise RuntimeError('Expected exactly one world-export.json')
-                unreal.log(f'Recovery R4 duplicate faces removed: {repair.clean(manifests[0].parent)}')
-                world.run(manifests[0].parent,'world',walk=True,native_review=True,repair_atlases=True)
-    else:
-        if not editor.load_level(level):raise RuntimeError('Unable to open existing imported world')
+                install(manifests[0].parent)
     unreal.log('Blackwater visual assets installed. Press Play at Default Player Start.')
 
 if __name__=='__main__':main()
