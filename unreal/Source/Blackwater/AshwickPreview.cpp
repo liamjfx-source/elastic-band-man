@@ -360,7 +360,7 @@ void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin,bool bImp
         }
     }
     FBuilder B(Root,Cube,Palette);
-    BlackwaterEnsureAtmosphereRig(World,Origin);
+    BlackwaterEnsureAtmosphereRig(World,Origin,bImportedSurface);
     const FColor Soil(72,78,53),Dirt(101,91,70),Bark(77,56,39),Needles(33,66,41),Rock(94,97,89),Toxic(57,164,55);
     const FVector2D Entrances[]={{0,18},{30,69},{-59,38},{56,60},{-54,119},{51,123}};
     const TCHAR* PortalNames[]={TEXT("RESEARCH BUNKER"),TEXT("QUARRY SHAFT"),TEXT("FROST LAB"),TEXT("ECHO GROTTO"),TEXT("SALT CAVERN"),TEXT("RELAY LAB")};

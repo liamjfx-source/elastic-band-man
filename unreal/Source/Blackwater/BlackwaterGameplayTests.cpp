@@ -9,6 +9,7 @@
 #include "ElasticBandVisual.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/DirectionalLightComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "Components/SkyAtmosphereComponent.h"
@@ -651,6 +652,37 @@ bool FBWVisualsAndAtmosphereTest::RunTest(const FString& Parameters)
     }
     // 10 Ashwick streetlamps + 1 Crown Pub + 4 Blackwater lamps + 4 Lab A fluorescents + 3 OZ-13 cave pools + 6 underground chambers = 28.
     TestTrue(TEXT("At least 25 practical world lights spawned (streetlamps, lab, OZ-13, chambers)"), PointLightCount >= 25);
+
+    FScopedTestWorld Town;
+    FActorSpawnParameters SunSpawn;
+    SunSpawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    const FRotator StreetAim(-50.f, 20.f, 0.f);
+    ADirectionalLight* TownSun = Town.World->SpawnActor<ADirectionalLight>(FVector(0.f, 0.f, 2000.f), StreetAim, SunSpawn);
+    TestNotNull(TEXT("Imported-world sun spawned"), TownSun);
+    FVector AuthoredForward = FVector::ForwardVector;
+    if (TownSun)
+    {
+        if (UDirectionalLightComponent* Pre = Cast<UDirectionalLightComponent>(TownSun->GetLightComponent()))
+        {
+            Pre->SetMobility(EComponentMobility::Movable);
+        }
+        TownSun->SetActorRotation(StreetAim);
+        AuthoredForward = TownSun->GetActorForwardVector();
+    }
+    BlackwaterEnsureAtmosphereRig(Town.World, FVector::ZeroVector, true);
+    if (TownSun)
+    {
+        const float AimDot = FVector::DotProduct(AuthoredForward, TownSun->GetActorForwardVector());
+        TestTrue(FString::Printf(TEXT("Imported world keeps authored sun direction (dot %.4f)"), AimDot), AimDot > 0.999f);
+        if (UDirectionalLightComponent* SunComp = Cast<UDirectionalLightComponent>(TownSun->GetLightComponent()))
+        {
+            TestTrue(TEXT("Imported world shadow distance covers the town"), SunComp->DynamicShadowDistanceMovableLight >= 40000.f);
+            TestEqual(TEXT("Imported world uses four shadow cascades"), SunComp->DynamicShadowCascades, 4);
+        }
+    }
+    int32 TownSky = 0;
+    for (TActorIterator<ASkyLight> It(Town.World); It; ++It) ++TownSky;
+    TestEqual(TEXT("Imported world gets one skylight fill"), TownSky, 1);
     return true;
 }
 

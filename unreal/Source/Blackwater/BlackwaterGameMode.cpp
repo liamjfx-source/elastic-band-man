@@ -53,6 +53,8 @@ void ABlackwaterGameMode::StartPlay()
             const FString AssetPath=Mesh->GetPathName();
             if(!AssetPath.Contains(TEXT("/BlackwaterWorldPort/"))||!AssetPath.Contains(TEXT("/native_looks_world/Assets/")))continue;
             BlackwaterUpgradeImportedMaterials(Comp);
+            Comp->SetCastShadow(true);
+            Comp->bCastContactShadow=true;
             if(AssetPath.Contains(TEXT("/ashwick/")))
             {
                 if(auto* Body=Mesh->GetBodySetup())
