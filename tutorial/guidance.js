@@ -6,11 +6,11 @@ const BW_GUIDE_CSS='body.bw-training #missionTracker,body.bw-training #zone,body
 /* Compact guidance card: short instruction + ≥44px actions; checklist stays collapsed unless opened. */
 '#bwTutCard{position:absolute;z-index:2;left:max(8px,env(safe-area-inset-left));top:max(72px,env(safe-area-inset-top) + 56px);width:min(220px,calc(100vw - 148px));max-height:min(42vh,280px);overflow:auto;box-sizing:border-box;background:#071312f0;border:2px solid #f2c14e;border-radius:10px;padding:6px 8px;color:#fff8e6;font:13px/1.25 system-ui,sans-serif;box-shadow:0 3px 12px #000a;pointer-events:none}'+
 '#bwTutCard[hidden],#bwTutSheet[hidden],#bwTutPulse[hidden],#bwTutEdge[hidden]{display:none!important}'+
-'#bwTutHead{pointer-events:auto;display:flex;align-items:center;gap:6px;width:100%;min-height:40px;padding:0;background:none;border:0;color:inherit;text-align:left;font:inherit;touch-action:manipulation}'+
+'#bwTutHead{pointer-events:auto;display:flex;align-items:center;gap:6px;width:100%;min-height:44px;padding:0;background:none;border:0;color:inherit;text-align:left;font:inherit;touch-action:manipulation}'+
 '#bwTutBay{flex:none;background:#f2c14e;color:#111;border-radius:6px;padding:2px 6px;font:800 11px system-ui}'+
 '#bwTutTitle{flex:1;min-width:0;font-weight:800;font-size:13px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bwTutArrow{flex:none;width:28px;height:28px;transition:transform .12s linear}'+
 '#bwTutStep{font-size:11px;color:#cfe3dc;margin:1px 0 2px}#bwTutDots{letter-spacing:1px}'+
-'#bwTutText{font-size:14px;font-weight:700;line-height:1.2;margin:2px 0 4px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}'+
+'#bwTutText{font-size:14px;font-weight:700;line-height:1.2;margin:2px 0 4px;overflow-wrap:anywhere}'+
 '#bwTutHint{font-size:12px;color:#111;background:#ffe28a;border-radius:6px;padding:4px 6px;margin:0 0 4px}#bwTutHint[hidden],#bwTutList[hidden]{display:none}'+
 '#bwTutList{list-style:none;margin:0 0 4px;padding:0;font-size:12px;display:grid;gap:1px;max-height:7.5em;overflow:auto}#bwTutList li.done{color:#a9e6b0}#bwTutList li.active{color:#ffe28a;font-weight:700}#bwTutList li.skipped{color:#b9c4c0}'+
 '#bwTutBtns{display:flex;gap:5px;pointer-events:auto}#bwTutBtns button,#bwTutSheet button{min-height:44px;min-width:44px;padding:5px 8px;font:800 12px system-ui;border-radius:8px;touch-action:manipulation;background:#14302c;color:#fff;border:2px solid #9fd8c8}'+
@@ -26,8 +26,8 @@ const BW_GUIDE_CSS='body.bw-training #missionTracker,body.bw-training #zone,body
 '#bwTutSheet h3{margin:0;font-size:16px}#bwTutSheet p{margin:0;font-size:13px;color:#d8e6e0}#bwTutSheet button.bw-danger{border-color:#ff9a7a;background:#3a1712}#bwTutSheet button.bw-primary{background:#f2c14e;color:#111;border-color:#fff}'+
 '#trainingLaunch{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;min-width:190px;padding:10px 20px;margin:8px 4px 0;background:#f2c14e;color:#111;border:2px solid #fff8e6;border-radius:10px;font:900 15px/1.1 system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 4px 16px #000b;cursor:pointer;touch-action:manipulation}'+
 '#trainingLaunch:active{background:#ffe28a}#bwTrainingMenu{margin-top:8px}#bwTrainingMenu button{width:100%;min-height:44px}'+
-'@media (max-width:430px){#bwTutCard{top:max(68px,env(safe-area-inset-top) + 48px);width:min(200px,calc(100vw - 132px));max-height:min(36vh,220px);padding:5px 7px}#bwTutStep{display:none}#bwTutText{font-size:13px;-webkit-line-clamp:2}#bwTutBtns button{font-size:11px;padding:4px 6px}}'+
-'@media (max-height:500px){#bwTutCard{top:max(52px,env(safe-area-inset-top) + 36px);width:min(240px,38vw);max-height:min(48vh,200px);padding:4px 6px}#bwTutText{font-size:13px;margin-bottom:2px;-webkit-line-clamp:2}#bwTutHint{font-size:11px;padding:3px 5px}#bwTutStep{display:none}#trainingLaunch{min-height:44px;padding:8px 16px;margin-top:6px;font-size:14px}}';
+'@media (max-width:430px){#bwTutCard{top:max(68px,env(safe-area-inset-top) + 48px);width:min(200px,calc(100vw - 132px));max-height:min(36vh,220px);padding:5px 7px}#bwTutStep{display:none}#bwTutText{font-size:13px}#bwTutBtns button{font-size:11px;padding:4px 6px}}'+
+'@media (max-height:500px){#bwTutCard{top:max(52px,env(safe-area-inset-top) + 36px);width:min(240px,38vw);max-height:min(48vh,200px);padding:4px 6px}#bwTutText{font-size:13px;margin-bottom:2px}#bwTutHint{font-size:11px;padding:3px 5px}#bwTutStep{display:none}#trainingLaunch{min-height:44px;padding:8px 16px;margin-top:6px;font-size:14px}}';
 const bwGuide={ready:false,shown:false,lastPos:0,version:-1,hintShown:null,sheetWasPlaying:false,el:{}};
 const BW_TUT_ARROW='<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#071312" stroke="#ffd257" stroke-width="2"/><path d="M17 5 L26 22 L17 18 L8 22 Z" fill="#ffd257" stroke="#000" stroke-width="1.2"/></svg>';
 function bwGuidanceTouch(){try{return matchMedia('(hover:none)').matches||navigator.maxTouchPoints>0}catch(e){return true}}
@@ -67,7 +67,7 @@ function bwGuidanceRender(force){if(!bwGuide.ready||!bwGuide.shown||!bwFac.engin
  const pr=e.progress(),s=e.current(),ph=e.phase(),bay=BW_FAC_BAYS[(s?s.bay:6)-1];
  $('bwTutBay').textContent='BAY '+bay.bay;
  if(!s){$('bwTutTitle').textContent='Training complete!';$('bwTutStep').textContent='All '+pr.total+' steps · '+pr.done+' done';
-  $('bwTutText').textContent='Great work! Enter Blackwater or replay any bay. Your saves stayed safe.';$('bwTutHint').hidden=true;$('bwTutList').replaceChildren();
+  $('bwTutText').textContent='Enter Blackwater or replay a bay.';$('bwTutHint').hidden=true;$('bwTutList').replaceChildren();
   $('bwTutSkipBtn').textContent='🏁 FINISH';$('bwTutSkipBtn').setAttribute('aria-label','Finish training and Enter Blackwater');bwGuidanceGlow(null);return}
  $('bwTutSkipBtn').textContent='⏭ SKIP';$('bwTutSkipBtn').setAttribute('aria-label','Skip this step');
  $('bwTutTitle').textContent=bay.name;
