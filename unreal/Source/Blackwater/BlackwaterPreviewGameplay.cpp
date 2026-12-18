@@ -66,6 +66,7 @@ void ABWPreviewHUD::DrawHUD()
     }
     const FString Notice=Player->SurvivalNotice();
     if(!Notice.IsEmpty())DrawText(Notice,White,W*.20f,H*.86f,Font,.9f);
+    DrawText(FString(TEXT("B Select | R Rotate | V Place: "))+Player->BuildSelection(),Gold,18,H-74,Font,.72f);
     DrawText(TEXT("WASD Move | Shift Run | Space Jump | RMB bounce | E Interact | C Craft"),White,18,H-52,Font,.72f);
     DrawText(FString::Printf(TEXT("1 Axe [%s] | 2 Pickaxe [%s] | 3 Shovel [%s] | P Save | L Load"),
         Player->HasStarterTool(FName(TEXT("stone_axe")))?TEXT("OK"):TEXT("-"),

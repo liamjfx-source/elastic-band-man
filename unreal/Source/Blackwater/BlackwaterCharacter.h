@@ -8,6 +8,7 @@ class UCameraComponent;
 class UStaticMeshComponent;
 class UElasticBandVisual;
 class ABWPreviewInteractable;
+class ABWBuildPiece;
 
 UCLASS()
 class BLACKWATER_API ABlackwaterCharacter : public ACharacter
@@ -23,6 +24,7 @@ public:
     FString BaseName() const { return ClaimedBase; }
     bool HasHammer() const { return bHammer; }
     bool HasStarterTool(FName Id) const;
+    FString BuildSelection() const;
 protected:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 private:
@@ -40,6 +42,12 @@ private:
     void CraftAxe();
     void CraftPickaxe();
     void CraftShovel();
+    void CycleBuild();
+    void RotateBuild();
+    void PlaceBuild();
+    int32 BuildIndex=0, BuildTurn=0;
+    UPROPERTY() TArray<TObjectPtr<ABWBuildPiece>> BuiltPieces;
+    ABWPreviewInteractable* FindBaseMarker(const FString& Name) const;
     ABWPreviewInteractable* FindInteraction() const;
     void Interact();
     void CraftHammer();

@@ -3,6 +3,7 @@
 #include "BlackwaterPreviewGameplay.h"
 #include "BlackwaterPreviewSave.h"
 #include "BlackwaterStarterRecipes.h"
+#include "BlackwaterBuildPiece.h"
 #include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
 #include "Components/CapsuleComponent.h"
@@ -71,6 +72,9 @@ void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindAction("CraftShovel", IE_Pressed, this, &ABlackwaterCharacter::CraftShovel);
     Input->BindAction("SavePreview", IE_Pressed, this, &ABlackwaterCharacter::SavePreview);
     Input->BindAction("LoadPreview", IE_Pressed, this, &ABlackwaterCharacter::LoadPreview);
+    Input->BindAction("CycleBuild", IE_Pressed, this, &ABlackwaterCharacter::CycleBuild);
+    Input->BindAction("RotateBuild", IE_Pressed, this, &ABlackwaterCharacter::RotateBuild);
+    Input->BindAction("PlaceBuild", IE_Pressed, this, &ABlackwaterCharacter::PlaceBuild);
 }
 void ABlackwaterCharacter::MoveForward(float Value)
 {
@@ -208,10 +212,69 @@ void ABlackwaterCharacter::CraftStarter(FName Id)
     NotifySurvival(FString::Printf(TEXT("Crafted %s"),Recipe->Label));
 }
 
+ABWPreviewInteractable* ABlackwaterCharacter::FindBaseMarker(const FString& Name) const
+{
+    if(Name.IsEmpty()||!GetWorld())return nullptr;
+    for(TActorIterator<ABWPreviewInteractable> It(GetWorld());It;++It)
+        if(IsValid(*It)&&It->Kind==EBWPreviewKind::Claim&&It->Label==Name)return *It;
+    return nullptr;
+}
+FString ABlackwaterCharacter::BuildSelection() const
+{
+    const auto& D=BWBuildDefinitions[BuildIndex];
+    return FString::Printf(TEXT("%s | W%d S%d M%d | %d degrees"),D.Label,D.Wood,D.Stone,D.Metal,BuildTurn*90);
+}
+void ABlackwaterCharacter::CycleBuild()
+{
+    BuildIndex=(BuildIndex+1)%UE_ARRAY_COUNT(BWBuildDefinitions);
+    NotifySurvival(BuildSelection());
+}
+void ABlackwaterCharacter::RotateBuild()
+{
+    BuildTurn=(BuildTurn+1)%4;
+    NotifySurvival(BuildSelection());
+}
+void ABlackwaterCharacter::PlaceBuild()
+{
+    auto* Base=FindBaseMarker(ClaimedBase);
+    if(!Base||!bHammer){NotifySurvival(TEXT("Claim a base and craft a hammer first"));return;}
+    if(!GetCharacterMovement()->IsMovingOnGround()||BuiltPieces.Num()>=100)
+    {NotifySurvival(TEXT("Land first; maximum 100 preview pieces"));return;}
+    const FVector Anchor=Base->GetActorLocation();
+    const auto& D=BWBuildDefinitions[BuildIndex];
+    const FName Wood(TEXT("wood")),Stone(TEXT("stone")),Metal(TEXT("metal"));
+    if(ResourceCount(Wood)<D.Wood||ResourceCount(Stone)<D.Stone||ResourceCount(Metal)<D.Metal)
+    {NotifySurvival(TEXT("Not enough materials"));return;}
+    const float Yaw=Controller?Controller->GetControlRotation().Yaw:GetActorRotation().Yaw;
+    FVector Target=GetActorLocation()+FRotator(0,Yaw,0).Vector()*300.f;
+    Target.X=Anchor.X+FMath::GridSnap(Target.X-Anchor.X,50.0);
+    Target.Y=Anchor.Y+FMath::GridSnap(Target.Y-Anchor.Y,50.0);
+    if(FVector::Dist2D(Target,Anchor)>1500.f||FMath::Abs(Target.Z-Anchor.Z)>400.f)
+    {NotifySurvival(TEXT("Build within 15 m of your base at surface level"));return;}
+    FHitResult Ground;
+    FCollisionQueryParams Query;
+    Query.AddIgnoredActor(this);
+    if(!GetWorld()->LineTraceSingleByChannel(Ground,Target,Target-FVector(0,0,250.f),ECC_Visibility,Query)||
+       Ground.ImpactNormal.Z<.9f||Cast<ABWBuildPiece>(Ground.GetActor()))
+    {NotifySurvival(TEXT("Choose a clear, flat ground position"));return;}
+    FBWPlacedPiece Record;
+    Record.Kind=FName(D.Id);Record.Ground=Ground.ImpactPoint+FVector(0,0,2.f);Record.QuarterTurn=BuildTurn;
+    if(!ABWBuildPiece::IsClear(GetWorld(),Record))
+    {NotifySurvival(TEXT("Placement blocked"));return;}
+    auto* Piece=GetWorld()->SpawnActor<ABWBuildPiece>(Record.Ground,FRotator::ZeroRotator);
+    if(!Piece||!Piece->Configure(Record))
+    {if(Piece)Piece->Destroy();NotifySurvival(TEXT("Could not create piece"));return;}
+    BuiltPieces.Add(Piece);
+    if(D.Wood)Resources.FindOrAdd(Wood)-=D.Wood;
+    if(D.Stone)Resources.FindOrAdd(Stone)-=D.Stone;
+    if(D.Metal)Resources.FindOrAdd(Metal)-=D.Metal;
+    NotifySurvival(FString::Printf(TEXT("Built %s"),D.Label));
+}
+
 // Native local preview slot. Never touches browser storage.
 namespace
 {
-    const FString BWPreviewSlot(TEXT("Blackwater_Unreal_Preview_v2"));
+    const FString BWPreviewSlot(TEXT("Blackwater_Unreal_Preview_v3"));
 
     bool GatherPreviewPickups(UWorld* World,TMap<FName,ABWPreviewInteractable*>& Out)
     {
@@ -240,6 +303,7 @@ void ABlackwaterCharacter::SavePreview()
     Save->ClaimedBase=ClaimedBase;
     Save->bHammer=bHammer;
     Save->StarterTools=StarterTools.Array();
+    for(const auto& Piece:BuiltPieces)if(IsValid(Piece))Save->BuiltPieces.Add(Piece->Record);
     Save->bVisitedInterior=bVisitedInterior;
     Save->Position=GetActorLocation();
     Save->Rotation=GetActorRotation();
@@ -255,7 +319,7 @@ void ABlackwaterCharacter::LoadPreview()
     if(!UGameplayStatics::DoesSaveGameExist(BWPreviewSlot,0))
     {NotifySurvival(TEXT("No preview save yet"));return;}
     const UBWPreviewSave* Save=Cast<UBWPreviewSave>(UGameplayStatics::LoadGameFromSlot(BWPreviewSlot,0));
-    if(!Save||Save->SchemaVersion!=2||Save->MapName!=UGameplayStatics::GetCurrentLevelName(this,true)||
+    if(!Save||Save->SchemaVersion!=3||Save->MapName!=UGameplayStatics::GetCurrentLevelName(this,true)||
        Save->Position.ContainsNaN()||Save->Rotation.ContainsNaN())
     {NotifySurvival(TEXT("Incompatible preview save; current progress unchanged"));return;}
     TSet<FName> Consumed;
@@ -283,6 +347,22 @@ void ABlackwaterCharacter::LoadPreview()
     }
     if(Save->bHammer!=RestoredTools.Contains(FName(TEXT("hammer"))))
     {NotifySurvival(TEXT("Inconsistent saved tool state"));return;}
+    const auto* SavedBase=FindBaseMarker(Save->ClaimedBase);
+    if(Save->BuiltPieces.Num()>100||(!Save->BuiltPieces.IsEmpty()&&(!SavedBase||!Save->bHammer)))
+    {NotifySurvival(TEXT("Invalid saved construction"));return;}
+    const FName Metal(TEXT("metal"));
+    for(const auto& Record:Save->BuiltPieces)
+    {
+        const auto* D=BWBuildDefinition(Record.Kind);
+        if(!D||Record.Ground.ContainsNaN()||Record.QuarterTurn<0||Record.QuarterTurn>3||
+           FVector::Dist2D(Record.Ground,SavedBase->GetActorLocation())>1500.f||
+           FMath::Abs(Record.Ground.Z-SavedBase->GetActorLocation().Z)>400.f||
+           ExpectedResources.FindRef(Wood)<D->Wood||ExpectedResources.FindRef(Stone)<D->Stone||ExpectedResources.FindRef(Metal)<D->Metal)
+        {NotifySurvival(TEXT("Invalid saved build record"));return;}
+        if(D->Wood)ExpectedResources.FindOrAdd(Wood)-=D->Wood;
+        if(D->Stone)ExpectedResources.FindOrAdd(Stone)-=D->Stone;
+        if(D->Metal)ExpectedResources.FindOrAdd(Metal)-=D->Metal;
+    }
     for(const auto& Pair:Save->Resources)
         if(Pair.Value<0||!ExpectedResources.Contains(Pair.Key)||ExpectedResources.FindRef(Pair.Key)!=Pair.Value)
         {NotifySurvival(TEXT("Invalid saved inventory"));return;}
@@ -296,13 +376,32 @@ void ABlackwaterCharacter::LoadPreview()
             if(IsValid(*It)&&It->Kind==EBWPreviewKind::Claim&&It->Label==Save->ClaimedBase){bKnown=true;break;}
         if(!bKnown){NotifySurvival(TEXT("Saved base no longer exists"));return;}
     }
+    // Stage replacement pieces with old collision disabled, and roll back on any failure.
+    TArray<TObjectPtr<ABWBuildPiece>> Staged;
+    for(const auto& Piece:BuiltPieces)if(IsValid(Piece))Piece->SetActorEnableCollision(false);
+    auto Rollback=[&]()
+    {
+        for(const auto& Piece:Staged)if(IsValid(Piece)){Piece->SetActorEnableCollision(false);Piece->Destroy();}
+        for(const auto& Piece:BuiltPieces)if(IsValid(Piece))Piece->SetActorEnableCollision(true);
+    };
+    for(const auto& Record:Save->BuiltPieces)
+    {
+        if(!ABWBuildPiece::IsClear(GetWorld(),Record,this))
+        {Rollback();NotifySurvival(TEXT("Saved construction blocked; current progress unchanged"));return;}
+        auto* Piece=GetWorld()->SpawnActor<ABWBuildPiece>(Record.Ground,FRotator::ZeroRotator);
+        if(Piece)Staged.Add(Piece);
+        if(!Piece||!Piece->Configure(Record))
+        {Rollback();NotifySurvival(TEXT("Could not restore construction"));return;}
+    }
     FCollisionQueryParams Query;
     Query.AddIgnoredActor(this);
     if(GetWorld()->OverlapBlockingTestByChannel(Save->Position+FVector(0,0,2.f),FQuat::Identity,ECC_Pawn,
        FCollisionShape::MakeCapsule(GetCapsuleComponent()->GetScaledCapsuleRadius(),GetCapsuleComponent()->GetScaledCapsuleHalfHeight()),Query))
-    {NotifySurvival(TEXT("Saved position blocked; current progress unchanged"));return;}
+    {Rollback();NotifySurvival(TEXT("Saved position blocked; current progress unchanged"));return;}
     if(!TeleportTo(Save->Position+FVector(0,0,2.f),Save->Rotation,false,false))
-    {NotifySurvival(TEXT("Could not restore saved position"));return;}
+    {Rollback();NotifySurvival(TEXT("Could not restore saved position"));return;}
+    for(const auto& Piece:BuiltPieces)if(IsValid(Piece))Piece->Destroy();
+    BuiltPieces=MoveTemp(Staged);
     GetCharacterMovement()->StopMovementImmediately();
     StretchStarted=-1.f;
     Resources=Save->Resources;
