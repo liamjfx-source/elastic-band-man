@@ -4600,23 +4600,45 @@ runToggle.onclick=e=>{if(e.detail===0)toggleRun();}; // Keyboard and assistive a
 // On hybrid screens let focused toggle activation consume Space, not game Bounce.
 runToggle.onkeydown=e=>{if(e.code==='Space')e.stopPropagation()};
 let stick=$('stick'),knob=$('knob'),sid=null;function stickMove(e){let r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,m=Math.max(1,Math.hypot(x,y)/36);joy=[x/m/36,y/m/36];knob.style.transform=`translate(${joy[0]*36}px,${joy[1]*36}px)`}stick.onpointerdown=e=>{sid=e.pointerId;stick.setPointerCapture(sid);stickMove(e)};stick.onpointermove=e=>{if(sid===e.pointerId)stickMove(e)};for(let ev of ['pointerup','pointercancel'])stick.addEventListener(ev,e=>{if(sid===e.pointerId){sid=null;joy=[0,0];knob.style.transform='none'}});let bouncePointer=null,holdTimer;
-function cancelHold(){clearWalkTask();clearFoeSelection();attackPointer=null;
+let bwSimpleAim=null;
+function cancelHold(){if(bwSimpleAim)aimPoint=null;bwSimpleAim=null;clearWalkTask();clearFoeSelection();attackPointer=null;
  clearTimeout(holdTimer);bouncePointer=null;charging=false;charge=0;
  if(simple)bounceButton.dataset.mode='';if(simple)bounceButton.innerHTML='Jump<small>Hold to stretch</small>';
+}
+// In training, allow the captured Jump finger to slide onto the scene and aim.
+function bwSimpleAimMove(e){
+ if(!bwSimpleAim||bouncePointer!==e.pointerId)return;
+ bwSimpleAim.x=e.clientX;bwSimpleAim.y=e.clientY;
+ if(charging&&document.elementFromPoint(e.clientX,e.clientY)===canvas){
+  aimAt(e.clientX,e.clientY);bounceButton.textContent='Release';
+ }
 }
 bounceButton.onpointerdown=e=>{
  e.preventDefault();
  if(!simple||grip){bounce();return}
  if(!playing||bouncePointer!==null)return;
+ const trainingTouch=e.pointerType==='touch'&&typeof bwTraining!=='undefined'&&bwTraining.active;
+ bwSimpleAim=trainingTouch?{x:e.clientX,y:e.clientY}:null;
  bouncePointer=e.pointerId;bounceButton.setPointerCapture(bouncePointer);
- holdTimer=setTimeout(()=>{if(playing&&bouncePointer!==null){begin();bounceButton.textContent='Release'}},260);
+ holdTimer=setTimeout(()=>{
+  if(!playing||bouncePointer!==e.pointerId)return;
+  begin();
+  if(!charging)return;
+  if(bwSimpleAim){
+   bounceButton.textContent='Slide to aim';
+   bwSimpleAimMove({pointerId:e.pointerId,clientX:bwSimpleAim.x,clientY:bwSimpleAim.y});
+  }else bounceButton.textContent='Release';
+ },260);
 };
+bounceButton.onpointermove=bwSimpleAimMove;
 bounceButton.onpointerup=e=>{
  if(bouncePointer!==e.pointerId)return;
- if(charging)release();else bounce();
+ if(charging){bwSimpleAimMove(e);release()}else bounce();
  cancelHold();
 };
-bounceButton.onpointercancel=cancelHold;
+bounceButton.onpointercancel=bounceButton.onlostpointercapture=e=>{
+ if(bouncePointer===e.pointerId){cancelHold();bwSimpleAim=null}
+};
 window.addEventListener('blur',cancelHold);
 $('grapple').onpointerdown=e=>{e.preventDefault();e.stopPropagation();if(!playing)return;cancelScene();cancelHold();grapple();if(simple)syncAction();};$('grapple').onclick=e=>{if(e.detail===0&&playing){cancelScene();cancelHold();grapple();if(simple)syncAction();}};$('stretch').onpointerdown=e=>{e.preventDefault();$('stretch').setPointerCapture(e.pointerId);begin()};$('stretch').onpointerup=release;$('stretch').onpointercancel=()=>{charging=false;charge=0};if(matchMedia('(pointer:coarse)').matches)$('hint').textContent='Drag to look · joystick to move · Run to go faster';
 @@GUIDE_JS@@
