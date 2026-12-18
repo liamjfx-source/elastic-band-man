@@ -4,7 +4,12 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.16.3 Ashwick Vertical
+**Current source release:** 0.16.4 Ashwick Vertical
+
+## 0.16.4 · Rooftop traversal and interior variation (beta)
+- All 22 main roofs and eight wings now participate in roof aiming, stretch landing and grapple/mantle with actual heights and collision-checked routes; covered legacy ground roofs no longer act as exterior landing targets.
+- Distinct upper-floor furniture for residential, civic, school, library, healthcare, commercial and pub interiors.
+- 2,855 prior vertical checks and 258 new roof checks passed in extracted-source harness (94 clear stretch routes, 101 valid grab approaches). Complete assembled JS syntax passed; actual browser, GPU and physical-device smoke tests not run. Rollback 01cf64829faaaec8348885c64520a790ef642dd6.
 
 ## 0.16.3 · Ashwick Vertical (beta)
 - 22 architectural height profiles, 67 storeys, 10 accessible basements, 8 additional ground-floor wings and 55 upper-floor/basement loot records. Floor-selection interaction, roof access, destination collision checks and preserved plot/save records. Upper architectural shell is fixed rather than independently salvageable.
