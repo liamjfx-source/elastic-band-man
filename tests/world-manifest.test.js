@@ -120,11 +120,12 @@ ok(source.includes('surfaceBounds={half:67,end:138}'), 'source surfaceBounds unc
 const sourceBoundsStart = source.indexOf('const surfaceBounds=');
 const sourceBoundsEnd = source.indexOf('const annexes=', sourceBoundsStart);
 const sourceBoundsCode = source.slice(sourceBoundsStart, sourceBoundsEnd);
-const makeBounds = enabled => new Function(sourceBoundsCode.replace(/const bwAshwickEnabled=(?:true|false);/, 'const bwAshwickEnabled=' + enabled + ';') + '\nreturn bwSurfaceAtlasBounds();')();
+const makeBounds = (enabled,urban=false) => new Function(sourceBoundsCode.replace(/const bwAshwickEnabled=(?:true|false);/, 'const bwAshwickEnabled=' + enabled + ';').replace(/const bwAshwickUrbanEnabled=(?:true|false);/, 'const bwAshwickUrbanEnabled=' + urban + ';') + '\nreturn bwSurfaceAtlasBounds();')();
 ok(sourceBoundsStart >= 0 && sourceBoundsEnd > sourceBoundsStart &&
    source.includes('surface?bwSurfaceAtlasBounds():') &&
    JSON.stringify(makeBounds(false)) === JSON.stringify([-68,68,14,139]), 'source plotMap OFF bounds unchanged');
 ok(JSON.stringify(makeBounds(true)) === JSON.stringify([-141,68,14,139]), 'source plotMap ON pilot-only bounds');
+ok(JSON.stringify(makeBounds(true,true)) === JSON.stringify([-202,68,14,139]), 'source full western district atlas bounds');
 ok(source.includes(':w/(underground?21:39)'), 'source minimap width 39 unchanged');
 ok(!source.includes('world/manifest'), 'WORLD-02 not silently wired into source');
 ok(!fs.existsSync(path.join(ROOT, 'world', 'chunks.js')), 'WORLD-03 chunk loader absent');

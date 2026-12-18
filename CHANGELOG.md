@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.16.0 Ashwick Pilot
+**Current source release:** 0.16.1 Ashwick Urban
+
+## 0.16.1 · Ashwick Urban (owner-directed beta)
+- Full western footprint, 22 plots, urban pavement, varied facades, cars, bus shelters and school courtyard. Pilot saves migrate by appending new records.
+- Owner explicitly requested immediate publication. Source regression harness and complete assembled JavaScript parse passed; real browser/device verification of this expanded version has not been completed. Rollback reference: 8734700f7dd650ba8ce6d72df0eccf65c7db0459.
 
 ## 0.16.0 · Ashwick Pilot
 - The west road now leads to Ashwick: enter Market Hall, Ashwick Shop, Fire Station and Ashwick Garage. The pilot includes material pickups, resource nodes, claimable buildings and map waypoints.

@@ -13,7 +13,7 @@ const make=(enabled)=>new Function(`
  let p={x:0,z:97},underground=false,rooms=0,zoneEntry='lab',annexes=[],furniture=[],blocks=[],overhead=[],platforms=[],safe=[];
  const bwFacilityOn=()=>false,annex=()=>null,bwPoolShaft=()=>false,roomBlocked=()=>false,bwDungeonKind=()=>false,bwDoorBlocked=()=>false,bwDungeonHeight=16,cabinPlot={name:'LEGACY-CABIN'},cabinCollider=q=>q,isInCabinDoorVolume=()=>false,cabinPart=()=>null;
  const inside=(r,x,z,pad=0)=>Math.abs(x-r.x)<r.w/2+pad&&Math.abs(z-r.z)<r.d/2+pad;
- ${contracts.replace('bwAshwickEnabled=false','bwAshwickEnabled='+enabled)}${fitting}${build}${bounds}${collision}
+ ${contracts.replace(/const bwAshwickEnabled=(?:true|false);/,'const bwAshwickEnabled='+enabled+';').replace('const bwAshwickUrbanEnabled=true;','const bwAshwickUrbanEnabled=false;')}${fitting}${build}${bounds}${collision}
  bwAshwickBuild();
  return {plots,nodes,structures,pickups,roads,initialStructures,initialPickups,draws,bwAshwickMigrate,bwSurfacePoint,bwSurfaceAtlasBounds,limits,outside,blocked,p};
 `)();

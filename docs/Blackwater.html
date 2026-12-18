@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blackwater 0.16.0 · Ashwick Pilot</title><link rel="icon" href="data:,">
+<title>Blackwater 0.16.1 · Ashwick Urban</title><link rel="icon" href="data:,">
 <style>body{margin:0;display:grid;min-height:100svh;place-items:center;background:#080e0c;color:#efdbaf;font:16px system-ui;text-align:center}main{padding:20px}a{color:#b7e2c9}</style></head>
 <body><main><h1>BLACKWATER</h1><p>Developed by Frankie Little and his Dad</p><p id="status">Loading game and models…</p><button type="button" onclick="location.reload()">Retry loading</button></main>
-<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.16.0 Ashwick Pilot</title><style>
+<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.16.1 Ashwick Urban</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#e8e7d6;font:14px system-ui,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;top:14px;left:16px;right:16px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;text-shadow:0 2px 4px black}#health{width:min(260px,48vw)}.bar{height:12px;background:#291c1b;border:1px solid #827a61;margin:5px 0}.fill{height:100%;background:#d8b36a;transition:width .15s}#zone{text-align:right;max-width:45vw}small{color:#aab1a4}#notice{position:absolute;top:20%;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none;color:#d8eaaa}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d1cfad;opacity:.5;pointer-events:none}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 4px #000;pointer-events:none;color:#bfc6b6;font-size:12px}#overlay{position:absolute;inset:0;background:radial-gradient(ellipse,#0a1111d9,#030505f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:4}h1{font-size:clamp(28px,7vw,68px);letter-spacing:.12em;margin:0;color:#dfd0a5;text-shadow:2px 4px #3d3325}h2{font-size:13px;letter-spacing:.3em;color:#97be62;margin:10px 0 22px}p{max-width:530px;line-height:1.5;color:#b8bdb4;margin:8px 0}button{font:inherit;color:#e9e7d4;background:#26322a;border:1px solid #788568;border-radius:7px;padding:12px 20px;font-weight:700;touch-action:none}#start{margin-top:20px;letter-spacing:.15em}#mobile{display:none;position:absolute;inset:0;pointer-events:none}#stick{position:absolute;bottom:22px;left:22px;width:110px;height:110px;border:1px solid #b9c4a555;background:#0005;border-radius:50%;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#c5c6ad88;border:1px solid #ddd}#actions{position:absolute;bottom:20px;right:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#actions button{padding:14px 12px;background:#111b19bb}#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px 20px #9bdf00;opacity:0}#error{display:none;color:#f9b3a4} @media(pointer:coarse){#mobile{display:block}#hint{bottom:6px;font-size:10px}#cross{display:none}}@media(max-height:440px){#overlay h2{margin:4px 0 8px}#overlay p{font-size:12px;margin:3px}#start{margin-top:8px}}
 #survival{position:absolute;left:16px;top:85px;max-width:65vw;pointer-events:none;text-shadow:0 2px 5px #000;font-size:12px;color:#e5e3cd}#survivalActions{position:absolute;right:12px;top:83px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:42vw}#survivalActions button{padding:7px 9px;font-size:11px;background:#111b19dd}#panel{position:absolute;inset:0;background:#080d0ded;z-index:3;display:none;align-items:center;justify-content:center}#panel article{max-width:550px;width:92%;max-height:90%;overflow:auto;padding:15px;border:1px solid #6c7765;background:#151d1a}#panel button{padding:9px;margin:3px}#panel p{font-size:12px} @media(max-height:440px){#survival{top:61px;font-size:10px}#survivalActions{top:59px}#actions button{padding:9px}#stick{width:90px;height:90px}#knob{top:25px;left:25px}}
 @@ASSET_0@@
@@ -486,7 +486,7 @@ body.planning #missionTrackerNext{display:none}
 <section id="missionTracker" aria-label="Current mission objectives" hidden><div id="missionTrackerHeader"><button type="button" id="missionTrackerTitle" title="Open mission journal"></button><button type="button" id="missionTrackerToggle" aria-expanded="true" aria-controls="missionTrackerGoals" aria-label="Minimise mission objectives">−</button></div><p id="missionTrackerNext" hidden></p><ul id="missionTrackerGoals"></ul><div id="missionTrackerRoute"></div></section>
 <div id="storySigns" aria-hidden="true" hidden></div><dialog id="storyDialog" aria-labelledby="storyTitle"><header><h2 id="storyTitle">Mission journal</h2><button id="storyClose">Close</button></header><nav id="storyTabs"><button id="storyJournalTab">Missions</button><button id="storyCraftTab">Crafting</button><button id="storyGridTab">Power</button></nav><div id="storyBody"></div></dialog>
 
-<div id="panel"><article><div id="kitHead"><div><b>Game menu</b><p id="details"></p></div><button id="closePanel">Play</button></div><div id="kitTabs"><button data-tab="quick">Play</button><button data-tab="base">My base</button><button data-tab="controls">Settings</button></div><div id="kitBody"><p id="stock"></p><p id="stats"></p><p id="guide">Drag to look. Pinch to zoom. Tap doors and supplies. Tap Bounce to spring up or climb. Hold the scene, aim and release to Stretch. Tap Grab to hang, then Drop to let go.&#10;Tap an enemy to engage it; attacks repeat within 3.5 m. Move to disengage. X also attacks. Interrupt attacks or dodge the glowing circles. Claim a base for shelter.&#10;Tap Run beside the joystick to switch between running and walking.&#10;Keyboard · WASD move · Shift run · Space bounce · E stretch · F grab · X attack · Q use · M map · B build · I inventory · K kit</p><div id="viewOptions"><label>Camera speed <select id="speed"><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label> <label><input type="checkbox" id="reverse"> Reverse left/right</label> <button id="centerView">Center camera</button></div><div id="panelButtons"></div></div></article></div><div id="overlay"><h1 id="heading">ELASTIC BAND MAN</h1><h2 id="sub">BLACKWATER · 0.16.0 ASHWICK PILOT</h2><div id="developerCredit"><span>DEVELOPED BY</span><strong>Frankie Little and his Dad</strong></div><p id="intro">You escaped containment. Recover your bands, find the Resistance, and learn why Blackwater is hunting you. Speak to Mara near the starting road.</p><p id="controls">Drag to look. Pinch to zoom. Tap doors and supplies. Tap enemies to fight. Double-tap to bounce. Hold the scene to stretch. Tap Run by the joystick to run. Tap Build to plan or Inventory to see supplies.</p><label style="padding:8px"><input id="sandbox" type="checkbox"> Sandbox (unlimited materials and health)</label><label>Graphics <select id="quality"><option value="0.65">Mobile adaptive</option><option value="0.8">Performance</option><option value="1.2">Balanced</option><option value="1.5">High</option></select></label><div class="fg-launchers"><button id="start" type="button">PLAY</button><button id="tutorialLaunch" type="button">TUTORIAL</button></div><button id="newWorld" style="margin-top:7px;padding:7px 12px;font-size:11px">CLEAR SELECTED MODE SAVE</button><p id="error"></p></div>
+<div id="panel"><article><div id="kitHead"><div><b>Game menu</b><p id="details"></p></div><button id="closePanel">Play</button></div><div id="kitTabs"><button data-tab="quick">Play</button><button data-tab="base">My base</button><button data-tab="controls">Settings</button></div><div id="kitBody"><p id="stock"></p><p id="stats"></p><p id="guide">Drag to look. Pinch to zoom. Tap doors and supplies. Tap Bounce to spring up or climb. Hold the scene, aim and release to Stretch. Tap Grab to hang, then Drop to let go.&#10;Tap an enemy to engage it; attacks repeat within 3.5 m. Move to disengage. X also attacks. Interrupt attacks or dodge the glowing circles. Claim a base for shelter.&#10;Tap Run beside the joystick to switch between running and walking.&#10;Keyboard · WASD move · Shift run · Space bounce · E stretch · F grab · X attack · Q use · M map · B build · I inventory · K kit</p><div id="viewOptions"><label>Camera speed <select id="speed"><option value=".65">Slow</option><option value="1" selected>Normal</option><option value="1.5">Fast</option></select></label> <label><input type="checkbox" id="reverse"> Reverse left/right</label> <button id="centerView">Center camera</button></div><div id="panelButtons"></div></div></article></div><div id="overlay"><h1 id="heading">ELASTIC BAND MAN</h1><h2 id="sub">BLACKWATER · 0.16.1 ASHWICK URBAN</h2><div id="developerCredit"><span>DEVELOPED BY</span><strong>Frankie Little and his Dad</strong></div><p id="intro">You escaped containment. Recover your bands, find the Resistance, and learn why Blackwater is hunting you. Speak to Mara near the starting road.</p><p id="controls">Drag to look. Pinch to zoom. Tap doors and supplies. Tap enemies to fight. Double-tap to bounce. Hold the scene to stretch. Tap Run by the joystick to run. Tap Build to plan or Inventory to see supplies.</p><label style="padding:8px"><input id="sandbox" type="checkbox"> Sandbox (unlimited materials and health)</label><label>Graphics <select id="quality"><option value="0.65">Mobile adaptive</option><option value="0.8">Performance</option><option value="1.2">Balanced</option><option value="1.5">High</option></select></label><div class="fg-launchers"><button id="start" type="button">PLAY</button><button id="tutorialLaunch" type="button">TUTORIAL</button></div><button id="newWorld" style="margin-top:7px;padding:7px 12px;font-size:11px">CLEAR SELECTED MODE SAVE</button><p id="error"></p></div>
 <dialog id="fieldGuide" aria-labelledby="fieldGuideTitle">
   <header class="fg-head">
     <div><small>BLACKWATER · FIELD GUIDE</small><h2 id="fieldGuideTitle">How to play</h2></div>
@@ -1757,7 +1757,20 @@ for(let i=0;i<18;i++){let x=(rand()-.5)*73,z=25+rand()*53;if(Math.abs(x)<5)conti
 const surfaceBounds={half:67,end:138};
 // WORLD-04A: release gate. Only Dot may enable after combined WORLD-03B browser gates.
 const bwAshwickEnabled=true;
-const bwAshwickLimits=Object.freeze({left:-140,right:-67,back:70,front:124});
+// Full western town, independent of the original pilot release switch.
+const bwAshwickUrbanEnabled=true;
+const bwAshwickLimits=Object.freeze(bwAshwickUrbanEnabled?{left:-201,right:-67,back:15,front:138}:{left:-140,right:-67,back:70,front:124});
+const bwAshwickUrbanSites=Object.freeze([
+ ['ASHWICK SCHOOL',-176,35,'civic',48],['COUNCIL HOUSE',-151,35,'civic',48],['WEST TERRACE',-190,35,'house',48],['ELM TERRACE',-119,35,'house',48],['IVY TERRACE',-94,35,'house',48],
+ ['CLINIC',-190,58,'civic',68],['PHARMACY',-176,58,'shop',68],['SUPERMARKET',-151,58,'shop',68],['BAKERY',-119,58,'shop',68],['POST OFFICE',-94,58,'shop',68],
+ ['LIBRARY',-190,79,'civic',89],['BIRCH TERRACE',-176,79,'house',89],['CROWN PUB',-151,79,'pub',89],
+ ['POLICE STATION',-190,110,'civic',119],['WAREHOUSE',-176,110,'garage',119],['REPAIR YARD',-151,110,'garage',119],
+ ['NORTH TERRACE',-176,130,'house',136],['ASHWICK FLATS',-151,130,'house',136]
+]);
+function bwAshwickStyle(b){return b?.urbanStyle||({'MARKET HALL':'market','ASHWICK SHOP':'shop','FIRE STATION':'fire','ASHWICK GARAGE':'garage'}[b?.name])||'house';}
+function bwAshwickPalette(style){
+ return ({house:[.52,.26,.17],shop:[.39,.23,.16],civic:[.55,.49,.36],pub:[.46,.20,.17],market:[.61,.37,.22],fire:[.58,.14,.11],garage:[.33,.35,.34]})[style]||[.48,.28,.19];
+}
 function bwAshwickPoint(x,z){return x>=bwAshwickLimits.left&&x<=bwAshwickLimits.right&&z>=bwAshwickLimits.back&&z<=bwAshwickLimits.front;}
 function bwSurfacePoint(x,z){return Math.abs(x)<=surfaceBounds.half&&z>=15&&z<=surfaceBounds.end||bwAshwickEnabled&&bwAshwickPoint(x,z);}
 function bwSurfaceAtlasBounds(){return [bwAshwickEnabled?bwAshwickLimits.left-1:-68,68,14,139];}
@@ -2273,13 +2286,14 @@ const buildingFinish={
  'FIRE STATION':['GRID',[.48,.18,.13],0],
  'ASHWICK GARAGE':['WORKS',[.37,.35,.29],0]
 };
-const stencilLines={A:'6128 35',B:'602543 4586',C:'2068',D:'6015876',E:'2068 35',F:'602 35',G:'206854',I:'02 17 68',K:'06 23 38',L:'068',M:'60428',N:'6082',O:'02860',P:'60253',R:'60253 48',S:'203586',T:'02 17',U:'0682',V:'072',W:'06482'};
+if(bwAshwickUrbanEnabled){for(const [name,,,style] of bwAshwickUrbanSites)buildingFinish[name]=[style==='garage'?'WORKS':style==='house'?'CABIN':'DEPOT',bwAshwickPalette(style),0];for(const name of ['MARKET HALL','ASHWICK SHOP','FIRE STATION','ASHWICK GARAGE'])buildingFinish[name]=[buildingFinish[name][0],bwAshwickPalette(bwAshwickStyle({name})),0];}
+const stencilLines={A:'6128 35',B:'602543 4586',C:'2068',D:'6015876',E:'2068 35',F:'602 35',G:'206854',I:'02 17 68',K:'06 23 38',L:'068',M:'60428',N:'6082',O:'02860',P:'60253',R:'60253 48',S:'203586',T:'02 17',U:'0682',V:'072',W:'06482',H:'06 28 35',J:'20876',Q:'02860 48',X:'08 26',Y:'042 47',Z:'2068'};
 // Draw thin, slightly weathered industrial sign lettering as flat strokes.
 function plotLettering(name,x,y,z,size,col){
  const stroke=size*.071;
  let start=x-(name.length-1)*size*.43;
  for(const letter of name){
-  for(const path of stencilLines[letter].split(' ')){
+  for(const path of (stencilLines[letter]||'').split(' ')){
    for(let i=1;i<path.length;i++){
     const a=+path[i-1],b=+path[i];
     const X=start+(a%3-1)*size*.293,Y=y+(1-Math.floor(a/3))*size*.5;
@@ -2317,6 +2331,7 @@ function facade(q,h){
  const base=q.kind?(q.mat==='wood'?[.4,.29,.20]:metal):color;
  (wood&&!q.kind?timberBox:box)(x,(q.y||0)+h/2,z,w,h,d,base);
  if(range>36)return;
+ if(b?.ashwick&&bwAshwickUrbanEnabled&&!q.kind){bwAshwickWall(q,b,h,close);return;}
  if(q.kind==='roof'){
   const y=3+h;
   box(x,y,z,w,.10,d+.72,[.175,.206,.205]);
@@ -2570,6 +2585,58 @@ function bwRenderAllows(o,region){
 function bwRenderTagKey(o,legacy){
  return o.region==null?legacy:JSON.stringify([legacy,typeof o.region==='string'?o.region:null,o.x,o.z]);
 }
+// Urban facade trim is tied to the surviving wall pieces, not an indestructible shell.
+function bwAshwickWall(q,b,h,close){
+ const {x,z,w,d}=q,side=w<d,sign=Math.sign(side?x-b.x:z-b.z)||1;
+ const style=bwAshwickStyle(b),color=bwAshwickPalette(style),r=(side?w:d)/2+.018;
+ const trim=(a,y,W,H,D,c)=>side?box(x+sign*(r+D/2),y,z+a,D,H,W,c):box(x+a,y,z+sign*(r+D/2),W,H,D,c);
+ if(h>.32)trim(0,.19,2,.27,.035,[.29,.28,.26]);
+ if(close)for(let y=.39;y<h-.03;y+=.23)trim(0,y,1.99,.019,.011,style==='garage'?[.21,.23,.23]:[.33,.29,.25]);
+ if(h<2.6)return;
+ const front=!side&&sign>0;
+ trim(0,2.68,2,.18,.045,mul(color,.72));
+ if(!front||style==='house'||style==='civic'){
+  trim(0,1.61,1.42,1.18,.043,[.075,.12,.14]);
+  trim(0,.99,1.59,.12,.09,[.65,.62,.53]);
+  trim(0,2.27,1.59,.10,.08,[.65,.62,.53]);
+  if(close){trim(0,1.61,.055,1.18,.055,[.67,.66,.58]);trim(0,1.61,1.42,.055,.055,[.67,.66,.58]);if(style==='house')for(const y of [1.37,1.78])trim(0,y,1.48,.15,.075,[.40,.30,.20]);}
+ }else{
+  trim(0,1.45,1.64,1.62,.055,style==='fire'||style==='garage'?[.25,.27,.27]:[.09,.17,.18]);
+  if(close)for(let y=.73;y<2.2;y+=.19)trim(0,y,1.62,.038,.06,[.39,.37,.34]);
+ }
+}
+function bwAshwickDressPlot(b,parts,dist){
+ const {x,z}=b,style=bwAshwickStyle(b),color=bwAshwickPalette(style);
+ if(interior===b){
+  // Different floors: tiled shops/civic buildings, timber homes, concrete workshops.
+  for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)box(x+i*1.19,.123,z+j*1.19,1.16,.013,1.16,style==='house'?[.45,.33,.22]:style==='garage'?[.32,.33,.32]:(i+j)%2?[.53,.50,.43]:[.34,.36,.34]);
+  return;
+ }
+ const front=parts.filter(q=>q.z===z+4);
+ if(!front.length)return;
+ const trim=mul(color,.68),roof=structures.filter(q=>q.plot===b.name&&q.n===3&&q.kind==='roof');
+ // Sign mounted above the open doorway; no solid geometry in the entry path.
+ box(x,2.97,z+4.28,3.86,.44,.13,style==='fire'?[.49,.08,.065]:[.12,.18,.20]);
+ const size=Math.min(.32,3.5/Math.max(1,b.name.length*.86));
+ plotLettering(b.name,x,2.97,z+4.36,size,[1.10,1.01,.81]);
+ if(roof.length===4){
+  for(const side of [-1,1])box(x+side*3,3.30,z+4.18,2,.18,.18,trim);
+  if(style==='civic'||style==='market')box(x,3.39,z+4.18,3.5,.30,.18,[.60,.56,.47]);
+ }
+ if(dist>21)return;
+ for(const q of front){
+  const X=q.x;
+  if(style==='shop'||style==='market'||style==='pub'){
+   for(let k=0;k<8;k++)box(X-.875+k*.25,2.82,z+4.61,.245,.095,.66,k%2?[.64,.60,.47]:color);
+   box(X,.81,z+4.23,1.77,.12,.13,trim);
+  }else if(style==='civic'){
+   for(const side of [-1,1])box(X+side*.85,1.48,z+4.22,.13,2.75,.17,[.67,.61,.49]);
+  }else if(style==='fire'||style==='garage'){
+   box(X,2.68,z+4.23,1.72,.15,.12,[.67,.66,.56]);
+   if(style==='fire')box(X,2.46,z+4.29,.18,.14,.07,[1.8,.13,.08]);
+  }
+ }
+}
 function dressPlot(b){
  if(!bwRenderAllows(b))return;
  const {x,z}=b,[tag,color,wood]=buildingFinish[b.name];
@@ -2577,6 +2644,7 @@ function dressPlot(b){
  if(dist>36)return;
  const parts=structures.filter(q=>bwRenderAllows(q)&&q.plot===b.name&&q.n===3&&!q.kind);
  if(!parts.length)return;
+ if(b.ashwick&&bwAshwickUrbanEnabled){bwAshwickDressPlot(b,parts,dist);return;}
  if(interior===b){
   // Signs of abandonment and use kept flush with the walkable floor.
   if(wood){
@@ -2648,7 +2716,7 @@ for(let i=0;i<5600;i++){
  else for(let j=0;j<3;j++)tri([x,0,z],[x+.08,0,z],[x+noise()*.5-.25,.16+noise()*.42,z+noise()*.4-.2],[.25,.31,.16]);
 }
 for(let x=-71;x<=71;x+=3)fir(x,143+noise()*5,9+noise()*11,19);
-for(let z=15;z<142;z+=3)for(const side of [-1,1]){const mark=mesh.length;fir(side*(71+noise()*5),z,8+noise()*13,19);if(bwAshwickEnabled&&side<0&&z>=89&&z<=105)mesh.length=mark;}
+for(let z=15;z<142;z+=3)for(const side of [-1,1]){const mark=mesh.length;fir(side*(71+noise()*5),z,8+noise()*13,19);if(bwAshwickEnabled&&side<0&&(bwAshwickUrbanEnabled||z>=89&&z<=105))mesh.length=mark;}
 // Red warning lights above the relay station.
 for(let j=0;j<7;j++)for(const s of [-1,1]){
  const a=2-j*.24,b=a-.24,y=j*3;
@@ -3098,14 +3166,99 @@ function bwAshwickBuild(){
  structures.push(...parts);initialStructures.push(...parts.map(q=>({...q})));
  initialPickups.push(...pickups.filter(b=>b.ashwickLoot).map(b=>({...b})));
 }
+function bwAshwickUrbanBuild(){
+ if(!bwAshwickEnabled||!bwAshwickUrbanEnabled)return;
+ const region='surface',paving=[.43,.43,.40],asphalt=[.22,.23,.23],line=[.79,.76,.64];
+ // Continuous urban hardstanding; top stays below existing road top and doorway floors.
+ box(-134,-.028,76.5,134,.058,123,[.37,.37,.34]);
+ const streets=[[-167.5,97,67,6],[-163,81.5,5,113],[-134,47.5,5,45],[-134,131,5,14],
+ [-135.5,48,121,5],[-135.5,68,121,5],[-165,89,62,4],[-165,119,62,4],[-168,136,56,4]];
+ for(const lane of streets){
+  roads.push(lane);const [x,z,w,d]=lane;roadBox(x,-.01,z,w,.06,d,asphalt);
+  const horizontal=w>d;
+  // Paved pavements are flush to the walk solver; curb lines not solid walls.
+  for(const side of [-1,1]){
+   if(horizontal)box(x,.011,z+side*(d/2+.85),w,.024,1.7,paving);
+   else box(x+side*(w/2+.85),.011,z,1.7,.024,d,paving);
+  }
+  const length=horizontal?w:d;
+  for(let a=-length/2+3;a<length/2-2;a+=6){
+   if(horizontal)box(x+a,.026,z,2.3,.009,.10,line);else box(x,.026,z+a,.10,.009,2.3,line);
+  }
+ }
+ const parts=[];
+ for(const [name,x,z,style,end] of bwAshwickUrbanSites){
+  const b={name,x,z,owned:false,region,ashwick:true,ashwickUrban:true,urbanStyle:style};plots.push(b);
+  box(x,.04,z,8,.12,8,paving);
+  box(x,.025,(z+4+end)/2,3,.05,end-z-4,paving);
+  for(let i=0;i<4;i++){
+   for(const side of [-1,1])parts.push({x:x+side*4,z:z-3+i*2,w:.35,d:2,h:2.8,mat:'stone',n:3,plot:name,region});
+   parts.push({x:x-3+i*2,z:z-4,w:2,d:.35,h:2.8,mat:'stone',n:3,plot:name,region});
+   if(i===0||i===3)parts.push({x:x-3+i*2,z:z+4,w:2,d:.35,h:2.8,mat:'stone',n:3,plot:name,region});
+   parts.push({x:x-3+i*2,z,w:2,d:8,h:.22,y:3,mat:'wood',n:3,plot:name,kind:'roof',region});
+  }
+  nodes.push({type:'metal',x:x-2,z:z-2,n:6,max:6,region}); // indoor scrap, never forest trees
+  pickups.push({x:x-1.5,z:z+1,y:.72,taken:false,material:style==='house'?'wood':'metal',region,ashwickLoot:name});
+  // Parking and crosswalk markings, outside the actual wall footprints.
+  if(style==='shop'||style==='garage'||style==='fire')for(let j=-1;j<=1;j++)box(x+2.8+j*.52,.041,z+4.8,.065,.009,1.2,line);
+ }
+ fitRooms(parts,[]);for(const q of parts)q.region=region;
+ structures.push(...parts);initialStructures.push(...parts.map(q=>({...q})));
+ initialPickups.push(...pickups.filter(b=>b.ashwickLoot&&bwAshwickUrbanSites.some(q=>q[0]===b.ashwickLoot)).map(b=>({...b})));
+ // Town streetlights, bollard collision, and zebra crossings away from entrances.
+ for(const x of [-138,-167])for(const z of [30,54,74,104,126]){
+  block(x,z,.20,.20,3.5,[.18,.20,.20]);box(x,3.50,z,.78,.12,.20,[.26,.29,.28]);box(x+.28,3.43,z,.27,.08,.22,[.93,.82,.51]);
+ }
+ for(const z of [48,68,89,119])for(let i=-2;i<=2;i++)box(-163+i*.72,.033,z,.38,.01,3.1,line);
+ // Market square and civic frontage with contrasting paving, kept clear for traversal.
+ for(let i=0;i<10;i++)for(let j=0;j<3;j++)box(-119+(i-4.5)*.8,.037,86+j*.8,.77,.012,.77,(i+j)%2?[.51,.49,.43]:[.43,.41,.37]);
+ bwAshwickStreetProps();
+}
+function bwAshwickStreetProps(){
+ // Small deterministic, low-poly static set pieces. No live asset requests or new RNG.
+ const iron=[.19,.22,.23],concrete=[.48,.46,.41],glass=[.10,.20,.23],rust=[.46,.21,.11];
+ const prop=(x,z,w,d,h)=>blocks.push({x,z,w,d,h,region:'surface'});
+ // Parked wrecks placed in gaps between door approaches, not in traffic lanes.
+ for(const [x,z,color] of [[-183,44,[.42,.18,.15]],[-112,63,[.20,.29,.33]],[-183,115,[.42,.42,.34]],[-105,105,[.24,.35,.29]]]){
+  prop(x,z,4.25,1.80,1.32);
+  box(x,.48,z,4.25,.62,1.80,color);box(x-.15,1.02,z,2.05,.59,1.51,mul(color,.83));
+  box(x-.15,1.12,z-.765,1.72,.35,.025,glass);box(x-.15,1.12,z+.765,1.72,.35,.025,glass);
+  for(const side of [-1,1])for(const end of [-1,1])box(x+end*1.39,.25,z+side*.86,.58,.49,.18,iron);
+  box(x+2.13,.49,z, .045,.16,1.3,concrete);box(x-2.13,.49,z,.045,.16,1.3,rust);
+  for(const side of [-1,1])box(x+2.16,.64,z+side*.61,.035,.19,.35,[.75,.70,.51]);
+ }
+ // Two bus shelters with seats and battered route boards, outside crossing lines.
+ for(const [x,z] of [[-145,53],[-183,73]]){
+  for(const side of [-1,1])for(const end of [-1,1]){const X=x+end*1.57,Z=z+side*.65;prop(X,Z,.11,.11,2.44);box(X,1.22,Z,.11,2.44,.11,iron);}
+  box(x,2.46,z,3.45,.12,1.64,iron);box(x,1.62,z-.70,3.05,1.15,.05,glass);
+  prop(x,z-.40,2.65,.46,.6);box(x,.55,z-.40,2.65,.10,.46,concrete);
+  box(x+1.16,1.55,z+.72,.60,.86,.07,[.31,.36,.32]);
+ }
+ // School play court: worn painted markings and a low perimeter fence; no route obstruction.
+ box(-184,.02,24,13,.035,8,[.29,.35,.31]);
+ for(const side of [-1,1]){
+  box(-184,.043,24+side*3.5,12,.008,.07,[.81,.79,.63]);
+  box(-184+side*6,.043,24,.07,.008,7,[.81,.79,.63]);
+  for(let j=0;j<6;j++){const X=-189+j*2,Z=24+side*3.9;prop(X,Z,.10,.10,1.02);box(X,.51,Z,.10,1.02,.10,iron);}
+  box(-184,.81,24+side*3.9,12,.065,.07,iron);
+ }
+ box(-184,.044,24,.07,.008,7,[.81,.79,.63]);
+ // Street corner planters, low brick benches, and bins make empty junctions readable.
+ for(const [x,z] of [[-145,84],[-145,113],[-183,128],[-106,83],[-105,113]]){
+  prop(x,z,1.65,.72,.58);box(x,.28,z,1.65,.56,.72,rust);box(x,.59,z,1.72,.09,.80,concrete);
+  prop(x+2.1,z,.48,.48,.82);box(x+2.1,.40,z,.48,.80,.48,[.19,.31,.25]);box(x+2.1,.82,z,.55,.10,.55,iron);
+ }
+}
 function bwAshwickMigrate(a){
- if(!bwAshwickEnabled||a.ashwickPilot)return;
- const names=new Set(plots.filter(b=>b.ashwick).map(b=>b.name));
+ if(!bwAshwickEnabled)return;
+ const names=new Set(plots.filter(b=>b.ashwick&&(!a.ashwickPilot||b.ashwickUrban&&!a.ashwickUrban)).map(b=>b.name));
+ if(!names.size)return;
  const existing=new Set(structures.filter(q=>names.has(q.plot)).map(q=>q.plot));
  for(const q of initialStructures)if(names.has(q.plot)&&!existing.has(q.plot))structures.push({...q});
- for(const b of initialPickups)if(b.ashwickLoot&&!pickups.some(q=>q.ashwickLoot===b.ashwickLoot))pickups.push({...b});
+ for(const b of initialPickups)if(names.has(b.ashwickLoot)&&!pickups.some(q=>q.ashwickLoot===b.ashwickLoot))pickups.push({...b});
 }
 bwAshwickBuild();
+bwAshwickUrbanBuild();
 initialNodes.push(...nodes.map(n=>n.n));let staticMesh=packWorld();
 // Drawing cutouts separately lets opaque surfaces use the GPU's early depth
 // rejection. The moving camera reuses the same batches for both passes.
@@ -5646,7 +5799,7 @@ if(typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'&&new URLS
  frame:()=>bwGuidanceFrame(true),sheet:bwGuidanceSheet,leave:bwTutLeave,skipStep:bwTutSkipStep,replayPhase:bwTutReplayPhase,replayAll:bwTutReplayAll,restart:bwTutRestart,event:bwTutEvent,
  anchors:BW_FAC_ANCHORS,bays:BW_FAC_BAYS,route:bwFacilityRoute,blocked:bwFacilityBlocked};
 
-function saveWorld(){try{bwSaveWrite(bwSaveKey(sandbox),JSON.stringify({expanded:true,roomsFitted:true,...(bwAshwickEnabled?{ashwickPilot:true}:{}),sandbox,inv,store,xp,tool,story,rooms,base:base?.name,nodes:nodes.map(n=>n.n),structures,furniture,worldTime,discoveries:[...discoveries],zoneEntry,enemyHP,
+function saveWorld(){try{bwSaveWrite(bwSaveKey(sandbox),JSON.stringify({expanded:true,roomsFitted:true,...(bwAshwickEnabled?{ashwickPilot:true,...(bwAshwickUrbanEnabled?{ashwickUrban:true}:{})}:{}),sandbox,inv,store,xp,tool,story,rooms,base:base?.name,nodes:nodes.map(n=>n.n),structures,furniture,worldTime,discoveries:[...discoveries],zoneEntry,enemyHP,
  enemySurface:{x:enemySurface.x,z:enemySurface.z,hp:enemySurface.hp},
  foeHealth:Object.fromEntries(hostiles.map(e=>[e.id,e.hp])),p:{x:p.x,z:p.z,y:Math.abs(p.y-walkHeight(p.x,p.z,p.y))<.04?p.y:0,hp:p.hp,bands:p.bands},underground,pickups:pickups.map(b=>({...b})),...bwTrainingTag()}))}catch(e){}}
 function loadWorld(){bwClearReleaseVisual();try{let raw=bwSaveRead(bwSaveKey(sandbox));if(!raw)return false;let a=JSON.parse(raw);if(a.sandbox!==sandbox||!bwSaveMatches(a))return false;({inv,store,xp,tool,rooms,underground}=a);bwStock();furniture=a.furniture||[];worldTime=a.worldTime||0;zoneEntry=a.zoneEntry||'lab';enemyHP=a.enemyHP??100;enemySurface=a.enemySurface||{x:30,z:75,hp:100};discoveries.clear();(a.discoveries||[]).forEach(x=>discoveries.add(x));base=plots.find(b=>b.name===a.base)||null;plots.forEach(b=>b.owned=b===base);nodes.forEach((n,i)=>n.n=a.nodes[i]??n.max);structures.splice(0,structures.length,...a.structures);if(!a.roomsFitted)fitRooms(structures,furniture);Object.assign(p,a.p);if(p.hp<=0){p.y=0;p.hp=100;p.x=base?base.x:0;p.z=base?base.z+2:30;underground=false;}if(a.pickups?.length){pickups.splice(0,pickups.length,...a.pickups.map(b=>({...b})));}
@@ -8129,8 +8282,7 @@ function plotMap(full){
  if(fac)bwFacilityPlot(full,rect,dot,label,X,Y,g);
  else if(surface){
   if(bwAshwickEnabled){
-   rect(-104.25,42,74.5,56,'#081513');rect(-104.25,131.5,74.5,15,'#081513');
-   if(full)label('ASHWICK',X(-104),Y(73),'#b8d6bf');
+   if(bwAshwickUrbanEnabled){rect(-134,76.5,134,123,'#494844');if(full)label('ASHWICK',X(-134),Y(19),'#e9d5b3');}else{rect(-104.25,42,74.5,56,'#081513');rect(-104.25,131.5,74.5,15,'#081513');if(full)label('ASHWICK',X(-104),Y(73),'#b8d6bf');}
   }
   for(const a of roads)rect(...a,"#566361");
   rect(0,49,7,68,'#566361');
