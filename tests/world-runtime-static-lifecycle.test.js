@@ -9,7 +9,7 @@ const sites=[0,1,2,3].map(i=>({kind:'annex'+i,to:[140+i*52,6]}));
 let checks=0;function eq(a,b){assert.equal(a,b);checks++}
 const make=new Function('sites','input',`
  const annexes=sites,batches=[],visibleCanopy=[],calls=[];
- let mesh=input.slice(),underground=false,p={z:30},facility=false,entry='lab',yaw=0,quality=1;
+ let mesh=input.slice(),underground=false,p={z:30},facility=false,entry='lab',yaw=0,quality=1,arm=6.6;
  let bwLastRuntimeRegion=null,bwRegionEpoch=0,aimPoint='aim',bwWorkAnim='work',fightFX=[1],strikePoint='strike',sceneryKey='cache',lastMini=2;
  const bwNodes=new Map([[1,1]]),bwFurniture=new Map([[1,1]]);
  const counts={walk:0,foe:0,scene:0,hold:0};

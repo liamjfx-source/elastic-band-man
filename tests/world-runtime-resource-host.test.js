@@ -7,7 +7,7 @@ const grid=section(power,'function gridDevice(b)','function gridInit()');
 const make=new Function('ctx',`
  let {p,underground,zoneEntry,annexes,nodes,structures,furniture,inv,xp,plots}=ctx;
  let playing=true,flight=null,grip=null,base=null,selectedTool;
- const bwFacilityOn=()=>ctx.facility,bwDungeonKind=k=>k==='hatch';
+ const bwFacilityOn=()=>ctx.facility,bwDungeonKind=k=>k==='hatch',bwUrbanPlot=()=>null,bwUrbanLiftNear=()=>null;
  const bwDungeonInReach=()=>false,storyEvidenceNearby=()=>false,storyNearby=()=>false,interactSite=()=>false,enterExitCabin=()=>false;
  const enterDungeon=()=>{ctx.entered++},gridOpen=()=>{ctx.opened++},storyOpen=()=>{ctx.opened++},storyGear=()=>1;
  const note=()=>{},tone=()=>{},saveWorld=()=>{ctx.saves++},bwStartWork=()=>{};
