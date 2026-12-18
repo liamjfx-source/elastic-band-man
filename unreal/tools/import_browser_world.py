@@ -102,7 +102,7 @@ def preview(mode, meshes, registry, probe, path_root):
     if cube is None:raise RuntimeError('Missing Engine Cube collision proxy')
     if not lvl.new_level(path):raise RuntimeError(f'Cannot create isolated preview {path}')
     spawn=actors.spawn_actor_from_class
-    selected=(set(meshes)-{'axis_probe','tutorial'}-{x for x in meshes if x.startswith('dungeon_')}) if mode=='world' else (
+    selected=(set(meshes)-{'axis_probe','tutorial'}-{x for x in meshes if x.startswith(('dungeon_','placard_'))}) if mode=='world' else (
         {'tutorial'} if mode=='training' else {mode})
     for name in sorted(selected):static_actor(spawn,f'BW source mesh: {name}',meshes[name],unreal.Vector())
     if mode=='world':
