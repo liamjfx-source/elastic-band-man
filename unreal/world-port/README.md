@@ -105,3 +105,18 @@ grading, or changes to the regular PIE preview. Unknown mixed slots remain
 unchanged and need manual inspection; validate the actual viewport before
 using this look in gameplay. This doesn't diagnose the separate PIE
 smearing or road striping in the native prototype.
+
+### Ashwick's original storefront names and trim
+
+The original Ashwick names are three-dimensional stencil strokes, not part
+of the sign atlas. The R2 export omitted them because the browser draws this
+dressing dynamically around the player. Add `--include-ashwick-frontage` to
+the export command to capture all 22 frontages from the pinned browser's own
+dressing function. The existing authored geometry, textures, colliders and
+registry are unchanged; a separate `ashwick_frontage.glb` adds the original
+signboards, lettering and exterior trim. The manifest lists every captured
+plot and its validator rejects missing frontage records. The resulting
+bundle can be used with `--preview world --walk --native-review --repair-atlases`
+to review the same placement and the original coloured letters. The R2
+bundle remains supported without frontages. This addition doesn't change
+Ashwick collision, game interiors, the frozen QA branch or the browser.
