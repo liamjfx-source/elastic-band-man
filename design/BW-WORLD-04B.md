@@ -1,0 +1,7 @@
+# BW-WORLD-04B — integrated Ashwick candidate
+
+Combined PRs #42–50 from main board b15f6214b11f0ea022474b867bc34601dcceeb96. Source commit 9e1f0271b50e692541e361b64527501e0eca1b9c applied 102 exact source chunks and reconciled four overlaps: static/dynamic collision, pickup/dynamic rendering, expanded atlas fallback, atlas click mask. Module assembly commit d19dde41c95da7244eef7d0bb23a64ce8c5b2df9. Nine tests and nine design notes copied from exact candidate pins, four regression fixtures adapted in f974e6bc280a0b247414f47729732821625953be.
+
+Nine combined-source suites passed in JS harness using stub Node fs/path/assert modules: static 15132; map 4518; pickups 3981; dynamic collision 1360; render 704; resource 2016; static lifecycle 1169; encounters 7092; pilot 2547 = 38,519 checks. Actual world/construction modules parsed with source as a group; actual progression/tutorial modules parsed with source as a second group. Packed assets omitted; this is not full Python assembly or browser execution. Local Chromium exists but the container cannot fetch the repository (DNS unavailable).
+
+Pilot gate remains OFF. Dot owns independent real assembly, disposable ON build after OFF isolation checks, actual gameplay route and four building checks, legacy and new save replay, all ten missions/training/dungeon, timing and physical-device testing. No generated release or main runtime changes. No paid assets or new workflow configured. Keep original branches frozen; use this combined branch instead of manually repeating nine integrations. No deployment.

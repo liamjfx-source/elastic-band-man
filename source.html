@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.15.28 Training Finale</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.16.0 Ashwick Pilot</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#e8e7d6;font:14px system-ui,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;top:14px;left:16px;right:16px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;text-shadow:0 2px 4px black}#health{width:min(260px,48vw)}.bar{height:12px;background:#291c1b;border:1px solid #827a61;margin:5px 0}.fill{height:100%;background:#d8b36a;transition:width .15s}#zone{text-align:right;max-width:45vw}small{color:#aab1a4}#notice{position:absolute;top:20%;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none;color:#d8eaaa}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d1cfad;opacity:.5;pointer-events:none}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 4px #000;pointer-events:none;color:#bfc6b6;font-size:12px}#overlay{position:absolute;inset:0;background:radial-gradient(ellipse,#0a1111d9,#030505f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:4}h1{font-size:clamp(28px,7vw,68px);letter-spacing:.12em;margin:0;color:#dfd0a5;text-shadow:2px 4px #3d3325}h2{font-size:13px;letter-spacing:.3em;color:#97be62;margin:10px 0 22px}p{max-width:530px;line-height:1.5;color:#b8bdb4;margin:8px 0}button{font:inherit;color:#e9e7d4;background:#26322a;border:1px solid #788568;border-radius:7px;padding:12px 20px;font-weight:700;touch-action:none}#start{margin-top:20px;letter-spacing:.15em}#mobile{display:none;position:absolute;inset:0;pointer-events:none}#stick{position:absolute;bottom:22px;left:22px;width:110px;height:110px;border:1px solid #b9c4a555;background:#0005;border-radius:50%;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#c5c6ad88;border:1px solid #ddd}#actions{position:absolute;bottom:20px;right:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#actions button{padding:14px 12px;background:#111b19bb}#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px 20px #9bdf00;opacity:0}#error{display:none;color:#f9b3a4} @media(pointer:coarse){#mobile{display:block}#hint{bottom:6px;font-size:10px}#cross{display:none}}@media(max-height:440px){#overlay h2{margin:4px 0 8px}#overlay p{font-size:12px;margin:3px}#start{margin-top:8px}}
 #survival{position:absolute;left:16px;top:85px;max-width:65vw;pointer-events:none;text-shadow:0 2px 5px #000;font-size:12px;color:#e5e3cd}#survivalActions{position:absolute;right:12px;top:83px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:42vw}#survivalActions button{padding:7px 9px;font-size:11px;background:#111b19dd}#panel{position:absolute;inset:0;background:#080d0ded;z-index:3;display:none;align-items:center;justify-content:center}#panel article{max-width:550px;width:92%;max-height:90%;overflow:auto;padding:15px;border:1px solid #6c7765;background:#151d1a}#panel button{padding:9px;margin:3px}#panel p{font-size:12px} @media(max-height:440px){#survival{top:61px;font-size:10px}#survivalActions{top:59px}#actions button{padding:9px}#stick{width:90px;height:90px}#knob{top:25px;left:25px}}
 @@ASSET_0@@
@@ -84,8 +84,10 @@ body.simple #actions #smart.engaged{background:#fac47c;border:2px solid #ffe1bf;
 @@GUIDE_HTML@@
 <script>
 'use strict';const canvas=document.getElementById('game'),gl=canvas.getContext('webgl',{antialias:false,alpha:false});const $=id=>document.getElementById(id);if(!gl){$('error').style.display='block';$('error').textContent='This device or preview does not support WebGL. Open this file in a WebGL-enabled browser.';throw Error('WebGL unavailable')}
+@@WORLD_RUNTIME@@
 // Material codes travel in the upper bits of the blue channel so the static
 // world, loose scenery and rubber animation share one interleaved buffer.
+@@WORLD_MAP@@
 const deriv=gl.getExtension('OES_standard_derivatives');
 const vs=`attribute vec3 aPos,aCol;
 uniform mat4 uVP;
@@ -463,6 +465,12 @@ for(let i=0;i<14;i++){let x=25+rand()*12,z=64+rand()*16;if(Math.hypot(x-30,z-69)
 for(let site of sites){box(site.x,.06,site.z,4,.12,3.5,[.32,.35,.30]);for(let side of [-1,1])box(site.x+side*1.8,1.5,site.z,.45,3,.8,stone);box(site.x,2.9,site.z,4,.5,.8,metal);box(site.x,2.6,site.z+.43,1.5,.2,.06,amber);}
 for(let i=0;i<18;i++){let x=(rand()-.5)*73,z=25+rand()*53;if(Math.abs(x)<5)continue;node('metal',x,z,3+Math.floor(rand()*5));}
 const surfaceBounds={half:67,end:138};
+// WORLD-04A: release gate. Only Dot may enable after combined WORLD-03B browser gates.
+const bwAshwickEnabled=true;
+const bwAshwickLimits=Object.freeze({left:-140,right:-67,back:70,front:124});
+function bwAshwickPoint(x,z){return x>=bwAshwickLimits.left&&x<=bwAshwickLimits.right&&z>=bwAshwickLimits.back&&z<=bwAshwickLimits.front;}
+function bwSurfacePoint(x,z){return Math.abs(x)<=surfaceBounds.half&&z>=15&&z<=surfaceBounds.end||bwAshwickEnabled&&bwAshwickPoint(x,z);}
+function bwSurfaceAtlasBounds(){return [bwAshwickEnabled?bwAshwickLimits.left-1:-68,68,14,139];}
 const annexes=[
  ['FROST LAB',-59,38,false],['ECHO GROTTO',56,60,true],
  ['SALT CAVERN',-54,119,true],['RELAY LAB',51,123,false]
@@ -608,13 +616,21 @@ function onTier(){
  return floors.find(a=>inside(a,p.x,p.z,.26)&&Math.abs(p.y-a.h)<.05);
 }
 for(const [i,b] of caches.entries())pickups.push({x:b.x,z:b.z,y:b.h+.72,cache:i,material:b.level?(b.lab?'metal':'stone'):i%3===1?'wood':'metal',taken:false});
+// Explicit namespace tags are opt-in; untagged legacy records keep their existing predicates.
+function bwDynamicRegionAllows(o){
+ if(!o)return false;
+ if(o.region==null)return true;
+ if(typeof o.region!=='string'||!Number.isFinite(o.x)||!Number.isFinite(o.z))return false;
+ const active=underground?'dungeon':typeof bwFacilityOn==='function'&&bwFacilityOn()?'training':p.z>14?'surface':annexes.some(a=>a.kind===zoneEntry)?zoneEntry:'lab';
+ return o.region===active;
+}
 function roofPresent(b){
- return structures.some(q=>q.kind==='roof'&&q.n>0&&inside(q,b.x,b.z));
+ return structures.some(q=>bwDynamicRegionAllows(q)&&q.kind==='roof'&&q.n>0&&inside(q,b.x,b.z));
 }
 function topAt(x,z){
  let deck=platforms.find(a=>inside(a,x,z,.26));
  if(deck)return deck.h;
- const roof=structures.find(a=>a.kind==='roof'&&a.n>0&&inside(cabinCollider(a,x),x,z,.3));
+ const roof=structures.find(a=>bwDynamicRegionAllows(a)&&a.kind==='roof'&&a.n>0&&inside(cabinCollider(a,x),x,z,.3));
  if(roof&&cabinActive()&&cabinPart(roof))return cabinRoofY(x-cabinPlot.x)+.12;
  return roof?roof.y+roof.h*roof.n/3+.12:0;
 }
@@ -961,7 +977,11 @@ const buildingFinish={
  'RIVER POST':['RIVER',[.18,.365,.34],1],
  'RADIO':['RADIO',[.335,.38,.305],0],
  'LODGE':['LODGE',[.36,.205,.155],1],
- 'SUBSTATION':['GRID',[.41,.375,.29],0]
+ 'SUBSTATION':['GRID',[.41,.375,.29],0],
+ 'MARKET HALL':['DEPOT',[.36,.265,.20],0],
+ 'ASHWICK SHOP':['DEPOT',[.25,.38,.34],0],
+ 'FIRE STATION':['GRID',[.48,.18,.13],0],
+ 'ASHWICK GARAGE':['WORKS',[.37,.35,.29],0]
 };
 const stencilLines={A:'6128 35',B:'602543 4586',C:'2068',D:'6015876',E:'2068 35',F:'602 35',G:'206854',I:'02 17 68',K:'06 23 38',L:'068',M:'60428',N:'6082',O:'02860',P:'60253',R:'60253 48',S:'203586',T:'02 17',U:'0682',V:'072',W:'06482'};
 // Draw thin, slightly weathered industrial sign lettering as flat strokes.
@@ -1248,11 +1268,24 @@ function salvageHeap(n,f){
  }
 }
 
+// BW-WORLD-03B5: rendering uses explicit namespaces without changing legacy records.
+function bwRenderRegion(){
+ return underground?'dungeon':typeof bwFacilityOn==='function'&&bwFacilityOn()?'training':p.z>14?'surface':annexes.some(a=>a.kind===zoneEntry)?zoneEntry:'lab';
+}
+function bwRenderAllows(o,region){
+ if(!o)return false;
+ if(o.region==null)return true;
+ return typeof o.region==='string'&&Number.isFinite(o.x)&&Number.isFinite(o.z)&&o.region===(region??bwRenderRegion());
+}
+function bwRenderTagKey(o,legacy){
+ return o.region==null?legacy:JSON.stringify([legacy,typeof o.region==='string'?o.region:null,o.x,o.z]);
+}
 function dressPlot(b){
+ if(!bwRenderAllows(b))return;
  const {x,z}=b,[tag,color,wood]=buildingFinish[b.name];
  const dist=Math.hypot(x-p.x,z-p.z);
  if(dist>36)return;
- const parts=structures.filter(q=>q.plot===b.name&&q.n===3&&!q.kind);
+ const parts=structures.filter(q=>bwRenderAllows(q)&&q.plot===b.name&&q.n===3&&!q.kind);
  if(!parts.length)return;
  if(interior===b){
   // Signs of abandonment and use kept flush with the walkable floor.
@@ -1300,6 +1333,7 @@ let scenery=gl.createBuffer(),sceneryKey,sceneryCount;
 
 // Bin immutable triangles once. Large spans (ground and sky) stay in a shared batch.
 const batches=[],visibleCanopy=[];
+let bwLastRuntimeRegion=null,bwRegionEpoch=0;
 // Extend the highway into a logging loop. Leave the road and entrances clear.
 for(const [x,z,w,d] of roads)roadBox(x,-.01,z,w,.06,d,[.25,.25,.23]);
 for(let z=85;z<139;z+=5)box(0,.03,z,.12,.025,2,[.65,.61,.47]);
@@ -1324,7 +1358,7 @@ for(let i=0;i<5600;i++){
  else for(let j=0;j<3;j++)tri([x,0,z],[x+.08,0,z],[x+noise()*.5-.25,.16+noise()*.42,z+noise()*.4-.2],[.25,.31,.16]);
 }
 for(let x=-71;x<=71;x+=3)fir(x,143+noise()*5,9+noise()*11,19);
-for(let z=15;z<142;z+=3)for(const side of [-1,1])fir(side*(71+noise()*5),z,8+noise()*13,19);
+for(let z=15;z<142;z+=3)for(const side of [-1,1]){const mark=mesh.length;fir(side*(71+noise()*5),z,8+noise()*13,19);if(bwAshwickEnabled&&side<0&&z>=89&&z<=105)mesh.length=mark;}
 // Red warning lights above the relay station.
 for(let j=0;j<7;j++)for(const s of [-1,1]){
  const a=2-j*.24,b=a-.24,y=j*3;
@@ -1394,6 +1428,17 @@ for(const {x,z,to:[u],cave,sign} of annexes){
 }
 
 bwDrawPoolGeometry();
+// BW-WORLD-03B7: split legacy annex geometry by actual annex namespace.
+// Shared/ambiguous triangles retain their old zone, rather than guessing ownership.
+function bwStaticTriangleRegion(data,i,zone,sites){
+ if(zone!==3)return null;
+ const xs=[data[i],data[i+6],data[i+12]];
+ const site=sites.find(a=>xs.every(x=>Math.abs(x-a.to[0])<=16));
+ return site?site.kind:null;
+}
+function bwStaticBatchAllows(batch,zone,annexId){
+ return (!batch.zone||batch.zone===zone)&&(!batch.region||batch.region===annexId);
+}
 function packWorld(){
  const bins=new Map();
  for(let i=0;i<mesh.length;i+=18){
@@ -1403,14 +1448,15 @@ function packWorld(){
   const north=Math.min(z,mesh[i+8],mesh[i+14]),south=Math.max(z,mesh[i+8],mesh[i+14]);
   const high=Math.max(mesh[i+1],mesh[i+7],mesh[i+13]);
   const zone=sky?0:x>110?3:north>14?1:south<12&&high<14?2:0;
-  const id=zone+':'+(sky?'sky':wide?'global':X+','+Z+(card?'pine':''));
-  if(!bins.has(id))bins.set(id,{X,Z,wide,sky,zone,card,indices:[]});
+  const region=bwStaticTriangleRegion(mesh,i,zone,annexes);
+  const id=zone+':'+(region?region+':':'')+(sky?'sky':wide?'global':X+','+Z+(card?'pine':''));
+  if(!bins.has(id))bins.set(id,{X,Z,wide,sky,zone,region,card,indices:[]});
   bins.get(id).indices.push(i);
  }
  let offset=0;
  const packed=new Float32Array(mesh.length);
- for(const {X,Z,wide,sky,zone,card,indices} of bins.values()){
-  batches.push({X,Z,wide,sky,zone,card,first:offset/6,count:indices.length*3});
+ for(const {X,Z,wide,sky,zone,region,card,indices} of bins.values()){
+  batches.push({X,Z,wide,sky,zone,region,card,first:offset/6,count:indices.length*3});
   for(const i of indices)for(let j=i;j<i+18;j++)packed[offset++]=mesh[j];
  }
  mesh=[];
@@ -1682,8 +1728,8 @@ function fixedPlates(){
 }
 const plotLight=gl.getUniformLocation(pr,'uPlot'),spillLight=gl.getUniformLocation(pr,'uWet');
 function lightScene(){
- const b=interior||(!underground&&p.z>14&&nearest(plots,18));
- const powered=b&&structures.filter(q=>q.plot===b.name&&q.n===3);
+ const b=interior&&bwRenderAllows(interior)?interior:(!underground&&p.z>14&&nearest(plots.filter(q=>bwRenderAllows(q)),18));
+ const powered=b&&structures.filter(q=>bwRenderAllows(q)&&q.plot===b.name&&q.n===3);
  const door=b&&powered.some(q=>!q.kind&&q.z===b.z+4);
  const work=b&&powered.some(q=>q.kind==='bench');
  gl.uniform4f(plotLight,b?b.x:0,b?b.z:0,door?1:0,work?1:0);
@@ -1730,6 +1776,46 @@ function undergrowth(){
 
 undergrowth();detailWilds();detailDepths();fixedPlates();
 {const kept=[];for(const a of thickets){const r=Math.max(.75,a.h*.19);if(nodes.some(n=>Math.hypot(a.x-n.x,a.z-n.z)<r+(n.type==='wood'?1.2:.65))||plots.some(b=>Math.abs(a.x-b.x)<4.45+r&&Math.abs(a.z-b.z)<4.45+r)||sites.some(b=>Math.hypot(a.x-b.x,a.z-b.z)<2.8+r)||kept.some(b=>Math.hypot(a.x-b.x,a.z-b.z)<r+Math.max(.75,b.h*.19)))continue;kept.push(a);}thickets.splice(0,thickets.length,...kept);}
+// Append after all legacy random generation, preserving every existing node/cache index.
+function bwAshwickBuild(){
+ if(!bwAshwickEnabled)return;
+ const region='surface';
+ const district=[['MARKET HALL',-119,79],['ASHWICK SHOP',-93,80],['FIRE STATION',-93,112],['ASHWICK GARAGE',-119,110]];
+ // Old terrain ends at x=-73. Extend it flush at its existing height.
+ earthBox(-107.5,-.35,97,69,.65,54,[.20,.25,.17]);
+ const lanes=[];
+ for(let i=0;i<5;i++)lanes.push([-53.5-i*3,97,3,5+(i+1)*.2]);
+ lanes.push([-100.5,97,67,6],[-134,97,5,54],[-107,89,54,4],[-107,119,54,4]);
+ for(const lane of lanes){roads.push(lane);const [x,z,w,d]=lane;roadBox(x,-.01,z,w,.06,d,[.25,.25,.23]);}
+ for(let x=-132;x<=-69;x+=5)box(x,.03,97,2,.025,.12,[.65,.61,.47]);
+ const parts=[];
+ for(const [name,x,z] of district){
+  const b={name,x,z,owned:false,region,ashwick:true};plots.push(b);
+  box(x,.04,z,8,.12,8,[.29,.27,.22]);
+  // Flush entrance path faces the local frontage street.
+  const end=z<97?89:119,start=z+4;
+  box(x,.025,(start+end)/2,2.8,.05,end-start,[.34,.32,.27]);
+  for(let i=0;i<4;i++){
+   for(const side of [-1,1])parts.push({x:x+side*4,z:z-3+i*2,w:.35,d:2,h:2.8,mat:'wood',n:3,plot:name,region});
+   parts.push({x:x-3+i*2,z:z-4,w:2,d:.35,h:2.8,mat:'stone',n:3,plot:name,region});
+   if(i===0||i===3)parts.push({x:x-3+i*2,z:z+4,w:2,d:.35,h:2.8,mat:'wood',n:3,plot:name,region});
+   parts.push({x:x-3+i*2,z,w:2,d:8,h:.22,y:3,mat:'wood',n:3,plot:name,kind:'roof',region});
+  }
+  nodes.push({type:'metal',x:x-2,z:z-2,n:6,max:6,region});
+  pickups.push({x:x-1.5,z:z+1,y:.72,taken:false,material:'metal',region,ashwickLoot:name});
+ }
+ fitRooms(parts,[]);for(const part of parts)part.region=region;
+ structures.push(...parts);initialStructures.push(...parts.map(q=>({...q})));
+ initialPickups.push(...pickups.filter(b=>b.ashwickLoot).map(b=>({...b})));
+}
+function bwAshwickMigrate(a){
+ if(!bwAshwickEnabled||a.ashwickPilot)return;
+ const names=new Set(plots.filter(b=>b.ashwick).map(b=>b.name));
+ const existing=new Set(structures.filter(q=>names.has(q.plot)).map(q=>q.plot));
+ for(const q of initialStructures)if(names.has(q.plot)&&!existing.has(q.plot))structures.push({...q});
+ for(const b of initialPickups)if(b.ashwickLoot&&!pickups.some(q=>q.ashwickLoot===b.ashwickLoot))pickups.push({...b});
+}
+bwAshwickBuild();
 initialNodes.push(...nodes.map(n=>n.n));let staticMesh=packWorld();
 // Drawing cutouts separately lets opaque surfaces use the GPU's early depth
 // rejection. The moving camera reuses the same batches for both passes.
@@ -1799,9 +1885,9 @@ function drawWorld(eye,aspect){
  draw(sb,0);
  let sin=Math.sin(yaw),cos=Math.cos(yaw);
  const visible=[];visibleCanopy.length=0;
- const zone=underground?4:p.z>14?1:annex()?3:2;
+ const currentAnnex=annex(),zone=underground?4:p.z>14?1:currentAnnex?3:2;
  for(let b of batches){
-  if(b.zone&&b.zone!==zone)continue;
+  if(!bwStaticBatchAllows(b,zone,currentAnnex?.kind))continue;
   if(!b.wide){
    let dx=b.X-eye[0],dz=b.Z-eye[2],depth=dx*sin-dz*cos;
    if(depth < -15 || depth>(bwFast()?45:quality<1?58:68) || Math.abs(dx*cos+dz*sin)>16+Math.max(0,depth)*aspect*.68+aspect*9)continue;
@@ -1877,15 +1963,15 @@ function bwBakeContactStamps(){
  return result;
 }
 function sunMap(){
- const token=[...nodes.map(n=>n.n),...structures.map(q=>[q.n,q.x,q.z,q.w,q.d,q.h].join(':'))].join(',');
+ const token=[...nodes.map(n=>bwRenderTagKey(n,n.n)),...structures.map(q=>bwRenderTagKey(q,[q.n,q.x,q.z,q.w,q.d,q.h].join(':')))].join(',');
  if(token===previousShade)return;
  previousShade=token;
  const ctx=shade.getContext('2d');
  ctx.resetTransform();ctx.clearRect(0,0,1024,1024);ctx.drawImage(baked,0,0);
  const saved=mesh;mesh=[];
 
- for(let n of nodes)if(n.type==='wood'&&n.n&&!cutLogs.has(n))fir(n.x,n.z,(4.8*n.n/n.max+1)*1.64,25);
- for(let q of structures)if(q.n>0){if(q.kind==='doorway'){for(const b of bwDoorSegments(q))box(b.x,b.y+b.h/2,b.z,b.w,b.h,b.d,stone);continue}const b=cabinCollider(q);box(b.x,(b.y||0)+b.h*q.n/6,b.z,b.w,b.h*q.n/3,b.d,stone);}
+ for(let n of nodes)if(bwRenderAllows(n,'surface')&&n.type==='wood'&&n.n&&!cutLogs.has(n))fir(n.x,n.z,(4.8*n.n/n.max+1)*1.64,25);
+ for(let q of structures)if(bwRenderAllows(q,'surface')&&q.n>0){if(q.kind==='doorway'){for(const b of bwDoorSegments(q))box(b.x,b.y+b.h/2,b.z,b.w,b.h,b.d,stone);continue}const b=cabinCollider(q);box(b.x,(b.y||0)+b.h*q.n/6,b.z,b.w,b.h*q.n/3,b.d,stone);}
  cast(ctx,mesh);mesh=saved;
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shadeTex);
  if(bwContactView!==null){
@@ -1985,7 +2071,7 @@ function finish(won){bwClearReleaseVisual();closePlanner();showOpponent(null);ca
 // BW-27A: use actual surviving rooftop surfaces, not the ground behind them.
 function bwRoofHeight(x,z){
  if(underground||p.z<=14)return 0;
- const roof=structures.find(q=>q.kind==='roof'&&q.n>0&&inside(cabinCollider(q,x),x,z,-.06));
+ const roof=structures.find(q=>bwDynamicRegionAllows(q)&&q.kind==='roof'&&q.n>0&&inside(cabinCollider(q,x),x,z,-.06));
  if(!roof)return 0;
  const h=topAt(x,z);return h>0&&!blocked(x,z,h)?h:0;
 }
@@ -1997,7 +2083,7 @@ function bwRoofAim(x,y){
  function atHeight(h){const c=u*m[15]-m[12]-(m[4]-u*m[7])*h,f=v*m[15]-m[13]-(m[5]-v*m[7])*h;return [(c*e-b*f)/det,(a*f-c*d)/det]}
  let best=null,depth=-Infinity;
  for(const q of structures){
-  if(q.kind!=='roof'||q.n<=0||Math.hypot(q.x-p.x,q.z-p.z)>maxReach()+12)continue;
+  if(!bwDynamicRegionAllows(q)||q.kind!=='roof'||q.n<=0||Math.hypot(q.x-p.x,q.z-p.z)>maxReach()+12)continue;
   const h0=topAt(q.x,q.z);if(!h0)continue;
   let h=h0,X,Z;
   for(let i=0;i<12;i++){[X,Z]=atHeight(h);const next=bwRoofHeight(X,Z);if(!next)break;if(Math.abs(next-h)<.015){h=next;break}h=next}
@@ -2160,7 +2246,7 @@ function bwRoofGrip(b){
  let best=null;for(const [sx,sz] of [[1,0],[-1,0],[0,1],[0,-1]])for(const offset of [clamp(sx?p.z-b.z:p.x-b.x,-2.5,2.5),0,-2.4,2.4]){
  const x=b.x+sx*4+(sz?offset:0),z=b.z+sz*4+(sx?offset:0),tx=b.x+sx*2.55+(sz?offset:0),tz=b.z+sz*2.55+(sx?offset:0);
  if((x-p.x)*sx+(z-p.z)*sz>.15)continue;
- const roof=structures.find(q=>q.plot===b.name&&q.kind==='roof'&&q.n>0&&inside(cabinCollider(q,tx),tx,tz));if(!roof)continue;
+ const roof=structures.find(q=>bwDynamicRegionAllows(q)&&q.plot===b.name&&q.kind==='roof'&&q.n>0&&inside(cabinCollider(q,tx),tx,tz));if(!roof)continue;
  const h=topAt(tx,tz),distance=Math.hypot(x-p.x,z-p.z,h-p.y);if(h<=p.y+.4||distance>maxReach()||blocked(tx,tz,h))continue;
  const X=x+.95*sx,Z=z+.95*sz,Y=Math.max(0,h-2.5);if(outside(X,Z))continue;
  const cost=distance-.37*((x-p.x)*Math.sin(yaw)-(z-p.z)*Math.cos(yaw));if(best&&best.cost<=cost)continue;
@@ -2211,14 +2297,16 @@ blocks.push({x:0,z:15.3,w:3.5,d:.1,h:3.25});
 function limits(){
  if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&!underground)return bwFacilityLimits();
  if(underground)return [-4.54,4.54,219-rooms*6,224];
- if(p.z>14)return [-surfaceBounds.half,surfaceBounds.half,15,surfaceBounds.end];
+ if(p.z>14)return [bwAshwickEnabled?bwAshwickLimits.left:-surfaceBounds.half,surfaceBounds.half,15,surfaceBounds.end];
  const site=annex();
  if(site)return [site.to[0]-9.6,site.to[0]+9.6,-24.4,8.4];
  return [-14,14,-96,12];
 }
 function outside(x,z){
  const [left,right,back,front]=limits();
- return x<left||x>right||z<back||z>front;
+ if(x<left||x>right||z<back||z>front)return true;
+ if(bwAshwickEnabled&&!underground&&p.z>14&&!(typeof bwFacilityOn==='function'&&bwFacilityOn()))return !bwSurfacePoint(x,z);
+ return false;
 }
 // The centre of the lab bulkhead is open only below the lintel.
 const overhead=[
@@ -2232,17 +2320,23 @@ for(const side of [-1,1]){
  for(let z=9;z>=-23;z-=4)blocks.push({x:14*side,z,w:.55,d:.42,h:14});
  for(let z=9;z>=-22;z-=6)blocks.push({x:14.3*side,z,w:.55,d:.6,h:4.8});
 }
+// WORLD-03B1: existing region selection and exact static predicate.
+function bwStaticBlocked(x,z,y){
+ const region=p.z>14?'surface':annex()?'annex':'lab';
+ return typeof BWWorldRuntime==='undefined'?blocks.some(b=>inside(b,x,z,.31)&&y<b.h-.05):
+  BWWorldRuntime.blocked(blocks,region,x,z,y,inside);
+}
 function ground(x,z){let g=0;for(let a of safe)if(inside(a,x,z))g=Math.max(g,a.h);return g}function blocked(x,z,y){
  if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&!underground)return bwFacilityBlocked(x,z,y);
  if(outside(x,z))return true;
- if(underground)return y>bwDungeonHeight-2.25||furniture.some(b=>b.dungeon&&b.kind!=='floor'&&(b.kind==='doorway'?bwDoorBlocked(b,x,z,y,.25):inside(b,x,z,.25)&&y<b.h));
+ if(underground)return y>bwDungeonHeight-2.25||furniture.some(b=>bwDynamicRegionAllows(b)&&b.dungeon&&b.kind!=='floor'&&(b.kind==='doorway'?bwDoorBlocked(b,x,z,y,.25):inside(b,x,z,.25)&&y<b.h));
  if(y<-.11&&!bwPoolShaft(x,z))return true;
  if(annex()&&y+2.1>7.85)return true;
  if(z<=12&&z>=-24.5&&Math.abs(x)<15&&y+2.1>14.325)return true;
  if(overhead.some(b=>y+2.1>b.y&&y<b.y+b.h&&inside(b,x,z,.3)))return true;
  if(!underground&&z<=14&&roomBlocked(x,z,y))return true;
  if(!underground&&platforms.some(b=>inside(b,x,z,.26)&&y<b.h-.025&&y+2.1>b.h-.22))return true;
- return blocks.some(b=>inside(b,x,z,.31)&&y<b.h-.05)||furniture.some(b=>!b.dungeon&&!bwDungeonKind(b.kind)&&b.kind!=='floor'&&b.kind!=='light'&&(b.kind==='doorway'?bwDoorBlocked(b,x,z,y,.22):inside(b,x,z,.22)&&y<b.h))||structures.some(q=>{if(q.kind==='doorway')return q.n>0&&bwDoorBlocked(q,x,z,y);const b=cabinCollider(q,x);if(q.plot===cabinPlot.name&&q.kind!=="roof"&&y<2.5&&isInCabinDoorVolume(x,z)&&cabinPart(q)?.startsWith("front:"))return false;return b.n>0&&inside(b,x,z,.31)&&y<b.h+(b.y||0)-.05&&y+2.1>(b.y||0)&&b.kind!=='floor'&&b.kind!=='light'})}
+ return bwStaticBlocked(x,z,y)||furniture.some(b=>bwDynamicRegionAllows(b)&&!b.dungeon&&!bwDungeonKind(b.kind)&&b.kind!=='floor'&&b.kind!=='light'&&(b.kind==='doorway'?bwDoorBlocked(b,x,z,y,.22):inside(b,x,z,.22)&&y<b.h))||structures.some(q=>{if(!bwDynamicRegionAllows(q))return false;if(q.kind==='doorway')return q.n>0&&bwDoorBlocked(q,x,z,y);const b=cabinCollider(q,x);if(q.plot===cabinPlot.name&&q.kind!=="roof"&&y<2.5&&isInCabinDoorVolume(x,z)&&cabinPart(q)?.startsWith("front:"))return false;return b.n>0&&inside(b,x,z,.31)&&y<b.h+(b.y||0)-.05&&y+2.1>(b.y||0)&&b.kind!=='floor'&&b.kind!=='light'})}
 // Resolve shared pool seams once. Islands above the liquid are safe.
 function chemicalAt(x,z,pad=0){
  // bwFacilityOn is hoisted; catch TDZ until training consts finish initializing (early island()).
@@ -2343,12 +2437,38 @@ function moveBody(dt){
 }
 // BW-34: plain bodies of elastic bands can be walked over. Coloured
 // containers and material bundles, including band caches, are explicit loot.
+// WORLD-03B3: region ownership of existing surface/lab/annex pickups.
+ // Legacy saves have no region field: use the original location convention.
+ // Future overlapping regions must supply an explicit owner when spawning.
+function bwPickupRegion(b,sites){
+ if(!b||!Number.isFinite(b.x)||!Number.isFinite(b.z))return null;
+ if(b.bwFac)return 'training';
+ if(b.dungeon)return 'dungeon';
+ if(b.region!=null)return typeof b.region==='string'&&
+  (b.region==='surface'||b.region==='lab'||b.region==='training'||b.region==='dungeon'||
+   sites.some(a=>a.kind===b.region))?b.region:null;
+ if(b.z>14)return 'surface';
+ const site=sites.find(a=>Math.abs(b.x-a.to[0])<=16&&b.z>=-28&&b.z<=14);
+ return site?site.kind:'lab';
+}
+function bwPickupActiveRegion(player,below,facility,entry,sites){
+ if(below)return 'dungeon';
+ if(facility)return 'training';
+ if(player.z>14)return 'surface';
+ return sites.some(a=>a.kind===entry)?entry:'lab';
+}
+function bwPickupHere(b){
+ // Dungeon supplies and tutorial bands have their own gameplay paths.
+ const region=bwPickupActiveRegion(p,underground,
+  typeof bwFacilityOn==='function'&&bwFacilityOn(),zoneEntry,annexes);
+ return region!=='dungeon'&&region!=='training'&&bwPickupRegion(b,annexes)===region;
+}
 function bwLooseSupply(b){return !!(b.material||b.assetLoot)}
-function bwCollect(b){if(b.taken)return false;b.taken=true;if(b.assetLoot){bwStock();inv[b.material]+=1;note("COLLECTED "+b.material.toUpperCase(),2);tone(660,.2);saveWorld();return true;}p.hp=Math.min(100,p.hp+22);const before=stage();p.bands++;if(b.material){const amount=caches[b.cache]?.tower?10:3;inv[b.material]+=amount;xp[b.material]+=20*amount;note('BAND + '+amount+' '+b.material.toUpperCase(),2)}else note('+22% ELASTIC INTEGRITY',1.7);if(stage()>before){note(form().name.toUpperCase()+' • '+form().reach+' m STRETCH',3);tone(880,.45)}
+function bwCollect(b){if(!bwPickupHere(b)||b.taken||!pickups.includes(b))return false;b.taken=true;if(b.assetLoot){bwStock();inv[b.material]+=1;note("COLLECTED "+b.material.toUpperCase(),2);tone(660,.2);saveWorld();return true;}p.hp=Math.min(100,p.hp+22);const before=stage();p.bands++;if(b.material){const amount=caches[b.cache]?.tower?10:3;inv[b.material]+=amount;xp[b.material]+=20*amount;note('BAND + '+amount+' '+b.material.toUpperCase(),2)}else note('+22% ELASTIC INTEGRITY',1.7);if(stage()>before){note(form().name.toUpperCase()+' • '+form().reach+' m STRETCH',3);tone(880,.45)}
  else tone(660,.2);
  saveWorld();return true;}
-function bwTapCollect(b){if(b.taken)return;if(!sandbox&&caches[b.cache]?.need>p.bands)return note('RECOVER MORE BANDS FIRST');if(Math.hypot(p.x-b.x,p.z-b.z)>2||Math.abs(p.y+.7-b.y)>.95)return note('MOVE CLOSER TO COLLECT');for(let i=1;i<8;i++){const t=i/8;if(blocked(p.x+(b.x-p.x)*t,p.z+(b.z-p.z)*t,p.y))return note('ITEM BLOCKED');}bwCollect(b);}
-function update(dt){if(!playing)return;if(typeof bwTrainingTick=='function')bwTrainingTick(dt);if(!playing)return;let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy[1],side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy[0],mag=Math.hypot(forward,side);if(mag>1){forward/=mag;side/=mag}let dx=Math.sin(yaw)*forward+Math.cos(yaw)*side,dz=-Math.cos(yaw)*forward+Math.sin(yaw)*side;const manual=mag>.1,walk=bwWalkStep(manual);if(!playing)return;const approach=walk||selectedApproach(manual);if(approach){dx=approach.dx;dz=approach.dz;mag=1}const running=keys.ShiftLeft||keys.ShiftRight||(touchRun&&Math.hypot(joy[0],joy[1])>.1);let speed=charging?2.0:(running?8.3:5.8);worldTime+=dt;gridTick(dt);let vx=dx*speed,vz=dz*speed;if(mag>.1)p.face=Math.atan2(dx,-dz);let damp=Math.exp(-dt*(p.y>walkHeight(p.x,p.z,p.y)+.1?1.6:6));p.vx=p.vx*damp+vx*(1-damp);p.vz=p.vz*damp+vz*(1-damp);if(grip)holdGrip(dt);else if(flight)advanceFlight(dt);else moveBody(dt);if(charging&&bwPoolTrapped()){charging=false;charge=0;aimPoint=null}
+function bwTapCollect(b){if(!bwPickupHere(b)||b.taken||!pickups.includes(b))return;if(!sandbox&&caches[b.cache]?.need>p.bands)return note('RECOVER MORE BANDS FIRST');if(Math.hypot(p.x-b.x,p.z-b.z)>2||Math.abs(p.y+.7-b.y)>.95)return note('MOVE CLOSER TO COLLECT');for(let i=1;i<8;i++){const t=i/8;if(blocked(p.x+(b.x-p.x)*t,p.z+(b.z-p.z)*t,p.y))return note('ITEM BLOCKED');}bwCollect(b);}
+function update(dt){if(!playing)return;if(typeof bwTrainingTick=='function')bwTrainingTick(dt);if(!playing)return;bwSyncRuntimeRegion();let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy[1],side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy[0],mag=Math.hypot(forward,side);if(mag>1){forward/=mag;side/=mag}let dx=Math.sin(yaw)*forward+Math.cos(yaw)*side,dz=-Math.cos(yaw)*forward+Math.sin(yaw)*side;const manual=mag>.1,walk=bwWalkStep(manual);if(!playing)return;const approach=walk||selectedApproach(manual);if(approach){dx=approach.dx;dz=approach.dz;mag=1}const running=keys.ShiftLeft||keys.ShiftRight||(touchRun&&Math.hypot(joy[0],joy[1])>.1);let speed=charging?2.0:(running?8.3:5.8);worldTime+=dt;gridTick(dt);let vx=dx*speed,vz=dz*speed;if(mag>.1)p.face=Math.atan2(dx,-dz);let damp=Math.exp(-dt*(p.y>walkHeight(p.x,p.z,p.y)+.1?1.6:6));p.vx=p.vx*damp+vx*(1-damp);p.vz=p.vz*damp+vz*(1-damp);if(grip)holdGrip(dt);else if(flight)advanceFlight(dt);else moveBody(dt);if(charging&&bwPoolTrapped()){charging=false;charge=0;aimPoint=null}
  if(charging)charge=Math.min(1,Math.max(charge+dt*.8,(performance.now()-chargeStart)/1250));let danger=false;let liquid=!grip&&p.y<bwPoolSurface+.14&&bwPoolShaft(p.x,p.z);
 if(liquid){
  danger=true;damage(dt*(liquid.flow?19:15));
@@ -2360,7 +2480,7 @@ if(liquid){
   p.y=Math.max(p.y,bwPoolBottom);
  }
 }
-for(let b of beams)if(p.y<3.6&&Math.abs(p.x-b.x)<.8&&Math.abs(p.z-b.z)<1.1){danger=true;damage(dt*19)}if(danger&&!lastHurt){note(liquid?'OZ-13 · MOVE TO A BANK, GRAB, THEN CLIMB':'OZ-13 · BOUNCE CLEAR',2);tone(55,.35,.1)}lastHurt=danger;for(let b of pickups)if(!b.taken&&!bwLooseSupply(b)&&(sandbox||!(caches[b.cache]?.need>p.bands))&&(b.cache==null||(!flight&&Math.abs(p.y+.72-b.y)<.25))&&Math.hypot(p.x-b.x,p.z-b.z,p.y+.7-b.y)<1.3){bwCollect(b);}if(p.z<-27&&!checkpoint){checkpoint=true;note('THE CAVES — SOMETHING IS FOLLOWING',3)}if(!playing)return;updateEncounters(dt);if(!playing)return;if(p.z<-95&&Math.abs(p.x)<3.5&&playing){leaveSite();note('RETURNED TO THE SURFACE',3)}flash=Math.max(0,flash-dt*.8);$('hurt').style.opacity=flash*.65;$('hp').textContent=Math.ceil(p.hp);$('fill').style.width=p.hp+'%';$('charge').style.width=charge*100+'%';$('growth').textContent=progress();$('bands').textContent='Bands recovered: '+p.bands+' · Stretch: '+Math.round(48+.52*p.hp)+'%';$('area').textContent=underground?'PRIVATE DUNGEON':p.z>14?'THE SURFACE':p.z<-26?'OZ-13 CAVE NETWORK':'LABORATORY A';$('objective').textContent=underground?'Build rooms or return to base':p.z>14?(base?'Base: '+base.name:'Claim a building or find the bunker entrance'):p.z<-26?'Grab a rock ledge':'Stairs to the left • Grab a ledge';const tier=onTier();
+for(let b of beams)if(p.y<3.6&&Math.abs(p.x-b.x)<.8&&Math.abs(p.z-b.z)<1.1){danger=true;damage(dt*19)}if(danger&&!lastHurt){note(liquid?'OZ-13 · MOVE TO A BANK, GRAB, THEN CLIMB':'OZ-13 · BOUNCE CLEAR',2);tone(55,.35,.1)}lastHurt=danger;for(let b of pickups)if(!b.taken&&bwPickupHere(b)&&!bwLooseSupply(b)&&(sandbox||!(caches[b.cache]?.need>p.bands))&&(b.cache==null||(!flight&&Math.abs(p.y+.72-b.y)<.25))&&Math.hypot(p.x-b.x,p.z-b.z,p.y+.7-b.y)<1.3){bwCollect(b);}if(p.z<-27&&!checkpoint){checkpoint=true;note('THE CAVES — SOMETHING IS FOLLOWING',3)}if(!playing)return;updateEncounters(dt);if(!playing)return;if(p.z<-95&&Math.abs(p.x)<3.5&&playing){leaveSite();note('RETURNED TO THE SURFACE',3)}flash=Math.max(0,flash-dt*.8);$('hurt').style.opacity=flash*.65;$('hp').textContent=Math.ceil(p.hp);$('fill').style.width=p.hp+'%';$('charge').style.width=charge*100+'%';$('growth').textContent=progress();$('bands').textContent='Bands recovered: '+p.bands+' · Stretch: '+Math.round(48+.52*p.hp)+'%';$('area').textContent=underground?'PRIVATE DUNGEON':p.z>14?'THE SURFACE':p.z<-26?'OZ-13 CAVE NETWORK':'LABORATORY A';$('objective').textContent=underground?'Build rooms or return to base':p.z>14?(base?'Base: '+base.name:'Claim a building or find the bunker entrance'):p.z<-26?'Grab a rock ledge':'Stairs to the left • Grab a ledge';const tier=onTier();
  if(annex()){
   $('area').textContent=annex().name;
   $('objective').textContent='Cross the spills · Return to the green light';
@@ -2968,7 +3088,7 @@ function bwValidateShell(parsed){
   return converted;
  }return null;
 }
-function bwDrawBuildings(eye){if(underground||p.z<=14)return;for(const b of plots){if((useCabin()&&b===cabinPlot)||!bwBuildingActive(b))continue;let a=bwAssets.get(bwBuildingNames.get(b.name));const live=new Set(['foundation']);for(const q of structures)if(q.n>0){const k=bwShellPart(q,b);if(k)live.add(k);}for(const r of a.renderers){let ranges=Array.from(live,k=>r.shellRanges?.[k]).filter(Boolean);r.draw(cameraMatrix,eye,[b.x,.12,b.z],Math.PI,now,0,1,0,0,daylight(),1,1,ranges);}}}
+function bwDrawBuildings(eye){if(underground||p.z<=14)return;for(const b of plots){if(!bwRenderAllows(b)||(useCabin()&&b===cabinPlot)||!bwBuildingActive(b))continue;let a=bwAssets.get(bwBuildingNames.get(b.name));const live=new Set(['foundation']);for(const q of structures)if(bwRenderAllows(q)&&q.n>0){const k=bwShellPart(q,b);if(k)live.add(k);}for(const r of a.renderers){let ranges=Array.from(live,k=>r.shellRanges?.[k]).filter(Boolean);r.draw(cameraMatrix,eye,[b.x,.12,b.z],Math.PI,now,0,1,0,0,daylight(),1,1,ranges);}}}
 // Supplementary supplies are separate from elastic-band progression and persist in existing saves.
 function bwStock(){for(const k of bwLootKeys){inv[k]??=0;store[k]??=0;}}
 function bwSpawnLoot(){bwStock();for(let i=0;i<bwLootKeys.length;i++){const k=bwLootKeys[i],b=plots.find(q=>q.name===bwLootSites[i]);if(!b||pickups.some(q=>q.assetLoot===k))continue;pickups.push({x:b.x+1.8,z:b.z+5.5,y:.72,taken:false,material:k,assetLoot:k});}}
@@ -2976,15 +3096,15 @@ function bwSpawnLoot(){bwStock();for(let i=0;i<bwLootKeys.length;i++){const k=bw
 const bwSceneRules=[['dead-tree',-7,1,4.7],['bush-cluster',7,1,1.35],['brambles',-7,3,1.3],['mushrooms',7,3,.65],['roots',-7,-2,1.3],['tree-stump',7,-2,1.15],['broken-fence',-6,-6,2.2],['rusted-barrel',6,-5,1.1],['warning-sign',-6,5,1.8],['pallet-stack',6,5,1.25],['cable-reel',-6,-3,1.25],['crate-stack',6,-3,1.2],['road-barrier',-8,6,2.0],['sandbags',8,6,1.7],['utility-pole',-8,-5,4.5],['chemical-barrels',8,-5,1.3],['lab-crate',-8,-1,1.3],['sample-canister',8,-1,.7],['monitor-terminal',-8,2,1.4],['pipe-section',8,2,1.4],['metal-locker',-8,4,1.9],['hazard-cones',8,4,.85],['biohazard-sign',-8,8,1.6]];
 let bwScenePlacements=null;
 function bwRectNear(x,z,r,q){return Math.abs(x-q.x)<(q.w||0)/2+r&&Math.abs(z-q.z)<(q.d||0)/2+r;}
-function bwPlanDecor(){const result=[];for(let i=0;i<bwSceneRules.length;i++){let [n,dx,dz,size]=bwSceneRules[i],b=plots[1+i%(plots.length-1)];const candidates=[[b.x+dx,b.z+dz]];for(let r=7;r<=18;r++)for(let a=0;a<24;a++){let t=(a+i*.618)*Math.PI/12;candidates.push([b.x+r*Math.cos(t),b.z+r*Math.sin(t)]);}for(let [x,z] of candidates){const radius=Math.max(.4,size*.71)+.25;if(Math.abs(x)>surfaceBounds.half-radius-1||z<17+radius||z>surfaceBounds.end-radius-1||plots.some(q=>Math.abs(x-q.x)<4.6+radius&&Math.abs(z-q.z)<4.6+radius)||roads.some(([a,c,w,d])=>Math.abs(x-a)<w/2+radius+.8&&Math.abs(z-c)<d/2+radius+.8)||sites.some(q=>Math.hypot(x-q.x,z-q.z)<3.5+radius)||nodes.some(q=>Math.hypot(x-q.x,z-q.z)<radius+(q.type==='wood'?1.45:.95))||thickets.some(q=>Math.hypot(x-q.x,z-q.z)<radius+Math.max(.7,q.h*.18))||platforms.some(q=>q.z>14&&bwRectNear(x,z,radius+.5,q))||pickups.some(q=>q.z>14&&Math.hypot(x-q.x,z-q.z)<radius+.8)||structures.some(q=>q.n>0&&bwRectNear(x,z,radius+.2,q))||furniture.some(q=>!q.dungeon&&bwRectNear(x,z,radius+.2,q))||bwRoadUtilities.poles.some(q=>bwRectNear(x,z,radius+.18,q))||blocks.some(q=>bwRectNear(x,z,radius,q))||result.some(q=>Math.hypot(x-q.x,z-q.z)<radius+q.radius+.35)||blocked(x,z,0))continue;result.push({n,x,z,size,radius,angle:i*.81});break;}}return result;}
-function bwDecor(eye){if(underground||p.z<=14)return;if(!bwScenePlacements)bwScenePlacements=bwPlanDecor();for(const q of bwScenePlacements)if(bwReady(q.n)&&Math.hypot(q.x-p.x,q.z-p.z)<(bwFast()?25:42)&&!furniture.some(f=>!f.dungeon&&bwRectNear(q.x,q.z,q.radius,f))&&!structures.some(f=>f.n>0&&bwRectNear(q.x,q.z,q.radius,f)))bwDrawAsset(q.n,eye,q.x,0,q.z,q.size,q.angle);}
+function bwPlanDecor(){const result=[],legacyPlots=plots.filter(q=>!q.ashwick);for(let i=0;i<bwSceneRules.length;i++){let [n,dx,dz,size]=bwSceneRules[i],b=legacyPlots[1+i%(legacyPlots.length-1)];const candidates=[[b.x+dx,b.z+dz]];for(let r=7;r<=18;r++)for(let a=0;a<24;a++){let t=(a+i*.618)*Math.PI/12;candidates.push([b.x+r*Math.cos(t),b.z+r*Math.sin(t)]);}for(let [x,z] of candidates){const radius=Math.max(.4,size*.71)+.25;if(Math.abs(x)>surfaceBounds.half-radius-1||z<17+radius||z>surfaceBounds.end-radius-1||plots.some(q=>bwRenderAllows(q,'surface')&&Math.abs(x-q.x)<4.6+radius&&Math.abs(z-q.z)<4.6+radius)||roads.some(([a,c,w,d])=>Math.abs(x-a)<w/2+radius+.8&&Math.abs(z-c)<d/2+radius+.8)||sites.some(q=>Math.hypot(x-q.x,z-q.z)<3.5+radius)||nodes.some(q=>bwRenderAllows(q,'surface')&&Math.hypot(x-q.x,z-q.z)<radius+(q.type==='wood'?1.45:.95))||thickets.some(q=>Math.hypot(x-q.x,z-q.z)<radius+Math.max(.7,q.h*.18))||platforms.some(q=>q.z>14&&bwRectNear(x,z,radius+.5,q))||pickups.some(q=>q.z>14&&Math.hypot(x-q.x,z-q.z)<radius+.8)||structures.some(q=>bwRenderAllows(q,'surface')&&q.n>0&&bwRectNear(x,z,radius+.2,q))||furniture.some(q=>bwRenderAllows(q,'surface')&&!q.dungeon&&bwRectNear(x,z,radius+.2,q))||bwRoadUtilities.poles.some(q=>bwRectNear(x,z,radius+.18,q))||blocks.some(q=>bwRectNear(x,z,radius,q))||result.some(q=>Math.hypot(x-q.x,z-q.z)<radius+q.radius+.35)||blocked(x,z,0))continue;result.push({n,x,z,size,radius,angle:i*.81});break;}}return result;}
+function bwDecor(eye){if(underground||p.z<=14)return;if(!bwScenePlacements)bwScenePlacements=bwPlanDecor();for(const q of bwScenePlacements)if(bwReady(q.n)&&Math.hypot(q.x-p.x,q.z-p.z)<(bwFast()?25:42)&&!furniture.some(f=>bwRenderAllows(f)&&!f.dungeon&&bwRectNear(q.x,q.z,q.radius,f))&&!structures.some(f=>bwRenderAllows(f)&&f.n>0&&bwRectNear(q.x,q.z,q.radius,f)))bwDrawAsset(q.n,eye,q.x,0,q.z,q.size,q.angle);}
 // Gear is drawn in the player's local frame. It is a visual attachment; no new animation clips are claimed.
 function bwDrawEquipment(eye,show,work=null){if(!show)return;const f=work?.face??p.face,size=.84+.067*stage(),origin=[p.x,bwPlayerLookY(),p.z],joint=(i,v)=>meshyPlayer.jointPoint(i,v,origin,f,size),n=work?.kind||selectedTool;const hand=joint(13,[-.59375,.60117,.26719]);if(hand&&!bwRigClimb()&&!bwRigStretch()&&bwReady(n))bwDrawAsset(n,eye,hand[0],hand[1]-.19,hand[2],n==='pickaxe'?1.02:.85,Math.PI+f);const pack=joint(3,[.02227,1.44727,-.46]);if(pack&&bwReady('backpack'))bwDrawAsset('backpack',eye,pack[0],pack[1]-.36,pack[2],.72*size,Math.PI+f);if(!bwRigClimb()&&bwReady('torch')&&n!=='torch'&&daylight()<.45){const left=joint(8,[.59375,.60117,.26719]);if(left)bwDrawAsset('torch',eye,left[0],left[1]-.08,left[2],.35,Math.PI+f);}}
 
 function bwNodeName(n){return cutLogs.has(n)?'fallen-log':n.type==='wood'?'pine-tree':n.type==='stone'?'rock-cluster':n.type==='metal'?'scrap-metal':null;}
-function bwPrepare(hidden){bwNodes.clear();bwFurniture.clear();if(underground||p.z<=14)return;let cx=Math.floor(p.x/4)*4+2,cz=Math.floor(p.z/4)*4+2;let near=o=>Math.hypot(o.x-cx,o.z-cz);for(const n of nodes.filter(n=>n.n>0&&!hidden.includes(n)&&near(n)<(bwFast()?19:25)&&bwReady(bwNodeName(n))).sort((a,b)=>near(a)-near(b)).slice(0,bwFast()?10:24))bwNodes.set(n,bwNodeName(n));for(const f of furniture.filter(f=>!f.dungeon&&f.turn==null&&near(f)<25)){let name=f.kind==='crate'?'crate-stack':f.kind==='barricade'?'sandbags':null;if(bwReady(name))bwFurniture.set(f,name);}}
+function bwPrepare(hidden){bwNodes.clear();bwFurniture.clear();if(underground||p.z<=14)return;let cx=Math.floor(p.x/4)*4+2,cz=Math.floor(p.z/4)*4+2;let near=o=>Math.hypot(o.x-cx,o.z-cz);for(const n of nodes.filter(n=>bwRenderAllows(n)&&n.n>0&&!hidden.includes(n)&&near(n)<(bwFast()?19:25)&&bwReady(bwNodeName(n))).sort((a,b)=>near(a)-near(b)).slice(0,bwFast()?10:24))bwNodes.set(n,bwNodeName(n));for(const f of furniture.filter(f=>bwRenderAllows(f)&&!f.dungeon&&f.turn==null&&near(f)<25)){let name=f.kind==='crate'?'crate-stack':f.kind==='barricade'?'sandbags':null;if(bwReady(name))bwFurniture.set(f,name);}}
 function bwDrawAsset(name,eye,x,y,z,size,angle=0){if(!bwReady(name))return;for(const r of bwAssets.get(name).renderers)r.draw(cameraMatrix,eye,[x,y,z],Math.PI+angle,now,0,1,0,0,daylight(),!underground&&p.z>14?1:0,size);}
-function bwDrawWorld(eye){for(const [n,name] of bwNodes){let f=n.n/n.max,size=name==='pine-tree'?(4.8*f+1)*1.64:name==='fallen-log'?Math.max(.5,2*f):Math.max(.35,1.3*f);bwDrawAsset(name,eye,n.x,0,n.z,size,(n.x*.37+n.z*.19)%6.28);}for(const [f,name] of bwFurniture){const span=bwAssets.get(name).span,m=Math.max(...span),fit=Math.min(f.w*m/Math.max(span[0],.001),f.h*m/Math.max(span[1],.001),f.d*m/Math.max(span[2],.001));bwDrawAsset(name,eye,f.x,0,f.z,fit);}for(const b of pickups){if(b.taken||underground||Math.hypot(b.x-p.x,b.z-p.z)>=35||(interior&&caches[b.cache]?.roof===interior.name))continue;let name=b.material?bwMaterial[b.material]:'elastic-bands';if(bwReady(name))bwDrawAsset(name,eye,b.x,b.material?b.y-.72:Math.max(.05,b.y-.53),b.material?.85:.65,now*.4);}}
+function bwDrawWorld(eye){for(const [n,name] of bwNodes){if(!bwRenderAllows(n))continue;let f=n.n/n.max,size=name==='pine-tree'?(4.8*f+1)*1.64:name==='fallen-log'?Math.max(.5,2*f):Math.max(.35,1.3*f);bwDrawAsset(name,eye,n.x,0,n.z,size,(n.x*.37+n.z*.19)%6.28);}for(const [f,name] of bwFurniture){if(!bwRenderAllows(f))continue;const span=bwAssets.get(name).span,m=Math.max(...span),fit=Math.min(f.w*m/Math.max(span[0],.001),f.h*m/Math.max(span[1],.001),f.d*m/Math.max(span[2],.001));bwDrawAsset(name,eye,f.x,0,f.z,fit);}for(const b of pickups){if(b.taken||!bwPickupHere(b)||Math.hypot(b.x-p.x,b.z-p.z)>=35||(interior&&caches[b.cache]?.roof===interior.name))continue;let name=b.material?bwMaterial[b.material]:'elastic-bands';if(bwReady(name))bwDrawAsset(name,eye,b.x,b.material?b.y-.72:Math.max(.05,b.y-.53),b.material?.85:.65,now*.4);}}
 
 async function bwEnsure(name){
  if(bwAssets.has(name))return true;
@@ -3025,7 +3145,7 @@ const meshyCabin=createMeshyRenderer(BLACKWATER_CABIN_ASSET,false);
 const cabinPlot=plots.find(b=>b.name==='FORESTER CABIN');
 // The same textured building is used from every distance, including while occupied or claimed.
 function cabinActive(){return meshyCabin.ready;}
-function useCabin(){return cabinActive()&&!underground&&p.z>14;}
+function useCabin(){return cabinActive()&&!underground&&p.z>14&&bwRenderAllows(cabinPlot);}
 function cabinPart(q){
  if(q.plot!==cabinPlot.name)return null;
  const x=q.x-cabinPlot.x,z=q.z-cabinPlot.z;
@@ -3053,7 +3173,7 @@ function cabinCollider(q,x=q.x){
 }
 function cabinRanges(){
  const visible=[BLACKWATER_CABIN_ASSET.ranges.foundation];
- for(const q of structures){const part=cabinPart(q);if(!part||q.n<=0)continue;
+ for(const q of structures){const part=cabinPart(q);if(!bwRenderAllows(q)||!part||q.n<=0)continue;
  if(blueprint&&plotOpen(cabinPlot.name)&&part.startsWith('roof:'))continue;
  const r=BLACKWATER_CABIN_ASSET.ranges[part];if(r)visible.push(r);}
  return visible;
@@ -3088,18 +3208,18 @@ function useMeshyPose(work=bwWorkPose()){
  return useMeshyCharacter&&meshyPlayer.ready&&(bwRigClimb()||bwRigStretch()||!!work||(!grip&&!flight?.high&&!(now-attackAt>=0&&now-attackAt<.28)));
 }
 
-function render(dialogueFrame=false){if(!dialogueFrame)bwUpdateHurtVisual(now);let scale=Math.min(bwFast()?bwScale:quality,devicePixelRatio,1500/canvas.clientWidth,1200/canvas.clientHeight),w=Math.max(1,Math.floor(canvas.clientWidth*scale)),h=Math.max(1,Math.floor(canvas.clientHeight*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}const {target,eye}=cameraPose();gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(uvp,false,cameraMatrix=matmul(perspective(w/Math.max(1,h)),look(eye,target)));gl.uniform3fv(ueye,eye);gl.uniform3fv(upl,target);if(bwShadowFeet!==null){const bodyVisible=arm>Math.max(1.6,2.25*zoom*fightLift);const supportedHeight=p.y>.3?walkHeight(p.x,p.z,p.y):0;const h=clamp(p.y,0,10),sun=clamp((daylight()-.18)/.82,0,1);
+function render(dialogueFrame=false){bwSyncRuntimeRegion();if(!dialogueFrame)bwUpdateHurtVisual(now);let scale=Math.min(bwFast()?bwScale:quality,devicePixelRatio,1500/canvas.clientWidth,1200/canvas.clientHeight),w=Math.max(1,Math.floor(canvas.clientWidth*scale)),h=Math.max(1,Math.floor(canvas.clientHeight*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}const {target,eye}=cameraPose();gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(uvp,false,cameraMatrix=matmul(perspective(w/Math.max(1,h)),look(eye,target)));gl.uniform3fv(ueye,eye);gl.uniform3fv(upl,target);if(bwShadowFeet!==null){const bodyVisible=arm>Math.max(1.6,2.25*zoom*fightLift);const supportedHeight=p.y>.3?walkHeight(p.x,p.z,p.y):0;const h=clamp(p.y,0,10),sun=clamp((daylight()-.18)/.82,0,1);
  const fade=clamp((h-2)/7,0,1),opacity=.30*sun*(1-fade*fade*(3-2*fade));
  gl.uniform4f(bwShadowFeet,p.x+1.05*(.35+h),p.z+1.73*(.35+h),1/(1.25+.06*h),
   bwShadowEnabled(p,underground,interior,blueprint,grip,bodyVisible,supportedHeight)?opacity:0);}gl.uniform3f(bwContactView,p.x,p.z,!underground&&p.z>14&&!interior&&!blueprint?1:0);gl.uniform1f(uday,daylight());gl.uniform1f(usurface,(!underground&&p.z>14)?1:0);gl.uniform1f(uclock,now);gridLights();lightScene();gl.clearColor(.025+daylight()*.15*(p.z>14&&!underground),.038+daylight()*.18*(p.z>14&&!underground),.041+daylight()*.16*(p.z>14&&!underground),1);sunMap();mesh=[];
  // Cache scenery separately from character and animated effects.
  // Keep branches between the camera and player out of the scenery batch.
- const obscuringTrees=!underground&&p.z>14?nodes.filter(n=>n.type==='wood'&&!cutLogs.has(n)&&n.n>0&&Math.abs(n.x-p.x)<10&&Math.abs(n.z-p.z)<10&&obscures(eye,target,n.x,5,n.z,3.8,10,3.8)):[];
+ const obscuringTrees=!underground&&p.z>14?nodes.filter(n=>bwRenderAllows(n)&&n.type==='wood'&&!cutLogs.has(n)&&n.n>0&&Math.abs(n.x-p.x)<10&&Math.abs(n.z-p.z)<10&&obscures(eye,target,n.x,5,n.z,3.8,10,3.8)):[];
  if(!underground&&p.z>14)for(const a of thickets){
   if(Math.abs(a.x-p.x)<10&&Math.abs(a.z-p.z)<10&&obscures(eye,target,a.x,a.h*.5,a.z,a.h*.38,a.h,a.h*.38))obscuringTrees.push(a);
  }
  bwPrepare(obscuringTrees);if(!dialogueFrame)bwSpawnLoot();
- let key=[typeof bwFacilityKey=='function'?bwFacilityKey():'',!!blueprint,bwRevision,...plots.map(b=>bwBuildingActive(b)),...Array.from(bwNodes.keys(),n=>n.x+":"+n.z),...Array.from(bwFurniture.keys(),n=>n.x+":"+n.z),useCabin(),quality,p.y<2.85,obscuringTrees.map(n=>n.x),interior?.name,cutRoom,cutX,cutZ,underground,rooms,Math.floor(p.x/4),Math.floor(p.z/4),p.z<=14,base?.name,...nodes.map(n=>n.n),...structures.map(q=>q.n),JSON.stringify(furniture.map(b=>[b.kind,b.x,b.z,b.w,b.d,b.h,b.turn,b.dungeon]))].join('|');
+ let key=[typeof bwFacilityKey=='function'?bwFacilityKey():'',bwRenderRegion(),!!blueprint,bwRevision,...plots.map(b=>bwRenderTagKey(b,bwBuildingActive(b))),...Array.from(bwNodes.keys(),n=>n.x+":"+n.z),...Array.from(bwFurniture.keys(),n=>n.x+":"+n.z),useCabin(),quality,p.y<2.85,obscuringTrees.map(n=>n.x),interior?.name,cutRoom,cutX,cutZ,underground,rooms,Math.floor(p.x/4),Math.floor(p.z/4),p.z<=14,base?.name,...nodes.map(n=>bwRenderTagKey(n,n.n)),...structures.map(q=>bwRenderTagKey(q,q.n)),JSON.stringify(furniture.map(b=>[b.kind,b.x,b.z,b.w,b.d,b.h,b.turn,b.dungeon,typeof b.region==='string'?b.region:b.region==null?null:false]))].join('|');
  if(key!==sceneryKey){
   renderSurvival(obscuringTrees);sceneryCount=mesh.length;sceneryKey=key;
   gl.bindBuffer(gl.ARRAY_BUFFER,scenery);
@@ -3107,7 +3227,7 @@ function render(dialogueFrame=false){if(!dialogueFrame)bwUpdateHurtVisual(now);l
  }
  drawTiers(eye,target);
  if(!underground&&p.z>14)for(const b of plots){
-  if(Math.hypot(p.x-b.x,p.z-b.z)>(quality<1?35:50)||!structures.some(q=>q.plot===b.name&&q.n>0&&q.z===b.z+4)||interior===b&&cutZ===1)continue;
+  if(!bwRenderAllows(b)||Math.hypot(p.x-b.x,p.z-b.z)>(quality<1?35:50)||!structures.some(q=>bwRenderAllows(q)&&q.plot===b.name&&q.n>0&&q.z===b.z+4)||interior===b&&cutZ===1)continue;
   if((useCabin()&&b===cabinPlot)||bwBuildingActive(b))continue;
    const open=Math.hypot(p.x-b.x,p.z-b.z-4)<3.65||interior===b;
   for(let side of [-1,1]){
@@ -3115,7 +3235,7 @@ function render(dialogueFrame=false){if(!dialogueFrame)bwUpdateHurtVisual(now);l
    plotDoor(b,x,z,side);
   }
  }
- for(let a of pools){if(underground||p.z>14||Math.hypot(a.x-p.x,a.z-p.z)>31)continue;for(let i=0;i<Math.floor(a.w*.8);i++){let x=a.x-a.w*.44+(i+.5)*a.w*.88/Math.floor(a.w*.8),z=a.z-a.d*.46+(((a.flow?-now*2.4:now*.35)+i*1.77)%(a.d*.92)+a.d*.92)%(a.d*.92);box(x,bwPoolSurface+.025,z,.08,.025,a.flow?.8:.32,[.64,.87,.22]);}for(let i=0;i<4;i++){let x=a.x+Math.sin(i*14.7+now*.3)*a.w*.42,z=a.z+Math.cos(i*19.4+now*.4)*a.d*.42;let f=(now*.7+i*.27)%1;ring([x,bwPoolSurface+.04,z],.1+f*.20,.1+f*.20,[[1,0,0],[0,0,1]],[.64,.83,.24],.018,8)}}for(let b of beams){if(underground||Math.hypot(b.x-p.x,b.z-p.z)>34)continue;for(let i=0;i<8;i++){let y=3.5-((now*4+i*.5)%3.4);box(b.x+Math.sin(i)*.17,y,b.z+Math.cos(i)*.28,.10,.40,.10,[.55,.81,.13])}}for(let b of pickups)if(!b.taken&&!underground&&!(interior&&caches[b.cache]?.roof===interior.name)&&Math.hypot(b.x-p.x,b.z-p.z)<35){let a=now*1.7+b.z;const imported=bwReady(b.material?bwMaterial[b.material]:"elastic-bands");if(!imported&&b.z<14){
+ for(let a of pools){if(underground||p.z>14||Math.hypot(a.x-p.x,a.z-p.z)>31)continue;for(let i=0;i<Math.floor(a.w*.8);i++){let x=a.x-a.w*.44+(i+.5)*a.w*.88/Math.floor(a.w*.8),z=a.z-a.d*.46+(((a.flow?-now*2.4:now*.35)+i*1.77)%(a.d*.92)+a.d*.92)%(a.d*.92);box(x,bwPoolSurface+.025,z,.08,.025,a.flow?.8:.32,[.64,.87,.22]);}for(let i=0;i<4;i++){let x=a.x+Math.sin(i*14.7+now*.3)*a.w*.42,z=a.z+Math.cos(i*19.4+now*.4)*a.d*.42;let f=(now*.7+i*.27)%1;ring([x,bwPoolSurface+.04,z],.1+f*.20,.1+f*.20,[[1,0,0],[0,0,1]],[.64,.83,.24],.018,8)}}for(let b of beams){if(underground||Math.hypot(b.x-p.x,b.z-p.z)>34)continue;for(let i=0;i<8;i++){let y=3.5-((now*4+i*.5)%3.4);box(b.x+Math.sin(i)*.17,y,b.z+Math.cos(i)*.28,.10,.40,.10,[.55,.81,.13])}}for(let b of pickups)if(!b.taken&&bwPickupHere(b)&&!(interior&&caches[b.cache]?.roof===interior.name)&&Math.hypot(b.x-p.x,b.z-p.z)<35){let a=now*1.7+b.z;const imported=bwReady(b.material?bwMaterial[b.material]:"elastic-bands");if(!imported&&b.z<14){
    const y=b.material?b.y-.3:b.y-.53;
    for(let i=0;i<(Math.hypot(b.x-p.x,b.z-p.z)>15?2:5);i++)ring([b.x,y+i*.043,b.z],.24,.19,[[1,0,0],[0,.12*Math.sin(i),1]],amber,.032,12);
   }else if(!imported)for(let i=0;i<(Math.hypot(b.x-p.x,b.z-p.z)>17?1:3);i++)ring([b.x,b.y+.12*Math.sin(now*3+b.z),b.z],.32,.32,[[Math.cos(a+i*.7),0,Math.sin(a+i*.7)],[0,1,0]],b.material?[1.7,1.14,.29]:[.95,.69,.27],.037,14);if(b.material){
@@ -3151,14 +3271,27 @@ if(frameData.length<mesh.length)frameData=new Float32Array(2**Math.ceil(Math.log
 
 function level(k){return sandbox?99:Math.min(99,1+Math.floor(Math.sqrt(xp[k]/4)))}
 function nearest(list,range=4){return list.map(o=>({o,d:Math.hypot(p.x-o.x,p.z-o.z)})).filter(q=>q.d<=range).sort((a,b)=>a.d-b.d)[0]?.o}
-function gather(target=null){if(!playing||flight||grip)return;if(target&&bwDungeonKind(target.kind))return enterDungeon();if(!target&&bwDungeonInReach())return enterDungeon();if(!target&&storyEvidenceNearby()){storyCollectEvidence(storyEvidenceNearby());return}if(!target&&storyNearby()){storyTalk(storyNearby());return}if(!target&&interactSite())return;if(!target&&enterExitCabin())return;if(underground){let b=nearest(furniture.filter(b=>b.dungeon),3);if(b){if(gridDevice(b))return gridOpen(b);furniture.splice(furniture.indexOf(b),1);inv[b.mat==='stone'?'stone':'wood']+=1;xp.demolition+=20;bwStartWork('crowbar',b);note('RECLAIMED '+b.kind.toUpperCase());saveWorld();}else note('USE FIELD KIT TO BUILD UNDERGROUND');return;}let n=nearest(nodes.filter(n=>n.n>0),4),q=nearest(structures.filter(n=>n.n>0),3),b=nearest(furniture.filter(b=>!b.dungeon&&!bwDungeonKind(b.kind)),2);if(target){n=q=b=null;if(nodes.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=4)n=target;else if(structures.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=3)q=target;else if(furniture.includes(target)&&!target.dungeon&&Math.hypot(target.x-p.x,target.z-p.z)<=2)b=target;else return note("MOVE CLOSER");}if(b&&(!n||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-n.x,p.z-n.z))&&(!q||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-q.x,p.z-q.z))){if(gridDevice(b))return gridOpen(b);furniture.splice(furniture.indexOf(b),1);inv.wood+=1;xp.demolition+=20;bwStartWork('crowbar',b);note('RECLAIMED '+b.kind.toUpperCase());saveWorld();return;}if(q&&(!n||Math.hypot(p.x-q.x,p.z-q.z)<Math.hypot(p.x-n.x,p.z-n.z))){if(q.plot&&plots.find(b=>b.name===q.plot)?.owned&&q.plot!==base?.name){note('PROTECTED STRUCTURE');return}let amt=Math.min(q.n,storyGear('crowbar'));selectedTool='crowbar';q.n-=amt;inv[q.mat]+=amt;xp.demolition+=amt*20;note('SALVAGED '+amt+' '+q.mat.toUpperCase());bwStartWork('crowbar',q);}else if(n){let amt=Math.min(n.n,storyGear(n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar'));selectedTool=n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar';n.n-=amt;inv[n.type]+=amt;xp[n.type]+=amt*20;note('HARVESTED '+amt+' '+n.type.toUpperCase());bwStartWork(selectedTool,n);}else{note('MOVE CLOSER TO A RESOURCE');return}tone(120,.1);saveWorld()}
+// BW-WORLD-03B6: authority gates for explicit region tags, independent of render selection.
+function bwResourceAllows(o){
+ if(!o)return false;
+ if(o.region==null)return true;
+ if(typeof o.region!=='string'||!Number.isFinite(o.x)||!Number.isFinite(o.z))return false;
+ const active=underground?'dungeon':typeof bwFacilityOn==='function'&&bwFacilityOn()?'training':p.z>14?'surface':annexes.some(a=>a.kind===zoneEntry)?zoneEntry:'lab';
+ return o.region===active;
+}
+function bwResourceTarget(o){
+ return bwResourceAllows(o)&&(nodes.includes(o)||structures.includes(o)||furniture.includes(o));
+}
+function bwMachineHere(o){return bwResourceAllows(o)&&furniture.includes(o)&&!!o.dungeon===underground;}
+function bwOpenLocalMachine(o){if(!bwMachineHere(o))return note('MOVE CLOSER');return gridDevice(o)?gridOpen(o):storyOpen(o.kind==='research_station'?'journal':'craft');}
+function gather(target=null){if(!playing||flight||grip)return;if(target&&!bwResourceTarget(target))return note('MOVE CLOSER');if(target&&bwDungeonKind(target.kind))return enterDungeon();if(!target&&bwDungeonInReach())return enterDungeon();if(!target&&storyEvidenceNearby()){storyCollectEvidence(storyEvidenceNearby());return}if(!target&&storyNearby()){storyTalk(storyNearby());return}if(!target&&interactSite())return;if(!target&&enterExitCabin())return;if(underground){let b=nearest(furniture.filter(b=>bwResourceAllows(b)&&b.dungeon),3);if(b){if(gridDevice(b))return gridOpen(b);furniture.splice(furniture.indexOf(b),1);inv[b.mat==='stone'?'stone':'wood']+=1;xp.demolition+=20;bwStartWork('crowbar',b);note('RECLAIMED '+b.kind.toUpperCase());saveWorld();}else note('USE FIELD KIT TO BUILD UNDERGROUND');return;}let n=nearest(nodes.filter(n=>bwResourceAllows(n)&&n.n>0),4),q=nearest(structures.filter(n=>bwResourceAllows(n)&&n.n>0),3),b=nearest(furniture.filter(b=>bwResourceAllows(b)&&!b.dungeon&&!bwDungeonKind(b.kind)),2);if(target){n=q=b=null;if(nodes.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=4)n=target;else if(structures.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=3)q=target;else if(furniture.includes(target)&&!target.dungeon&&Math.hypot(target.x-p.x,target.z-p.z)<=2)b=target;else return note("MOVE CLOSER");}if(b&&(!n||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-n.x,p.z-n.z))&&(!q||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-q.x,p.z-q.z))){if(gridDevice(b))return gridOpen(b);furniture.splice(furniture.indexOf(b),1);inv.wood+=1;xp.demolition+=20;bwStartWork('crowbar',b);note('RECLAIMED '+b.kind.toUpperCase());saveWorld();return;}if(q&&(!n||Math.hypot(p.x-q.x,p.z-q.z)<Math.hypot(p.x-n.x,p.z-n.z))){if(q.plot&&plots.find(b=>b.name===q.plot)?.owned&&q.plot!==base?.name){note('PROTECTED STRUCTURE');return}let amt=Math.min(q.n,storyGear('crowbar'));selectedTool='crowbar';q.n-=amt;inv[q.mat]+=amt;xp.demolition+=amt*20;note('SALVAGED '+amt+' '+q.mat.toUpperCase());bwStartWork('crowbar',q);}else if(n){let amt=Math.min(n.n,storyGear(n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar'));selectedTool=n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar';n.n-=amt;inv[n.type]+=amt;xp[n.type]+=amt*20;note('HARVESTED '+amt+' '+n.type.toUpperCase());bwStartWork(selectedTool,n);}else{note('MOVE CLOSER TO A RESOURCE');return}tone(120,.1);saveWorld()}
 function pay(cost){if(sandbox)return true;let useStorage=atBase();if(Object.entries(cost).some(([k,v])=>(inv[k]||0)+(useStorage?store[k]||0:0)<v)){note('NOT ENOUGH MATERIALS');return false}for(let k in cost){let take=Math.min(inv[k]||0,cost[k]);inv[k]=(inv[k]||0)-take;if(useStorage)store[k]=(store[k]||0)-(cost[k]-take);}return true}
-function claim(){if(underground)return;let b=nearest(plots,8);if(!b){note('APPROACH A BUILDING');return}if(base&&base!==b){base.owned=false}base=b;b.owned=true;note('CLAIMED '+b.name);if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnClaim==='function')bwFacilityOnClaim();saveWorld()}
-function atBase(){if(typeof bwFacilityOn=='function'&&bwFacilityOn()){if(typeof bwFacilityWorkshopBase==='function'&&bwFacilityWorkshopBase())return true;if(typeof bwFacilityTrainingBase==='function'&&bwFacilityTrainingBase())return true}return !!base&&(underground||Math.hypot(p.x-base.x,p.z-base.z)<12)}
+function claim(){if(underground)return;let b=nearest(plots.filter(b=>bwResourceAllows(b)),8);if(!b){note('APPROACH A BUILDING');return}if(base&&base!==b){base.owned=false}base=b;b.owned=true;note('CLAIMED '+b.name);if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnClaim==='function')bwFacilityOnClaim();saveWorld()}
+function atBase(){if(typeof bwFacilityOn=='function'&&bwFacilityOn()){if(typeof bwFacilityWorkshopBase==='function'&&bwFacilityWorkshopBase())return true;if(typeof bwFacilityTrainingBase==='function'&&bwFacilityTrainingBase())return true}return !!base&&(underground||bwResourceAllows(base)&&Math.hypot(p.x-base.x,p.z-base.z)<12)}
 function deposit(take=false){if(!atBase()){note('RETURN TO YOUR BASE');return}for(let k in inv){if(take){inv[k]+=store[k];store[k]=0}else{store[k]+=inv[k];inv[k]=0}}if(!take&&typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnStore==='function')bwFacilityOnStore();saveWorld();note(take?'SUPPLIES WITHDRAWN':'SUPPLIES STORED')}
 function dig(){selectedTool='shovel';if(storyBuildIssue('dig',null)){note(storyBuildIssue('dig',null));return}if(!atBase()){note('CLAIM A BASE FIRST');return}if(rooms>=12){note('ALL 12 ROOMS DUG');return}if(rooms&&!underground){note('GO UNDERGROUND TO EXPAND');return}if(!pay({wood:2,stone:3}))return;rooms++;xp.build+=50;bwStartWork('shovel',null);if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnDig==='function')bwFacilityOnDig(rooms);if(story.step===7&&story.accepted)storyClearTracking();saveWorld();note(rooms===1?'ROOM DUG · USE YOUR HATCH OR LADDER':'DUNGEON EXTENDED 6 M')}
 function bwDungeonEntrance(){
- return base&&furniture.find(b=>bwDungeonKind(b.kind)&&!b.dungeon&&b.plot===base.name);
+ return base&&furniture.find(b=>(underground||bwResourceAllows(b))&&bwDungeonKind(b.kind)&&!b.dungeon&&b.plot===base.name);
 }
 function bwDungeonAccess(){return underground?bwDungeonExit:p.z>14?bwDungeonEntrance():null}
 function bwDungeonInReach(){
@@ -3190,7 +3323,7 @@ function enterDungeon(){
  }else{
   underground=true;p.x=0;p.z=221;yaw=0;
  }
- p.face=yaw;pitch=.23;arm=6.6;armTime=now;lastMini=-1;sceneryKey=null;
+ p.face=yaw;pitch=.23;arm=6.6;armTime=now;lastMini=-1;sceneryKey=null;bwSyncRuntimeRegion();
  if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnDungeon==='function')bwFacilityOnDungeon(exit?'exit':'enter');
  saveWorld();note(exit?'BACK AT THE SURFACE':'DUNGEON · BUILD TO EXPAND');
  return true;
@@ -3198,7 +3331,7 @@ function enterDungeon(){
 function upgrade(){if($('panel').style.display==='flex')$('closePanel').click();storyOpen('craft')}
 @@TRAINING_JS@@
 @@TRAINING_FACILITY_JS@@
-function saveWorld(){try{bwSaveWrite(bwSaveKey(sandbox),JSON.stringify({expanded:true,roomsFitted:true,sandbox,inv,store,xp,tool,story,rooms,base:base?.name,nodes:nodes.map(n=>n.n),structures,furniture,worldTime,discoveries:[...discoveries],zoneEntry,enemyHP,
+function saveWorld(){try{bwSaveWrite(bwSaveKey(sandbox),JSON.stringify({expanded:true,roomsFitted:true,...(bwAshwickEnabled?{ashwickPilot:true}:{}),sandbox,inv,store,xp,tool,story,rooms,base:base?.name,nodes:nodes.map(n=>n.n),structures,furniture,worldTime,discoveries:[...discoveries],zoneEntry,enemyHP,
  enemySurface:{x:enemySurface.x,z:enemySurface.z,hp:enemySurface.hp},
  foeHealth:Object.fromEntries(hostiles.map(e=>[e.id,e.hp])),p:{x:p.x,z:p.z,y:Math.abs(p.y-walkHeight(p.x,p.z,p.y))<.04?p.y:0,hp:p.hp,bands:p.bands},underground,pickups:pickups.map(b=>({...b})),...bwTrainingTag()}))}catch(e){}}
 function loadWorld(){bwClearReleaseVisual();try{let raw=bwSaveRead(bwSaveKey(sandbox));if(!raw)return false;let a=JSON.parse(raw);if(a.sandbox!==sandbox||!bwSaveMatches(a))return false;({inv,store,xp,tool,rooms,underground}=a);bwStock();furniture=a.furniture||[];worldTime=a.worldTime||0;zoneEntry=a.zoneEntry||'lab';enemyHP=a.enemyHP??100;enemySurface=a.enemySurface||{x:30,z:75,hp:100};discoveries.clear();(a.discoveries||[]).forEach(x=>discoveries.add(x));base=plots.find(b=>b.name===a.base)||null;plots.forEach(b=>b.owned=b===base);nodes.forEach((n,i)=>n.n=a.nodes[i]??n.max);structures.splice(0,structures.length,...a.structures);if(!a.roomsFitted)fitRooms(structures,furniture);Object.assign(p,a.p);if(p.hp<=0){p.y=0;p.hp=100;p.x=base?base.x:0;p.z=base?base.z+2:30;underground=false;}if(a.pickups?.length){pickups.splice(0,pickups.length,...a.pickups.map(b=>({...b})));}
@@ -3207,12 +3340,13 @@ if(!a.expanded){
  for(const b of initialPickups)if(b.cache==null&&(b.x>100||additions.some(q=>q.x===b.x&&q.z===b.z)))pickups.push({...b});
 }
 for(const b of initialPickups)if(b.cache!=null&&!pickups.some(a=>a.cache===b.cache))pickups.push({...b});
+bwAshwickMigrate(a);
 if(!underground&&p.z>14&&blocked(p.x,p.z,p.y)){
  // Older saves can lie inside a newly solid entrance or on top of a wall.
  for(let radius=.5;radius<=20&&blocked(p.x,p.z,0);radius+=.5){
   for(let i=0;i<32;i++){
    const x=p.x+radius*Math.sin(i*Math.PI/16),z=p.z+radius*Math.cos(i*Math.PI/16);
-   if(Math.abs(x)<=surfaceBounds.half&&z>=15&&z<=surfaceBounds.end&&!blocked(x,z,0)){p.x=x;p.z=z;break}
+   if(bwSurfacePoint(x,z)&&!blocked(x,z,0)){p.x=x;p.z=z;break}
   }
  }
 }
@@ -3223,9 +3357,9 @@ if(!underground&&p.z<=14){
  checkpoint=p.z<-27;
  if((chemicalAt(p.x,p.z)&&p.y<.17)||blocked(p.x,p.z,p.y))unstick();
 }
-return true}catch(e){return false}}
-function resetWorld(){closePlanner();for(const key in pins)delete pins[key];inv={wood:0,stone:0,metal:0};store={wood:0,stone:0,metal:0};xp={wood:0,stone:0,metal:0,build:0,demolition:0};bwStock();tool=sandbox?8:1;rooms=0;base=null;underground=false;furniture=[];worldTime=0;discoveries.clear();pickups.splice(0,pickups.length,...initialPickups.map(b=>({...b})));enemyHP=100;enemySurface={x:30,z:75,hp:100};zoneEntry='lab';dead=false;resetEncounters();plots.forEach(b=>b.owned=false);nodes.forEach((n,i)=>n.n=initialNodes[i]);structures.splice(0,structures.length,...initialStructures.map(q=>({...q})));storyReset();gridInit();}
-function updateSurvivalHUD(){let n=nearest(nodes.filter(n=>n.n>0),4);$('survival').textContent=`${sandbox?'SANDBOX · ':''}${selectedTool.toUpperCase()} · Wood ${inv.wood} / Stone ${inv.stone} / Metal ${inv.metal} · Tool T${tool} ${n?' · '+n.type.toUpperCase()+' '+n.n:''}`}
+bwSyncRuntimeRegion(true);return true}catch(e){return false}}
+function resetWorld(){closePlanner();for(const key in pins)delete pins[key];inv={wood:0,stone:0,metal:0};store={wood:0,stone:0,metal:0};xp={wood:0,stone:0,metal:0,build:0,demolition:0};bwStock();tool=sandbox?8:1;rooms=0;base=null;underground=false;furniture=[];worldTime=0;discoveries.clear();pickups.splice(0,pickups.length,...initialPickups.map(b=>({...b})));enemyHP=100;enemySurface={x:30,z:75,hp:100};zoneEntry='lab';dead=false;resetEncounters();plots.forEach(b=>b.owned=false);nodes.forEach((n,i)=>n.n=initialNodes[i]);structures.splice(0,structures.length,...initialStructures.map(q=>({...q})));storyReset();gridInit();bwSyncRuntimeRegion(true);}
+function updateSurvivalHUD(){let n=nearest(nodes.filter(n=>bwResourceAllows(n)&&n.n>0),4);$('survival').textContent=`${sandbox?'SANDBOX · ':''}${selectedTool.toUpperCase()} · Wood ${inv.wood} / Stone ${inv.stone} / Metal ${inv.metal} · Tool T${tool} ${n?' · '+n.type.toUpperCase()+' '+n.n:''}`}
 function menu(tab='quick'){
  if(blueprint||$('inventory').open)return;
  if(!playing||flight)return;
@@ -3255,7 +3389,7 @@ function setControls(){
 }
 setControls();
 function benchNearby(){
- return interior&&p.y<1&&structures.find(q=>q.plot===interior.name&&q.kind==='bench'&&q.n>0&&Math.hypot(q.x-p.x,q.z-p.z)<1.85);
+ return interior&&bwResourceAllows(interior)&&p.y<1&&structures.find(q=>bwResourceAllows(q)&&q.plot===interior.name&&q.kind==='bench'&&q.n>0&&Math.hypot(q.x-p.x,q.z-p.z)<1.85);
 }
 function useBench(){
  const b=benchNearby();
@@ -3271,7 +3405,7 @@ function action(){
 
  if(!underground&&p.z<=14&&p.y<.17&&!onTier()&&!dryFooting(p.x,p.z))return ['Escape',unstick];
  const surface=p.z>14;
- const loose=!underground&&nearest(pickups.filter(b=>bwLooseSupply(b)&&!b.taken&&(b.z>14)===surface&&Math.abs(p.y+.7-b.y)<.95),2);
+ const loose=!underground&&nearest(pickups.filter(b=>bwLooseSupply(b)&&!b.taken&&bwPickupHere(b)&&Math.abs(p.y+.7-b.y)<.95),2);
  if(loose)return ['Collect',()=>bwTapCollect(loose)];
  if(storyNearby())return ['Talk',()=>storyTalk(storyNearby())];
  if(simple&&cabinDoorNearby())return ['Door',enterExitCabin];
@@ -3280,12 +3414,12 @@ function action(){
   if(surface&&nearest(sites,4))return ['Enter',()=>interactSite()];
   if(!surface&&nearExit())return ['Exit',gather];
  }
- const machine=nearest(furniture.filter(b=>!!b.dungeon===underground&&buildMachineKinds.includes(b.kind)),2.5);
- if(gridDevice(machine))return ['Power',()=>gridOpen(machine)];
- if(machine)return ['Use',()=>storyOpen(machine.kind==='research_station'?'journal':'craft')];
- const item=nearest(furniture.filter(b=>b.dungeon===underground&&!bwDungeonKind(b.kind)),underground?3:2);
- const resource=!underground&&nearest(nodes.filter(n=>n.n>0),4);
- const wall=!underground&&nearest(structures.filter(q=>q.n>0),3);
+ const machine=nearest(furniture.filter(b=>bwMachineHere(b)&&buildMachineKinds.includes(b.kind)),2.5);
+ if(gridDevice(machine))return ['Power',()=>bwOpenLocalMachine(machine)];
+ if(machine)return ['Use',()=>bwOpenLocalMachine(machine)];
+ const item=nearest(furniture.filter(b=>bwResourceAllows(b)&&b.dungeon===underground&&!bwDungeonKind(b.kind)),underground?3:2);
+ const resource=!underground&&nearest(nodes.filter(n=>bwResourceAllows(n)&&n.n>0),4);
+ const wall=!underground&&nearest(structures.filter(q=>bwResourceAllows(q)&&q.n>0),3);
  if(item||wall||resource){
   const dist=b=>b?Math.hypot(p.x-b.x,p.z-b.z):Infinity;
   return [dist(resource)<=Math.min(dist(wall),dist(item))?'Gather':'Salvage',gather];
@@ -3392,27 +3526,27 @@ function renderSurvival(hiddenTrees=[]){if(typeof bwFacilityOn=='function'&&bwFa
   box(0,1.65,z,4.5,.085,.065,[.65,1.55,.92]);
   for(const s of [-1,1])box(s*2.25,.84,z,.075,1.7,.065,[.65,1.55,.92]);
  }
- for(const b of furniture)if(b.dungeon)drawConstruction(b);
+ for(const b of furniture)if(bwRenderAllows(b)&&b.dungeon)drawConstruction(b);
  return;}if(p.z<=14)return;for(const a of thickets){
  const d=Math.hypot(a.x-p.x,a.z-p.z);
  if(d<(bwFast()?29:quality<1?34:45)&&!hiddenTrees.includes(a))fir(a.x,a.z,a.h,d<(bwFast()?5:quality<1?8:13)?32:19);
 }
-for(let n of nodes){if(n.n<=0||Math.hypot(n.x-p.x,n.z-p.z)>(bwFast()?37:45)||hiddenTrees.includes(n))continue;if(bwNodes.has(n))continue;let f=n.n/n.max;if(cutLogs.has(n))timberStack(n,f);else if(n.type==='wood'){let h=4.8*f+1;fir(n.x,n.z,h*1.64,Math.hypot(n.x-p.x,n.z-p.z)<(bwFast()?8:21)?43:19)}else if(n.type==='metal'&&plots.some(b=>Math.abs(b.x-n.x)<4&&Math.abs(b.z-n.z)<4)){salvageHeap(n,f)}else{crag(n.x,0,n.z,.65*f,.6*f,.56*f,n.type==='stone'?[.42,.44,.43]:[.48,.36,.24])}}if(interior){
+for(let n of nodes){if(!bwRenderAllows(n)||n.n<=0||Math.hypot(n.x-p.x,n.z-p.z)>(bwFast()?37:45)||hiddenTrees.includes(n))continue;if(bwNodes.has(n))continue;let f=n.n/n.max;if(cutLogs.has(n))timberStack(n,f);else if(n.type==='wood'){let h=4.8*f+1;fir(n.x,n.z,h*1.64,Math.hypot(n.x-p.x,n.z-p.z)<(bwFast()?8:21)?43:19)}else if(n.type==='metal'&&plots.some(b=>Math.abs(b.x-n.x)<4&&Math.abs(b.z-n.z)<4)){salvageHeap(n,f)}else{crag(n.x,0,n.z,.65*f,.6*f,.56*f,n.type==='stone'?[.42,.44,.43]:[.48,.36,.24])}}if(interior){
  const {x,z}=interior;
  for(let j=-3.8;j<4;j+=.4)box(x,.104,z+j,7.84,.008,.016,dark);
 }
-for(let q of structures)if(q.n>0&&Math.hypot(q.x-p.x,q.z-p.z)<(quality<1?37:54)){
+for(let q of structures)if(bwRenderAllows(q)&&q.n>0&&Math.hypot(q.x-p.x,q.z-p.z)<(quality<1?37:54)){
  if(useCabin()&&cabinPart(q))continue;const bp=plots.find(b=>b.name===q.plot);if(bp&&bwBuildingActive(bp)&&bwShellPart(q,bp))continue;
   if(cutaway(q)){
   if(q.kind!=='roof')box(q.x,.16,q.z,q.w,.32,q.d,metal);
   continue;
  }
  facade(q,q.h*q.n/3);
-}for(let b of plots){if((!(useCabin()&&b===cabinPlot)&&!bwBuildingActive(b))||interior===b)dressPlot(b);if(b.owned){box(b.x,3.3,b.z,.10,1.2,.10,[.7,.7,.6]);box(b.x+.45,3.6,b.z,.85,.5,.05,[.20,.67,.34]);box(b.x-2,.45,b.z,1.2,.9,.65,[.38,.31,.20]);}}for(let b of furniture)if(!b.dungeon&&!bwFurniture.has(b))drawConstruction(b);box(0,.12,15,5,.2,3,[.43,.38,.21]);}
+}for(let b of plots){if(!bwRenderAllows(b))continue;if((!(useCabin()&&b===cabinPlot)&&!bwBuildingActive(b))||interior===b)dressPlot(b);if(b.owned){box(b.x,3.3,b.z,.10,1.2,.10,[.7,.7,.6]);box(b.x+.45,3.6,b.z,.85,.5,.05,[.20,.67,.34]);box(b.x-2,.45,b.z,1.2,.9,.65,[.38,.31,.20]);}}for(let b of furniture)if(bwRenderAllows(b)&&!b.dungeon&&!bwFurniture.has(b))drawConstruction(b);box(0,.12,15,5,.2,3,[.43,.38,.21]);}
 
 function daylight(){return .18+.82*Math.max(0,Math.sin((worldTime/dayLength+.21)*Math.PI*2));}
-function leaveSite(){bwClearReleaseVisual();grip=null;flight=null;let site=sites.find(s=>s.kind===zoneEntry)||sites[0];p.x=site.x;p.z=site.z+3;p.y=0;p.vx=p.vy=p.vz=0;checkpoint=false;saveWorld()}
-function interactSite(){if(underground)return false;if(p.z>14){let site=nearest(sites,4.0);if(!site)return false;bwClearReleaseVisual();discoveries.add(site.kind);zoneEntry=site.kind;pitch=.38;p.x=site.to[0];p.z=site.to[1];if(site.to[0]>100)yaw=0;p.y=0;p.vx=p.vy=p.vz=0;checkpoint=site.kind==='cave';note('DISCOVERED: '+site.name,3);saveWorld();return true;}if(nearExit()){leaveSite();note('BACK TO BLACKWATER',2);return true;}return false;}
+function leaveSite(){bwClearReleaseVisual();grip=null;flight=null;let site=sites.find(s=>s.kind===zoneEntry)||sites[0];p.x=site.x;p.z=site.z+3;p.y=0;p.vx=p.vy=p.vz=0;checkpoint=false;bwSyncRuntimeRegion();saveWorld()}
+function interactSite(){if(underground)return false;if(p.z>14){let site=nearest(sites,4.0);if(!site)return false;bwClearReleaseVisual();discoveries.add(site.kind);zoneEntry=site.kind;pitch=.38;p.x=site.to[0];p.z=site.to[1];if(site.to[0]>100)yaw=0;p.y=0;p.vx=p.vy=p.vz=0;checkpoint=site.kind==='cave';bwSyncRuntimeRegion();note('DISCOVERED: '+site.name,3);saveWorld();return true;}if(nearExit()){leaveSite();note('BACK TO BLACKWATER',2);return true;}return false;}
 function recover(){if(!atBase()){note('RETURN TO BASE');return}if(!pay({wood:2,metal:2}))return;p.hp=Math.min(100,p.hp+25);note('BANDS REPAIRED +25%');saveWorld()}
 @@BUILD@@
 @@PROGRESSION@@
@@ -3429,6 +3563,21 @@ const hostiles=[];
 let fightFX=[],strikePoint=null,attackPointer=null,guardTime=0,lastFightArea='',combatDay=0;
 let selectedFoe=null,selectedArea='',enemyBarPool=[],bwWalkTask=null;
 function clearWalkTask(){bwWalkTask=null}
+// Explicit region identity, including training and private dungeon, for transient state.
+function bwRuntimeRegionKey(){
+ return underground?'dungeon':typeof bwFacilityOn==='function'&&bwFacilityOn()?'training':p.z>14?'surface':annex()?.kind||'lab';
+}
+function bwSyncRuntimeRegion(force=false){
+ const region=bwRuntimeRegionKey();
+ if(!force&&region===bwLastRuntimeRegion)return false;
+ const initial=bwLastRuntimeRegion===null;
+ bwLastRuntimeRegion=region;bwRegionEpoch++;
+ if(initial&&!force)return true;
+ clearWalkTask();clearFoeSelection();cancelScene();cancelHold();
+ aimPoint=null;bwWorkAnim=null;fightFX=[];strikePoint=null;
+ sceneryKey=null;lastMini=-1;visibleCanopy.length=0;bwNodes.clear();bwFurniture.clear();
+ return true;
+}
 function clearFoeSelection(){selectedFoe=null;selectedArea=''}
 function fighter(id,kind,area,x,z,night=false,y=0){
  const phase=Math.abs(x*7+z*11)%6.28;
@@ -3477,17 +3626,34 @@ function resetEncounters(saved){
  combatDay=Math.floor(worldTime/dayLength);lastFightArea='';fightFX=[];
  showOpponent(null);
 }
-function combatArea(){return underground?'home':p.z>14?'surface':annex()?.kind||'depths'}
+function combatArea(){return underground?'home':typeof bwFacilityOn==='function'&&bwFacilityOn()?'training':p.z>14?'surface':annex()?.kind||'depths'}
+// BW-WORLD-03B8: legacy enemy areas are retained, with an explicit tutorial channel.
+function bwFoeArea(e){
+ if(!e||!Number.isFinite(e.x)||!Number.isFinite(e.z))return null;
+ if(e.bwFac)return 'training';
+ if(e.region!=null){
+  const r=e.region==='lab'?'depths':e.region==='dungeon'?'home':e.region;
+  return typeof r==='string'&&(r==='surface'||r==='depths'||r==='training'||r==='home'||annexes.some(a=>a.kind===r))?r:null;
+ }
+ return e.area;
+}
+function bwFoeHere(e){
+ const area=combatArea();
+ return area!=='home'&&!!e&&e.hp>0&&bwFoeArea(e)===area&&(!e.night||daylight()<.35)&&
+  (e===enemy?checkpoint&&p.z<-25:e===enemySurface||hostiles.includes(e));
+}
+function bwCombatDropRegion(e){const a=bwFoeArea(e);return a==='depths'?'lab':a==='home'?'dungeon':a;}
+function bwCombatEffectHere(f){return f.area==null||f.area===combatArea();}
 function nearbyFoes(radius){
  const area=combatArea(),night=daylight()<.35;
  if(area==='home')return [];
- const list=hostiles.filter(e=>e.hp>0&&e.area===area&&(!e.night||night));
- if(area==='depths'&&checkpoint&&enemyHP>0&&p.z<-25)list.push(enemy);
- if(area==='surface'&&night&&enemySurface.hp>0)list.push(enemySurface);
+ const list=hostiles.filter(e=>bwFoeHere(e));
+ if(area==='depths'&&checkpoint&&enemyHP>0&&p.z<-25&&bwFoeHere(enemy))list.push(enemy);
+ if(area==='surface'&&night&&enemySurface.hp>0&&bwFoeHere(enemySurface))list.push(enemySurface);
  return list.filter(e=>Math.hypot(e.x-p.x,e.z-p.z)<=radius);
 }
 function shelter(x,z){
- return z>14&&(storySafe(x,z)||Math.hypot(x,z-30)<4.6||base&&Math.hypot(x-base.x,z-base.z)<12);
+ return z>14&&(storySafe(x,z)||Math.hypot(x,z-30)<4.6||base&&(base.region==null||base.region===combatArea())&&Math.hypot(x-base.x,z-base.z)<12);
 }
 function protectedPlayer(){
  if(blueprint||!playing||underground)return true;
@@ -3503,7 +3669,7 @@ function fightLine(e,x,z){
  return true;
 }
 function canFight(e){
- return Math.abs(p.y-e.y)<1.78&&fightLine(e,p.x,p.z);
+ return bwFoeHere(e)&&Math.abs(p.y-e.y)<1.78&&fightLine(e,p.x,p.z);
 }
 function lashTarget(){
  if(blueprint)return null;
@@ -3571,6 +3737,7 @@ function drawEnemyBars(){
  for(;i<enemyBarPool.length;i++)enemyBarPool[i].hidden=true;
 }
 function moveFoe(e,dx,dz){
+ if(!bwFoeHere(e))return false;
  const n=Math.ceil(Math.hypot(dx,dz)/.16);
  let moved=false;
  for(let i=0;i<n;i++){
@@ -3582,17 +3749,19 @@ function moveFoe(e,dx,dz){
 }
 function stopStrike(e){e.wind=0;e.goal=null}
 function planStrike(e,a){
+ if(!bwFoeHere(e))return;
  e.wind=.001;
  e.goal=a.ranged||e.kind==='crawler'?{x:p.x,z:p.z}:{x:e.x,z:e.z};
  tone(a.ranged?545:e.kind==='crawler'?115:185,a.wind*.65,.07);
 }
 function impact(e,a){
+ if(!bwFoeHere(e)||!e.goal){if(e)stopStrike(e);return;}
  const {x,z}=e.goal;
  // Splash and sweep only strike the marked area on this level. A Bounce
  // peaks above the damage zone, even at the first growth stage.
  const hit=Math.hypot(x-p.x,z-p.z)<a.radius&&Math.abs(p.y-e.y)<1.02&&
   !protectedPlayer()&&fightLine(e,p.x,p.z)&&fightLine(e,x,z);
- fightFX.push({x,z,y:e.y,r:a.radius,acid:a.ranged,t:0});
+ fightFX.push({x,z,y:e.y,r:a.radius,acid:a.ranged,t:0,area:combatArea()});
  if(hit&&!sandbox&&guardTime<=0){
   guardTime=.72;
   tone(58,.32,.13);
@@ -3602,6 +3771,7 @@ function impact(e,a){
  stopStrike(e);
 }
 function stepFoe(e,dt,safe){
+ if(!bwFoeHere(e))return;
  const a=species[e.kind],dx=p.x-e.x,dz=p.z-e.z,d=Math.hypot(dx,dz);
  e.delay=Math.max(0,e.delay-dt);e.hit=Math.max(0,e.hit-dt*3.9);
  e.stun=Math.max(0,e.stun-dt);e.stride=0;
@@ -3648,11 +3818,11 @@ function updateEncounters(dt){
   for(const e of [...hostiles,enemy,enemySurface]){
    stopStrike(e);e.alert=false;
   }
-  if(selectedArea!==area)clearFoeSelection();fightFX=[];lastFightArea=area;
+  if(selectedArea!==area)clearFoeSelection();fightFX=[];strikePoint=null;attackPointer=null;lastFightArea=area;
  }
  guardTime=Math.max(0,guardTime-dt);
  for(const fx of fightFX)fx.t+=dt;
- fightFX=fightFX.filter(f=>f.t<.48);
+ fightFX=fightFX.filter(f=>f.t<.48&&bwCombatEffectHere(f));
  if(blueprint)clearFoeSelection();
  if(!blueprint&&(selectedFoe||attackPointer!==null||keys.KeyX)&&!grip&&!charging&&!flight&&now-lastAttack>=.55&&lashTarget())lash();
  let threat=null,best=Infinity;
@@ -3684,11 +3854,11 @@ function lash(){
  if(!enraged(e)||!e.hp)stopStrike(e);
  e.hit=1;e.alert=true;
  e.stun=e.kind==='director'?.22:.45;
- fightFX.push({x:e.x,z:e.z,y,r:e.hp?.48:1.12,sparks:true,t:0});
+ fightFX.push({x:e.x,z:e.z,y,r:e.hp?.48:1.12,sparks:true,t:0,area:combatArea()});
  if(!e.hp){
   if(selectedFoe===e)clearFoeSelection();
   // Salvage is awarded once. Doctors and Watchers also drop a recoverable band.
-  if(a.ranged||e.kind==='watcher')pickup(e.x,e.z,e.y+.68);
+  if(a.ranged||e.kind==='watcher'){const before=pickups.length;pickup(e.x,e.z,e.y+.68);if(pickups.length>before)pickups[before].region=bwCombatDropRegion(e);}
   const reward=e.kind==='director'?10:a.ranged?3:1;
   inv.metal+=reward;
   note(a.name.toUpperCase()+' DOWN · +'+reward+' METAL',1.6);
@@ -3752,6 +3922,7 @@ function drawEncounters(){
   if(e.wind)drawStrike(e,a);
  }
  for(const f of fightFX){
+  if(!bwCombatEffectHere(f))continue;
   const t=f.t/.48,col=f.sparks?[2.7,1.21,.24]:f.acid?[1.3,2.4,.18]:[2,.26,.12];
   const y=f.y+(f.sparks?0:.13);
   for(let i=0;i<16;i++){
@@ -4078,7 +4249,7 @@ function drawFiend(e,t,dist){
 
 resetEncounters();
 function updateExtra(dt){let isSurface=!underground&&p.z>14,night=daylight()<.35;$('time').textContent=isSurface?(night?'NIGHT • EXTRA PATROLS':'DAYLIGHT')+'  /  DAY '+(1+Math.floor(worldTime/dayLength)):underground?'PRIVATE DUNGEON':'OZ-13 CONTAMINATION';
-let site=isSurface?nearest(sites,4):null,n=isSurface?nearest(nodes.filter(n=>n.n>0),4):null,q=isSurface?nearest(structures.filter(n=>n.n>0),3):null,b=isSurface?nearest(plots,8):null;if(isSurface){
+let site=isSurface?nearest(sites,4):null,n=isSurface?nearest(nodes.filter(n=>bwResourceAllows(n)&&n.n>0),4):null,q=isSurface?nearest(structures.filter(n=>bwResourceAllows(n)&&n.n>0),3):null,b=isSurface?nearest(plots.filter(b=>bwResourceAllows(b)),8):null;if(isSurface){
  const mast=nearest(towers,13);
  if(mast)$('objective').textContent=mast.h+' m tower · '+(!sandbox&&mast.need>p.bands?'Needs '+mast.need+' bands':'Look up and hold the light');
 }
@@ -4100,9 +4271,12 @@ function plotMap(full){
   c.width=Math.round(w*dpi);c.height=Math.round(h*dpi);
  }
  g.setTransform(dpi,0,0,dpi,0,0);
- const [left,right,top,bottom]=fac?bwFacilityLimits():underground?[-5,5,219-rooms*6,225]:surface?[-68,68,14,139]:annex()?[annex().to[0]-10,annex().to[0]+10,-25,9]:[-15,15,-100,13];
- const scale=full?Math.min((w-36)/(right-left),(h-36)/(bottom-top)):w/(underground?21:39);
- const cx=full?(left+right)/2:p.x,cz=full?(top+bottom)/2:p.z;
+ // WORLD-03B2: shared regional projection; legacy fallback for raw-source fixtures.
+ const mapState=typeof BWWorldMap==='undefined'||surface&&bwAshwickEnabled?null:BWWorldMap.create({full,w,h,playerX:p.x,playerZ:p.z,
+  underground,rooms,surface,facilityLimits:fac?bwFacilityLimits():null,annexCenter:!fac&&!underground&&!surface?annex()?.to[0]:null});
+ const [left,right,top,bottom]=mapState?[mapState.left,mapState.right,mapState.top,mapState.bottom]:fac?bwFacilityLimits():underground?[-5,5,219-rooms*6,225]:surface?bwSurfaceAtlasBounds():annex()?[annex().to[0]-10,annex().to[0]+10,-25,9]:[-15,15,-100,13];
+ const scale=mapState?mapState.scale:full?Math.min((w-36)/(right-left),(h-36)/(bottom-top)):w/(underground?21:39);
+ const cx=mapState?mapState.cx:full?(left+right)/2:p.x,cz=mapState?mapState.cz:full?(top+bottom)/2:p.z;
  const X=x=>w/2+(x-cx)*scale,Y=z=>h/2+(z-cz)*scale;
  if(full)chart={cx,cz,scale,w,h,left,right,top,bottom,area};
  function rect(x,z,a,b,color){
@@ -4123,12 +4297,16 @@ function plotMap(full){
  for(let z=Math.floor(top/10)*10;z<=bottom;z+=10)rect(cx,z,w/scale,.18,'#abcdef18');
  if(fac)bwFacilityPlot(full,rect,dot,label,X,Y,g);
  else if(surface){
+  if(bwAshwickEnabled){
+   rect(-104.25,42,74.5,56,'#081513');rect(-104.25,131.5,74.5,15,'#081513');
+   if(full)label('ASHWICK',X(-104),Y(73),'#b8d6bf');
+  }
   for(const a of roads)rect(...a,"#566361");
   rect(0,49,7,68,'#566361');
   for(let z=17;z<83;z+=4)rect(0,z,.32,2,'#c7bc8e');
-  for(const n of nodes)if(n.n>0)dot(n.x,n.z,1.6,n.type==='wood'?'#588565':'#96a39a');
+  for(const n of nodes)if(bwResourceAllows(n)&&n.n>0)dot(n.x,n.z,1.6,n.type==='wood'?'#588565':'#96a39a');
   for(const b of plots){
-   if(!structures.some(q=>q.plot===b.name&&q.n>0))continue;
+   if(!bwResourceAllows(b)||!structures.some(q=>bwResourceAllows(q)&&q.plot===b.name&&q.n>0))continue;
    const col=b.owned?'#7ef8ad':'#d4b48d';
    rect(b.x,b.z,8,8,col);rect(b.x,b.z,6,6,'#594f40');rect(b.x,b.z+3.5,2,1,'#fff');
    if(full&&(w<590||scale<4)){
@@ -4150,7 +4328,7 @@ function plotMap(full){
   }
  }else if(underground){
   for(let i=0;i<=rooms;i++)rect(0,221-i*6,9,5.7,'#506262');
-  for(const b of furniture)if(b.dungeon)rect(b.x,b.z,b.w,b.d,'#caab78');
+  for(const b of furniture)if(bwResourceAllows(b)&&b.dungeon)rect(b.x,b.z,b.w,b.d,'#caab78');
   dot(bwDungeonExit.x,bwDungeonExit.z,4,'#ffdb83');
   if(full)label('EXIT LADDER',X(bwDungeonExit.x),Y(bwDungeonExit.z)-9,'#ffdb83');
  }else{
@@ -4167,7 +4345,7 @@ function plotMap(full){
   }
   if(full)label('EXIT',X(x)+9,Y(z)+4,'#63f3e4','left');
  }
- if(!underground&&!fac)for(const a of pickups)if(!a.taken&&(a.z>14)===surface&&a.cache==null)dot(a.x,a.z,2,'#ffda64');
+ if(!underground&&!fac)for(const a of pickups)if(!a.taken&&bwPickupHere(a)&&a.cache==null)dot(a.x,a.z,2,'#ffda64');
  for(const e of nearbyFoes(17)){
   dot(e.x,e.z,full?5:3.4,'#270e13');
   dot(e.x,e.z,full?3.5:2.5,e.wind?'#fff1bf':'#ff5763');
@@ -4213,8 +4391,9 @@ $('chart').onclick=e=>{
  const r=$('chart').getBoundingClientRect(),sx=(e.clientX-r.left)*w/(r.width||w),sy=(e.clientY-r.top)*h/(r.height||h);
  const contact=area==='Blackwater'?storyMapHit(storyContacts,x=>w/2+(x-cx)*scale,z=>h/2+(z-cz)*scale,sx,sy):null;
  if(contact){pins[area]={x:contact.x,z:contact.z,npc:contact.id};plotMap(true);return}
- const x=cx+(sx-w/2)/scale,z=cz+(sy-h/2)/scale;
- if(x>=left&&x<=right&&z>=top&&z<=bottom){pins[area]={x,z};plotMap(true)}
+ const point=typeof BWWorldMap==='undefined'?{x:cx+(sx-w/2)/scale,z:cz+(sy-h/2)/scale}:BWWorldMap.screenToWorld(chart,sx,sy);
+ const {x,z}=point;
+ if((typeof BWWorldMap==='undefined'?x>=left&&x<=right&&z>=top&&z<=bottom:BWWorldMap.inMapBounds(chart,x,z))&&(!bwAshwickEnabled||area!=='Blackwater'||x>=-68||bwAshwickPoint(x,z))){pins[area]={x,z};plotMap(true)}
 };
 window.addEventListener('resize',()=>{if(mapOn)plotMap(true);lastMini=-1});
 window.addEventListener('keydown',e=>{
@@ -4248,7 +4427,7 @@ function tick(t){
 }
 requestAnimationFrame(tick);
 if(new URLSearchParams(location.search).has('test'))window.__ebm={get assets(){return {character:meshyPlayer.ready,cabin:meshyCabin.ready,clip:meshyPlayer.clip,cabinVisible:useCabin(),cabinSections:cabinRanges().length,insideCabin:interior===cabinPlot}},blocked,enterExitCabin,cameraPose,bwValidateShell,bwParseGLB,get modular(){return {ready:bwModulesReady,error:bwModuleError,assets:[...bwModuleData.keys()]}},get meshLibrary(){return {loaded:[...bwAssets.keys()],worldHooks:[...bwWorldMapped],activeBuildings:plots.filter(bwBuildingActive).map(b=>b.name),errors:[...bwErrors]}},get state(){return {p,inv,store,xp,tool,rooms,base:base?.name,underground,structures,furniture,sites,discoveries:[...discoveries],enemyHP,worldTime,nodes,sandbox}},move(x,z){p.x=x;p.z=z;p.y=0;p.vx=p.vy=p.vz=0},gather,claim,deposit,dig,enterDungeon,upgrade,placeBuild,saveWorld,loadWorld,lash,damage,interactSite,step(dt){update(dt)},setTime(t){worldTime=t},training:{get state(){return {active:bwTraining.active,key:bwSaveKey(sandbox),entries:bwTraining.entries,guarded:bwTraining.guarded,guardError:bwTraining.guardError,corruptCount:bwTraining.corruptCount,fromTitle:bwTraining.fromTitle,titleSandbox:bwTraining.titleSandbox,activeSandbox:bwTraining.activeSandbox,resumeSandbox:bwTraining.resumeSandbox,rejected:bwTraining.rejected.map(r=>({...r})),audit:bwTraining.audit}},enter:bwEnterTraining,exit:bwExitTraining,reset:bwResetTraining}};
-window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='Space')bounce();if(e.code==='KeyE')begin();if(e.code==='KeyF')grapple();if(e.code==='KeyR'&&playing&&typeof bwFacilityOn==='function'&&bwFacilityOn()){bwFacilitySpawn(bwFac.engine?bwFac.engine.checkpoint():'bay1');note('BACK TO CHECKPOINT');return}if(e.code==='KeyR'&&playing&&p.z<=14&&!underground&&!dryFooting(p.x,p.z)){unstick();return}if(e.code==='KeyR'&&playing){bwClearReleaseVisual();grip=null;flight=null;p.hp=100;p.x=base?base.x:0;p.z=base?base.z+2:30;p.y=p.vx=p.vy=p.vz=0;underground=false;checkpoint=false;saveWorld();note('RETURNED TO SAFE AREA')}});window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyE')release()});window.addEventListener('blur',()=>{keys={};joy=[0,0];charging=false;charge=0});
+window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='Space')bounce();if(e.code==='KeyE')begin();if(e.code==='KeyF')grapple();if(e.code==='KeyR'&&playing&&typeof bwFacilityOn==='function'&&bwFacilityOn()){bwFacilitySpawn(bwFac.engine?bwFac.engine.checkpoint():'bay1');note('BACK TO CHECKPOINT');return}if(e.code==='KeyR'&&playing&&p.z<=14&&!underground&&!dryFooting(p.x,p.z)){unstick();return}if(e.code==='KeyR'&&playing){bwClearReleaseVisual();grip=null;flight=null;p.hp=100;p.x=base?base.x:0;p.z=base?base.z+2:30;p.y=p.vx=p.vy=p.vz=0;underground=false;checkpoint=false;bwSyncRuntimeRegion(true);saveWorld();note('RETURNED TO SAFE AREA')}});window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyE')release()});window.addEventListener('blur',()=>{keys={};joy=[0,0];charging=false;charge=0});
 // Screen coordinates use the actual collision-adjusted camera.
 let zoom=1;
 const speedSelect=$('speed'),reverseLook=$('reverse');
@@ -4289,13 +4468,13 @@ function bwStartWalk(task){
  const d=Math.hypot(task.o.x-p.x,task.o.z-p.z);
  if(d>14)return false;
  clearFoeSelection();attackPointer=null;
- bwWalkTask={...task,area:combatArea(),next:now,expires:now+35};
+ bwWalkTask={...task,area:bwRuntimeRegionKey(),epoch:bwRegionEpoch,next:now,expires:now+35};
  if(d<=task.range&&(!task.ready||task.ready()))bwWalkStep(false);
  return true;
 }
 function bwWalkStep(manual){
  const t=bwWalkTask;if(!t)return null;
- if(manual||!playing||blueprint||grip||flight||charging||t.area!==combatArea()||now>t.expires||!t.valid()){clearWalkTask();return null}
+ if(manual||!playing||blueprint||grip||flight||charging||(t.area!==bwRuntimeRegionKey()||t.epoch!==bwRegionEpoch)||now>t.expires||!t.valid()){clearWalkTask();return null}
  const dx=t.o.x-p.x,dz=t.o.z-p.z,d=Math.hypot(dx,dz);
  if(d<=t.range&&(!t.ready||t.ready())){
   p.vx=p.vz=0;
@@ -4320,9 +4499,9 @@ function bwWalkStep(manual){
  return {dx:dx/d*pace,dz:dz/d*pace};
 }
 function bwGatherAction(n,range){
- return bwTaskAction(n,range,()=>gather(n),()=>n.n>0&&(nodes.includes(n)||structures.includes(n))&&!underground&&p.z>14&&Math.abs(p.y-(n.y||0))<2,true);
+ return bwTaskAction(n,range,()=>gather(n),()=>bwResourceAllows(n)&&n.n>0&&(nodes.includes(n)||structures.includes(n))&&!underground&&p.z>14&&Math.abs(p.y-(n.y||0))<2,true);
 }
-function bwMachineAction(b){return bwTaskAction(b,gridDevice(b)?3:2,()=>gridDevice(b)?gridOpen(b):storyOpen(b.kind==='research_station'?'journal':'craft'),()=>furniture.includes(b)&&!!b.dungeon===underground&&Math.abs(p.y-(b.y||0))<2)}
+function bwMachineAction(b){return bwTaskAction(b,gridDevice(b)?3:2,()=>bwOpenLocalMachine(b),()=>bwMachineHere(b)&&Math.abs(p.y-(b.y||0))<2)}
 function pickNearbyThing(x,y){
  let best=null,score=Infinity;
  function add(o,h,run,width=.65){
@@ -4333,17 +4512,17 @@ function pickNearbyThing(x,y){
  }
  if(!underground&&p.z>14){
   for(const n of storyContacts)add(n,1.2,bwTaskAction(n,3.3,()=>storyTalk(n),()=>!underground&&p.z>14));
-  for(const n of nodes)if(n.n>0&&p.y<2)add(n,n.type==='wood'&&!cutLogs.has(n)?2:.45,bwGatherAction(n,3.6),n.type==='wood'?1.05:.72);
-  for(const q of structures)if(q.n>0&&q.kind!=='bench'&&Math.abs(p.y-(q.y||0))<2)add(q,(q.y||0)+Math.min(1.3,q.h*.6),bwGatherAction(q,2.7),.65);
+  for(const n of nodes)if(bwResourceAllows(n)&&n.n>0&&p.y<2)add(n,n.type==='wood'&&!cutLogs.has(n)?2:.45,bwGatherAction(n,3.6),n.type==='wood'?1.05:.72);
+  for(const q of structures)if(bwResourceAllows(q)&&q.n>0&&q.kind!=='bench'&&Math.abs(p.y-(q.y||0))<2)add(q,(q.y||0)+Math.min(1.3,q.h*.6),bwGatherAction(q,2.7),.65);
  }
  const e=storyActiveEvidence();if(storyEvidenceHere(e))add(e,.45,bwTaskAction(e,2.2,()=>storyCollectEvidence(e),()=>e===storyActiveEvidence()&&storyEvidenceHere(e)&&p.y<2));
- if(!underground)for(const b of pickups)if(!b.taken&&(b.z>14)===(p.z>14)&&Math.abs(b.y-p.y)<2)add(b,b.y,bwTaskAction(b,1.7,()=>bwTapCollect(b),()=>!b.taken&&(b.z>14)===(p.z>14)&&Math.abs(p.y+.7-b.y)<.95),.5);
- for(const b of furniture)if(!!b.dungeon===underground&&buildMachineKinds.includes(b.kind))add(b,b.h*.7,bwMachineAction(b));
+ if(!underground)for(const b of pickups)if(!b.taken&&bwPickupHere(b)&&Math.abs(b.y-p.y)<2)add(b,b.y,bwTaskAction(b,1.7,()=>bwTapCollect(b),()=>!b.taken&&pickups.includes(b)&&bwPickupHere(b)&&Math.abs(p.y+.7-b.y)<.95),.5);
+ for(const b of furniture)if(bwMachineHere(b)&&buildMachineKinds.includes(b.kind))add(b,b.h*.7,bwMachineAction(b));
  return best;
 }
 // BW-25: one shared, range-checked door action for icon and direct tap.
 function bwBuildingDoor(b){return b===cabinPlot&&cabinActive()?cabinDoor():{x:b.x,z:b.z+4}}
-function bwDoorReady(b){const d=bwBuildingDoor(b);return !underground&&p.z>14&&p.y<.6&&(b===cabinPlot&&cabinActive()?cabinDoorNearby():Math.hypot(p.x-d.x,p.z-d.z)<=3.8)}
+function bwDoorReady(b){const d=bwBuildingDoor(b);return bwResourceAllows(b)&&plots.includes(b)&&!underground&&p.z>14&&p.y<.6&&(b===cabinPlot&&cabinActive()?cabinDoorNearby():Math.hypot(p.x-d.x,p.z-d.z)<=3.8)}
 function bwUseDoor(b){
  if(!bwDoorReady(b)){note('MOVE CLOSER TO THE DOOR');return false}
  if(b===cabinPlot&&cabinActive())return enterExitCabin();
@@ -4381,12 +4560,12 @@ function bwChooseInteractions(items){
 function pickLooseSupply(x,y){
  let chosen=null,score=1;
  for(const b of pickups){
-  if(!bwLooseSupply(b)||b.taken||(b.z>14)!==(p.z>14)||Math.abs(p.y+.7-b.y)>=.95||Math.hypot(b.x-p.x,b.z-p.z)>14)continue;
+  if(!bwLooseSupply(b)||b.taken||!bwPickupHere(b)||Math.abs(p.y+.7-b.y)>=.95||Math.hypot(b.x-p.x,b.z-p.z)>14)continue;
   const pt=project(b.x,b.y-.25,b.z);if(!pt)continue;
   const d=Math.hypot(x-pt.x,y-pt.y)/Math.max(12,pt.unit*.42);
   if(d<score){score=d;chosen=b}
  }
- return chosen?bwTaskAction(chosen,1.7,()=>bwTapCollect(chosen),()=>!chosen.taken&&(chosen.z>14)===(p.z>14)&&Math.abs(p.y+.7-chosen.y)<.95):null;
+ return chosen?bwTaskAction(chosen,1.7,()=>bwTapCollect(chosen),()=>!chosen.taken&&pickups.includes(chosen)&&bwPickupHere(chosen)&&Math.abs(p.y+.7-chosen.y)<.95):null;
 }
 function pick(x,y){if(grip)return null;
  const access=bwDungeonAccess();
@@ -4454,14 +4633,14 @@ function bwPrompts(){
  for(const n of storyContacts)add(n,2.05,'Talk · '+n.name,3.5,()=>storyTalk(n),n.id===target?.id?18:6,n.id===target?.id);
  for(const site of sites)add(site,1.25,'Enter '+site.name,4,()=>{if(nearest(sites,4)===site)interactSite()},3);
  for(const b of plots){const door=bwBuildingDoor(b);if(bwDoorReady(b))add(door,1.15,(p.z<door.z?'Exit ':'Enter ')+b.name,3.8,()=>bwUseDoor(b),3)}
- for(const n of nodes)if(n.n>0&&p.y<2)add(n,n.type==='wood'&&!cutLogs.has(n)?2.2:.85,'Gather '+n.type,4,bwGatherAction(n,3.6));
- for(const q of structures)if(q.n>0&&q.kind!=='bench'&&Math.abs(p.y-(q.y||0))<2)add(q,(q.y||0)+Math.min(1.3,q.h*.6),'Salvage '+q.mat,3,bwGatherAction(q,2.7),-1);
- for(const f of furniture)if(!f.dungeon&&p.y<2&&!bwDungeonKind(f.kind)&&!gridDevice(f))add(f,f.h+.2,['workbench','furnace','research_station'].includes(f.kind)?'Use '+f.kind:'Reclaim '+f.kind,2,()=>['workbench','furnace','research_station'].includes(f.kind)?storyOpen(f.kind==='research_station'?'journal':'craft'):gather(f));
+ for(const n of nodes)if(bwResourceAllows(n)&&n.n>0&&p.y<2)add(n,n.type==='wood'&&!cutLogs.has(n)?2.2:.85,'Gather '+n.type,4,bwGatherAction(n,3.6));
+ for(const q of structures)if(bwResourceAllows(q)&&q.n>0&&q.kind!=='bench'&&Math.abs(p.y-(q.y||0))<2)add(q,(q.y||0)+Math.min(1.3,q.h*.6),'Salvage '+q.mat,3,bwGatherAction(q,2.7),-1);
+ for(const f of furniture)if(bwResourceAllows(f)&&!f.dungeon&&p.y<2&&!bwDungeonKind(f.kind)&&!gridDevice(f))add(f,f.h+.2,['workbench','furnace','research_station'].includes(f.kind)?'Use '+f.kind:'Reclaim '+f.kind,2,()=>['workbench','furnace','research_station'].includes(f.kind)?bwOpenLocalMachine(f):gather(f));
  const bench=benchNearby();if(bench)add(bench,1.2,bench.plot===base?.name?'Upgrade tools':'Claim base',2,useBench,6);
  }else{const [x,z]=exitPoint();add({x,z},1.25,'Exit to surface',4,interactSite,4);}
  const g=findGrip();if(g&&dist(g)<=3.2)add({x:g.x,z:g.z},g.h+.1,'Grab',3.2,()=>grapple(),1);
- for(const b of pickups)if(!b.taken&&bwLooseSupply(b)&&((b.z>14)===(p.z>14))&&Math.abs(p.y+.7-b.y)<.95)add(b,b.y+.35,'Collect '+b.material,2,()=>bwTapCollect(b),8);
- }else for(const f of furniture)if(f.dungeon&&!gridDevice(f))add(f,f.h+.2,['workbench','furnace','research_station'].includes(f.kind)?'Use '+f.kind:'Reclaim '+f.kind,2.5,()=>{if(['workbench','furnace','research_station'].includes(f.kind))return storyOpen(f.kind==='research_station'?'journal':'craft');if(nearest(furniture.filter(b=>b.dungeon),3)===f)gather();else note('MOVE CLOSER');});
+ for(const b of pickups)if(!b.taken&&bwLooseSupply(b)&&bwPickupHere(b)&&Math.abs(p.y+.7-b.y)<.95)add(b,b.y+.35,'Collect '+b.material,2,()=>bwTapCollect(b),8);
+ }else for(const f of furniture)if(bwResourceAllows(f)&&f.dungeon&&!gridDevice(f))add(f,f.h+.2,['workbench','furnace','research_station'].includes(f.kind)?'Use '+f.kind:'Reclaim '+f.kind,2.5,()=>{if(!bwMachineHere(f))return note('MOVE CLOSER');if(['workbench','furnace','research_station'].includes(f.kind))return bwOpenLocalMachine(f);if(nearest(furniture.filter(b=>bwResourceAllows(b)&&b.dungeon),3)===f)gather();else note('MOVE CLOSER');});
  const chosen=bwChooseInteractions(items);
  if(chosen.length){
   const t=$('missionTracker').getBoundingClientRect();
@@ -4525,7 +4704,7 @@ canvas.onpointerdown=e=>{
  }
  if(flight||drag||pinch)return;
  const foe=pickFoe(e.clientX,e.clientY);
- const g=drag={started:e.timeStamp,id:e.pointerId,x:e.clientX,y:e.clientY,foe,run:blueprint||foe?null:pick(e.clientX,e.clientY)};
+ const g=drag={started:e.timeStamp,id:e.pointerId,x:e.clientX,y:e.clientY,foe,region:bwRuntimeRegionKey(),epoch:bwRegionEpoch,run:blueprint||foe?null:pick(e.clientX,e.clientY)};
  canvas.setPointerCapture(g.id);
  if(blueprint){g.build=beginBuildDrag(g.x,g.y);return}
  if(g.foe||g.run?.door||g.run?.walk){clearTap();return}
@@ -4572,13 +4751,13 @@ canvas.onpointerup=e=>{
  clearTimeout(g.timer);drag=null;
  if(g.stretch){release();return}
  if(g.build?.active){endBuildDrag(g.build,!playing);return}
- if(!playing||g.moved)return;
+ if(!playing||g.moved||g.region!==bwRuntimeRegionKey()||g.epoch!==bwRegionEpoch)return;
  if(blueprint){planAt(g.x,g.y);return}
  if(g.foe){selectFoe(g.foe);return}
  clearFoeSelection();clearWalkTask();if(g.run?.door||g.run?.walk){g.run();return}
  if(g.bounced){bounce();return}
  pendingTap={x:g.x,y:g.y,time:e.timeStamp,timer:setTimeout(()=>{
-  pendingTap=null;if(playing)g.run?.();
+  pendingTap=null;if(playing&&g.region===bwRuntimeRegionKey()&&g.epoch===bwRegionEpoch)g.run?.();
  },450)};
 };
 canvas.onpointercancel=canvas.onlostpointercapture=e=>{

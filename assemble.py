@@ -22,6 +22,15 @@ def build(standalone):
     js='\n'.join(read(SRC/file) for file in ['pieces.js','placement.js','stock.js','controls.js','plant.js','render.js'])
     story='\n'.join(read(ROOT/'progression'/file) for file in ['story.js','power.js','grid.js','interface.js','map.js'])
     game=read(ROOT/'source.html').replace('@@BUILD@@',js).replace('@@PROGRESSION@@',story)
+    # Isolate CommonJS world modules so their constants cannot collide with
+    # each other or the existing browser script. Both builds use this source.
+    def world_module(file):
+        content=read(ROOT/'world'/file)
+        assert '</script>' not in content and '@@' not in content
+        return '(function(){const module={exports:{}};\n'+content+'\nreturn module.exports;})()'
+    world='const BWWorldRuntime=(function(){const spatial='+world_module('spatial-index.js')+';const regions='+world_module('regions.js')+';const host='+world_module('runtime-static.js')+';return host.createStaticCollisionHost(spatial,regions);})();'
+    assert game.count('@@WORLD_RUNTIME@@')==1
+    game=game.replace('@@WORLD_RUNTIME@@',world)
     game=game.replace('@@CSS@@',read(SRC/'build.css')).replace('@@UI@@',read(SRC/'interface.html'))
     for key,file in [('@@GUIDE_HTML@@','guide.html'),('@@GUIDE_CSS@@','guide.css'),('@@GUIDE_JS@@','guide.js'),('@@TRAINING_JS@@','training.js')]:
         assert game.count(key)==1
@@ -29,6 +38,14 @@ def build(standalone):
     facility='\n'.join(read(ROOT/'tutorial'/file) for file in ['objectives.js','facility.js','guidance.js'])
     assert game.count('@@TRAINING_FACILITY_JS@@')==1 and '@@' not in facility and '</script>' not in facility
     game=game.replace('@@TRAINING_FACILITY_JS@@',facility)
+    # WORLD-03B2: isolated map module namespaces with one explicit dependency.
+    def map_module(file,dependency=''):
+        content=read(ROOT/'world'/file)
+        assert '</script>' not in content and '@@' not in content
+        return '(function(){const module={exports:{}};'+dependency+'\n'+content+'\nreturn module.exports;})()'
+    map_js="const BWWorldMap=(function(){const regions="+map_module('regions.js')+";const projection="+map_module('map-projection.js',"const require=name=>{if(name==='./regions')return regions;throw Error('Unknown map dependency '+name);};")+";const runtime="+map_module('runtime-map.js')+";return runtime.createRuntimeMap(projection);})();"
+    assert game.count('@@WORLD_MAP@@')==1
+    game=game.replace('@@WORLD_MAP@@',map_js)
     offline=game
     for i,data in enumerate(assets):
         key=f'@@ASSET_{i}@@'
