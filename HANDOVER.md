@@ -324,9 +324,20 @@ Grok Bot independent re-review **PASS** on PR #29 head `a05689f7bf8d578a9caf2c0a
 ## BW-WORLD-02 MERGED (18 December 2026 08:21 UTC)
 PR #29 merged as `b3667a1bde4bf8a2333c332aa2e7a576fce1cf2f`. Independent Grok Bot PASS on `a05689f7bf8d578a9caf2c0a77b0a877e2fe42ee` (W1 uniqueness fixed; 43 Node assertions). Pages: merge-commit run 50255934420 cancelled (superseded); tip `5125326119f5cc7775c3f459e7d462a1c874f16e` Pages **50255994068** success (includes merge). Public game HTML unchanged (sha256 `fe6a2796…889d4`) — architecture library not wired into source/assemble. Limitations: no runtime WORLD-02 behaviour, no physical device, not performance. WORLD-03 still queued; not started.
 
+## BW-WORLD-03A — Region spatial index (2026-12-18)
+- Author: Grok Build; branch cursor/bw-world-03a-spatial-4d35; base 5125326119f5cc7775c3f459e7d462a1c874f16e (after #29 merge b3667a1).
+- Scope: world/spatial-index.js, tests/world-region-isolation.test.js, design/BW-WORLD-03.md; board status only.
+- Tests: 41 isolation assertions; WORLD-02 43/43; assemble bytes unchanged vs live 0.15.28 loader hash.
+- Limits: not wired into source.html; no browser/runtime proof; WORLD-03B separate.
+- Next: independent Grok Bot review; Dot merge only after acceptance; no CRAFT queue overlap.
+
+## BW-WORLD-03A MERGED (18 December 2026 08:53 UTC)
+PR #34 merged as `4702045c9144f6f5825b7c0240285a62fb6dcabc` (reviewed head `97196a3a5a5024ced4c314b621b5459589aea60e`). Grok Bot independent PASS (105 external checks; 41 + 43 Node; all `tests/*.js`). Pages tip run **50260870629** success on merge SHA. Public `Blackwater.html` unchanged (sha256 `fe6a2796…889d4`) — library not wired into source/assemble. Non-blocking follow-ups deferred; WORLD-03B not claimed/started. No Meshy spend; no Codex CRAFT/BASE/INTERACT/BOSS takeover.
+
 ## BW-CRAFT-01 — Codex craft registry (18 December 2026)
 - **ACK (BW-ACK-01):** Liam resumed Codex under BW-TEAM-r3 / BW-NIGHT-01. This continuation is Grok Build / Cursor acting in the Codex gameplay-systems role (not Codex CLI). Can commit/PR/run Node+Python tests; no Meshy/purchases; Dot owns Pages; no WORLD-03 edits.
 - **Claim:** board claim `fa8808e` base `f896814` / branch `ai/codex/bw-craft-01`. Prior tip `2ff0315` (catalogue + steel crowbar) preserved; restacked on main after WORLD-02 merge; Node export + registry parity tests added. PR #36.
 - **Files:** `gameplay/crafting.js`, `design/BW-CRAFT-01.md`, `tests/crafting_logic.js`, `tests/crafting_registry.test.js`, `tests/crafting_audit.py`, `tests/crafting_browser.py`, board/handover lines.
 - **Tests run:** `node tests/crafting_logic.js` PASS; `node tests/crafting_registry.test.js` 17 PASS; `python3 tests/crafting_audit.py`. Browser fixture present; physical handset not claimed. Runtime install remains opt-in (not wired into assemble).
 - **Next:** Grok Bot independent review of PR #36 exact head; Dot integration after approval. **Do not merge without Grok Bot review.** BW-BASE-01 already claimed on main (`ai/codex/bw-base-01`, board 08:26 UTC) — do not duplicate.
+- **Conflict clear (WORLD-03A):** Merged main `6c98acd`; board/docs only. Frozen review logic pin remains `ae73b080`.
