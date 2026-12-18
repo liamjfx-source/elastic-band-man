@@ -608,13 +608,21 @@ function onTier(){
  return floors.find(a=>inside(a,p.x,p.z,.26)&&Math.abs(p.y-a.h)<.05);
 }
 for(const [i,b] of caches.entries())pickups.push({x:b.x,z:b.z,y:b.h+.72,cache:i,material:b.level?(b.lab?'metal':'stone'):i%3===1?'wood':'metal',taken:false});
+// Explicit namespace tags are opt-in; untagged legacy records keep their existing predicates.
+function bwDynamicRegionAllows(o){
+ if(!o)return false;
+ if(o.region==null)return true;
+ if(typeof o.region!=='string'||!Number.isFinite(o.x)||!Number.isFinite(o.z))return false;
+ const active=underground?'dungeon':typeof bwFacilityOn==='function'&&bwFacilityOn()?'training':p.z>14?'surface':annexes.some(a=>a.kind===zoneEntry)?zoneEntry:'lab';
+ return o.region===active;
+}
 function roofPresent(b){
- return structures.some(q=>q.kind==='roof'&&q.n>0&&inside(q,b.x,b.z));
+ return structures.some(q=>bwDynamicRegionAllows(q)&&q.kind==='roof'&&q.n>0&&inside(q,b.x,b.z));
 }
 function topAt(x,z){
  let deck=platforms.find(a=>inside(a,x,z,.26));
  if(deck)return deck.h;
- const roof=structures.find(a=>a.kind==='roof'&&a.n>0&&inside(cabinCollider(a,x),x,z,.3));
+ const roof=structures.find(a=>bwDynamicRegionAllows(a)&&a.kind==='roof'&&a.n>0&&inside(cabinCollider(a,x),x,z,.3));
  if(roof&&cabinActive()&&cabinPart(roof))return cabinRoofY(x-cabinPlot.x)+.12;
  return roof?roof.y+roof.h*roof.n/3+.12:0;
 }
@@ -1985,7 +1993,7 @@ function finish(won){bwClearReleaseVisual();closePlanner();showOpponent(null);ca
 // BW-27A: use actual surviving rooftop surfaces, not the ground behind them.
 function bwRoofHeight(x,z){
  if(underground||p.z<=14)return 0;
- const roof=structures.find(q=>q.kind==='roof'&&q.n>0&&inside(cabinCollider(q,x),x,z,-.06));
+ const roof=structures.find(q=>bwDynamicRegionAllows(q)&&q.kind==='roof'&&q.n>0&&inside(cabinCollider(q,x),x,z,-.06));
  if(!roof)return 0;
  const h=topAt(x,z);return h>0&&!blocked(x,z,h)?h:0;
 }
@@ -1997,7 +2005,7 @@ function bwRoofAim(x,y){
  function atHeight(h){const c=u*m[15]-m[12]-(m[4]-u*m[7])*h,f=v*m[15]-m[13]-(m[5]-v*m[7])*h;return [(c*e-b*f)/det,(a*f-c*d)/det]}
  let best=null,depth=-Infinity;
  for(const q of structures){
-  if(q.kind!=='roof'||q.n<=0||Math.hypot(q.x-p.x,q.z-p.z)>maxReach()+12)continue;
+  if(!bwDynamicRegionAllows(q)||q.kind!=='roof'||q.n<=0||Math.hypot(q.x-p.x,q.z-p.z)>maxReach()+12)continue;
   const h0=topAt(q.x,q.z);if(!h0)continue;
   let h=h0,X,Z;
   for(let i=0;i<12;i++){[X,Z]=atHeight(h);const next=bwRoofHeight(X,Z);if(!next)break;if(Math.abs(next-h)<.015){h=next;break}h=next}
@@ -2160,7 +2168,7 @@ function bwRoofGrip(b){
  let best=null;for(const [sx,sz] of [[1,0],[-1,0],[0,1],[0,-1]])for(const offset of [clamp(sx?p.z-b.z:p.x-b.x,-2.5,2.5),0,-2.4,2.4]){
  const x=b.x+sx*4+(sz?offset:0),z=b.z+sz*4+(sx?offset:0),tx=b.x+sx*2.55+(sz?offset:0),tz=b.z+sz*2.55+(sx?offset:0);
  if((x-p.x)*sx+(z-p.z)*sz>.15)continue;
- const roof=structures.find(q=>q.plot===b.name&&q.kind==='roof'&&q.n>0&&inside(cabinCollider(q,tx),tx,tz));if(!roof)continue;
+ const roof=structures.find(q=>bwDynamicRegionAllows(q)&&q.plot===b.name&&q.kind==='roof'&&q.n>0&&inside(cabinCollider(q,tx),tx,tz));if(!roof)continue;
  const h=topAt(tx,tz),distance=Math.hypot(x-p.x,z-p.z,h-p.y);if(h<=p.y+.4||distance>maxReach()||blocked(tx,tz,h))continue;
  const X=x+.95*sx,Z=z+.95*sz,Y=Math.max(0,h-2.5);if(outside(X,Z))continue;
  const cost=distance-.37*((x-p.x)*Math.sin(yaw)-(z-p.z)*Math.cos(yaw));if(best&&best.cost<=cost)continue;
@@ -2235,14 +2243,14 @@ for(const side of [-1,1]){
 function ground(x,z){let g=0;for(let a of safe)if(inside(a,x,z))g=Math.max(g,a.h);return g}function blocked(x,z,y){
  if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&!underground)return bwFacilityBlocked(x,z,y);
  if(outside(x,z))return true;
- if(underground)return y>bwDungeonHeight-2.25||furniture.some(b=>b.dungeon&&b.kind!=='floor'&&(b.kind==='doorway'?bwDoorBlocked(b,x,z,y,.25):inside(b,x,z,.25)&&y<b.h));
+ if(underground)return y>bwDungeonHeight-2.25||furniture.some(b=>bwDynamicRegionAllows(b)&&b.dungeon&&b.kind!=='floor'&&(b.kind==='doorway'?bwDoorBlocked(b,x,z,y,.25):inside(b,x,z,.25)&&y<b.h));
  if(y<-.11&&!bwPoolShaft(x,z))return true;
  if(annex()&&y+2.1>7.85)return true;
  if(z<=12&&z>=-24.5&&Math.abs(x)<15&&y+2.1>14.325)return true;
  if(overhead.some(b=>y+2.1>b.y&&y<b.y+b.h&&inside(b,x,z,.3)))return true;
  if(!underground&&z<=14&&roomBlocked(x,z,y))return true;
  if(!underground&&platforms.some(b=>inside(b,x,z,.26)&&y<b.h-.025&&y+2.1>b.h-.22))return true;
- return blocks.some(b=>inside(b,x,z,.31)&&y<b.h-.05)||furniture.some(b=>!b.dungeon&&!bwDungeonKind(b.kind)&&b.kind!=='floor'&&b.kind!=='light'&&(b.kind==='doorway'?bwDoorBlocked(b,x,z,y,.22):inside(b,x,z,.22)&&y<b.h))||structures.some(q=>{if(q.kind==='doorway')return q.n>0&&bwDoorBlocked(q,x,z,y);const b=cabinCollider(q,x);if(q.plot===cabinPlot.name&&q.kind!=="roof"&&y<2.5&&isInCabinDoorVolume(x,z)&&cabinPart(q)?.startsWith("front:"))return false;return b.n>0&&inside(b,x,z,.31)&&y<b.h+(b.y||0)-.05&&y+2.1>(b.y||0)&&b.kind!=='floor'&&b.kind!=='light'})}
+ return blocks.some(b=>inside(b,x,z,.31)&&y<b.h-.05)||furniture.some(b=>bwDynamicRegionAllows(b)&&!b.dungeon&&!bwDungeonKind(b.kind)&&b.kind!=='floor'&&b.kind!=='light'&&(b.kind==='doorway'?bwDoorBlocked(b,x,z,y,.22):inside(b,x,z,.22)&&y<b.h))||structures.some(q=>{if(!bwDynamicRegionAllows(q))return false;if(q.kind==='doorway')return q.n>0&&bwDoorBlocked(q,x,z,y);const b=cabinCollider(q,x);if(q.plot===cabinPlot.name&&q.kind!=="roof"&&y<2.5&&isInCabinDoorVolume(x,z)&&cabinPart(q)?.startsWith("front:"))return false;return b.n>0&&inside(b,x,z,.31)&&y<b.h+(b.y||0)-.05&&y+2.1>(b.y||0)&&b.kind!=='floor'&&b.kind!=='light'})}
 // Resolve shared pool seams once. Islands above the liquid are safe.
 function chemicalAt(x,z,pad=0){
  // bwFacilityOn is hoisted; catch TDZ until training consts finish initializing (early island()).
