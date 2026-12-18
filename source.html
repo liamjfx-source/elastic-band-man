@@ -477,6 +477,46 @@ const bwAshwickUrbanSites=Object.freeze([
  ['POLICE STATION',-190,110,'civic',119],['WAREHOUSE',-176,110,'garage',119],['REPAIR YARD',-151,110,'garage',119],
  ['NORTH TERRACE',-176,130,'house',136],['ASHWICK FLATS',-151,130,'house',136]
 ]);
+// Architectural profiles preserve the existing 22 plot names and ground entrances.
+const bwUrbanArchitecture=Object.freeze({
+ 'MARKET HALL':[1,false,'market'],'ASHWICK SHOP':[2,false,'shop'],'FIRE STATION':[2,true,'fire'],'ASHWICK GARAGE':[1,false,'garage'],
+ 'ASHWICK SCHOOL':[3,true,'civic'],'COUNCIL HOUSE':[10,true,'office'],'WEST TERRACE':[2,false,'house'],'ELM TERRACE':[2,false,'house'],'IVY TERRACE':[3,false,'house'],
+ 'CLINIC':[4,true,'civic'],'PHARMACY':[2,false,'shop'],'SUPERMARKET':[1,true,'market'],'BAKERY':[1,false,'shop'],'POST OFFICE':[3,false,'civic'],
+ 'LIBRARY':[3,true,'civic'],'BIRCH TERRACE':[2,false,'house'],'CROWN PUB':[2,true,'pub'],'POLICE STATION':[4,true,'civic'],'WAREHOUSE':[1,true,'garage'],
+ 'REPAIR YARD':[1,false,'garage'],'NORTH TERRACE':[3,false,'house'],'ASHWICK FLATS':[14,true,'tower']
+});
+function bwUrbanSpec(b){return bwAshwickUrbanEnabled&&b?.ashwick?bwUrbanArchitecture[b.name]:null;}
+function bwUrbanY(level){return level<0?-3.25:level===0?0:3.34+(level-1)*3.2;}
+function bwUrbanFootprint(b,k){
+ const spec=bwUrbanSpec(b),style=spec?.[2];
+ if(k<=0||!spec)return {x:b.x,z:b.z,w:8,d:8};
+ if(style==='tower')return {x:b.x,z:b.z,w:k>=10?5.8:k>=5?6.8:7.6,d:k>=10?5.8:7.4};
+ if(style==='office')return {x:b.x,z:b.z,w:k>=7?5.6:7.8,d:k>=7?6.4:7.2};
+ if(style==='house')return {x:b.x,z:b.z,w:k>=2?6.8:7.6,d:7.6};
+ if(style==='civic')return {x:b.x,z:b.z,w:k>=3?6.4:7.8,d:7.2};
+ return {x:b.x,z:b.z,w:7.6,d:7.4};
+}
+function bwUrbanPlot(x,z,pad=0){return bwAshwickUrbanEnabled?plots.find(b=>bwUrbanSpec(b)&&Math.abs(x-b.x)<=4+pad&&Math.abs(z-b.z)<=4+pad):null;}
+function bwUrbanInside(r,x,z,pad=0){return Math.abs(x-r.x)<=r.w/2+pad&&Math.abs(z-r.z)<=r.d/2+pad;}
+function bwUrbanDeck(x,z,y){
+ const b=bwUrbanPlot(x,z),spec=bwUrbanSpec(b);if(!spec)return null;
+ if(y<-.11&&spec[1]&&Math.abs(x-b.x)<3.5&&Math.abs(z-b.z)<3.5)return bwUrbanY(-1);
+ for(let k=spec[0];k>=1;k--){const h=bwUrbanY(k),r=bwUrbanFootprint(b,k);if(y>=h-.26&&bwUrbanInside(r,x,z,.10))return h;}
+ return null;
+}
+function bwUrbanCollision(x,z,y){
+ const b=bwUrbanPlot(x,z,.35),spec=bwUrbanSpec(b);
+ if(!spec)return false;
+ for(let k=1;k<=spec[0];k++){
+  const h=bwUrbanY(k),r=bwUrbanFootprint(b,k);
+  if(!bwUrbanInside(r,x,z,.25))continue;
+  if(y<h-.045&&y+2.1>h-.22)return true;
+  if(k<spec[0]&&y<h+2.96&&y+2.1>h+.04&&(!bwUrbanInside(r,x,z,-.51)))return true;
+ }
+ return false;
+}
+function bwUrbanBasementHere(){const b=bwUrbanPlot(p.x,p.z);return p.y<-.11&&bwUrbanSpec(b)?.[1]?b:null;}
+function bwUrbanCellarAllows(b,x,z,y){return !!b&&Math.abs(x-b.x)<3.48&&Math.abs(z-b.z)<3.48&&y>=bwUrbanY(-1)-.06&&y<=-2.16;}
 function bwAshwickStyle(b){return b?.urbanStyle||({'MARKET HALL':'market','ASHWICK SHOP':'shop','FIRE STATION':'fire','ASHWICK GARAGE':'garage'}[b?.name])||'house';}
 function bwAshwickPalette(style){
  return ({house:[.52,.26,.17],shop:[.39,.23,.16],civic:[.55,.49,.36],pub:[.46,.20,.17],market:[.61,.37,.22],fire:[.58,.14,.11],garage:[.33,.35,.34]})[style]||[.48,.28,.19];
@@ -602,6 +642,7 @@ function stairHeight(a,x,z){
  return a.base+fraction*3.45;
 }
 function walkHeight(x,z,y){
+ if(!underground&&z>14&&bwAshwickUrbanEnabled){const floor=bwUrbanDeck(x,z,y);if(floor!==null)return floor;}
  let h=bwPoolShaft(x,z)?bwPoolBottom:ground(x,z);
  for(const a of stairs){
   const next=stairHeight(a,x,z);
@@ -1959,6 +2000,74 @@ function bwAshwickStreetProps(){
   prop(x+2.1,z,.48,.48,.82);box(x+2.1,.40,z,.48,.80,.48,[.19,.31,.25]);box(x+2.1,.82,z,.55,.10,.55,iron);
  }
 }
+// Low-poly upper structures have independent, fixed architectural collision.
+function bwUrbanArchitectureBuild(){
+ if(!bwAshwickEnabled||!bwAshwickUrbanEnabled)return;
+ const concrete=[.48,.47,.44],iron=[.20,.23,.24],glass=[.12,.24,.28],lit=[.72,.60,.38];
+ for(const b of plots){
+  const spec=bwUrbanSpec(b);if(!spec)continue;
+  const [levels,cellar,style]=spec,color=style==='tower'?[.48,.49,.46]:style==='office'?[.27,.33,.36]:bwAshwickPalette(bwAshwickStyle(b));
+  for(let k=1;k<=levels;k++){
+   const r=bwUrbanFootprint(b,k),y=bwUrbanY(k);
+   box(r.x,y-.11,r.z,r.w,.22,r.d,concrete);
+   if(k===levels){
+    // Distinct roof silhouette: low plant housing, civic cornices and apartment parapets.
+    if(levels>=4){for(const side of [-1,1]){box(r.x+side*(r.w/2-.12),y+.17,r.z,.19,.34,r.d,iron);box(r.x,y+.17,r.z+side*(r.d/2-.12),r.w,.34,.19,iron);}}
+    if(style==='office'||style==='tower')box(r.x-1.55,y+.30,r.z-1.55,1.0,.6,1.0,iron);
+    continue;
+   }
+   const h=2.98;
+   for(const side of [-1,1]){
+    const X=r.x+side*(r.w/2-.16),Z=r.z+side*(r.d/2-.16);
+    box(X,y+h/2,r.z,.32,h,r.d,color);box(r.x,y+h/2,Z,r.w,h,.32,color);
+    const band=style==='office'||style==='tower'?[.38,.42,.42]:mul(color,.65);
+    box(X,y+2.86,r.z,.36,.17,r.d,band);box(r.x,y+2.86,Z,r.w,.17,.36,band);
+    // Recessed horizontal glass on offices, paired windows on residential and civic elevations.
+    const nx=Math.max(2,Math.floor(r.w/1.9)),nz=Math.max(2,Math.floor(r.d/1.9));
+    for(let i=0;i<nx;i++){const x=r.x-r.w/2+(i+.5)*r.w/nx;box(x,y+1.59,Z+side*.18,style==='office'?r.w/nx-.14:1.19,1.18,.045,(k+i)%7===0?lit:glass);box(x,y+.97,Z+side*.21,1.32,.085,.12,concrete);}
+    for(let i=0;i<nz;i++){const z=r.z-r.d/2+(i+.5)*r.d/nz;box(X+side*.18,y+1.59,z,.045,1.18,style==='office'?r.d/nz-.14:1.19,(k+i)%7===0?lit:glass);}
+   }
+   // Interior floor striping and lift doorway on every accessible floor.
+   box(r.x,y+.012,r.z+1.6,1.8,.025,1.3,[.46,.45,.35]);
+   box(r.x,y+.045,r.z+1.6,.12,.03,1.18,[.76,.69,.44]);
+   const loot={x:r.x-1.3,z:r.z-1.4,y:y+.72,floorY:y,taken:false,material:k%3===0?'stone':'metal',region:'surface',urbanLoot:b.name+':'+k};
+   pickups.push(loot);initialPickups.push({...loot});
+  }
+  if(cellar){
+   const y=bwUrbanY(-1);
+   box(b.x,y-.13,b.z,7.2,.26,7.2,[.28,.29,.29]);
+   for(const side of [-1,1]){box(b.x+side*3.60,y+1.48,b.z,.24,2.96,7.2,[.34,.32,.29]);box(b.x,y+1.48,b.z+side*3.6,7.2,2.96,.24,[.34,.32,.29]);}
+   for(let i=-2;i<=2;i++)box(b.x+i*1.1,y+.015,b.z,.06,.026,6.8,[.47,.41,.30]);
+   const loot={x:b.x-1.3,z:b.z-1.4,y:y+.72,floorY:y,taken:false,material:'metal',region:'surface',urbanLoot:b.name+':cellar'};
+   pickups.push(loot);initialPickups.push({...loot});
+  }
+ }
+}
+function bwUrbanLiftNear(){
+ if(underground||p.z<=14||typeof bwFacilityOn==='function'&&bwFacilityOn())return null;
+ const b=bwUrbanPlot(p.x,p.z),spec=bwUrbanSpec(b);if(!spec||spec[0]===1&&!spec[1])return null;
+ const k=p.y<-.11?-1:p.y<1?0:Math.round((p.y-3.34)/3.2)+1;
+ if(k< -1||k>spec[0]||Math.abs(p.y-bwUrbanY(k))>.38||Math.hypot(p.x-b.x,p.z-b.z-1.6)>2.3)return null;
+ return {b,k,x:b.x,z:b.z+1.6};
+}
+function bwUrbanTravel(b,k){
+ const lift=bwUrbanLiftNear(),spec=bwUrbanSpec(b);
+ if(!lift||lift.b!==b||!Number.isInteger(k)||k< -1||k>spec[0]||k===-1&&!spec[1]||flight||grip||charging||blueprint)return false;
+ if(k===lift.k)return true;
+ clearWalkTask();clearFoeSelection();bwResetMotion();stopInput();p.x=b.x;p.z=b.z+1.6;p.y=bwUrbanY(k);p.vx=p.vy=p.vz=0;
+ sceneryKey=null;lastMini=-1;note(b.name+' · '+(k===-1?'BASEMENT':k===0?'GROUND':k===spec[0]?'ROOF':'FLOOR '+k),2);saveWorld();return true;
+}
+function bwOpenUrbanLift(){
+ const lift=bwUrbanLiftNear();if(!lift||!playing||flight||grip||charging||blueprint)return false;
+ const {b,k}=lift,spec=bwUrbanSpec(b);
+ let panel=document.getElementById('urbanFloors');
+ if(!panel){panel=document.createElement('dialog');panel.id='urbanFloors';panel.style.cssText='max-width:min(90vw,370px);width:90%;max-height:82vh;overflow:auto;color:#e5e8df;background:#152025;border:1px solid #8aafa8;padding:14px;border-radius:10px;';document.body.append(panel);}
+ panel.replaceChildren();const title=document.createElement('h2');title.textContent=b.name+' · FLOOR ACCESS';panel.append(title);
+ const info=document.createElement('p');info.textContent='Choose a floor or roof. Your position and supplies are saved.';panel.append(info);
+ for(let f=spec[0];f>=(spec[1]?-1:0);f--){const button=document.createElement('button');button.type='button';button.style.cssText='width:100%;min-height:40px;margin:3px 0;';button.textContent=(f===-1?'BASEMENT':f===0?'GROUND FLOOR':f===spec[0]?'ROOF':'FLOOR '+f)+(f===k?' · YOU ARE HERE':'');button.onclick=()=>{panel.close();playing=true;bwUrbanTravel(b,f)};panel.append(button);}
+ const cancel=document.createElement('button');cancel.textContent='CLOSE';cancel.onclick=()=>panel.close();panel.append(cancel);panel.onclose=()=>{playing=true;lastMini=-1;};
+ cancelScene();cancelHold();keys={};joy=[0,0];playing=false;panel.showModal();return true;
+}
 function bwAshwickMigrate(a){
  if(!bwAshwickEnabled)return;
  const names=new Set(plots.filter(b=>b.ashwick&&(!a.ashwickPilot||b.ashwickUrban&&!a.ashwickUrban)).map(b=>b.name));
@@ -1969,6 +2078,7 @@ function bwAshwickMigrate(a){
 }
 bwAshwickBuild();
 bwAshwickUrbanBuild();
+bwUrbanArchitectureBuild();
 initialNodes.push(...nodes.map(n=>n.n));let staticMesh=packWorld();
 // Drawing cutouts separately lets opaque surfaces use the GPU's early depth
 // rejection. The moving camera reuses the same batches for both passes.
@@ -2483,7 +2593,9 @@ function ground(x,z){let g=0;for(let a of safe)if(inside(a,x,z))g=Math.max(g,a.h
  if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&!underground)return bwFacilityBlocked(x,z,y);
  if(outside(x,z))return true;
  if(underground)return y>bwDungeonHeight-2.25||furniture.some(b=>bwDynamicRegionAllows(b)&&b.dungeon&&b.kind!=='floor'&&(b.kind==='doorway'?bwDoorBlocked(b,x,z,y,.25):inside(b,x,z,.25)&&y<b.h));
+ if(p.y<-.11&&p.z>14&&bwAshwickUrbanEnabled){const cellar=bwUrbanBasementHere();if(cellar)return !bwUrbanCellarAllows(cellar,x,z,y);}
  if(y<-.11&&!bwPoolShaft(x,z))return true;
+ if(z>14&&bwAshwickUrbanEnabled&&bwUrbanCollision(x,z,y))return true;
  if(annex()&&y+2.1>7.85)return true;
  if(z<=12&&z>=-24.5&&Math.abs(x)<15&&y+2.1>14.325)return true;
  if(overhead.some(b=>y+2.1>b.y&&y<b.y+b.h&&inside(b,x,z,.3)))return true;
@@ -2634,6 +2746,7 @@ if(liquid){
  }
 }
 for(let b of beams)if(p.y<3.6&&Math.abs(p.x-b.x)<.8&&Math.abs(p.z-b.z)<1.1){danger=true;damage(dt*19)}if(danger&&!lastHurt){note(liquid?'OZ-13 · MOVE TO A BANK, GRAB, THEN CLIMB':'OZ-13 · BOUNCE CLEAR',2);tone(55,.35,.1)}lastHurt=danger;for(let b of pickups)if(!b.taken&&bwPickupHere(b)&&!bwLooseSupply(b)&&(sandbox||!(caches[b.cache]?.need>p.bands))&&(b.cache==null||(!flight&&Math.abs(p.y+.72-b.y)<.25))&&Math.hypot(p.x-b.x,p.z-b.z,p.y+.7-b.y)<1.3){bwCollect(b);}if(p.z<-27&&!checkpoint){checkpoint=true;note('THE CAVES — SOMETHING IS FOLLOWING',3)}if(!playing)return;updateEncounters(dt);if(!playing)return;if(p.z<-95&&Math.abs(p.x)<3.5&&playing){leaveSite();note('RETURNED TO THE SURFACE',3)}flash=Math.max(0,flash-dt*.8);$('hurt').style.opacity=flash*.65;$('hp').textContent=Math.ceil(p.hp);$('fill').style.width=p.hp+'%';$('charge').style.width=charge*100+'%';$('growth').textContent=progress();$('bands').textContent='Bands recovered: '+p.bands+' · Stretch: '+Math.round(48+.52*p.hp)+'%';$('area').textContent=underground?'PRIVATE DUNGEON':p.z>14?'THE SURFACE':p.z<-26?'OZ-13 CAVE NETWORK':'LABORATORY A';$('objective').textContent=underground?'Build rooms or return to base':p.z>14?(base?'Base: '+base.name:'Claim a building or find the bunker entrance'):p.z<-26?'Grab a rock ledge':'Stairs to the left • Grab a ledge';const tier=onTier();
+ const city=bwUrbanPlot(p.x,p.z),spec=bwUrbanSpec(city);if(!underground&&spec&&p.z>14){$('area').textContent=city.name+' · '+(p.y<-.11?'BASEMENT':p.y<2.9?'GROUND':p.y>=bwUrbanY(spec[0])-.3?'ROOF':'FLOOR '+Math.max(1,Math.round((p.y-3.34)/3.2)+1));if(bwUrbanLiftNear())$('objective').textContent='Use floors · choose a level';}
  if(annex()){
   $('area').textContent=annex().name;
   $('objective').textContent='Cross the spills · Return to the green light';
@@ -3392,7 +3505,7 @@ function render(dialogueFrame=false){bwSyncRuntimeRegion();if(!dialogueFrame)bwU
    const y=b.material?b.y-.3:b.y-.53;
    for(let i=0;i<(Math.hypot(b.x-p.x,b.z-p.z)>15?2:5);i++)ring([b.x,y+i*.043,b.z],.24,.19,[[1,0,0],[0,.12*Math.sin(i),1]],amber,.032,12);
   }else if(!imported)for(let i=0;i<(Math.hypot(b.x-p.x,b.z-p.z)>17?1:3);i++)ring([b.x,b.y+.12*Math.sin(now*3+b.z),b.z],.32,.32,[[Math.cos(a+i*.7),0,Math.sin(a+i*.7)],[0,1,0]],b.material?[1.7,1.14,.29]:[.95,.69,.27],.037,14);if(b.material){
-  if(!dialogueFrame)b.y=topAt(b.x,b.z)+.72;
+  if(!dialogueFrame)b.y=b.urbanLoot?b.floorY+.72:b.ashwickLoot?.72:topAt(b.x,b.z)+.72;
   if(!bwReady(bwMaterial[b.material])){box(b.x,b.y-.51,b.z,.85,.4,.56,[.48,.31,.14]);
   for(let sign of [-1,1])box(b.x+sign*.28,b.y-.51,b.z,.06,.43,.61,metal);
   box(b.x,b.y-.45,b.z+.29,.24,.075,.025,[1.5,.85,.25]);}
@@ -3437,7 +3550,7 @@ function bwResourceTarget(o){
 }
 function bwMachineHere(o){return bwResourceAllows(o)&&furniture.includes(o)&&!!o.dungeon===underground;}
 function bwOpenLocalMachine(o){if(!bwMachineHere(o))return note('MOVE CLOSER');return gridDevice(o)?gridOpen(o):storyOpen(o.kind==='research_station'?'journal':'craft');}
-function gather(target=null){if(!playing||flight||grip)return;if(target&&!bwResourceTarget(target))return note('MOVE CLOSER');if(target&&bwDungeonKind(target.kind))return enterDungeon();if(!target&&bwDungeonInReach())return enterDungeon();if(!target&&storyEvidenceNearby()){storyCollectEvidence(storyEvidenceNearby());return}if(!target&&storyNearby()){storyTalk(storyNearby());return}if(!target&&interactSite())return;if(!target&&enterExitCabin())return;if(underground){let b=nearest(furniture.filter(b=>bwResourceAllows(b)&&b.dungeon),3);if(b){if(gridDevice(b))return gridOpen(b);furniture.splice(furniture.indexOf(b),1);inv[b.mat==='stone'?'stone':'wood']+=1;xp.demolition+=20;bwStartWork('crowbar',b);note('RECLAIMED '+b.kind.toUpperCase());saveWorld();}else note('USE FIELD KIT TO BUILD UNDERGROUND');return;}let n=nearest(nodes.filter(n=>bwResourceAllows(n)&&n.n>0),4),q=nearest(structures.filter(n=>bwResourceAllows(n)&&n.n>0),3),b=nearest(furniture.filter(b=>bwResourceAllows(b)&&!b.dungeon&&!bwDungeonKind(b.kind)),2);if(target){n=q=b=null;if(nodes.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=4)n=target;else if(structures.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=3)q=target;else if(furniture.includes(target)&&!target.dungeon&&Math.hypot(target.x-p.x,target.z-p.z)<=2)b=target;else return note("MOVE CLOSER");}if(b&&(!n||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-n.x,p.z-n.z))&&(!q||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-q.x,p.z-q.z))){if(gridDevice(b))return gridOpen(b);furniture.splice(furniture.indexOf(b),1);inv.wood+=1;xp.demolition+=20;bwStartWork('crowbar',b);note('RECLAIMED '+b.kind.toUpperCase());saveWorld();return;}if(q&&(!n||Math.hypot(p.x-q.x,p.z-q.z)<Math.hypot(p.x-n.x,p.z-n.z))){if(q.plot&&plots.find(b=>b.name===q.plot)?.owned&&q.plot!==base?.name){note('PROTECTED STRUCTURE');return}let amt=Math.min(q.n,storyGear('crowbar'));selectedTool='crowbar';q.n-=amt;inv[q.mat]+=amt;xp.demolition+=amt*20;note('SALVAGED '+amt+' '+q.mat.toUpperCase());bwStartWork('crowbar',q);}else if(n){let amt=Math.min(n.n,storyGear(n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar'));selectedTool=n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar';n.n-=amt;inv[n.type]+=amt;xp[n.type]+=amt*20;note('HARVESTED '+amt+' '+n.type.toUpperCase());bwStartWork(selectedTool,n);}else{note('MOVE CLOSER TO A RESOURCE');return}tone(120,.1);saveWorld()}
+function gather(target=null){if(!playing||flight||grip)return;if(target&&(!bwResourceTarget(target)||Math.abs(p.y-(target.y||0))>=2||p.y<-.11))return note('MOVE CLOSER');if(target&&bwDungeonKind(target.kind))return enterDungeon();if(!target&&bwUrbanLiftNear())return bwOpenUrbanLift();if(!target&&bwDungeonInReach())return enterDungeon();if(!target&&storyEvidenceNearby()){storyCollectEvidence(storyEvidenceNearby());return}if(!target&&storyNearby()){storyTalk(storyNearby());return}if(!target&&interactSite())return;if(!target&&enterExitCabin())return;if(underground){let b=nearest(furniture.filter(b=>bwResourceAllows(b)&&b.dungeon),3);if(b){if(gridDevice(b))return gridOpen(b);furniture.splice(furniture.indexOf(b),1);inv[b.mat==='stone'?'stone':'wood']+=1;xp.demolition+=20;bwStartWork('crowbar',b);note('RECLAIMED '+b.kind.toUpperCase());saveWorld();}else note('USE FIELD KIT TO BUILD UNDERGROUND');return;}let n=p.y>=-.11&&p.y<2?nearest(nodes.filter(n=>bwResourceAllows(n)&&n.n>0),4):null,q=p.y>=-.11?nearest(structures.filter(n=>bwResourceAllows(n)&&n.n>0&&Math.abs(p.y-(n.y||0))<2),3):null,b=p.y>=-.11&&p.y<2?nearest(furniture.filter(b=>bwResourceAllows(b)&&!b.dungeon&&!bwDungeonKind(b.kind)),2):null;if(target){n=q=b=null;if(nodes.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=4)n=target;else if(structures.includes(target)&&target.n>0&&Math.hypot(target.x-p.x,target.z-p.z)<=3)q=target;else if(furniture.includes(target)&&!target.dungeon&&Math.hypot(target.x-p.x,target.z-p.z)<=2)b=target;else return note("MOVE CLOSER");}if(b&&(!n||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-n.x,p.z-n.z))&&(!q||Math.hypot(p.x-b.x,p.z-b.z)<Math.hypot(p.x-q.x,p.z-q.z))){if(gridDevice(b))return gridOpen(b);furniture.splice(furniture.indexOf(b),1);inv.wood+=1;xp.demolition+=20;bwStartWork('crowbar',b);note('RECLAIMED '+b.kind.toUpperCase());saveWorld();return;}if(q&&(!n||Math.hypot(p.x-q.x,p.z-q.z)<Math.hypot(p.x-n.x,p.z-n.z))){if(q.plot&&plots.find(b=>b.name===q.plot)?.owned&&q.plot!==base?.name){note('PROTECTED STRUCTURE');return}let amt=Math.min(q.n,storyGear('crowbar'));selectedTool='crowbar';q.n-=amt;inv[q.mat]+=amt;xp.demolition+=amt*20;note('SALVAGED '+amt+' '+q.mat.toUpperCase());bwStartWork('crowbar',q);}else if(n){let amt=Math.min(n.n,storyGear(n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar'));selectedTool=n.type==='wood'?'axe':n.type==='stone'?'pickaxe':'crowbar';n.n-=amt;inv[n.type]+=amt;xp[n.type]+=amt*20;note('HARVESTED '+amt+' '+n.type.toUpperCase());bwStartWork(selectedTool,n);}else{note('MOVE CLOSER TO A RESOURCE');return}tone(120,.1);saveWorld()}
 function pay(cost){if(sandbox)return true;let useStorage=atBase();if(Object.entries(cost).some(([k,v])=>(inv[k]||0)+(useStorage?store[k]||0:0)<v)){note('NOT ENOUGH MATERIALS');return false}for(let k in cost){let take=Math.min(inv[k]||0,cost[k]);inv[k]=(inv[k]||0)-take;if(useStorage)store[k]=(store[k]||0)-(cost[k]-take);}return true}
 function claim(){if(underground)return;let b=nearest(plots.filter(b=>bwResourceAllows(b)),8);if(!b){note('APPROACH A BUILDING');return}if(base&&base!==b){base.owned=false}base=b;b.owned=true;note('CLAIMED '+b.name);if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnClaim==='function')bwFacilityOnClaim();saveWorld()}
 function atBase(){if(typeof bwFacilityOn=='function'&&bwFacilityOn()){if(typeof bwFacilityWorkshopBase==='function'&&bwFacilityWorkshopBase())return true;if(typeof bwFacilityTrainingBase==='function'&&bwFacilityTrainingBase())return true}return !!base&&(underground||bwResourceAllows(base)&&Math.hypot(p.x-base.x,p.z-base.z)<12)}
@@ -3494,6 +3607,7 @@ if(!a.expanded){
 }
 for(const b of initialPickups)if(b.cache!=null&&!pickups.some(a=>a.cache===b.cache))pickups.push({...b});
 bwAshwickMigrate(a);
+for(const b of initialPickups)if(b.urbanLoot&&!pickups.some(q=>q.urbanLoot===b.urbanLoot))pickups.push({...b});
 if(!underground&&p.z>14&&blocked(p.x,p.z,p.y)){
  // Older saves can lie inside a newly solid entrance or on top of a wall.
  for(let radius=.5;radius<=20&&blocked(p.x,p.z,0);radius+=.5){
@@ -3553,6 +3667,7 @@ function useBench(){
 function action(){
  if(grip)return ['Let go',grapple];
  if(bwPoolTrapped())return ['Grab',grapple];
+ if(bwUrbanLiftNear())return ['Floors',bwOpenUrbanLift];
  if(bwDungeonInReach())return [bwDungeonLabel(),enterDungeon];
  if(storyEvidenceNearby())return ['Collect',()=>storyCollectEvidence(storyEvidenceNearby())];
 
@@ -3571,8 +3686,8 @@ function action(){
  if(gridDevice(machine))return ['Power',()=>bwOpenLocalMachine(machine)];
  if(machine)return ['Use',()=>bwOpenLocalMachine(machine)];
  const item=nearest(furniture.filter(b=>bwResourceAllows(b)&&b.dungeon===underground&&!bwDungeonKind(b.kind)),underground?3:2);
- const resource=!underground&&nearest(nodes.filter(n=>bwResourceAllows(n)&&n.n>0),4);
- const wall=!underground&&nearest(structures.filter(q=>bwResourceAllows(q)&&q.n>0),3);
+ const resource=!underground&&p.y>=-.11&&p.y<2&&nearest(nodes.filter(n=>bwResourceAllows(n)&&n.n>0),4);
+ const wall=!underground&&p.y>=-.11&&nearest(structures.filter(q=>bwResourceAllows(q)&&q.n>0&&Math.abs(p.y-(q.y||0))<2),3);
  if(item||wall||resource){
   const dist=b=>b?Math.hypot(p.x-b.x,p.z-b.z):Infinity;
   return [dist(resource)<=Math.min(dist(wall),dist(item))?'Gather':'Salvage',gather];
@@ -4673,6 +4788,7 @@ function pickNearbyThing(x,y){
   if(d<=1&&d+dist*.008<score){score=d+dist*.008;best=run}
  }
  if(!underground&&p.z>14){
+  const lift=bwUrbanLiftNear();if(lift)add(lift,p.y+1.25,bwOpenUrbanLift,1.3);
   for(const n of storyContacts)add(n,1.2,bwTaskAction(n,3.3,()=>storyTalk(n),()=>!underground&&p.z>14));
   for(const n of nodes)if(bwResourceAllows(n)&&n.n>0&&p.y<2)add(n,n.type==='wood'&&!cutLogs.has(n)?2:.45,bwGatherAction(n,3.6),n.type==='wood'?1.05:.72);
   for(const q of structures)if(bwResourceAllows(q)&&q.n>0&&q.kind!=='bench'&&Math.abs(p.y-(q.y||0))<2)add(q,(q.y||0)+Math.min(1.3,q.h*.6),bwGatherAction(q,2.7),.65);
@@ -4791,6 +4907,7 @@ function bwPrompts(){
  if(grip){add({x:grip.x,z:grip.z},grip.h,'Climb',3,bounce,10);}
  else if(!underground){
  if(p.z>14){
+ const lift=bwUrbanLiftNear();if(lift)add(lift,bwUrbanY(lift.k)+1.25,'Use floors',2.3,bwOpenUrbanLift,30);
  const target=storyTarget(region());
  for(const n of storyContacts)add(n,2.05,'Talk · '+n.name,3.5,()=>storyTalk(n),n.id===target?.id?18:6,n.id===target?.id);
  for(const site of sites)add(site,1.25,'Enter '+site.name,4,()=>{if(nearest(sites,4)===site)interactSite()},3);
