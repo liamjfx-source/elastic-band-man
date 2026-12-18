@@ -6,6 +6,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 
 namespace
 {
@@ -42,9 +43,10 @@ struct FBuilder
 {
     AActor* Root;
     UStaticMesh* Cube;
+    UMaterialInterface* PaletteMaterial;
     TMap<uint64, UInstancedStaticMeshComponent*> Batches;
     int32 PieceCount = 0;
-    explicit FBuilder(AActor* InRoot, UStaticMesh* InCube) : Root(InRoot), Cube(InCube) {}
+    explicit FBuilder(AActor* InRoot, UStaticMesh* InCube, UMaterialInterface* InMaterial) : Root(InRoot), Cube(InCube), PaletteMaterial(InMaterial) {}
     // Browser X/Z metres -> Unreal Y/X centimetres. Local coordinates preserve source grid.
     FVector Pos(float X, float Z, float H) const { return FVector((Z-97.f)*100.f,(X+134.f)*100.f,H*100.f); }
     void Box(float X,float Z,float H,float W,float D,float Height,FColor Color,bool Solid=true)
@@ -60,7 +62,8 @@ struct FBuilder
             Batch->SetMobility(EComponentMobility::Movable);
             Batch->SetStaticMesh(Cube);
             Batch->SetCollisionProfileName(Solid?FName(TEXT("BlockAll")):FName(TEXT("NoCollision")));
-            if(UMaterialInterface* Base=Cube->GetMaterial(0))
+            // Do not inherit the checker/default material from the engine cube.
+            if(UMaterialInterface* Base=PaletteMaterial?PaletteMaterial:Cube->GetMaterial(0))
             {
                 if(UMaterialInstanceDynamic* Mat=UMaterialInstanceDynamic::Create(Base,Batch))
                 {
@@ -179,6 +182,9 @@ struct FBuilder
                 if(K==0 && FMath::Abs(WX-X)<Door*.5f+.75f)continue;
                 Box(WX,Z+B+.015f,H+1.64f,Ribbon?2*A/Windows-.13f:1.25f,.045f,1.3f,Glass,false);
                 Box(WX,Z+B+.06f,H+.95f,1.45f,.14f,.10f,Cream,false);
+                Box(WX,Z+B+.05f,H+2.29f,1.45f,.13f,.10f,Cream,false);
+                if(S.Look==ELook::Civic)for(float Side:{-1.f,1.f})Box(WX+Side*.66f,Z+B+.05f,H+1.64f,.10f,.13f,1.30f,Cream,false);
+                if(S.Look==ELook::Home && (I+K)%3==0) for(float Row:{1.36f,1.85f})Box(WX,Z+B+.09f,H+Row,1.28f,.10f,.13f,Wood,false);
                 if(S.Look==ELook::Home)Box(WX,Z+B+.06f,H+1.60f,.055f,.09f,1.3f,Cream,false);
                 if(S.Look==ELook::Tower && K>0 && I%2==0)
                 {
@@ -186,7 +192,39 @@ struct FBuilder
                     Box(WX,Z+B+.88f,H+.56f,1.42f,.09f,.82f,Steel,false);
                 }
             }
+            // Side and rear elevations are no longer blank walls.
+            const int32 SideWindows=FMath::Max(2,FMath::FloorToInt(2*B/2.f));
+            for(float Side:{-1.f,1.f})
+            {
+                for(int32 I=0;I<SideWindows;++I)
+                {
+                    const float WZ=Z-B+(I+.5f)*2*B/SideWindows;
+                    Box(X+Side*(A+.018f),WZ,H+1.64f,.045f,Ribbon?1.65f:1.14f,1.27f,Glass,false);
+                    Box(X+Side*(A+.055f),WZ,H+.95f,.14f,1.32f,.10f,Cream,false);
+                }
+                Box(X+Side*(A+.02f),Z,H+3.06f,.14f,2*B,.18f,Concrete,false);
+            }
+            for(int32 I=0;I<Windows;++I)
+            {
+                const float WX=X-A+(I+.5f)*2*A/Windows;
+                Box(WX,Z-B-.025f,H+1.64f,1.25f,.045f,1.27f,Glass,false);
+            }
             Box(X,Z+B+.03f,H+3.06f,2*A,.14f,.18f,Concrete,false);
+            if(S.Look==ELook::Home || S.Look==ELook::Pub || S.Look==ELook::Civic)
+            {
+                // Shallow horizontal courses, no collision; use existing colour palette.
+                const FColor Mortar(96,91,80);
+                for(int32 Row=1;Row<11;++Row)
+                {
+                    const float Y=H+Row*.27f;
+                    if(K==0)
+                    {
+                        const float Span=(2*A-Door)*.5f;
+                        for(float Side:{-1.f,1.f})Box(X+Side*(Door*.5f+Span*.5f),Z+B+.004f,Y,Span,.01f,.022f,Mortar,false);
+                    }
+                    else Box(X,Z+B+.004f,Y,2*A,.01f,.022f,Mortar,false);
+                }
+            }
         }
         const float Roof=S.Floors*Floor;
         const float RInset=S.Look==ELook::Tower?.55f:S.Look==ELook::Office?.45f:0.f;
@@ -212,6 +250,46 @@ struct FBuilder
         }
         if(S.Look==ELook::Fire) for(float Side:{-1.f,1.f})Box(X+Side*(Half-1.0f),Front+.03f,1.5f,1.4f,.16f,2.75f,S.Sign,false);
         if(S.Look==ELook::Civic)for(float Side:{-1.f,1.f})Box(X+Side*(Half-.35f),Front+.12f,1.52f,.3f,.42f,3.04f,Cream,false);
+        // Dedicated street-facing identity features; avoid blocking the central entry.
+        const FString Name(S.Name);
+        if(Name==TEXT("CROWN PUB"))
+        {
+            Box(X+Half-.7f,Front+.65f,3.12f,.12f,1.2f,.10f,Steel,false);
+            Box(X+Half-.7f,Front+1.08f,2.78f,.18f,.72f,.68f,S.Sign,false);
+            for(float Side:{-1.f,1.f})Box(X+Side*1.65f,Front+.20f,2.30f,.25f,.28f,.44f,FColor(239,176,75),false);
+        }
+        if(Name==TEXT("SUPERMARKET") || Name==TEXT("ASHWICK SHOP"))
+        {
+            for(float Side:{-1.f,1.f})
+            {
+                const float WX=X+Side*(W*.30f);
+                Box(WX,Front+.06f,1.48f,W*.26f,.10f,2.0f,Glass,false);
+                for(float Mullion:{-1.f,0.f,1.f})Box(WX+Mullion*W*.115f,Front+.13f,1.48f,.06f,.10f,2.06f,Steel,false);
+            }
+        }
+        if(Name==TEXT("POLICE STATION"))for(float Side:{-1.f,1.f})
+            Box(X+Side*1.75f,Front+.22f,2.45f,.36f,.38f,.27f,FColor(38,95,230),false);
+        if(Name==TEXT("CLINIC"))
+        {
+            Box(X+Half-.8f,Front+.30f,4.24f,1.0f,.12f,.32f,FColor(202,30,30),false);
+            Box(X+Half-.8f,Front+.30f,4.24f,.32f,.12f,1.0f,FColor(202,30,30),false);
+        }
+        if(S.Look==ELook::Industrial || S.Look==ELook::Fire)
+        {
+            for(float Side:{-1.f,1.f})for(int32 Row=0;Row<9;++Row)
+                Box(X+Side*(Half-1.0f),Front+.135f,.28f+Row*.28f,1.42f,.055f,.045f,Steel,false);
+        }
+        if(S.Look==ELook::Home)
+        {
+            // Different porch and chimney arrangements break up the shared shell.
+            const float RoofSpan=W*.86f;
+            for(int32 Step=0;Step<4;++Step)
+            {
+                const float Width=RoofSpan*(1.f-Step*.21f);
+                Box(X,Z,Roof+.10f+Step*.22f,Width,D+.28f,.24f,FColor(73,67,61),false);
+            }
+            Box(X,Front+.48f,2.58f,2.75f,1.15f,.18f,S.Sign,false);
+        }
         Interior(S);
     }
 };
@@ -228,7 +306,19 @@ void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin)
     Root->SetRootComponent(Scene);
     Scene->RegisterComponent();
     Root->SetActorLocation(Origin);
-    FBuilder B(Root,Cube);
+    UMaterialInterface* Palette=LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+    if(!Palette)UE_LOG(LogTemp,Warning,TEXT("Ashwick: BasicShapeMaterial missing; using mesh material fallback"));
+    else
+    {
+        TArray<FMaterialParameterInfo> Params;
+        TArray<FGuid> Ids;
+        Palette->GetAllVectorParameterInfo(Params,Ids);
+        bool bHasColor=false;
+        for(const FMaterialParameterInfo& Param:Params) if(Param.Name==FName(TEXT("Color"))) bHasColor=true;
+        if(!bHasColor)UE_LOG(LogTemp,Warning,TEXT("Ashwick: palette material has no Color vector parameter"));
+        else UE_LOG(LogTemp,Display,TEXT("Ashwick: explicit palette material Color parameter verified"));
+    }
+    FBuilder B(Root,Cube,Palette);
     B.Box(-134,76.5f,-.15f,134,123,.30f,Concrete);
     for(float Z:{48.f,68.f,89.f,97.f,119.f,136.f})
     {
