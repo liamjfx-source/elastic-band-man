@@ -5,6 +5,7 @@ const source=fs.readFileSync(require('node:path').join(__dirname,'../source.html
 const extract=(start,end)=>{const a=source.indexOf(start),b=source.indexOf(end,a);assert.ok(a>=0&&b>a);return source.slice(a,b)};
 const code=extract('function bwDynamicRegionAllows(o){','function roofPresent(b){')+
 extract('function roofPresent(b){','// Interior parts use')+
+extract('function bwStaticBlocked(x,z,y){','function ground(x,z){')+
 extract('function blocked(x,z,y){','// Resolve shared pool seams');
 const make=new Function('ctx',`
  let {p,underground,zoneEntry,annexes,furniture,structures}=ctx;

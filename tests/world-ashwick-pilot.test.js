@@ -6,11 +6,11 @@ const contracts=section('const surfaceBounds=','const annexes=');
 const fitting=section('function fitRooms(','fitRooms(structures,[]);');
 const build=section('function bwAshwickBuild(){','bwAshwickBuild();');
 const bounds=section('function limits(){','// The centre of the lab bulkhead');
-const collision=section('function ground(x,z){','// Resolve shared pool seams once.');
+const collision=section('function bwStaticBlocked(x,z,y){','// Resolve shared pool seams once.')+section('function bwDynamicRegionAllows(o){','function roofPresent(b){');
 const make=(enabled)=>new Function(`
  const plots=[{name:'LEGACY',x:0,z:30}],nodes=[{n:3}],structures=[{plot:'LEGACY',n:1}],pickups=[{x:0,z:30,taken:true}],roads=[[0,97,104,5]],initialStructures=structures.map(q=>({...q})),initialPickups=pickups.map(q=>({...q})),draws=[];
  const box=(...a)=>draws.push(['box',...a]),earthBox=(...a)=>draws.push(['earth',...a]),roadBox=(...a)=>draws.push(['road',...a]);
- let p={x:0,z:97},underground=false,rooms=0,furniture=[],blocks=[],overhead=[],platforms=[],safe=[];
+ let p={x:0,z:97},underground=false,rooms=0,zoneEntry='lab',annexes=[],furniture=[],blocks=[],overhead=[],platforms=[],safe=[];
  const bwFacilityOn=()=>false,annex=()=>null,bwPoolShaft=()=>false,roomBlocked=()=>false,bwDungeonKind=()=>false,bwDoorBlocked=()=>false,bwDungeonHeight=16,cabinPlot={name:'LEGACY-CABIN'},cabinCollider=q=>q,isInCabinDoorVolume=()=>false,cabinPart=()=>null;
  const inside=(r,x,z,pad=0)=>Math.abs(x-r.x)<r.w/2+pad&&Math.abs(z-r.z)<r.d/2+pad;
  ${contracts.replace('bwAshwickEnabled=false','bwAshwickEnabled='+enabled)}${fitting}${build}${bounds}${collision}

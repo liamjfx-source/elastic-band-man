@@ -62,7 +62,7 @@ const asm=fs.readFileSync(path.join(root,'assemble.py'),'utf8');
 ok(src.includes('return bwStaticBlocked(x,z,y)||furniture.some'),'actual collision hook');
 ok(src.includes("typeof BWWorldRuntime==='undefined'?blocks.some"),'raw-source fallback');
 ok(asm.includes("game=game.replace('@@WORLD_RUNTIME@@',world)"),'actual assembler injection');
-for(const token of ["if(underground)return y>bwDungeonHeight","return bwFacilityBlocked(x,z,y)","return [-surfaceBounds.half,surfaceBounds.half,15,surfaceBounds.end]"])ok(src.includes(token),'unchanged legacy dispatch');
+for(const token of ["if(underground)return y>bwDungeonHeight","return bwFacilityBlocked(x,z,y)","return [bwAshwickEnabled?bwAshwickLimits.left:-surfaceBounds.half,surfaceBounds.half,15,surfaceBounds.end]"])ok(src.includes(token),'unchanged legacy dispatch');
 const wrap=file=>'(function(){const module={exports:{}};\n'+fs.readFileSync(path.join(root,'world',file),'utf8')+'\nreturn module.exports;})()';
 const browser=new Function('const spatial='+wrap('spatial-index.js')+';const regions='+wrap('regions.js')+';const host='+wrap('runtime-static.js')+';return host.createStaticCollisionHost(spatial,regions);')();
 ok(browser.blocked(isolated,'surface',2,30,0,inside),'browser namespace bridge executes without global CommonJS');
