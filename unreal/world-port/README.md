@@ -34,3 +34,31 @@ The first command imports assets only. The optional second command uses a separa
 ## Integration checks
 
 First verify glTF import in UE 5.9, compare landmark scale/directions to the browser and the established Ashwick preview origin, and validate individual collider types (especially rooms, roof steps, pools and tunnels). Then transfer native lighting/material parity, original owned assets and marker-to-gameplay binding on separate claims. The visual geometry can be reviewed before gameplay is connected; do not enable it together with the fallback Ashwick preview or use it as a shipping map yet.
+
+## First walk-through gate
+
+Run the importer with `--preview world --walk` to create the separate `Maps/Walk_world`
+level. It opens after import. Compile the Unreal project first, then use **Play** at
+**Default Player Start** (not Current Camera Location). This reuses the existing
+native Blackwater game mode and pawn. The default browser spawn is restored as
+the test start. Try WASD/mouse, Space, Shift and the foundation's stretch control.
+Keep this as layout and movement QA: **do not press P or L**, which use the
+foundation's shared native preview save slot. No browser saves are read.
+
+The same command supports `--preview lab`, `annex0` through `annex3`, `training`
+and the three `dungeon_*_bays` modes. Add `--walk` each time. These are isolated
+levels selected directly in the Content Browser, not in-game travel. This pass
+adds authored floor limits, cut-out chemical shafts and pool bottoms, available
+wall/overhead proxies, source decks, and player starts. Verify floor contact,
+walls, open passages, jumping onto decks and wet pit entry in Editor. Some
+roofs/interior partitions and interactive systems still require native wiring;
+falling into a pit does not imply damage or a working grab exit.
+
+```text
+py "D:/repo/unreal/tools/import_browser_world.py" "D:/BlackwaterWorldAssets" --preview world --walk
+python unreal/tools/test_walk_layout.py /path/to/verified-R2-export
+```
+
+The second command covers all nine preview layouts, known spawn points, positive
+collider dimensions, and pit/floor partitioning offline. Neither it nor a
+successful GLB import replaces actual Unreal Play in Editor or a packaged build.
