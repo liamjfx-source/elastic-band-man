@@ -2119,7 +2119,14 @@ function bwUrbanTravel(b,k){
  const lift=bwUrbanLiftNear(),spec=bwUrbanSpec(b);
  if(!lift||lift.b!==b||!Number.isInteger(k)||k< -1||k>spec[0]||k===-1&&!spec[1]||flight||grip||charging||blueprint)return false;
  if(k===lift.k)return true;
- clearWalkTask();clearFoeSelection();bwResetMotion();stopInput();p.x=b.x;p.z=b.z+1.6;p.y=bwUrbanY(k);p.vx=p.vy=p.vz=0;
+ const saved={x:p.x,y:p.y,z:p.z};let landing=null;
+ for(const [dx,dz] of [[0,0],[-.65,0],[.65,0],[0,-.65],[0,.65]]){
+  p.x=b.x+dx;p.z=b.z+1.6+dz;p.y=bwUrbanY(k);
+  if(!blocked(p.x,p.z,p.y)&&Math.abs(walkHeight(p.x,p.z,p.y)-p.y)<.04){landing={x:p.x,y:p.y,z:p.z};break;}
+ }
+ Object.assign(p,saved);
+ if(!landing){note('LIFT EXIT BLOCKED — CLEAR THE LANDING');return false;}
+ clearWalkTask();clearFoeSelection();bwResetMotion();stopInput();Object.assign(p,landing);p.vx=p.vy=p.vz=0;
  sceneryKey=null;lastMini=-1;note(b.name+' · '+(k===-1?'BASEMENT':k===0?'GROUND':k===spec[0]?'ROOF':'FLOOR '+k),2);saveWorld();return true;
 }
 function bwOpenUrbanLift(){
