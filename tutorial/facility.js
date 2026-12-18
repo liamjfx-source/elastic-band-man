@@ -187,7 +187,12 @@ function bwFacilitySeedStationStock(){
   if(!hut){hut={name:BW_FAC_PLOT.name,x:BW_FAC_PLOT.x,z:BW_FAC_PLOT.z,owned:true,bwFac:true};plots.push(hut)}
   hut.owned=true;if(typeof base!=='undefined')base=hut;
  }
- // Seed a practice workbench so machine placement (station:workbench) works after skips.
+ bwFacilityEnsurePracticeBench();
+}
+function bwFacilityEnsurePracticeBench(){
+ // Keep the highlighted placement clear until the player completes or skips it.
+ const state=bwFac.engine&&bwFac.engine.state;
+ if(!state||(!state.done.has('b6-bench')&&!state.skipped.has('b6-bench')))return;
  if(typeof furniture!=='undefined'&&Array.isArray(furniture)&&!furniture.some(b=>b&&b.kind==='workbench'&&b.bwFac)){
   const bb=BW_FAC_ANCHORS['b6-bench'];
   furniture.push({x:bb.x,z:bb.z,w:1.6,d:.85,h:1.05,kind:'workbench',dungeon:false,turn:0,bwFac:true,links:[]});
@@ -417,6 +422,8 @@ function bwTutOnChange(kind,info,eng){bwFac.dirty=true;if(typeof sceneryKey!=='u
  if(!bwFacilityOn())return;
  // Skipping into a new bay moves the player to that bay's checkpoint (no forced walk-back through skipped content).
  if(kind==='phase'&&info&&info.kind==='skip'&&eng)bwFacilitySpawn(eng.checkpoint());
+ if(kind==='phase'&&info&&info.kind==='done'&&eng&&eng.current()?.id==='b6-bench')bwFacilitySeedStationStock();
+ if(kind==='step'&&info&&info.kind==='skip'&&info.id==='b6-bench')bwFacilityEnsurePracticeBench();
  if(['step','phase','course-complete','course-skipped'].includes(kind)){if(typeof saveWorld==='function')saveWorld();if(typeof tone==='function')tone(kind==='step'?660:880,.12,.05)}
  if(typeof bwGuidanceChange==='function')bwGuidanceChange(kind,info)}
 function bwTutNewEngine(){return bwTutCreateEngine(BW_TUT_COURSE,{anchors:BW_FAC_ANCHORS,onChange:bwTutOnChange})}
