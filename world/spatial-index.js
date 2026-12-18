@@ -27,7 +27,7 @@ function assertFiniteNumber(name, value) {
 }
 
 function assertRegion(region) {
-  if (typeof region !== 'string' || !region) {
+  if (!REGION_KINDS.includes(region)) {
     throw new Error(`spatial-index invalid region: ${JSON.stringify(region)}`);
   }
   return region;
@@ -52,6 +52,7 @@ function chunkKey(region, x, z, chunkSize = CHUNK_SIZE_M) {
   if (!(chunkSize > 0)) throw new Error('spatial-index chunkSize must be > 0');
   const cx = Math.floor(x / chunkSize);
   const cz = Math.floor(z / chunkSize);
+  if (!Number.isSafeInteger(cx) || !Number.isSafeInteger(cz)) throw new Error('spatial-index unsafe chunk coordinates');
   return `${region}:${cx}:${cz}`;
 }
 
@@ -106,13 +107,15 @@ function createSpatialIndex(options = {}) {
   const byId = new Map();
   /** @type {Map<string, Set<string>>} chunkKey → set of ids */
   const byChunk = new Map();
+  const regionMaxRadius = new Map();
   let insertionSeq = 0;
   const stats = {
     inserts: 0,
     updates: 0,
     removes: 0,
     queries: 0,
-    candidatesTouched: 0
+    candidatesTouched: 0,
+    wideQueryFallbacks: 0
   };
 
   function entrySnapshot(entry) {
@@ -144,6 +147,16 @@ function createSpatialIndex(options = {}) {
     set.add(id);
   }
 
+  // Recompute only after removing/shrinking a region's largest record.
+  function refreshRadius(region) {
+    let max = 0;
+    for (const e of byId.values()) if (e.region === region && e.radius > max) max = e.radius;
+    if (max) regionMaxRadius.set(region, max); else regionMaxRadius.delete(region);
+  }
+  function raiseRadius(region, radius) {
+    if (radius > (regionMaxRadius.get(region) || 0)) regionMaxRadius.set(region, radius);
+  }
+
   function insert(record) {
     const id = assertId(record && record.id);
     if (byId.has(id)) throw new Error(`spatial-index duplicate id: ${id}`);
@@ -166,6 +179,7 @@ function createSpatialIndex(options = {}) {
       chunk
     };
     byId.set(id, entry);
+    raiseRadius(region, radius);
     addToChunk(chunk, id);
     stats.inserts += 1;
     return entrySnapshot(entry);
@@ -195,6 +209,9 @@ function createSpatialIndex(options = {}) {
       addToChunk(next.chunk, id);
     }
     byId.set(id, next);
+    if ((next.region !== prev.region || next.radius < prev.radius) &&
+        prev.radius === (regionMaxRadius.get(prev.region) || 0)) refreshRadius(prev.region);
+    raiseRadius(next.region, next.radius);
     stats.updates += 1;
     return entrySnapshot(next);
   }
@@ -204,6 +221,7 @@ function createSpatialIndex(options = {}) {
     const prev = byId.get(id);
     if (!prev) return false;
     byId.delete(id);
+    if (prev.radius === (regionMaxRadius.get(prev.region) || 0)) refreshRadius(prev.region);
     removeFromChunk(prev.chunk, id);
     stats.removes += 1;
     return true;
@@ -239,6 +257,16 @@ function createSpatialIndex(options = {}) {
     const cz0 = Math.floor(zMin / chunkSize);
     const cz1 = Math.floor(zMax / chunkSize);
     const ids = new Set();
+    // Huge/unsafe windows must never enumerate billions of chunks or hang on
+    // an increment beyond integer precision. Exact filtering still follows.
+    const spanX = cx1 - cx0 + 1, spanZ = cz1 - cz0 + 1;
+    if (![cx0,cx1,cz0,cz1].every(Number.isSafeInteger) ||
+        spanX * spanZ > 4096) {
+      for (const e of byId.values()) if (e.region === region) ids.add(e.id);
+      stats.wideQueryFallbacks += 1;
+      stats.candidatesTouched += ids.size;
+      return ids;
+    }
     for (let cx = cx0; cx <= cx1; cx++) {
       for (let cz = cz0; cz <= cz1; cz++) {
         const key = `${region}:${cx}:${cz}`;
@@ -288,11 +316,7 @@ function createSpatialIndex(options = {}) {
     if (radius < 0) throw new Error('spatial-index radius must be >= 0');
     stats.queries += 1;
     // Gather using query radius + max entry radius in this region so large-radius objects are not missed.
-    let maxR = 0;
-    for (const entry of byId.values()) {
-      if (entry.region === region && entry.radius > maxR) maxR = entry.radius;
-    }
-    const reach = radius + maxR;
+    const reach = radius + (regionMaxRadius.get(region) || 0);
     const ids = gatherCandidateIds(region, x - reach, x + reach, z - reach, z + reach);
     const out = [];
     for (const id of ids) {
