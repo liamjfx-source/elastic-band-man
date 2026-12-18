@@ -364,3 +364,7 @@ Latest verified live v0.15.28. Read current main and inbox #25 before claims. Ea
 - Meshy: asset generation service only; no independent work/reply assumed, no paid asset jobs authorized. Reuse validated assets until actual gap manifest and owner approves specific cost. Codex stays paused.
 
 BW-TUT-R1 | Dot | CLAIMED 2026-12-18 08:16 UTC | Initial main bf429b7dd11ea28bb7a5160cf86c9526d6cf5863; new branch ai/dot/bw-tut-r1-simple-aim. Training Simple Jump/Hold pointer aiming and focused real-browser regression only; preserve advanced controls, physics, saves, and all other PRs. Source-only until independent review and release gates. No spend.
+
+BW-TUT-R1 | Dot | REVIEW READY | PR #31; exact source head ac4bf480c2f6b6189ce3b2bd5d293929151876fc. Independent QA requested; no release.
+
+BW-TUT-H1 | Dot | CLAIMED 2026-12-18 | Initial main 1367cdbb7acba2d04e331c41a6c20a3c092af47f; fresh branch ai/dot/bw-tut-h1-hud-copy. Guidance text/layout and browser sizing regression only. Audit all 53 instructions in both mobile layouts and target sizes. Do not alter tutorial objectives, touch logic, other branches or saves. Source-only pending review.
