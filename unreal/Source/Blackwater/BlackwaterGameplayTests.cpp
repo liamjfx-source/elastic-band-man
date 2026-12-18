@@ -5,21 +5,34 @@
 #include "BlackwaterPreviewGameplay.h"
 #include "BlackwaterPreviewSave.h"
 #include "BlackwaterStarterRecipes.h"
+#include "BlackwaterVisuals.h"
 #include "ElasticBandVisual.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/SceneCaptureComponent2D.h"
+#include "Components/SkyAtmosphereComponent.h"
+#include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Dom/JsonObject.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/ExponentialHeightFog.h"
+#include "Engine/PostProcessVolume.h"
+#include "Engine/SkyLight.h"
+#include "Engine/TextureRenderTarget2D.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
+#include "HAL/FileManager.h"
+#include "ImageUtils.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/App.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
+#include "ShaderCompiler.h"
 
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
@@ -592,6 +605,149 @@ bool FBWConstructionStorageSaveTest::RunTest(const FString& Parameters)
     if (ExtraPickup)
     {
         TestFalse(TEXT("Unconsumed pickup restored visible after load"), ExtraPickup->bConsumed);
+    }
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBWVisualsAndAtmosphereTest, "Blackwater.Visuals.PBRAndAtmosphereRig",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FBWVisualsAndAtmosphereTest::RunTest(const FString& Parameters)
+{
+    FScopedTestWorld Env;
+    TestNotNull(TEXT("Test world created"), Env.World);
+    if (!Env.World) return false;
+
+    // Verify all 12 PBR surface kinds create valid MIDs with distinct roughness/metallic/emissive defaults.
+    for (uint8 i = 0; i <= static_cast<uint8>(EBWSurfaceKind::ChemicalOZ13); ++i)
+    {
+        const EBWSurfaceKind Kind = static_cast<EBWSurfaceKind>(i);
+        UMaterialInstanceDynamic* Mid = BlackwaterCreateSurfaceMID(Env.World, Kind, FLinearColor(0.4f, 0.7f, 0.3f, 1.f));
+        TestNotNull(FString::Printf(TEXT("Created PBR MID for surface kind %d"), i), Mid);
+    }
+    const FBWSurfaceDefaults AsphaltDef = BlackwaterSurfaceDefaults(EBWSurfaceKind::WetAsphalt);
+    const FBWSurfaceDefaults BrickDef = BlackwaterSurfaceDefaults(EBWSurfaceKind::MatteBrick);
+    const FBWSurfaceDefaults MetalDef = BlackwaterSurfaceDefaults(EBWSurfaceKind::IndustrialMetal);
+    const FBWSurfaceDefaults ChemDef = BlackwaterSurfaceDefaults(EBWSurfaceKind::ChemicalOZ13);
+    TestTrue(TEXT("Wet asphalt smoother than matte brick"), AsphaltDef.Roughness < BrickDef.Roughness - 0.4f);
+    TestTrue(TEXT("Industrial metal is metallic"), MetalDef.Metallic > 0.7f);
+    TestTrue(TEXT("OZ-13 chemical pool is emissive and animated"), ChemDef.EmissiveStrength > 1.f && ChemDef.bAnimatedRipples);
+
+    // Spawn AshwickPreview + atmosphere rig and verify idempotency and local practical lights.
+    BlackwaterSpawnAshwickPreview(Env.World, FVector::ZeroVector);
+    BlackwaterEnsureAtmosphereRig(Env.World, FVector::ZeroVector); // Second call must not duplicate.
+
+    auto CountActors = [&](UClass* Cls)
+    {
+        int32 N = 0;
+        for (TActorIterator<AActor> It(Env.World, Cls); It; ++It) ++N;
+        return N;
+    };
+    TestEqual(TEXT("Exactly 1 DirectionalLight"), CountActors(ADirectionalLight::StaticClass()), 1);
+    TestEqual(TEXT("Exactly 1 SkyAtmosphere"), CountActors(ASkyAtmosphere::StaticClass()), 1);
+    TestEqual(TEXT("Exactly 1 SkyLight"), CountActors(ASkyLight::StaticClass()), 1);
+    TestEqual(TEXT("Exactly 1 ExponentialHeightFog"), CountActors(AExponentialHeightFog::StaticClass()), 1);
+    TestEqual(TEXT("Exactly 1 PostProcessVolume"), CountActors(APostProcessVolume::StaticClass()), 1);
+
+    int32 PointLightCount = 0;
+    for (TActorIterator<AActor> It(Env.World); It; ++It)
+    {
+        TArray<UPointLightComponent*> Lights;
+        It->GetComponents<UPointLightComponent>(Lights);
+        PointLightCount += Lights.Num();
+    }
+    // 10 Ashwick streetlamps + 1 Crown Pub + 4 Blackwater lamps + 4 Lab A fluorescents + 3 OZ-13 cave pools + 6 underground chambers = 28.
+    TestTrue(TEXT("At least 25 practical world lights spawned (streetlamps, lab, OZ-13, chambers)"), PointLightCount >= 25);
+    return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBWCaptureGPUTest, "Blackwater.Visuals.CaptureGPU",
+    EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+bool FBWCaptureGPUTest::RunTest(const FString& Parameters)
+{
+    if (!FApp::CanEverRender())
+    {
+        AddInfo(TEXT("Skipping GPU render capture under NullRHI."));
+        return true;
+    }
+
+    FScopedTestWorld Env;
+    TestNotNull(TEXT("GPU test world created"), Env.World);
+    if (!Env.World) return false;
+
+    const FVector Origin(0.f, 0.f, 0.f);
+    BlackwaterSpawnAshwickPreview(Env.World, Origin);
+
+    auto Pos = [&](float X, float Z, float H) { return Origin + FVector((Z - 97.f) * 100.f, (X + 134.f) * 100.f, H * 100.f); };
+
+    // Spawn Elastic Band Man on the Ashwick high street facing the camera at a 3/4 sunlit angle.
+    FActorSpawnParameters Spawn;
+    Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+    ABlackwaterCharacter* Player = Env.World->SpawnActor<ABlackwaterCharacter>(Pos(-148.f, 68.f, 0.98f), FRotator(0.f, 25.f, 0.f), Spawn);
+    TestNotNull(TEXT("Character spawned for GPU render"), Player);
+
+    // Wait for all programmatic PBR / Elastic Band Man shaders to finish compiling on GPU.
+    if (GShaderCompilingManager)
+    {
+        GShaderCompilingManager->FinishAllCompilation();
+    }
+    for (int32 i = 0; i < 6; ++i)
+    {
+        Env.World->Tick(LEVELTICK_All, 0.033f);
+    }
+    USkyLightComponent::UpdateSkyCaptureContents(Env.World);
+
+    UTextureRenderTarget2D* RT = NewObject<UTextureRenderTarget2D>(Env.World);
+    RT->RenderTargetFormat = RTF_RGBA8_SRGB;
+    RT->InitAutoFormat(1280, 720);
+    RT->UpdateResourceImmediate(true);
+
+    AActor* CamActor = Env.World->SpawnActor<AActor>(FVector::ZeroVector, FRotator::ZeroRotator, Spawn);
+    USceneCaptureComponent2D* Capture = NewObject<USceneCaptureComponent2D>(CamActor);
+    CamActor->SetRootComponent(Capture);
+    Capture->TextureTarget = RT;
+    Capture->CaptureSource = ESceneCaptureSource::SCS_FinalColorLDR;
+    Capture->bCaptureEveryFrame = false;
+    Capture->bCaptureOnMovement = false;
+    Capture->bAlwaysPersistRenderingState = true;
+    Capture->FOVAngle = 68.f;
+    Capture->RegisterComponent();
+
+    const FString OutDir = FPaths::ConvertRelativePathToFull(FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Screenshots/BlackwaterGPU")));
+    IFileManager::Get().MakeDirectory(*OutDir, true);
+
+    struct FShot { const TCHAR* File; FVector Eye; FVector Target; };
+    const FShot Shots[] = {
+        { TEXT("01_ashwick_street.png"),    Pos(-135.f, 68.f, 3.2f),    Pos(-162.f, 58.f, 3.6f) },
+        { TEXT("02_elastic_band_man.png"),  Pos(-146.2f, 69.5f, 1.38f), Pos(-148.f, 68.f, 1.05f) },
+        { TEXT("03_blackwater_forest.png"), Pos(-12.f, 48.f, 3.4f),     Pos(-13.f, 36.f, 2.2f) },
+        { TEXT("04_oz13_cave_lab.png"),     Pos(1.5f, -33.f, 2.2f),     Pos(-4.5f, -54.f, 0.8f) },
+    };
+
+    for (const FShot& S : Shots)
+    {
+        const FRotator LookRot = (S.Target - S.Eye).Rotation();
+        CamActor->SetActorLocationAndRotation(S.Eye, LookRot);
+        // Prime scene capture shaders, wait for any newly queued permutations, then capture settled frame.
+        Capture->CaptureScene();
+        if (GShaderCompilingManager)
+        {
+            GShaderCompilingManager->FinishAllCompilation();
+        }
+        Env.World->SendAllEndOfFrameUpdates();
+        Env.World->Tick(LEVELTICK_All, 0.033f);
+        Capture->CaptureScene();
+
+        const FString FilePath = FPaths::Combine(OutDir, S.File);
+        TUniquePtr<FArchive> Ar(IFileManager::Get().CreateFileWriter(*FilePath));
+        TestTrue(FString::Printf(TEXT("Created writer for %s"), S.File), Ar.IsValid());
+        if (Ar.IsValid())
+        {
+            const bool bOk = FImageUtils::ExportRenderTarget2DAsPNG(RT, *Ar);
+            Ar->Close();
+            TestTrue(FString::Printf(TEXT("Exported %s"), S.File), bOk);
+            const int64 Bytes = IFileManager::Get().FileSize(*FilePath);
+            TestTrue(FString::Printf(TEXT("%s has substantial PNG payload (>10 KB)"), S.File), Bytes > 10000);
+        }
     }
     return true;
 }

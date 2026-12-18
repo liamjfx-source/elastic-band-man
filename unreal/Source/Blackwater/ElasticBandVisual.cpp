@@ -9,10 +9,12 @@
 #include "Serialization/JsonSerializer.h"
 #include "Dom/JsonObject.h"
 #include "Materials/Material.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Engine/Texture2D.h"
 #include "ImageUtils.h"
 #if WITH_EDITOR
-#include "Materials/MaterialExpressionTextureSample.h"
+#include "Materials/MaterialExpressionConstant.h"
+#include "Materials/MaterialExpressionTextureSampleParameter2D.h"
 #endif
 
 namespace
@@ -98,28 +100,84 @@ bool UElasticBandVisual::LoadOriginal()
     UV.SetNum(N);Posed.SetNum(N);Normals.SetNum(N);
     Colors.Init(FLinearColor::White,N);
     for(int32 I=0;I<N;++I) UV[I]=FVector2D(UVRaw[I*2],UVRaw[I*2+1]);
-    // Original base-colour JPEG. An editor-only transient material retains the
-    // original UV texture; a cooked release requires a saved, cooked material.
+    // Original base-colour & ORM JPEGs. Cached transient master material with dynamic
+    // texture parameters binds the runtime-decoded textures directly on the GPU render thread.
     UMaterialInterface* VisualMaterial=nullptr;
 #if WITH_EDITOR
     const TArray<TSharedPtr<FJsonValue>>* Textures=nullptr;
     if(Data->TryGetArrayField(TEXT("textures"),Textures)&&Textures&&Textures->Num()>0)
     {
-        FString URI=(*Textures)[0]->AsString();
-        int32 Comma=INDEX_NONE; TArray<uint8> JPEG;
-        if(URI.FindChar(TCHAR(','),Comma)&&FBase64::Decode(URI.Mid(Comma+1),JPEG))
+        auto DecodeTexture=[&](int32 Index,bool bSRGB)->UTexture2D*
         {
-            if(UTexture2D* Texture=FImageUtils::ImportBufferAsTexture2D(JPEG))
+            if(Index>=Textures->Num())return nullptr;
+            FString URI=(*Textures)[Index]->AsString();
+            int32 Comma=INDEX_NONE; TArray<uint8> JPEG;
+            if(!URI.FindChar(TCHAR(','),Comma)||!FBase64::Decode(URI.Mid(Comma+1),JPEG))return nullptr;
+            if(UTexture2D* Tex=FImageUtils::ImportBufferAsTexture2D(JPEG))
             {
-                UMaterial* Material=NewObject<UMaterial>(this);
-                UMaterialExpressionTextureSample* Sample=NewObject<UMaterialExpressionTextureSample>(Material);
-                Sample->Texture=Texture;
-                Sample->SamplerType=SAMPLERTYPE_Color;
-                Material->GetExpressionCollection().AddExpression(Sample);
-                Material->GetEditorOnlyData()->BaseColor.Connect(0,Sample);
-                Material->TwoSided=true;
-                Material->PostEditChange();
-                VisualMaterial=Material;
+                Tex->SRGB=bSRGB;
+                Tex->UpdateResource();
+                return Tex;
+            }
+            return nullptr;
+        };
+        if(UTexture2D* AlbedoTex=DecodeTexture(0,true))
+        {
+            UTexture2D* OrmTex=DecodeTexture(2,false);
+            static TWeakObjectPtr<UMaterial> CachedRubberMaster;
+            if(!CachedRubberMaster.IsValid())
+            {
+                UTexture* DefaultWhite=LoadObject<UTexture>(nullptr,TEXT("/Engine/EngineResources/WhiteSquareTexture.WhiteSquareTexture"));
+                UTexture2D* DefaultOrm=UTexture2D::CreateTransient(2,2,PF_B8G8R8A8);
+                DefaultOrm->SRGB=false;
+                {
+                    uint8* Pixels=static_cast<uint8*>(DefaultOrm->GetPlatformData()->Mips[0].BulkData.Lock(LOCK_READ_WRITE));
+                    for(int32 P=0;P<4;++P){ Pixels[P*4+0]=0; Pixels[P*4+1]=160; Pixels[P*4+2]=255; Pixels[P*4+3]=255; } // BGRA -> R=1 AO, G=0.63 Rough, B=0 Metal
+                    DefaultOrm->GetPlatformData()->Mips[0].BulkData.Unlock();
+                    DefaultOrm->UpdateResource();
+                }
+                UMaterial* Master=NewObject<UMaterial>(GetTransientPackage());
+                DefaultOrm->Rename(nullptr,Master);
+                UMaterialExpressionTextureSampleParameter2D* AlbedoParam=NewObject<UMaterialExpressionTextureSampleParameter2D>(Master);
+                AlbedoParam->ParameterName=TEXT("AlbedoTex");
+                AlbedoParam->Texture=DefaultWhite;
+                AlbedoParam->SamplerType=SAMPLERTYPE_Color;
+                Master->GetExpressionCollection().AddExpression(AlbedoParam);
+
+                UMaterialExpressionTextureSampleParameter2D* OrmParam=NewObject<UMaterialExpressionTextureSampleParameter2D>(Master);
+                OrmParam->ParameterName=TEXT("OrmTex");
+                OrmParam->Texture=DefaultOrm;
+                OrmParam->SamplerType=SAMPLERTYPE_LinearColor;
+                Master->GetExpressionCollection().AddExpression(OrmParam);
+
+                UMaterialExpressionConstant* RubberSpec=NewObject<UMaterialExpressionConstant>(Master);
+                RubberSpec->R=0.35f;
+                Master->GetExpressionCollection().AddExpression(RubberSpec);
+
+                // Output index 0 = RGB, 1 = R (AO), 2 = G (Roughness), 3 = B (Metallic).
+                Master->GetEditorOnlyData()->BaseColor.Connect(0,AlbedoParam);
+                Master->GetEditorOnlyData()->AmbientOcclusion.Connect(1,OrmParam);
+                Master->GetEditorOnlyData()->Roughness.Connect(2,OrmParam);
+                Master->GetEditorOnlyData()->Specular.Connect(0,RubberSpec);
+                Master->TwoSided=true;
+                Master->PostEditChange();
+                CachedRubberMaster=Master;
+            }
+            if(UMaterialInstanceDynamic* Mid=UMaterialInstanceDynamic::Create(CachedRubberMaster.Get(),this))
+            {
+                AlbedoTex->Rename(nullptr,Mid);
+                Mid->SetTextureParameterValue(TEXT("AlbedoTex"),AlbedoTex);
+                if(OrmTex)
+                {
+                    OrmTex->Rename(nullptr,Mid);
+                    Mid->SetTextureParameterValue(TEXT("OrmTex"),OrmTex);
+                }
+                UTexture* CheckTex=nullptr;
+                const bool bParamBound=Mid->GetTextureParameterValue(FMaterialParameterInfo(TEXT("AlbedoTex")),CheckTex);
+                UE_LOG(LogTemp,Display,TEXT("Elastic Band Man texture: %dx%d fmt=%d sRGB=%d res=%d bound=%d same=%d"),
+                    AlbedoTex->GetSizeX(),AlbedoTex->GetSizeY(),static_cast<int32>(AlbedoTex->GetPixelFormat()),
+                    AlbedoTex->SRGB?1:0,AlbedoTex->GetResource()?1:0,bParamBound?1:0,(CheckTex==AlbedoTex)?1:0);
+                VisualMaterial=Mid;
             }
         }
     }
