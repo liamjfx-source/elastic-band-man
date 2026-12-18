@@ -69,6 +69,7 @@ void ABWPreviewHUD::DrawHUD()
     if(!Notice.IsEmpty())DrawText(Notice,White,W*.20f,H*.86f,Font,.9f);
     DrawText(FString(TEXT("B Select | R Rotate | V Place | X Reclaim: "))+Player->BuildSelection(),Gold,18,H-74,Font,.72f);
     DrawText(FString::Printf(TEXT("F Grab / release | Space Climb | Q Lash | Reach %.1f m"),Player->ElasticReach()/100.f),White,18,H-96,Font,.72f);
+    DrawText(FString(TEXT("4 Select recipe | 5 Craft: "))+Player->IndustrySelection(),Gold,18,H-118,Font,.72f);
     if(Player->IsDefeated())DrawText(TEXT("CONTAINMENT FAILED - L to reload or restart level"),Gold,W*.22f,H*.48f,Font,1.2f);
     DrawText(TEXT("WASD Move | Shift Run | Space Jump | RMB bounce | E Interact | C Craft"),White,18,H-52,Font,.72f);
     DrawText(FString::Printf(TEXT("1 Axe [%s] | 2 Pickaxe [%s] | 3 Shovel [%s] | P Save | L Load"),

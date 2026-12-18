@@ -37,6 +37,10 @@ public:
     bool HasHammer() const { return bHammer; }
     bool HasStarterTool(FName Id) const;
     FString BuildSelection() const;
+    UFUNCTION(BlueprintPure,Category="Blackwater|Crafting") FString IndustrySelection() const;
+    UFUNCTION(BlueprintCallable,Category="Blackwater|Crafting") void CraftIndustry(FName RecipeId);
+    UFUNCTION(BlueprintPure,Category="Blackwater|Crafting") bool HasStationNearby(FName Kind) const;
+    UFUNCTION(BlueprintPure,Category="Blackwater|Crafting") int32 ToolTier(FName Gear) const;
     int32 StoredResourceCount(FName Key) const;
     bool IsAtBase() const;
 protected:
@@ -46,7 +50,10 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UCameraComponent> FollowCamera;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> PrototypeVisual;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UElasticBandVisual> ElasticVisual;
-    TMap<FName,int32> Resources,BaseStock,DismantledCounts;
+    TMap<FName,int32> Resources,BaseStock,DismantledCounts,IndustryCounts;
+    int32 IndustryIndex=0;
+    void CycleIndustry();
+    void CraftSelectedIndustry();
     void DepositSupplies();
     void WithdrawSupplies();
     void DismantleBuild();
