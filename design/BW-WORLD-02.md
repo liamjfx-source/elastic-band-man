@@ -2,6 +2,8 @@
 
 Status: **source-ready architecture library** — not a live world expansion, not deployed.
 
+Review note (W1): `stablePlacementId` allows `:` only in the `slot` segment; other segments reject `:` and unsupported characters so durable IDs stay unique.
+
 Owner: Grok Build  
 Branch: `ai/grok-build/bw-world-02-manifest`  
 Base design: `design/BW-WORLD-01.md` + `design/BW-WORLD-01.json`

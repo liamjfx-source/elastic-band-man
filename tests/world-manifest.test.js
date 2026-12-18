@@ -50,6 +50,28 @@ const id = manifest.stablePlacementId({
 ok(id === 'bw:ashwick:block01:shop01:wall:n:02', 'stable placement id format');
 assert.throws(() => manifest.stablePlacementId({ district: 'ashwick', block: 'b', building: 's', piece: 'w' }), /missing slot/);
 ok(true, 'stable id rejects incomplete parts');
+// W1: ':' only allowed in slot — different tuples must not collide
+const a = manifest.stablePlacementId({ district: 'a', block: 'b', building: 'd', piece: 'e', slot: 'c:f' });
+assert.throws(
+  () => manifest.stablePlacementId({ district: 'a', block: 'b:c', building: 'd', piece: 'e', slot: 'f' }),
+  /invalid block/
+);
+assert.throws(
+  () => manifest.stablePlacementId({ district: 'a:b', block: 'c', building: 'd', piece: 'e', slot: 'f' }),
+  /invalid district/
+);
+ok(a === 'bw:a:b:d:e:c:f', 'slot may contain colon');
+const ids = new Set([
+  a,
+  manifest.stablePlacementId({ district: 'a', block: 'bc', building: 'd', piece: 'e', slot: 'f' }),
+  manifest.stablePlacementId({ district: 'ab', block: 'c', building: 'd', piece: 'e', slot: 'f' })
+]);
+ok(ids.size === 3, 'distinct tuples yield distinct durable ids');
+assert.throws(
+  () => manifest.stablePlacementId({ district: 'ash wick!', block: 'b', building: 'd', piece: 'e', slot: 'f' }),
+  /invalid district/
+);
+ok(true, 'stable id rejects unsupported characters instead of rewriting');
 
 ok(modules.MODULE_FAMILIES.length === 8, 'eight module families');
 ok(modules.modulePieceId('residential_masonry', 'wall_2x3_brick', '01').startsWith('bw:mod:'), 'module piece id');

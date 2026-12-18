@@ -54,21 +54,26 @@ function legacySitesFromDesign(design) {
 /**
  * Durable placement ID: bw:<district>:<block>:<building>:<piece>:<slot>
  * Matches WORLD-01 example style (bw:ashwick:block01:shop01:wall:n:02).
+ * Colon is the segment separator; only `slot` may contain ':' (e.g. n:02).
+ * Other segments reject ':' and other non-[a-z0-9_-] characters (no silent rewrite).
  */
+function sanitizePlacementSegment(name, value, { allowColon = false } = {}) {
+  if (value == null || value === '') throw new Error(`stablePlacementId missing ${name}`);
+  const s = String(value).trim().toLowerCase().replace(/\s+/g, '_');
+  const re = allowColon ? /^[a-z0-9_.:-]+$/ : /^[a-z0-9_-]+$/;
+  if (!re.test(s)) {
+    throw new Error(`stablePlacementId invalid ${name}: ${JSON.stringify(value)}`);
+  }
+  return s;
+}
+
 function stablePlacementId(parts) {
-  const keys = ['district', 'block', 'building', 'piece', 'slot'];
-  const segs = keys.map((k) => {
-    const v = parts[k];
-    if (v == null || v === '') throw new Error(`stablePlacementId missing ${k}`);
-    // Allow ':' inside a field (e.g. slot "n:02" → bw:…:wall:n:02 per WORLD-01).
-    return String(v)
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, '_')
-      .replace(/[^a-z0-9_.:-]/g, '');
-  });
-  if (segs.some((s) => !s)) throw new Error('stablePlacementId produced empty segment');
-  return `bw:${segs.join(':')}`;
+  const district = sanitizePlacementSegment('district', parts.district);
+  const block = sanitizePlacementSegment('block', parts.block);
+  const building = sanitizePlacementSegment('building', parts.building);
+  const piece = sanitizePlacementSegment('piece', parts.piece);
+  const slot = sanitizePlacementSegment('slot', parts.slot, { allowColon: true });
+  return `bw:${district}:${block}:${building}:${piece}:${slot}`;
 }
 
 function assertImmutableOrder(original, candidate, label) {
