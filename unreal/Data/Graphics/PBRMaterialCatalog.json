@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "task": "BW-UE-GFX-01",
+  "owner": "Grok Build",
+  "notes": "Physically inspired recipes for Unreal master material M_BW_PBR_Master. Colours track browser palette anchors; rubber bands stay vivid neon (yellow/red/blue) with black mouth void handled separately by character assets (Dot).",
+  "materials": [
+    {
+      "id": "rubber_band",
+      "baseColor": [0.92, 0.78, 0.12, 1.0],
+      "metallic": 0.0,
+      "roughness": 0.38,
+      "specular": 0.62,
+      "emissive": [0.05, 0.03, 0.0, 1.0],
+      "emissiveIntensity": 0.15,
+      "opacity": 1.0,
+      "twoSided": true,
+      "notes": "Primary neon rubber; layer red/blue variants via instances"
+    },
+    {
+      "id": "rubber_band_red",
+      "baseColor": [0.82, 0.12, 0.14, 1.0],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "specular": 0.6,
+      "emissive": [0.08, 0.0, 0.0, 1.0],
+      "emissiveIntensity": 0.12,
+      "twoSided": true
+    },
+    {
+      "id": "rubber_band_blue",
+      "baseColor": [0.12, 0.28, 0.86, 1.0],
+      "metallic": 0.0,
+      "roughness": 0.4,
+      "specular": 0.6,
+      "emissive": [0.0, 0.02, 0.08, 1.0],
+      "emissiveIntensity": 0.12,
+      "twoSided": true
+    },
+    {
+      "id": "mouth_void",
+      "baseColor": [0.01, 0.01, 0.01, 1.0],
+      "metallic": 0.0,
+      "roughness": 0.95,
+      "specular": 0.05,
+      "emissive": [0, 0, 0, 1],
+      "emissiveIntensity": 0.0,
+      "notes": "Featureless black mouth cavity"
+    },
+    {
+      "id": "stone",
+      "baseColor": [0.22, 0.25, 0.24, 1.0],
+      "metallic": 0.0,
+      "roughness": 0.82,
+      "specular": 0.35
+    },
+    {
+      "id": "metal",
+      "baseColor": [0.28, 0.32, 0.30, 1.0],
+      "metallic": 0.78,
+      "roughness": 0.42,
+      "specular": 0.7
+    },
+    {
+      "id": "asphalt",
+      "baseColor": [0.08, 0.085, 0.09, 1.0],
+      "metallic": 0.0,
+      "roughness": 0.88,
+      "specular": 0.25,
+      "notes": "Road surface; pair with BW-ROAD-01 look when porting"
+    },
+    {
+      "id": "timber",
+      "baseColor": [0.32, 0.22, 0.14, 1.0],
+      "metallic": 0.0,
+      "roughness": 0.78,
+      "specular": 0.3
+    },
+    {
+      "id": "brick",
+      "baseColor": [0.36, 0.2, 0.16, 1.0],
+      "metallic": 0.0,
+      "roughness": 0.8,
+      "specular": 0.28
+    },
+    {
+      "id": "oz13_pool",
+      "baseColor": [0.39, 0.65, 0.075, 0.82],
+      "metallic": 0.05,
+      "roughness": 0.22,
+      "specular": 0.85,
+      "emissive": [0.28, 0.55, 0.04, 1.0],
+      "emissiveIntensity": 2.4,
+      "opacity": 0.82,
+      "notes": "Use M_BW_ChemicalPool + Niagara mist, not opaque PBR alone"
+    },
+    {
+      "id": "hazard_trim",
+      "baseColor": [0.39, 0.65, 0.075, 1.0],
+      "metallic": 0.15,
+      "roughness": 0.45,
+      "specular": 0.55,
+      "emissive": [0.2, 0.4, 0.03, 1.0],
+      "emissiveIntensity": 0.8
+    },
+    {
+      "id": "lab_concrete",
+      "baseColor": [0.18, 0.19, 0.2, 1.0],
+      "metallic": 0.0,
+      "roughness": 0.86,
+      "specular": 0.3
+    },
+    {
+      "id": "pine_foliage",
+      "baseColor": [0.12, 0.22, 0.1, 1.0],
+      "metallic": 0.0,
+      "roughness": 0.75,
+      "specular": 0.25,
+      "twoSided": true,
+      "opacity": 1.0,
+      "notes": "Alpha cutout applied by Dot pine material; recipe is albedo/roughness only"
+    }
+  ]
+}

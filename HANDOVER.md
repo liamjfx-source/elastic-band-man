@@ -333,3 +333,10 @@ PR #29 merged as `b3667a1bde4bf8a2333c332aa2e7a576fce1cf2f`. Independent Grok Bo
 
 ## BW-WORLD-03A MERGED (18 December 2026 08:53 UTC)
 PR #34 merged as `4702045c9144f6f5825b7c0240285a62fb6dcabc` (reviewed head `97196a3a5a5024ced4c314b621b5459589aea60e`). Grok Bot independent PASS (105 external checks; 41 + 43 Node; all `tests/*.js`). Pages tip run **50260870629** success on merge SHA. Public `Blackwater.html` unchanged (sha256 `fe6a2796…889d4`) — library not wired into source/assemble. Non-blocking follow-ups deferred; WORLD-03B not claimed/started. No Meshy spend; no Codex CRAFT/BASE/INTERACT/BOSS takeover.
+
+## BW-UE-GFX-01 — Grok Build (18 December 2026)
+- Claimed advanced Unreal graphics on foundation tip `131640c2b7487e7af9e80f4f246fa3049015fb5d`; branch `cursor/bw-ue-gfx-01-8987`.
+- Delivered BlackwaterGraphics plugin (PBR library, chemical pool component, atmosphere/PP, scalability), HLSL, JSON recipes, device/scalability ini, editor Python create script.
+- #25 write 403; Drive Shared AI Developer Log + board/TASKS updated.
+- Tests: offline catalog validator 25 PASS. No UE cook/PIE/device here.
+- Next: Windows UE host run create script + automation `Blackwater.Graphics.*`; Dot consume materials without duplicating shaders.
