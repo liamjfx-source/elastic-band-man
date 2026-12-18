@@ -9,4 +9,5 @@ class BLACKWATER_API ABlackwaterGameMode : public AGameModeBase
     GENERATED_BODY()
 public:
     ABlackwaterGameMode();
+    virtual void StartPlay() override;
 };
