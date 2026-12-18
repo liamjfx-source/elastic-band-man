@@ -4,6 +4,7 @@
 #include "BlackwaterPreviewSave.h"
 #include "BlackwaterStarterRecipes.h"
 #include "BlackwaterBuildPiece.h"
+#include "BlackwaterEconomy.h"
 #include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
 #include "Components/CapsuleComponent.h"
@@ -75,6 +76,9 @@ void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindAction("CycleBuild", IE_Pressed, this, &ABlackwaterCharacter::CycleBuild);
     Input->BindAction("RotateBuild", IE_Pressed, this, &ABlackwaterCharacter::RotateBuild);
     Input->BindAction("PlaceBuild", IE_Pressed, this, &ABlackwaterCharacter::PlaceBuild);
+    Input->BindAction("DepositSupplies", IE_Pressed, this, &ABlackwaterCharacter::DepositSupplies);
+    Input->BindAction("WithdrawSupplies", IE_Pressed, this, &ABlackwaterCharacter::WithdrawSupplies);
+    Input->BindAction("DismantleBuild", IE_Pressed, this, &ABlackwaterCharacter::DismantleBuild);
 }
 void ABlackwaterCharacter::MoveForward(float Value)
 {
@@ -203,10 +207,9 @@ void ABlackwaterCharacter::CraftStarter(FName Id)
     for(const auto& Row:BWStarterRecipes)if(FName(Row.Id)==Id){Recipe=&Row;break;}
     if(!Recipe)return;
     const FName Wood(TEXT("wood")),Stone(TEXT("stone"));
-    if(ResourceCount(Wood)<Recipe->Wood||ResourceCount(Stone)<Recipe->Stone)
+    BWEconomy::FStock Cost;Cost.Add(Wood,Recipe->Wood);Cost.Add(Stone,Recipe->Stone);
+    if(!BWEconomy::Pay(Resources,BaseStock,Cost,IsAtBase()))
     {NotifySurvival(FString::Printf(TEXT("%s requires %d wood and %d stone"),Recipe->Label,Recipe->Wood,Recipe->Stone));return;}
-    Resources.FindOrAdd(Wood)-=Recipe->Wood;
-    Resources.FindOrAdd(Stone)-=Recipe->Stone;
     StarterTools.Add(Id);
     bHammer=StarterTools.Contains(FName(TEXT("hammer")));
     NotifySurvival(FString::Printf(TEXT("Crafted %s"),Recipe->Label));
@@ -218,6 +221,46 @@ ABWPreviewInteractable* ABlackwaterCharacter::FindBaseMarker(const FString& Name
     for(TActorIterator<ABWPreviewInteractable> It(GetWorld());It;++It)
         if(IsValid(*It)&&It->Kind==EBWPreviewKind::Claim&&It->Label==Name)return *It;
     return nullptr;
+}
+int32 ABlackwaterCharacter::StoredResourceCount(FName Key) const {return BaseStock.FindRef(Key);}
+bool ABlackwaterCharacter::IsAtBase() const
+{
+    const auto* Base=FindBaseMarker(ClaimedBase);
+    return Base&&FVector::Dist2D(GetActorLocation(),Base->GetActorLocation())<1200.f&&
+        FMath::Abs(GetActorLocation().Z-Base->GetActorLocation().Z)<400.f;
+}
+void ABlackwaterCharacter::DepositSupplies()
+{
+    if(!IsAtBase()){NotifySurvival(TEXT("Return to your base"));return;}
+    BWEconomy::Transfer(Resources,BaseStock);
+    NotifySurvival(TEXT("Supplies stored"));
+}
+void ABlackwaterCharacter::WithdrawSupplies()
+{
+    if(!IsAtBase()){NotifySurvival(TEXT("Return to your base"));return;}
+    BWEconomy::Transfer(BaseStock,Resources);
+    NotifySurvival(TEXT("Supplies withdrawn"));
+}
+void ABlackwaterCharacter::DismantleBuild()
+{
+    if(!bHammer||!GetWorld()||!FollowCamera){NotifySurvival(TEXT("Craft a hammer first"));return;}
+    FHitResult Hit;
+    FCollisionQueryParams Query;Query.AddIgnoredActor(this);
+    const FVector Start=FollowCamera->GetComponentLocation();
+    if(!GetWorld()->LineTraceSingleByChannel(Hit,Start,Start+FollowCamera->GetForwardVector()*4000.f,ECC_Visibility,Query))
+    {NotifySurvival(TEXT("Aim at your own construction"));return;}
+    auto* Piece=Cast<ABWBuildPiece>(Hit.GetActor());
+    if(!IsValid(Piece)||!BuiltPieces.Contains(Piece)||FVector::Dist(GetActorLocation(),Hit.ImpactPoint)>250.f)
+    {NotifySurvival(TEXT("Move closer to your own construction"));return;}
+    const FName Kind=Piece->Record.Kind;
+    if(!BWBuildDefinition(Kind)||DismantledCounts.FindRef(Kind)>=10000)
+    {NotifySurvival(TEXT("Cannot reclaim this piece"));return;}
+    if(!Piece->Destroy())return;
+    BuiltPieces.Remove(Piece);
+    ++DismantledCounts.FindOrAdd(Kind);
+    // Original surface furniture reclaim returns exactly one wood.
+    ++Resources.FindOrAdd(FName(TEXT("wood")));
+    NotifySurvival(TEXT("Reclaimed construction: +1 wood"));
 }
 FString ABlackwaterCharacter::BuildSelection() const
 {
@@ -243,7 +286,8 @@ void ABlackwaterCharacter::PlaceBuild()
     const FVector Anchor=Base->GetActorLocation();
     const auto& D=BWBuildDefinitions[BuildIndex];
     const FName Wood(TEXT("wood")),Stone(TEXT("stone")),Metal(TEXT("metal"));
-    if(ResourceCount(Wood)<D.Wood||ResourceCount(Stone)<D.Stone||ResourceCount(Metal)<D.Metal)
+    BWEconomy::FStock Cost;Cost.Add(Wood,D.Wood);Cost.Add(Stone,D.Stone);Cost.Add(Metal,D.Metal);
+    if(!BWEconomy::CanPay(Resources,BaseStock,Cost,IsAtBase()))
     {NotifySurvival(TEXT("Not enough materials"));return;}
     const float Yaw=Controller?Controller->GetControlRotation().Yaw:GetActorRotation().Yaw;
     FVector Target=GetActorLocation()+FRotator(0,Yaw,0).Vector()*300.f;
@@ -264,17 +308,16 @@ void ABlackwaterCharacter::PlaceBuild()
     auto* Piece=GetWorld()->SpawnActor<ABWBuildPiece>(Record.Ground,FRotator::ZeroRotator);
     if(!Piece||!Piece->Configure(Record))
     {if(Piece)Piece->Destroy();NotifySurvival(TEXT("Could not create piece"));return;}
+    if(!BWEconomy::Pay(Resources,BaseStock,Cost,IsAtBase()))
+    {Piece->Destroy();NotifySurvival(TEXT("Not enough materials"));return;}
     BuiltPieces.Add(Piece);
-    if(D.Wood)Resources.FindOrAdd(Wood)-=D.Wood;
-    if(D.Stone)Resources.FindOrAdd(Stone)-=D.Stone;
-    if(D.Metal)Resources.FindOrAdd(Metal)-=D.Metal;
     NotifySurvival(FString::Printf(TEXT("Built %s"),D.Label));
 }
 
 // Native local preview slot. Never touches browser storage.
 namespace
 {
-    const FString BWPreviewSlot(TEXT("Blackwater_Unreal_Preview_v3"));
+    const FString BWPreviewSlot(TEXT("Blackwater_Unreal_Preview_v4"));
 
     bool GatherPreviewPickups(UWorld* World,TMap<FName,ABWPreviewInteractable*>& Out)
     {
@@ -300,6 +343,8 @@ void ABlackwaterCharacter::SavePreview()
     if(!Save){NotifySurvival(TEXT("Could not create save"));return;}
     Save->MapName=UGameplayStatics::GetCurrentLevelName(this,true);
     Save->Resources=Resources;
+    Save->BaseStock=BaseStock;
+    Save->DismantledCounts=DismantledCounts;
     Save->ClaimedBase=ClaimedBase;
     Save->bHammer=bHammer;
     Save->StarterTools=StarterTools.Array();
@@ -316,10 +361,12 @@ void ABlackwaterCharacter::LoadPreview()
     TMap<FName,ABWPreviewInteractable*> Pickups;
     if(!GatherPreviewPickups(GetWorld(),Pickups))
     {NotifySurvival(TEXT("Preview load unavailable: world markers not ready"));return;}
-    if(!UGameplayStatics::DoesSaveGameExist(BWPreviewSlot,0))
+    const bool bCurrent=UGameplayStatics::DoesSaveGameExist(BWPreviewSlot,0);
+    const FString Slot=bCurrent?BWPreviewSlot:FString(TEXT("Blackwater_Unreal_Preview_v3"));
+    if(!UGameplayStatics::DoesSaveGameExist(Slot,0))
     {NotifySurvival(TEXT("No preview save yet"));return;}
-    const UBWPreviewSave* Save=Cast<UBWPreviewSave>(UGameplayStatics::LoadGameFromSlot(BWPreviewSlot,0));
-    if(!Save||Save->SchemaVersion!=3||Save->MapName!=UGameplayStatics::GetCurrentLevelName(this,true)||
+    const UBWPreviewSave* Save=Cast<UBWPreviewSave>(UGameplayStatics::LoadGameFromSlot(Slot,0));
+    if(!Save||Save->SchemaVersion!=(bCurrent?4:3)||Save->MapName!=UGameplayStatics::GetCurrentLevelName(this,true)||
        Save->Position.ContainsNaN()||Save->Rotation.ContainsNaN())
     {NotifySurvival(TEXT("Incompatible preview save; current progress unchanged"));return;}
     TSet<FName> Consumed;
@@ -331,6 +378,21 @@ void ABlackwaterCharacter::LoadPreview()
         {NotifySurvival(TEXT("Save refers to invalid pickup IDs"));return;}
         Consumed.Add(Id);
         ExpectedResources.FindOrAdd((*Item)->Resource)+=(*Item)->Amount;
+    }
+    // Reconstruct lifetime costs and reclaim credits; check the final aggregate balance.
+    const FName Metal(TEXT("metal"));
+    if((!Save->DismantledCounts.IsEmpty()||!Save->BaseStock.IsEmpty())&&Save->ClaimedBase.IsEmpty())
+    {NotifySurvival(TEXT("Stock or reclaim history without a base"));return;}
+    if(!Save->DismantledCounts.IsEmpty()&&!Save->bHammer)
+    {NotifySurvival(TEXT("Reclaim history without hammer"));return;}
+    for(const auto& Pair:Save->DismantledCounts)
+    {
+        const auto* D=BWBuildDefinition(Pair.Key);
+        if(!D||Pair.Value<=0||Pair.Value>10000)
+        {NotifySurvival(TEXT("Invalid reclaim history"));return;}
+        ExpectedResources.FindOrAdd(FName(TEXT("wood")))+=(1-D->Wood)*Pair.Value;
+        ExpectedResources.FindOrAdd(FName(TEXT("stone")))-=D->Stone*Pair.Value;
+        ExpectedResources.FindOrAdd(Metal)-=D->Metal*Pair.Value;
     }
     // Validate the entire provisional economy before changing either player or world state.
     TSet<FName> RestoredTools;
@@ -350,7 +412,6 @@ void ABlackwaterCharacter::LoadPreview()
     const auto* SavedBase=FindBaseMarker(Save->ClaimedBase);
     if(Save->BuiltPieces.Num()>100||(!Save->BuiltPieces.IsEmpty()&&(!SavedBase||!Save->bHammer)))
     {NotifySurvival(TEXT("Invalid saved construction"));return;}
-    const FName Metal(TEXT("metal"));
     for(const auto& Record:Save->BuiltPieces)
     {
         const auto* D=BWBuildDefinition(Record.Kind);
@@ -364,10 +425,13 @@ void ABlackwaterCharacter::LoadPreview()
         if(D->Metal)ExpectedResources.FindOrAdd(Metal)-=D->Metal;
     }
     for(const auto& Pair:Save->Resources)
-        if(Pair.Value<0||!ExpectedResources.Contains(Pair.Key)||ExpectedResources.FindRef(Pair.Key)!=Pair.Value)
-        {NotifySurvival(TEXT("Invalid saved inventory"));return;}
+        if(Pair.Value<0||(!ExpectedResources.Contains(Pair.Key)&&Pair.Value!=0))
+        {NotifySurvival(TEXT("Invalid saved bag"));return;}
+    for(const auto& Pair:Save->BaseStock)
+        if(Pair.Value<0||Pair.Key==FName(TEXT("bands"))||(!ExpectedResources.Contains(Pair.Key)&&Pair.Value!=0))
+        {NotifySurvival(TEXT("Invalid saved base stock"));return;}
     for(const auto& Pair:ExpectedResources)
-        if(Save->Resources.FindRef(Pair.Key)!=Pair.Value)
+        if(Pair.Value<0||int64(Save->Resources.FindRef(Pair.Key))+int64(Save->BaseStock.FindRef(Pair.Key))!=Pair.Value)
         {NotifySurvival(TEXT("Incomplete saved inventory"));return;}
     if(!Save->ClaimedBase.IsEmpty())
     {
@@ -405,6 +469,8 @@ void ABlackwaterCharacter::LoadPreview()
     GetCharacterMovement()->StopMovementImmediately();
     StretchStarted=-1.f;
     Resources=Save->Resources;
+    BaseStock=Save->BaseStock;
+    DismantledCounts=Save->DismantledCounts;
     ClaimedBase=Save->ClaimedBase;
     StarterTools=MoveTemp(RestoredTools);
     bHammer=Save->bHammer;

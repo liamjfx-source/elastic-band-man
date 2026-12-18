@@ -51,13 +51,14 @@ void ABWPreviewHUD::DrawHUD()
     if(!Font)return;
     const float W=Canvas->ClipX,H=Canvas->ClipY;
     const FLinearColor Gold(.96f,.80f,.42f),White(.94f,.94f,.92f),Panel(0.015f,.025f,.028f,.78f);
-    DrawRect(Panel,12,12,FMath::Min(W-24.f,470.f),126.f);
+    DrawRect(Panel,12,12,FMath::Min(W-24.f,470.f),150.f);
     DrawText(TEXT("BLACKWATER | UNREAL PREVIEW"),Gold,24,21,Font,.90f);
     const FString Bag=FString::Printf(TEXT("Wood %d   Stone %d   Metal %d   Bands %d"),Player->ResourceCount(FName(TEXT("wood"))),Player->ResourceCount(FName(TEXT("stone"))),Player->ResourceCount(FName(TEXT("metal"))),Player->ResourceCount(FName(TEXT("bands"))));
     DrawText(Bag,White,24,46,Font,.82f);
     DrawText(Player->HasHammer()?TEXT("Hammer: crafted"):TEXT("C: hammer (1 wood, 1 stone)"),White,24,70,Font,.82f);
     DrawText(Player->BaseName().IsEmpty()?TEXT("Base: unclaimed"):FString(TEXT("Base: "))+Player->BaseName(),White,24,94,Font,.82f);
     DrawText(Player->Objective(),Gold,24,118,Font,.76f);
+    DrawText(FString::Printf(TEXT("Stored W%d S%d M%d%s"),Player->StoredResourceCount(FName(TEXT("wood"))),Player->StoredResourceCount(FName(TEXT("stone"))),Player->StoredResourceCount(FName(TEXT("metal"))),Player->IsAtBase()?TEXT(" | K deposit / J withdraw"):TEXT("")),White,24,140,Font,.76f);
     const FString Prompt=Player->InteractionPrompt();
     if(!Prompt.IsEmpty())
     {
@@ -66,7 +67,7 @@ void ABWPreviewHUD::DrawHUD()
     }
     const FString Notice=Player->SurvivalNotice();
     if(!Notice.IsEmpty())DrawText(Notice,White,W*.20f,H*.86f,Font,.9f);
-    DrawText(FString(TEXT("B Select | R Rotate | V Place: "))+Player->BuildSelection(),Gold,18,H-74,Font,.72f);
+    DrawText(FString(TEXT("B Select | R Rotate | V Place | X Reclaim: "))+Player->BuildSelection(),Gold,18,H-74,Font,.72f);
     DrawText(TEXT("WASD Move | Shift Run | Space Jump | RMB bounce | E Interact | C Craft"),White,18,H-52,Font,.72f);
     DrawText(FString::Printf(TEXT("1 Axe [%s] | 2 Pickaxe [%s] | 3 Shovel [%s] | P Save | L Load"),
         Player->HasStarterTool(FName(TEXT("stone_axe")))?TEXT("OK"):TEXT("-"),

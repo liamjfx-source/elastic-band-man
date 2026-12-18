@@ -25,6 +25,8 @@ public:
     bool HasHammer() const { return bHammer; }
     bool HasStarterTool(FName Id) const;
     FString BuildSelection() const;
+    int32 StoredResourceCount(FName Key) const;
+    bool IsAtBase() const;
 protected:
     virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
 private:
@@ -32,7 +34,10 @@ private:
     UPROPERTY(VisibleAnywhere) TObjectPtr<UCameraComponent> FollowCamera;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UStaticMeshComponent> PrototypeVisual;
     UPROPERTY(VisibleAnywhere) TObjectPtr<UElasticBandVisual> ElasticVisual;
-    TMap<FName,int32> Resources;
+    TMap<FName,int32> Resources,BaseStock,DismantledCounts;
+    void DepositSupplies();
+    void WithdrawSupplies();
+    void DismantleBuild();
     FString ClaimedBase,Notice;
     float NoticeUntil=0.f;
     int32 CollectedPiles=0;
