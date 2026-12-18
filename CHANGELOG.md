@@ -4,7 +4,13 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.28 Training Finale (live)
+**Current source release:** 0.16.0 Ashwick Pilot
+
+## 0.16.0 · Ashwick Pilot
+- The west road now leads to Ashwick: enter Market Hall, Ashwick Shop, Fire Station and Ashwick Garage. The pilot includes material pickups, resource nodes, claimable buildings and map waypoints.
+- Legacy saves migrate without reordering existing records. Ashwick stays separate from training and the underground dungeon.
+- Browser checks covered both phone layouts, all ten existing missions, training, dungeon, and all seven visual fixtures. The cloud frame-time comparison was inconclusive. The owner requested release and testing; physical-phone FPS is not certified.
+
 
 ## Architecture · BW-WORLD-03A (merged 18 December 2026)
 - Region-keyed spatial index library on main via PR #34 (`4702045c9144f6f5825b7c0240285a62fb6dcabc`): `world/spatial-index.js`, `tests/world-region-isolation.test.js`, `design/BW-WORLD-03.md`.
