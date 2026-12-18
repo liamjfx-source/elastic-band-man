@@ -4,6 +4,7 @@
  * decorative vs usable props. Opt-in host install is available for
  * assembled candidates; this PR does not wire source.html / assemble.
  */
+(function (root) {
 'use strict';
 
 const TASK = 'BW-INTERACT-01';
@@ -325,8 +326,13 @@ function run(affordance, state, prop = {}, player = null) {
   if (kind === 'loot' || kind === 'collect') {
     if (prop.taken) return { ok: false, error: 'Already taken' };
     const material = prop.material || prop.loot;
-    const amount = Number(prop.amount) || 1;
     if (!material || !safeKey(material)) return { ok: false, error: 'Invalid loot' };
+    // Default only when amount is missing; reject non-positive / non-integers.
+    let amount;
+    if (prop.amount === undefined || prop.amount === null) amount = 1;
+    else if (!Number.isSafeInteger(prop.amount) || prop.amount <= 0) {
+      return { ok: false, error: 'Invalid amount' };
+    } else amount = prop.amount;
     state.inv[material] = (state.inv[material] || 0) + amount;
     prop.taken = true;
     state.log.push({ kind, id: affordance.id, material, amount });
@@ -456,4 +462,6 @@ const BWInteract = {
   install
 };
 
-if (typeof module !== 'undefined' && module.exports) module.exports = BWInteract;
+  if (typeof module !== 'undefined' && module.exports) module.exports = BWInteract;
+  else root.BWInteract = BWInteract;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

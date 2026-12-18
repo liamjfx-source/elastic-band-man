@@ -135,4 +135,32 @@ const host = {};
 interact.install(host);
 ok(host.BWInteract && host.BWInteract.TASK === 'BW-INTERACT-01', 'opt-in install attaches lookup');
 
+
+// Invalid loot amounts must not mutate taken / inventory / log.
+{
+  const state = interact.createInteractState();
+  const a = interact.affordanceById('collect_pickup');
+  for (const amount of [-2, 1.25, 0]) {
+    const prop = { x: 0, z: 0, affordanceId: 'collect_pickup', material: 'wood', amount };
+    const before = { taken: prop.taken, inv: { ...state.inv }, log: state.log.length };
+    const r = interact.run(a, state, prop, { x: 0, z: 0 });
+    ok(!r.ok && r.error === 'Invalid amount', 'reject amount ' + amount);
+    ok(prop.taken !== true && state.log.length === before.log, 'no mutate on bad amount ' + amount);
+    ok(Object.keys(state.inv).length === Object.keys(before.inv).length, 'inv unchanged ' + amount);
+  }
+  const okProp = { x: 0, z: 0, affordanceId: 'collect_pickup', material: 'wood' };
+  const r = interact.run(a, state, okProp, { x: 0, z: 0 });
+  ok(r.ok && r.amount === 1 && state.inv.wood === 1, 'missing amount defaults to 1');
+}
+
+// Module IIFE concatenates beside a peer TASK without parse failure.
+{
+  const fs = require('node:fs');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'gameplay', 'interact.js'), 'utf8');
+  const peer = "'use strict';\nconst TASK = 'BW-PEER';\nglobalThis.BWPeer = { TASK };\n";
+  let parsed = true;
+  try { new Function(peer + src); } catch (err) { parsed = false; assert.fail(err.message); }
+  ok(parsed, 'interact IIFE concatenates beside peer TASK');
+}
+
 console.log('BW-INTERACT-01 interact tests: ' + n + ' assertions PASS');
