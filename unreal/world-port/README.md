@@ -4,9 +4,9 @@ This slice exports authored Blackwater v0.16.4 world geometry; it is not yet a c
 
 ## What's here
 
-- 14 source GLBs covering Blackwater, Ashwick, the lab/caves and their transition geometry, four annexes, all 6 training bays, existing static structures, vegetation, and the actual browser dungeon generator captured at 1, 4 and 12 bays. A fifteenth tiny GLB is an import-axis probe, not game content.
-- 186,367 exported triangles and 1,664 source records. The source registry has 33 plots, 23 roads, 6 entrances with exact destinations, 185 resource nodes, 153 pickups, 23 chemical pools, 276 static colliders, 693 editable structure records, and 216 vegetation placements. Original IDs are preserved alongside pinned array-index IDs so reused numeric IDs cannot collide.
-- Factory-colored mesh data, normals, material slots, and precise positions. The browser sky and UV-based sign/decal triangles are excluded and counted. Blender/Unreal preview may not show browser shader lighting, texture atlas, leaf alpha or sign text; those must be reconstructed in the visual slice. Some apparent foliage/built geometry is still the browser's procedural rendering, not the separate original rig/imported assets.
+- 20 source GLBs covering Blackwater, Ashwick, the lab/caves and their transition geometry, four annexes, all 6 training bays, existing static structures, vegetation, and the actual browser dungeon generator captured at 1, 4 and 12 bays. Six of those files are local-space, two-sided protest placards ready to be attached to NPC rigs; they are not spawned loose. One additional tiny GLB is an import-axis probe, not game content.
+- 186,423 exported triangles and 1,687 source records. The source registry has 33 plots, 23 roads, 6 entrances with exact destinations, 185 resource nodes, 153 pickups, 23 chemical pools, 276 static colliders, 693 editable structure records, 216 vegetation placements, and 23 original decor coordinates. The archive also preserves all 19 original bundled static GLBs under `props/`. Seven decor rule references had no bundled file in the pinned browser; they are recorded as unavailable, not silently substituted. The normal Editor import covers the exported regional geometry; the original props can be imported separately for the placement/material pass. Original IDs are preserved alongside pinned array-index IDs so reused numeric IDs cannot collide.
+- Original baked fixed-sign and protest-sign atlases and original pine texture are embedded in the relevant GLBs, with per-vertex UVs, alpha-cutout foliage, and separate unlit sign material. The browser sky is excluded and counted. Unreal material appearance still requires Editor verification; browser shader lighting, ground textures, imported objects and rig assets are separate work.
 - A read-only exporter, glTF/registry validator, and opt-in Unreal Editor importer. The three dungeon snapshots are alternatives, not nested levels or working expansion.
 
 ## Reproduce the assets
@@ -18,7 +18,7 @@ python unreal/tools/export_browser_world.py /path/to/browser-checkout /empty/exp
 python unreal/tools/validate_browser_world.py /empty/export-dir
 ```
 
-The exporter instruments a temporary local build, not the source checkout or production URLs. It stores glTF metres with X/elevation/-Z. The native preview probes the actual Interchange axis permutation and signs; do not assume a preview's transform matches the gameplay origin. Preserve raw placement coordinates when integrating with the native gameplay lane. The manifest checksums identify the binary geometry bundle. The 14 GLBs are in the supplied review bundle and can be reproduced, not embedded as base64 in Git.
+The exporter instruments a temporary local build, not the source checkout or production URLs. It stores glTF metres with X/elevation/-Z. The native preview probes the actual Interchange axis permutation and signs; do not assume a preview's transform matches the gameplay origin. Preserve raw placement coordinates when integrating with the native gameplay lane. The manifest checksums identify the binary geometry bundle. The 20 GLBs are in the supplied review bundle and can be reproduced, not embedded as base64 in Git.
 
 ## Unreal Editor import (pending native verification)
 
@@ -33,4 +33,4 @@ The first command imports assets only. The optional second command uses a separa
 
 ## Integration checks
 
-First verify glTF import in UE 5.9, compare landmark scale/directions to the browser and the established Ashwick preview origin, and validate individual collider types (especially rooms, roof steps, pools and tunnels). Then transfer native material/atlas substitutes, original owned assets and marker-to-gameplay binding on separate claims. The visual geometry can be reviewed before gameplay is connected; do not enable it together with the fallback Ashwick preview or use it as a shipping map yet.
+First verify glTF import in UE 5.9, compare landmark scale/directions to the browser and the established Ashwick preview origin, and validate individual collider types (especially rooms, roof steps, pools and tunnels). Then transfer native lighting/material parity, original owned assets and marker-to-gameplay binding on separate claims. The visual geometry can be reviewed before gameplay is connected; do not enable it together with the fallback Ashwick preview or use it as a shipping map yet.
