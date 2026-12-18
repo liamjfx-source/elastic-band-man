@@ -35,6 +35,9 @@ const BW_FAC_ANCHORS=Object.freeze({
  'b3-foe':{x:-4.2,z:423.6,label:'FOE'},
  'b3-bands':{x:2.4,z:422.8,label:'BANDS'},
  'gate-3':{x:4.5,z:420.4,label:'DOOR'},
+ 'b4-wood':{x:5.2,z:416.6,label:'WOOD'},
+ 'b4-stone':{x:5.2,z:412.2,label:'STONE'},
+ 'b4-metal':{x:1.2,z:412.6,label:'SCRAP'},
  'b4-bench':{x:-5.2,z:415,label:'BENCH'},
  'gate-4':{x:-4.5,z:406.4,label:'DOOR'},
  'b5-hatch':{x:-4,z:398,label:'HATCH'},
@@ -50,6 +53,12 @@ const BW_FAC_DECKS=Object.freeze([
 ]);
 // Soft reset pad for missed stretch landings (also the Bay 2 launch pad).
 const BW_FAC_PAD=Object.freeze({x:-2.0,z:444.8});
+// Bay 4 practice resource nodes (synced into live `nodes` while training so gather() is real).
+const BW_FAC_NODES=Object.freeze([
+ Object.freeze({id:'b4-wood',type:'wood',x:5.2,z:416.6,n:4,max:4,bwFac:true}),
+ Object.freeze({id:'b4-stone',type:'stone',x:5.2,z:412.2,n:4,max:4,bwFac:true}),
+ Object.freeze({id:'b4-metal',type:'metal',x:1.2,z:412.6,n:3,max:3,bwFac:true})
+]);
 // Bay 3 deep OZ-13 pool + stepping stones / banks (same depth constants as main-world pools).
 const BW_FAC_POOLS=Object.freeze([Object.freeze({x:0,z:427.4,w:11.5,d:5.2,flow:0})]);
 const BW_FAC_SAFE=Object.freeze([
@@ -78,9 +87,12 @@ const BW_FAC_SOLIDS=(()=>{const s=[],{x0,x1,z0,z1,wallH:h,gateW}=BW_FAC,t=.5;
  for(const [x,z] of [[4,399],[7,399],[4,402.5],[7,402.5]])prop(x,z,.35,.35,3.4,'post');
  prop(-7.5,385,1.5,1.5,3.6,'tank');prop(-7.5,388.5,1.5,1.5,3.6,'tank');prop(7.6,387,1,2.6,1.3,'console');prop(7.6,383,1,1.4,2.2,'generator');
  return Object.freeze(s.map(Object.freeze))})();
-const bwFac={on:true,engine:null,spawns:0,lastBay:0,ui:null,loadRecovered:null,keyCache:'',dirty:true,bandDemoArmed:false,bandsCollected:false,hadGrip:false,wasFlight:false,climbing:false,pitCool:0,wasPool:false,foeId:'training-crawler'};
+const bwFac={on:true,engine:null,spawns:0,lastBay:0,ui:null,loadRecovered:null,keyCache:'',dirty:true,bandDemoArmed:false,bandsCollected:false,hadGrip:false,wasFlight:false,climbing:false,pitCool:0,wasPool:false,foeId:'training-crawler',invWatch:null};
 // TDZ-safe: function decls hoist, but const bwTraining/bwFac do not — early island()/chemicalAt must not throw.
 function bwFacilityOn(){try{return !!(bwTraining&&bwTraining.active&&bwFac&&bwFac.on)}catch(e){return false}}
+// Bay 4 craft uses real recipes inside the isolated training world (starter blueprints only).
+function bwFacilityWorkshopBase(){return bwFacilityOn()&&bwFacilityBayAt(p.x,p.z)===4}
+function bwFacilityKnownRecipe(r){return bwFacilityOn()&&!!r&&(r.step||0)<=3}
 function bwFacilityLimits(){return [BW_FAC.x0,BW_FAC.x1,BW_FAC.z0,BW_FAC.z1]}
 function bwFacilityContains(x,z,pad=0){return x>=BW_FAC.x0-pad&&x<=BW_FAC.x1+pad&&z>=BW_FAC.z0-pad&&z<=BW_FAC.z1+pad}
 function bwFacilityBayAt(x,z){if(!bwFacilityContains(x,z))return 0;return Math.max(1,Math.min(6,1+Math.floor((BW_FAC.z1-z)/BW_FAC.bayDepth)))}
@@ -106,6 +118,16 @@ function bwFacilitySyncPlatforms(on){
   for(let i=caches.length-1;i>=0;i--)if(caches[i]&&caches[i].bwFac)caches.splice(i,1);
   if(on){const roof=BW_FAC_DECKS.find(d=>d.id==='b2-roof');if(roof)caches.push({x:roof.x,z:roof.z,h:roof.h,w:roof.w,d:roof.d,need:0,bwFac:true,id:'b2-roof'})}
  }
+}
+// Push Bay 4 gather nodes into the live nodes array so gather()/USE harvest is real.
+function bwFacilitySyncNodes(on){
+ if(typeof nodes==='undefined'||!Array.isArray(nodes))return;
+ for(let i=nodes.length-1;i>=0;i--)if(nodes[i]&&nodes[i].bwFac)nodes.splice(i,1);
+ if(on)for(const n of BW_FAC_NODES)nodes.push({id:n.id,type:n.type,x:n.x,z:n.z,n:n.n,max:n.max,bwFac:true});
+}
+function bwFacilityResetNodes(){
+ if(typeof nodes==='undefined'||!Array.isArray(nodes))return;
+ for(const n of nodes)if(n&&n.bwFac)n.n=n.max;
 }
 // Push Bay 3 pool + stones into the live pools/safe arrays so bwPoolGrip / ground / dryFooting reuse main-world climb-out rules.
 function bwFacilitySyncPools(on){
@@ -221,6 +243,11 @@ function bwRenderFacility(){
  const sg=BW_FAC_ANCHORS['b3-sign'];box(sg.x,1.1,sg.z,.12,2.2,.12,steel);box(sg.x,2.15,sg.z,.9,.7,.08,t&&t.anchor==='b3-sign'?gold:[1.8,1.5,.2]);
  if(!bwFac.bandsCollected&&t&&t.anchor==='b3-bands'){const ba=BW_FAC_ANCHORS['b3-bands'];
   for(const [dx,dz] of [[0,0],[-.5,.4],[.5,-.35]]){ring([ba.x+dx,.35,ba.z+dz],.3,.3,[[1,0,0],[0,0,1]],gold,.08,16);box(ba.x+dx,.16,ba.z+dz,.2,.2,.2,[2.5,2.0,.4])}}
+ // Bay 4 gather props (visuals; harvest uses synced nodes).
+ const wn=BW_FAC_ANCHORS['b4-wood'],sn=BW_FAC_ANCHORS['b4-stone'],mn=BW_FAC_ANCHORS['b4-metal'];
+ box(wn.x,.55,wn.z,.7,1.1,.7,t&&t.anchor==='b4-wood'?[1.1,.55,.22]:[.48,.30,.14]);box(wn.x,1.35,wn.z,.95,.55,.95,[.22,.42,.18]);
+ box(sn.x,.45,sn.z,1.1,.9,1.0,t&&t.anchor==='b4-stone'?[.72,.72,.68]:[.42,.42,.40]);
+ box(mn.x,.35,mn.z,.95,.7,.85,t&&t.anchor==='b4-metal'?[.85,.55,.28]:[.45,.32,.22]);box(mn.x,.75,mn.z,.55,.15,.55,[.55,.55,.52]);
  box(-4,.02,398,1.6,.04,1.6,[.36,.38,.40]);box(-4,.05,398,1.2,.02,1.2,[.24,.25,.27]);
  box(0,1.8,BW_FAC.z0+.05,3,3.6,.1,[.06,.07,.07]);box(0,3.75,BW_FAC.z0+.08,3.4,.25,.12,[.35,1.6,1.25]);
  // Active objective: beacon + floor ring on the exact target and chevrons along the routed path.
@@ -241,6 +268,7 @@ function bwFacilityPlot(full,rect,dot,label,X,Y,g){
  for(const pl of BW_FAC_POOLS)rect(pl.x,pl.z,pl.w,pl.d,'#5f9a28');
  for(const s of BW_FAC_SAFE)rect(s.x,s.z,s.w,s.d,'#8a8a7a');
  for(const d of BW_FAC_DECKS)rect(d.x,d.z,d.w,d.d,d.id==='b2-roof'?'#d4a84a':'#c46a32');
+ for(const n of BW_FAC_NODES)rect(n.x,n.z,1.1,1.1,n.type==='wood'?'#6b3e1a':n.type==='stone'?'#8a8a84':'#8a5a32');
  rect(BW_FAC_PAD.x,BW_FAC_PAD.z,2.2,2.2,'#6aa0ff');
  BW_FAC_GATES.forEach((gx,k)=>rect(gx,z1-(k+1)*BW_FAC.bayDepth,BW_FAC.gateW,.7,'#f2c14e'));
  if(full)for(const bay of BW_FAC_BAYS)label('BAY '+bay.bay,X(x0)+6,Y((bay.zMin+bay.zMax)/2)+4,'#c4d9df','left');
@@ -251,10 +279,11 @@ function bwFacilityPlot(full,rect,dot,label,X,Y,g){
 function bwFacilitySpawn(phaseId){const ph=BW_TUT_COURSE.phases.find(x=>x.id===phaseId)||BW_TUT_COURSE.phases[0],bay=BW_FAC_BAYS[ph.bay-1];
  if(typeof bwResetMotion==='function')bwResetMotion();grip=null;flight=null;charging=false;charge=0;
  p.x=bay.spawn.x;p.z=bay.spawn.z;p.y=0;p.vx=p.vy=p.vz=0;yaw=bay.spawn.yaw;p.face=yaw;pitch=.38;underground=false;bwFac.spawns++;
- bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.pitCool=0;bwFac.wasPool=false;
+ bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.pitCool=0;bwFac.wasPool=false;bwFac.invWatch=null;
  // Bay 2 stretch must work after skipping Bay 1 bands or replaying bay2 alone (Stage-0 reach is 10 m).
  if(ph.bay===2&&(p.bands||0)<3){p.bands=3;if(typeof sync==='function')sync()}
  if(ph.bay===3)bwFacilitySyncFoe(true);
+ if(ph.bay===4){bwFacilityResetNodes();if(typeof story!=='undefined'&&story&&story.gear){delete story.gear.axe;if(typeof storyUpdateTool==='function')storyUpdateTool()}}
  if(typeof sceneryKey!=='undefined')sceneryKey=null;if(typeof lastMini!=='undefined')lastMini=-1}
 function bwFacilitySoftResetPad(){
  if(typeof bwResetMotion==='function')bwResetMotion();grip=null;flight=null;charging=false;charge=0;
@@ -276,12 +305,13 @@ function bwTutReadSaved(){try{const raw=bwSaveRead(BW_TRAINING_KEY);if(!raw)retu
 function bwFacilityEnter(resumed){bwFac.on=true;bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.pitCool=0;bwFac.wasPool=false;bwFac.engine=bwTutNewEngine();
  const res=bwFac.engine.restore(resumed?bwTutReadSaved():null);bwFac.loadRecovered=res.recovered;
  worldTime=typeof dayLength!=='undefined'?dayLength*.04:0;
- bwFacilitySyncPlatforms(true);bwFacilitySyncPools(true);bwFacilitySyncFoe(true);
+ bwFacilitySyncPlatforms(true);bwFacilitySyncPools(true);bwFacilitySyncNodes(true);bwFacilitySyncFoe(true);
+ bwFac.invWatch=null;
  if(!(resumed&&bwFacilityContains(p.x,p.z,-.4)&&!bwFacilityBlocked(p.x,p.z,0)))bwFacilitySpawn(bwFac.engine.checkpoint());
  if(typeof sceneryKey!=='undefined')sceneryKey=null;bwFac.dirty=true;
  if(typeof bwGuidanceShow==='function')bwGuidanceShow(true)}
-function bwFacilityExit(){if(typeof bwGuidanceShow==='function')bwGuidanceShow(false);bwFacilitySyncPlatforms(false);bwFacilitySyncPools(false);bwFacilitySyncFoe(false);bwFac.engine=null;bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.wasPool=false;if(typeof sceneryKey!=='undefined')sceneryKey=null}
-function bwFacilityReset(){bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.pitCool=0;bwFac.wasPool=false;bwFac.engine=bwTutNewEngine();bwFac.loadRecovered=null;worldTime=typeof dayLength!=='undefined'?dayLength*.04:0;bwFacilitySyncPlatforms(true);bwFacilitySyncPools(true);bwFacilitySyncFoe(true);bwFacilitySpawn('bay1');bwFac.dirty=true;if(typeof bwGuidanceShow==='function')bwGuidanceShow(true)}
+function bwFacilityExit(){if(typeof bwGuidanceShow==='function')bwGuidanceShow(false);bwFacilitySyncPlatforms(false);bwFacilitySyncPools(false);bwFacilitySyncNodes(false);bwFacilitySyncFoe(false);bwFac.engine=null;bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.wasPool=false;bwFac.invWatch=null;if(typeof sceneryKey!=='undefined')sceneryKey=null}
+function bwFacilityReset(){bwFac.bandDemoArmed=false;bwFac.bandsCollected=false;bwFac.hadGrip=false;bwFac.wasFlight=false;bwFac.climbing=false;bwFac.pitCool=0;bwFac.wasPool=false;bwFac.invWatch=null;bwFac.engine=bwTutNewEngine();bwFac.loadRecovered=null;worldTime=typeof dayLength!=='undefined'?dayLength*.04:0;bwFacilitySyncPlatforms(true);bwFacilitySyncPools(true);bwFacilitySyncNodes(true);bwFacilitySyncFoe(true);bwFacilitySpawn('bay1');bwFac.dirty=true;if(typeof bwGuidanceShow==='function')bwGuidanceShow(true)}
 // Per-update hook (first line of update()): keep the player inside the facility, fixed indoor daylight,
 // evaluate objectives from real state (bands, traversal, pool escape, practice foe), refresh guidance.
 function bwTrainingTick(dt){if(!bwFacilityOn()||!bwFac.engine)return;
@@ -320,9 +350,20 @@ function bwTrainingTick(dt){if(!bwFacilityOn()||!bwFac.engine)return;
  if(trapped)bwFac.wasPool=true;
  if(bwFac.wasPool&&!trapped&&p.y>=-.05){bwFac.engine.event('pool-escape');bwFac.wasPool=false}
  if(typeof hostiles!=='undefined'){const foe=hostiles.find(e=>e&&e.bwFac&&e.id===bwFac.foeId);if(foe&&foe.hp<=0)bwFac.engine.event('foe-down')}
+ // Bay 4: real gather + craft events from inventory / gear changes (not placeholders).
+ if(typeof inv!=='undefined'){
+  const now={wood:inv.wood||0,stone:inv.stone||0,metal:inv.metal||0};
+  if(bwFac.invWatch){
+   if(now.wood>bwFac.invWatch.wood)bwFac.engine.event('gather-wood');
+   if(now.stone>bwFac.invWatch.stone)bwFac.engine.event('gather-stone');
+   if(now.metal>bwFac.invWatch.metal)bwFac.engine.event('gather-metal');
+  }
+  bwFac.invWatch=now;
+ }
+ if(typeof story!=='undefined'&&story&&story.gear&&(story.gear.axe||0)>=2)bwFac.engine.event('craft-axe');
  const running=!!((typeof keys!=='undefined'&&(keys.ShiftLeft||keys.ShiftRight))||(typeof touchRun!=='undefined'&&touchRun));
  bwFac.engine.tick(dt,{x:p.x,z:p.z,y:p.y,air:p.y-ground,yaw,running});
- const bay=bwFacilityBayAt(p.x,p.z);if(bay!==bwFac.lastBay){bwFac.lastBay=bay;bwFac.dirty=true;if(bay===3)bwFacilitySyncFoe(true)}
+ const bay=bwFacilityBayAt(p.x,p.z);if(bay!==bwFac.lastBay){bwFac.lastBay=bay;bwFac.dirty=true;if(bay===3)bwFacilitySyncFoe(true);if(bay===4)bwFacilityResetNodes()}
  if(typeof bwGuidanceFrame==='function')bwGuidanceFrame()}
 function bwTutEvent(name){return bwFacilityOn()&&bwFac.engine?bwFac.engine.event(name):false}
 // Player-facing actions (used by the guidance UI and the ?test hook).

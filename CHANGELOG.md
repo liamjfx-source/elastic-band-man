@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.21 Training Hazards (candidate on cursor/bw-tut-05-2509; live Pages remains 0.15.19 until stacked tut PRs merge)
+**Current source release:** 0.15.22 Training Workshop (candidate on cursor/bw-tut-06-2509; live Pages remains 0.15.19 until stacked tut PRs merge)
+
+## 0.15.22 · Training Workshop
+- Bay 4 teaches gathering and crafting: chop wood, mine stone, salvage scrap, open Bag, craft a Stone axe with real recipe costs, then exit to Bay 5.
+- Practice nodes sync into live `nodes`. Training unlocks starter blueprints and treats Bay 4 as the craft “base” without sandbox cheats. Bay 1–3 lessons and save isolation are unchanged.
 
 ## 0.15.21 · Training Hazards
 - Bay 3 of the Training Facility teaches real OZ-13: warning sign, stepping stones across a deep green pool, deliberate Grab/Climb escape, a practice crawler fight, band heal, then the door to Bay 4.

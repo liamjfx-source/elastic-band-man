@@ -87,7 +87,7 @@ vm.runInContext(`p.x=${pure.BW_FAC_ANCHORS['b3-bands'].x};p.z=${pure.BW_FAC_ANCH
 ok(vm.runInContext("bwFac.engine.current().id==='b3-gate'&&p.hp===100&&bwFac.bandsCollected===true",ctx),'walking over Bay 3 bands heals and advances to gate');
 
 vm.runInContext(`p.x=${pure.BW_FAC_ANCHORS['gate-3'].x};p.z=${pure.BW_FAC_ANCHORS['gate-3'].z};bwTrainingTick(.1)`,ctx);
-ok(vm.runInContext("bwFac.engine.current().id==='b4-bench'&&bwFac.engine.progress().bay===4",ctx),'gate-3 completes Bay 3 and enters Bay 4');
+ok(vm.runInContext("bwFac.engine.current().id==='b4-wood'&&bwFac.engine.progress().bay===4",ctx),'gate-3 completes Bay 3 and enters Bay 4');
 
 // Training death soft-reset (does not flip dead/finish)
 vm.runInContext("bwFac.engine.replayPhase('bay3');bwFacilitySpawn('bay3');p.hp=0;bwFacilityDeath()",ctx);
