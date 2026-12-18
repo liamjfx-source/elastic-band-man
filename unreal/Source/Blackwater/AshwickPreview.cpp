@@ -307,7 +307,10 @@ void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin)
     Scene->RegisterComponent();
     Root->SetActorLocation(Origin);
     UMaterialInterface* Palette=LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
-    if(!Palette)UE_LOG(LogTemp,Warning,TEXT("Ashwick: BasicShapeMaterial missing; using mesh material fallback"));
+    if(!Palette)
+    {
+        UE_LOG(LogTemp,Warning,TEXT("Ashwick: BasicShapeMaterial missing; using mesh material fallback"));
+    }
     else
     {
         TArray<FMaterialParameterInfo> Params;
@@ -315,8 +318,14 @@ void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin)
         Palette->GetAllVectorParameterInfo(Params,Ids);
         bool bHasColor=false;
         for(const FMaterialParameterInfo& Param:Params) if(Param.Name==FName(TEXT("Color"))) bHasColor=true;
-        if(!bHasColor)UE_LOG(LogTemp,Warning,TEXT("Ashwick: palette material has no Color vector parameter"));
-        else UE_LOG(LogTemp,Display,TEXT("Ashwick: explicit palette material Color parameter verified"));
+        if(!bHasColor)
+        {
+            UE_LOG(LogTemp,Warning,TEXT("Ashwick: palette material has no Color vector parameter"));
+        }
+        else
+        {
+            UE_LOG(LogTemp,Display,TEXT("Ashwick: explicit palette material Color parameter verified"));
+        }
     }
     FBuilder B(Root,Cube,Palette);
     B.Box(-134,76.5f,-.15f,134,123,.30f,Concrete);
