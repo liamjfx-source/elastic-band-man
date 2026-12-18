@@ -111,6 +111,23 @@ void main(){
  gl_Position=uVP*vec4(pt,1.);
  if(aCol.r<0.)gl_Position.z=gl_Position.w*.99998;
 }`;
+// Global camera view corridor; shared by world, static model and foliage shaders.
+const bwCameraCutGLSL=`
+uniform vec4 uBWCameraCut;
+bool bwCameraObstruction(vec3 point,vec3 lens){
+ if(uBWCameraCut.w<.5)return false;
+ vec3 ray=uBWCameraCut.xyz-lens;
+ float len=length(ray);
+ if(len<.5)return false;
+ vec3 dir=ray/len,delta=point-lens;
+ float along=dot(delta,dir);
+ if(along<-.05||along>len+.12)return false;
+ vec3 offset=delta-dir*along;
+ float r=mix(.78,1.45,clamp(along/len,0.,1.));
+ return dot(offset,offset)<r*r;
+}`;
+const bwCameraCutData=new Float32Array(4),bwCameraCutOff=new Float32Array(4);
+let bwCameraActorPass=false;
 const fs=(deriv?'#extension GL_OES_standard_derivatives : enable\n':'')+`#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -120,6 +137,7 @@ varying mediump vec3 vCol;
 varying vec3 vPos;
 varying mediump float vMat;
 uniform vec3 uEye,uPlayer;
+${bwCameraCutGLSL}
 uniform vec4 uPlot,uWet,uEnemyFeet;
 uniform vec4 uGridLights[3];
 uniform float uDay,uSurface,uClock;
@@ -131,6 +149,7 @@ float lobe(vec3 a,vec3 n,vec3 v,float gloss){
 }
 void main(){
  vec3 P=vPos,V=normalize(uEye-P);
+ if(vCol.r>=0.&&bwCameraObstruction(P,uEye))discard;
  float d=length(uEye-P),day=uSurface*(uDay-.18)*1.22;
  vec3 N=${deriv?'normalize(cross(dFdx(P),dFdy(P)))':'vec3(0.,1.,0.)'};
  float facing=clamp(dot(N,V),0.,1.);
@@ -374,8 +393,8 @@ function bwLinkWorld(fragment){
 }
 let pr;
 try{pr=bwLinkWorld(fsWorld)}catch(e){if(fsWorld===fs)throw e;console.warn('BW-39 world shader fallback:',e.message);pr=bwLinkWorld(fs)}
-gl.useProgram(pr);let apos=gl.getAttribLocation(pr,'aPos'),acol=gl.getAttribLocation(pr,'aCol'),uvp=gl.getUniformLocation(pr,'uVP'),ueye=gl.getUniformLocation(pr,'uEye'),upl=gl.getUniformLocation(pr,'uPlayer'),uGrid=gl.getUniformLocation(pr,'uGridLights[0]'),uday=gl.getUniformLocation(pr,'uDay'),usurface=gl.getUniformLocation(pr,'uSurface'),uclock=gl.getUniformLocation(pr,'uClock');const bwShadowFeet=gl.getUniformLocation(pr,'uBWShadowFeet');const bwContactView=gl.getUniformLocation(pr,'uBWContactView');gl.enable(gl.DEPTH_TEST);gl.clearColor(.027,.038,.04,1);let sb=gl.createBuffer(),db=gl.createBuffer(),mesh=[];
-const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/(Math.hypot(...a)||1)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function matmul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o}function look(e,t){let z=norm(sub(e,t)),x=norm(cross([0,1,0],z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]}function perspective(a){let f=zoom/Math.tan(Math.PI/6),n=.09,far=125;return [f/a,0,0,0,0,f,0,0,0,blueprint?(innerHeight<500?-.18:-.12):0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]}
+gl.useProgram(pr);let apos=gl.getAttribLocation(pr,'aPos'),acol=gl.getAttribLocation(pr,'aCol'),uvp=gl.getUniformLocation(pr,'uVP'),ueye=gl.getUniformLocation(pr,'uEye'),upl=gl.getUniformLocation(pr,'uPlayer'),uGrid=gl.getUniformLocation(pr,'uGridLights[0]'),uday=gl.getUniformLocation(pr,'uDay'),usurface=gl.getUniformLocation(pr,'uSurface'),uclock=gl.getUniformLocation(pr,'uClock');const bwCameraCutUniform=gl.getUniformLocation(pr,'uBWCameraCut');const bwShadowFeet=gl.getUniformLocation(pr,'uBWShadowFeet');const bwContactView=gl.getUniformLocation(pr,'uBWContactView');gl.enable(gl.DEPTH_TEST);gl.clearColor(.027,.038,.04,1);let sb=gl.createBuffer(),db=gl.createBuffer(),mesh=[];
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>mul(a,1/(Math.hypot(...a)||1)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function matmul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let k=0;k<4;k++)o[c*4+r]+=a[k*4+r]*b[c*4+k];return o}function look(e,t){let z=norm(sub(e,t)),x=norm(cross([0,1,0],z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]}function perspective(a){let f=Math.max(.72,zoom)/Math.tan(Math.PI/6),n=.09,far=155;return [f/a,0,0,0,0,f,0,0,0,blueprint?(innerHeight<500?-.18:-.12):0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]}
 function tri(a,b,c,col){let [r,g,bv]=col;mesh.push(a[0],a[1],a[2],r,g,bv,b[0],b[1],b[2],r,g,bv,c[0],c[1],c[2],r,g,bv)}function quad(a,b,c,d,col){tri(a,b,c,col);tri(a,c,d,col)}function oriented(c,u,v,w,col){let p=[];for(let j=0;j<8;j++)p.push(add(c,add(mul(u,j&1?1:-1),add(mul(v,j&2?1:-1),mul(w,j&4?1:-1)))));for(let [a,b,c,d,s] of [[0,1,3,2,.66],[4,6,7,5,.79],[0,4,5,1,.52],[2,3,7,6,1.05],[0,2,6,4,.73],[1,5,7,3,.88]])quad(p[a],p[b],p[c],p[d],mul(col,s))}function box(x,y,z,w,h,d,col){oriented([x,y,z],[w/2,0,0],[0,h/2,0],[0,0,d/2],col)}function rod(a,b,r,col){let axis=sub(b,a),n=norm(axis),u=norm(cross(n,Math.abs(n[1])>.9?[1,0,0]:[0,1,0])),v=cross(n,u);oriented(mul(add(a,b),.5),mul(u,r),mul(axis,.5),mul(v,r),col)}function ring(c,r1,r2,rot,col,th=.035,segments=16){
  const axis=mul(norm(cross(rot[0],rot[1])),th);
  let prev;
@@ -2086,12 +2105,14 @@ const canopy=gl.createProgram();
 gl.attachShader(canopy,shader(gl.VERTEX_SHADER,`
 attribute vec3 aPos,aCol;
 uniform mat4 vp;
-uniform vec3 eye;
+uniform mediump vec3 eye;
 uniform float day;
 varying mediump vec3 leaf;
 varying mediump vec3 haze;
 varying mediump float veil;
+varying mediump vec3 cameraLeafPos;
 void main(){
+ cameraLeafPos=aPos;
  gl_Position=vp*vec4(aPos,1.);
  vec3 delta=aPos-eye;
  float d=length(delta);
@@ -2104,10 +2125,14 @@ void main(){
 gl.attachShader(canopy,shader(gl.FRAGMENT_SHADER,`
 precision mediump float;
 uniform sampler2D pine;
+uniform mediump vec3 eye;
+${bwCameraCutGLSL}
+varying mediump vec3 cameraLeafPos;
 varying mediump vec3 leaf;
 varying mediump vec3 haze;
 varying mediump float veil;
 void main(){
+ if(bwCameraObstruction(cameraLeafPos,eye))discard;
  vec4 sampleLeaf=texture2D(pine,leaf.xy);
  if(sampleLeaf.a<.27)discard;
  vec3 col=sampleLeaf.rgb*vec3(.84,.95,.89)*leaf.z;
@@ -2116,13 +2141,13 @@ void main(){
 gl.bindAttribLocation(canopy,apos,'aPos');gl.bindAttribLocation(canopy,acol,'aCol');
 gl.linkProgram(canopy);
 if(!gl.getProgramParameter(canopy,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(canopy));
-const canopyVP=gl.getUniformLocation(canopy,'vp'),canopyEye=gl.getUniformLocation(canopy,'eye'),canopyDay=gl.getUniformLocation(canopy,'day');
+const canopyVP=gl.getUniformLocation(canopy,'vp'),canopyEye=gl.getUniformLocation(canopy,'eye'),canopyDay=gl.getUniformLocation(canopy,'day'),canopyCut=gl.getUniformLocation(canopy,'uBWCameraCut');
 gl.useProgram(canopy);gl.uniform1i(gl.getUniformLocation(canopy,'pine'),4);gl.useProgram(pr);
 let sprayStart=0;
 function drawCanopy(eye){
  if(underground||p.z<=14)return;
  gl.useProgram(canopy);gl.uniformMatrix4fv(canopyVP,false,cameraMatrix);
- gl.uniform3fv(canopyEye,eye);gl.uniform1f(canopyDay,(daylight()-.18)/.82);
+ gl.uniform3fv(canopyEye,eye);gl.uniform4fv(canopyCut,bwCameraCutData);gl.uniform1f(canopyDay,(daylight()-.18)/.82);
  if(sceneryCount>sprayStart){
   draw(scenery,0);
   gl.drawArrays(gl.TRIANGLES,sprayStart/6,(sceneryCount-sprayStart)/6);
@@ -2962,26 +2987,22 @@ function cutaway(q){
  if(!interior||q.plot!==interior.name||(interior===cabinPlot&&cabinActive())||bwBuildingActive(interior))return false;
  return (cutRoom&&q.kind==='partition')||q.kind==='roof'||(!q.kind&&(cutX*(q.x-interior.x)>3.9||cutZ*(q.z-interior.z)>3.9));
 }
+function bwCameraDistance(z,base=6.6){return base*Math.max(1,Math.pow(.72/Math.max(.28,z),1.35));}
 function cameraPose(){
  interior=!underground&&p.y<2.95&&plots.find(b=>Math.abs(p.x-b.x)<(b===cabinPlot&&cabinActive()?3.55:4)&&Math.abs(p.z-b.z)<(b===cabinPlot&&cabinActive()?3.2:4)&&structures.some(q=>q.plot===b.name&&q.n>0&&!q.kind));
  cutX=cutZ=0;cutRoom=false;
  if(blueprint)return constructionCamera();
- if(!underground&&p.y<2.35&&(bwBuildingActive(interior)||(cabinActive()&&(interior===cabinPlot||(Math.abs(p.x-cabinDoor().x)<.92&&Math.abs(p.z-cabinDoor().z)<.95))))){
-  const a=clamp(pitch,-.8,.8),eye=[p.x,p.y+1.70,p.z];
-  const dir=[Math.sin(yaw)*Math.cos(a),-Math.sin(a),-Math.cos(yaw)*Math.cos(a)];
-  arm=.6;armTime=now;return {eye,target:add(eye,dir)};
- }
  if(interior){
   const angle=clamp(.53+pitch*.61,.42,1.12);
   const target=[p.x,p.y+1.04,p.z];
-  arm=5.9;armTime=now;
+  arm=bwCameraDistance(zoom,5.9);armTime=now;
   const eye=add(target,mul([-Math.sin(yaw)*Math.cos(angle),Math.sin(angle),Math.cos(yaw)*Math.cos(angle)],arm));
   const side=d=>Math.abs(d)>(interior===cabinPlot&&cabinActive()?2.85:3.32)?Math.sign(d):0;
   cutRoom=(eye[2]-interior.z+1.25)*(p.z-interior.z+1.25)<0;cutX=side(eye[0]-interior.x);cutZ=side(eye[2]-interior.z);
   return {target,eye};
  }
  // Pivot to a clear sightline when looking steeply up at a mast.
- if(pitch<-.18&&p.z>14&&!underground){
+ if(pitch<-.18&&p.z>14&&!underground&&zoom>=1){
   const eye=[p.x,p.y+1.64,p.z],dir=[Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)];
   arm=1;armTime=now;
   return {eye,target:add(eye,dir)};
@@ -2990,19 +3011,12 @@ function cameraPose(){
  // or touching the player's pinch setting. Keep the usual collision ray.
  const poolView=bwPoolTrapped(),baseAngle=pitch+fightLift*Math.max(0,Math.min(.35,.84-pitch));
  const recoveryView=poolView?clamp((-p.y-.11)/1.2,0,1):0;
- const angle=baseAngle+recoveryView*Math.max(0,.87-baseAngle);
+ const angle=Math.max(.12,baseAngle+recoveryView*Math.max(0,.87-baseAngle));
  const target=[p.x,poolView?Math.max(.22,p.y+1.54):p.y+1.54,p.z],dir=[-Math.sin(yaw)*Math.cos(angle),Math.sin(angle),Math.cos(yaw)*Math.cos(angle)];
- const limit=6.6;
- let free=limit;
- for(let i=1;i<=32;i++){
-  let d=limit*i/32;
-  if(cameraBlocked(target[0]+dir[0]*d,target[1]+dir[1]*d,target[2]+dir[2]*d)){
-   free=Math.max(.18,d-limit/32);break;
-  }
- }
- // Pull in immediately to avoid clipping. Ease out after clearing a wall.
- let dt=Math.max(0,now-armTime);armTime=now;
- arm=Math.min(free,arm+(free-arm)*(1-Math.exp(-9*dt)));
+ // Occluding geometry yields to the camera rather than collapsing its arm.
+ const limit=bwCameraDistance(zoom);
+ const dt=Math.max(0,now-armTime);armTime=now;
+ arm=arm+(limit-arm)*(1-Math.exp(-12*dt));
  return {target,eye:add(target,mul(dir,arm))};
 }
 // Omit a suspended section only when it lies between the lens and the player.
@@ -3293,8 +3307,8 @@ function createMeshyRenderer(data,rigged){
   function decode(s,Type){let a=atob(s), bytes=new Uint8Array(a.length);for(let i=0;i<a.length;i++)bytes[i]=a.charCodeAt(i);return new Type(bytes.buffer);}
   function buffer(data,target){let b=gl.createBuffer();gl.bindBuffer(target,b);gl.bufferData(target,data,gl.STATIC_DRAW);return b;}
   function loadTexture(url){return new Promise((resolve,reject)=>{let image=new Image();image.onload=()=>{try{let t=gl.createTexture();let active=gl.getParameter(gl.ACTIVE_TEXTURE);gl.activeTexture(gl.TEXTURE0);let old=gl.getParameter(gl.TEXTURE_BINDING_2D),flip=gl.getParameter(gl.UNPACK_FLIP_Y_WEBGL);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.generateMipmap(gl.TEXTURE_2D);gl.bindTexture(gl.TEXTURE_2D,old);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,flip);gl.activeTexture(active);resolve(t);}catch(e){reject(e);}};image.onerror=()=>reject(Error('Texture decoding failed'));image.src=url;});}
-  async function init(){try{status('Loading Meshy character…');let pos=decode(data.positions,Float32Array),norm=decode(data.normals,Float32Array),uv=decode(data.uvs,Float32Array),idx=decode(data.indices,Uint16Array);if(pos.length!==norm.length||uv.length*3!==pos.length*2||idx.length%3)throw Error('Invalid mesh arrays');program=gl.createProgram();const a=makeShader(gl.VERTEX_SHADER,vs),b=makeShader(gl.FRAGMENT_SHADER,meshFragment);gl.attachShader(program,a);gl.attachShader(program,b);gl.linkProgram(program);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));locations={};for(let n of (rigged?['aPosition','aNormal','aUV','aJoints','aWeights']:['aPosition','aNormal','aUV']))locations[n]=gl.getAttribLocation(program,n);for(let n of ['uVP','uOrigin','uFacing','uTime','uSpeed','uHealth','uAttack','uCharge','uSize','uLanding','uBase','uNormal','uRough','uGridLights[0]','uEye','uDay','uSurface','uPlayer','uClock','uPlot','uWet','uEnemyFeet','grain','shadowMap','signs','soil'])locations[n]=gl.getUniformLocation(program,n);if(rigged)locations.uBones=gl.getUniformLocation(program,'uBones[0]');const oldAB=gl.getParameter(gl.ARRAY_BUFFER_BINDING),oldEB=gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING);buffers=[buffer(pos,gl.ARRAY_BUFFER),buffer(norm,gl.ARRAY_BUFFER),buffer(uv,gl.ARRAY_BUFFER),buffer(idx,gl.ELEMENT_ARRAY_BUFFER)];if(rigged){buffers.push(buffer(decode(data.joints,Float32Array),gl.ARRAY_BUFFER),buffer(decode(data.weights,Float32Array),gl.ARRAY_BUFFER));for(let [name,c] of Object.entries(data.clips))clips[name]={...c,data:decode(c.matrices,Float32Array)};}gl.bindBuffer(gl.ARRAY_BUFFER,oldAB);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,oldEB);count=idx.length;textures=await Promise.all(data.textures.map(loadTexture));ready=true;status('Meshy character · ready');}catch(e){failed=true;console.warn('Meshy fallback:',e);status('Procedural character · fallback');}}
-  function draw(vp,eye,origin,face,time,speed,health,attack,charge,day,surface,size,ranges=null,work=null){if(!ready)return;const prev=gl.getParameter(gl.CURRENT_PROGRAM),oldArray=gl.getParameter(gl.ARRAY_BUFFER_BINDING),oldElement=gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING),oldActive=gl.getParameter(gl.ACTIVE_TEXTURE);const priorTextures=[];for(let i=0;i<3;i++){gl.activeTexture(gl.TEXTURE0+5+i);priorTextures.push(gl.getParameter(gl.TEXTURE_BINDING_2D));}const priorAttrs=(rigged?['aPosition','aNormal','aUV','aJoints','aWeights']:['aPosition','aNormal','aUV']).map(n=>{const a=locations[n];return {a,enabled:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_ENABLED),buffer:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING),size:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_SIZE),type:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_TYPE),normalized:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_NORMALIZED),stride:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_STRIDE),offset:gl.getVertexAttribOffset(a,gl.VERTEX_ATTRIB_ARRAY_POINTER)}});try{gl.useProgram(program);let attrs=[['aPosition',3],['aNormal',3],['aUV',2]];attrs.forEach(([name,size],i)=>{let a=locations[name];gl.bindBuffer(gl.ARRAY_BUFFER,buffers[i]);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,size,gl.FLOAT,false,0,0);});if(rigged){for(const [name,idx] of [['aJoints',4],['aWeights',5]]){let a=locations[name];gl.bindBuffer(gl.ARRAY_BUFFER,buffers[idx]);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,4,gl.FLOAT,false,0,0);}animate(time,speed,work,origin,face,size);drawSquash=bwComposeHurtShape(bwElasticShape(time)+(work?.impact||0)*.055,bwHurtFrame);gl.uniform1f(locations.uLanding,drawSquash);}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffers[3]);gl.uniformMatrix4fv(locations.uVP,false,vp);gl.uniform3fv(locations.uEye,eye);gl.uniform4fv(locations['uGridLights[0]'],gridLightData);gl.uniform3fv(locations.uOrigin,origin);gl.uniform2f(locations.uFacing,Math.sin(face),Math.cos(face));for(let [k,v] of Object.entries({uTime:time,uSpeed:speed,uHealth:health,uAttack:attack,uCharge:charge,uDay:day,uSurface:surface,uSize:size,uClock:time}))gl.uniform1f(locations[k],v);for(const name of ['uPlayer','uPlot','uWet','uEnemyFeet']){const v=gl.getUniform(pr,gl.getUniformLocation(pr,name));if(name==='uPlayer')gl.uniform3fv(locations[name],v);else gl.uniform4fv(locations[name],v);}for(const name of ['grain','shadowMap','signs','soil'])gl.uniform1i(locations[name],gl.getUniform(pr,gl.getUniformLocation(pr,name)));for(let i=0;i<3;i++){gl.activeTexture(gl.TEXTURE0+5+i);gl.bindTexture(gl.TEXTURE_2D,textures[i]);gl.uniform1i(locations[['uBase','uNormal','uRough'][i]],5+i);}if(ranges){for(const [start,length] of ranges)gl.drawElements(gl.TRIANGLES,length,gl.UNSIGNED_SHORT,start*2);}else gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);}finally{for(const a of priorAttrs){if(a.buffer){gl.bindBuffer(gl.ARRAY_BUFFER,a.buffer);gl.vertexAttribPointer(a.a,a.size,a.type,a.normalized,a.stride,a.offset);}if(a.enabled)gl.enableVertexAttribArray(a.a);else gl.disableVertexAttribArray(a.a);}gl.bindBuffer(gl.ARRAY_BUFFER,oldArray);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,oldElement);for(let i=0;i<3;i++){gl.activeTexture(gl.TEXTURE0+5+i);gl.bindTexture(gl.TEXTURE_2D,priorTextures[i]);}gl.activeTexture(oldActive);gl.useProgram(prev);}}
+  async function init(){try{status('Loading Meshy character…');let pos=decode(data.positions,Float32Array),norm=decode(data.normals,Float32Array),uv=decode(data.uvs,Float32Array),idx=decode(data.indices,Uint16Array);if(pos.length!==norm.length||uv.length*3!==pos.length*2||idx.length%3)throw Error('Invalid mesh arrays');program=gl.createProgram();const a=makeShader(gl.VERTEX_SHADER,vs),b=makeShader(gl.FRAGMENT_SHADER,meshFragment);gl.attachShader(program,a);gl.attachShader(program,b);gl.linkProgram(program);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));locations={};for(let n of (rigged?['aPosition','aNormal','aUV','aJoints','aWeights']:['aPosition','aNormal','aUV']))locations[n]=gl.getAttribLocation(program,n);for(let n of ['uVP','uOrigin','uFacing','uTime','uSpeed','uHealth','uAttack','uCharge','uSize','uLanding','uBase','uNormal','uRough','uGridLights[0]','uBWCameraCut','uEye','uDay','uSurface','uPlayer','uClock','uPlot','uWet','uEnemyFeet','grain','shadowMap','signs','soil'])locations[n]=gl.getUniformLocation(program,n);if(rigged)locations.uBones=gl.getUniformLocation(program,'uBones[0]');const oldAB=gl.getParameter(gl.ARRAY_BUFFER_BINDING),oldEB=gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING);buffers=[buffer(pos,gl.ARRAY_BUFFER),buffer(norm,gl.ARRAY_BUFFER),buffer(uv,gl.ARRAY_BUFFER),buffer(idx,gl.ELEMENT_ARRAY_BUFFER)];if(rigged){buffers.push(buffer(decode(data.joints,Float32Array),gl.ARRAY_BUFFER),buffer(decode(data.weights,Float32Array),gl.ARRAY_BUFFER));for(let [name,c] of Object.entries(data.clips))clips[name]={...c,data:decode(c.matrices,Float32Array)};}gl.bindBuffer(gl.ARRAY_BUFFER,oldAB);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,oldEB);count=idx.length;textures=await Promise.all(data.textures.map(loadTexture));ready=true;status('Meshy character · ready');}catch(e){failed=true;console.warn('Meshy fallback:',e);status('Procedural character · fallback');}}
+  function draw(vp,eye,origin,face,time,speed,health,attack,charge,day,surface,size,ranges=null,work=null){if(!ready)return;const prev=gl.getParameter(gl.CURRENT_PROGRAM),oldArray=gl.getParameter(gl.ARRAY_BUFFER_BINDING),oldElement=gl.getParameter(gl.ELEMENT_ARRAY_BUFFER_BINDING),oldActive=gl.getParameter(gl.ACTIVE_TEXTURE);const priorTextures=[];for(let i=0;i<3;i++){gl.activeTexture(gl.TEXTURE0+5+i);priorTextures.push(gl.getParameter(gl.TEXTURE_BINDING_2D));}const priorAttrs=(rigged?['aPosition','aNormal','aUV','aJoints','aWeights']:['aPosition','aNormal','aUV']).map(n=>{const a=locations[n];return {a,enabled:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_ENABLED),buffer:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_BUFFER_BINDING),size:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_SIZE),type:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_TYPE),normalized:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_NORMALIZED),stride:gl.getVertexAttrib(a,gl.VERTEX_ATTRIB_ARRAY_STRIDE),offset:gl.getVertexAttribOffset(a,gl.VERTEX_ATTRIB_ARRAY_POINTER)}});try{gl.useProgram(program);let attrs=[['aPosition',3],['aNormal',3],['aUV',2]];attrs.forEach(([name,size],i)=>{let a=locations[name];gl.bindBuffer(gl.ARRAY_BUFFER,buffers[i]);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,size,gl.FLOAT,false,0,0);});if(rigged){for(const [name,idx] of [['aJoints',4],['aWeights',5]]){let a=locations[name];gl.bindBuffer(gl.ARRAY_BUFFER,buffers[idx]);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,4,gl.FLOAT,false,0,0);}animate(time,speed,work,origin,face,size);drawSquash=bwComposeHurtShape(bwElasticShape(time)+(work?.impact||0)*.055,bwHurtFrame);gl.uniform1f(locations.uLanding,drawSquash);}gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buffers[3]);gl.uniformMatrix4fv(locations.uVP,false,vp);gl.uniform3fv(locations.uEye,eye);gl.uniform4fv(locations.uBWCameraCut,rigged||bwCameraActorPass?bwCameraCutOff:bwCameraCutData);gl.uniform4fv(locations['uGridLights[0]'],gridLightData);gl.uniform3fv(locations.uOrigin,origin);gl.uniform2f(locations.uFacing,Math.sin(face),Math.cos(face));for(let [k,v] of Object.entries({uTime:time,uSpeed:speed,uHealth:health,uAttack:attack,uCharge:charge,uDay:day,uSurface:surface,uSize:size,uClock:time}))gl.uniform1f(locations[k],v);for(const name of ['uPlayer','uPlot','uWet','uEnemyFeet']){const v=gl.getUniform(pr,gl.getUniformLocation(pr,name));if(name==='uPlayer')gl.uniform3fv(locations[name],v);else gl.uniform4fv(locations[name],v);}for(const name of ['grain','shadowMap','signs','soil'])gl.uniform1i(locations[name],gl.getUniform(pr,gl.getUniformLocation(pr,name)));for(let i=0;i<3;i++){gl.activeTexture(gl.TEXTURE0+5+i);gl.bindTexture(gl.TEXTURE_2D,textures[i]);gl.uniform1i(locations[['uBase','uNormal','uRough'][i]],5+i);}if(ranges){for(const [start,length] of ranges)gl.drawElements(gl.TRIANGLES,length,gl.UNSIGNED_SHORT,start*2);}else gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0);}finally{for(const a of priorAttrs){if(a.buffer){gl.bindBuffer(gl.ARRAY_BUFFER,a.buffer);gl.vertexAttribPointer(a.a,a.size,a.type,a.normalized,a.stride,a.offset);}if(a.enabled)gl.enableVertexAttribArray(a.a);else gl.disableVertexAttribArray(a.a);}gl.bindBuffer(gl.ARRAY_BUFFER,oldArray);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,oldElement);for(let i=0;i<3;i++){gl.activeTexture(gl.TEXTURE0+5+i);gl.bindTexture(gl.TEXTURE_2D,priorTextures[i]);}gl.activeTexture(oldActive);gl.useProgram(prev);}}
   const loaded=init();return {get ready(){return ready&&!failed},get failed(){return failed},loaded,draw,get clip(){return lastClip},get landing(){return bwRigStretch()?0:drawSquash},get shape(){return drawSquash},jointPoint(index,point,origin,face,size){if(!rigged||!ready)return null;let o=index*16,m=pose,[x,y,z]=point,scale=1.34*size,X=(m[o]*x+m[o+4]*y+m[o+8]*z+m[o+12])*scale,Y=(m[o+1]*x+m[o+5]*y+m[o+9]*z+m[o+13])*scale,Z=(m[o+2]*x+m[o+6]*y+m[o+10]*z+m[o+14])*scale;const wide=1+drawSquash*.5;return [origin[0]+(-Math.cos(face)*X+Math.sin(face)*Z)*wide,origin[1]+Y*(1-drawSquash),origin[2]+(-Math.sin(face)*X-Math.cos(face)*Z)*wide];}};
 }
 /* Blackwater static Meshy asset import: visual replacements only. Never changes world state. */
@@ -3474,7 +3488,7 @@ function useMeshyPose(work=bwWorkPose()){
  return useMeshyCharacter&&meshyPlayer.ready&&(bwRigClimb()||bwRigStretch()||!!work||(!grip&&!flight?.high&&!(now-attackAt>=0&&now-attackAt<.28)));
 }
 
-function render(dialogueFrame=false){bwSyncRuntimeRegion();if(!dialogueFrame)bwUpdateHurtVisual(now);let scale=Math.min(bwFast()?bwScale:quality,devicePixelRatio,1500/canvas.clientWidth,1200/canvas.clientHeight),w=Math.max(1,Math.floor(canvas.clientWidth*scale)),h=Math.max(1,Math.floor(canvas.clientHeight*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}const {target,eye}=cameraPose();gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(uvp,false,cameraMatrix=matmul(perspective(w/Math.max(1,h)),look(eye,target)));gl.uniform3fv(ueye,eye);gl.uniform3fv(upl,target);if(bwShadowFeet!==null){const bodyVisible=arm>Math.max(1.6,2.25*zoom*fightLift);const supportedHeight=p.y>.3?walkHeight(p.x,p.z,p.y):0;const h=clamp(p.y,0,10),sun=clamp((daylight()-.18)/.82,0,1);
+function render(dialogueFrame=false){bwSyncRuntimeRegion();if(!dialogueFrame)bwUpdateHurtVisual(now);let scale=Math.min(bwFast()?bwScale:quality,devicePixelRatio,1500/canvas.clientWidth,1200/canvas.clientHeight),w=Math.max(1,Math.floor(canvas.clientWidth*scale)),h=Math.max(1,Math.floor(canvas.clientHeight*scale));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}const {target,eye}=cameraPose();bwCameraCutData[0]=p.x;bwCameraCutData[1]=p.y+1.10;bwCameraCutData[2]=p.z;bwCameraCutData[3]=arm>1.6?1:0;gl.uniform4fv(bwCameraCutUniform,bwCameraCutData);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(uvp,false,cameraMatrix=matmul(perspective(w/Math.max(1,h)),look(eye,target)));gl.uniform3fv(ueye,eye);gl.uniform3fv(upl,target);if(bwShadowFeet!==null){const bodyVisible=arm>Math.max(1.6,2.25*zoom*fightLift);const supportedHeight=p.y>.3?walkHeight(p.x,p.z,p.y):0;const h=clamp(p.y,0,10),sun=clamp((daylight()-.18)/.82,0,1);
  const fade=clamp((h-2)/7,0,1),opacity=.30*sun*(1-fade*fade*(3-2*fade));
  gl.uniform4f(bwShadowFeet,p.x+1.05*(.35+h),p.z+1.73*(.35+h),1/(1.25+.06*h),
   bwShadowEnabled(p,underground,interior,blueprint,grip,bodyVisible,supportedHeight)?opacity:0);}gl.uniform3f(bwContactView,p.x,p.z,!underground&&p.z>14&&!interior&&!blueprint?1:0);gl.uniform1f(uday,daylight());gl.uniform1f(usurface,(!underground&&p.z>14)?1:0);gl.uniform1f(uclock,now);gridLights();lightScene();gl.clearColor(.025+daylight()*.15*(p.z>14&&!underground),.038+daylight()*.18*(p.z>14&&!underground),.041+daylight()*.16*(p.z>14&&!underground),1);sunMap();mesh=[];
@@ -3520,7 +3534,8 @@ function render(dialogueFrame=false){bwSyncRuntimeRegion();if(!dialogueFrame)bwU
 }
 if(charging)previewStretch();
 const workPose=dialogueFrame?null:bwWorkPose(),showMeshy=arm>Math.max(1.6,2.25*zoom*fightLift)&&useMeshyPose(workPose);
-if(arm>Math.max(1.6,2.25*zoom*fightLift)&&!showMeshy)model(p.x,p.y,p.z,p.face,p.hp,now);
+const actorVisible=arm>Math.max(1.6,2.25*zoom*fightLift);
+ let actorMesh=null;if(actorVisible&&!showMeshy){const savedMesh=mesh;mesh=[];model(p.x,p.y,p.z,p.face,p.hp,now);actorMesh=new Float32Array(mesh);mesh=savedMesh;}
 drawEncounters();drawStoryWorld();drawGrid();
 if(frameData.length<mesh.length)frameData=new Float32Array(2**Math.ceil(Math.log2(mesh.length)));
  frameData.set(mesh);
@@ -3529,10 +3544,16 @@ if(frameData.length<mesh.length)frameData=new Float32Array(2**Math.ceil(Math.log
  drawWorld(eye,w/h/Math.min(1,zoom));
  drawCanopy(eye);
  if(useCabin())meshyCabin.draw(cameraMatrix,eye,[cabinPlot.x,.12,cabinPlot.z],Math.PI,now,0,1,0,0,daylight(),1,1,cabinRanges());
-  if(showMeshy)meshyPlayer.draw(cameraMatrix,eye,[p.x,bwPlayerLookY(),p.z],workPose?.face??p.face,now,Math.hypot(p.vx,p.vz),p.hp/100,0,0,daylight(),(!underground&&p.z>14)?1:0,.84+.067*stage(),null,workPose);
- bwDrawWorld(eye);bwDrawBuildings(eye);bwDecor(eye);bwDrawEquipment(eye,showMeshy,workPose);
+ bwDrawWorld(eye);bwDrawBuildings(eye);bwDecor(eye);
  if(bwPreview&&bwPreviewAt)bwDrawAsset(bwPreview,eye,bwPreviewAt.x,bwPreviewAt.y,bwPreviewAt.z,bwPreviewSize,now*.16);
  if(!bwFast())drawHaze(eye,target);
+ // Isolated final actor pass retains self-depth and prevents any scenery hiding the actor.
+ if(actorVisible){gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniform4fv(bwCameraCutUniform,bwCameraCutOff);bwCameraActorPass=true;
+  try{if(showMeshy)meshyPlayer.draw(cameraMatrix,eye,[p.x,bwPlayerLookY(),p.z],workPose?.face??p.face,now,Math.hypot(p.vx,p.vz),p.hp/100,0,0,daylight(),(!underground&&p.z>14)?1:0,.84+.067*stage(),null,workPose);
+   else if(actorMesh){gl.bindBuffer(gl.ARRAY_BUFFER,db);gl.bufferData(gl.ARRAY_BUFFER,actorMesh,gl.DYNAMIC_DRAW);draw(db,actorMesh.length);}
+   bwDrawEquipment(eye,showMeshy,workPose);
+  }finally{bwCameraActorPass=false;gl.uniform4fv(bwCameraCutUniform,bwCameraCutData);}
+ }
  if(blueprint)drawPlanner();drawEnemyBars();}
 
 function level(k){return sandbox?99:Math.min(99,1+Math.floor(Math.sqrt(xp[k]/4)))}
@@ -4712,13 +4733,14 @@ try{
  const prefs=JSON.parse(localStorage.getItem('ebm-camera')||'{}');
  if(['.65','1','1.5'].includes(prefs.speed))speedSelect.value=prefs.speed;
  reverseLook.checked=!!prefs.reverse;
- if(Number.isFinite(prefs.zoom))zoom=clamp(prefs.zoom,.72,1.85);
+ if(Number.isFinite(prefs.zoom))zoom=clamp(prefs.zoom,.28,1.85);
 }catch{}
 speedSelect.onchange=reverseLook.onchange=saveCamera;
 function saveCamera(){if(blueprint)return;
  try{localStorage.setItem('ebm-camera',JSON.stringify({speed:speedSelect.value,reverse:reverseLook.checked,zoom}))}catch{}
 };
 function centerView(){yaw=p.face;pitch=.38;zoom=1;saveCamera()}
+canvas.addEventListener('wheel',e=>{if(!playing||blueprint)return;e.preventDefault();zoom=clamp(zoom*Math.exp(-clamp(e.deltaY,-120,120)*.0025),.28,1.85);saveCamera()},{passive:false});
 $('centerView').onclick=()=>{centerView();$('closePanel').click()};
 function saveActiveSession(){
  if(playing||mapOn||$('storyDialog').open||$('inventory').open||$('panel').style.display==='flex')saveWorld();
@@ -4732,7 +4754,7 @@ function project(x,y,z){
  if(!m)return null;
  const row=i=>m[i]*x+m[i+4]*y+m[i+8]*z+m[i+12],w=row(3);
  if(w<.1)return null;
- return {x:(1+row(0)/w)*canvas.clientWidth/2,y:(1-row(1)/w)*canvas.clientHeight/2,unit:canvas.clientHeight*.866*zoom/w};
+ return {x:(1+row(0)/w)*canvas.clientWidth/2,y:(1-row(1)/w)*canvas.clientHeight/2,unit:canvas.clientHeight*.866*Math.max(.72,zoom)/w};
 }
 // Direct tap uses the same range checks and interactions as contextual buttons.
 // BW-26: bounded, cancellable direct approach. No path through walls or chemicals.
@@ -5000,7 +5022,7 @@ canvas.onpointermove=e=>{
  if(sceneTouches.has(e.pointerId)){
   sceneTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch){
-   if(sceneTouches.size===2)zoom=clamp(pinch.start*separation()/pinch.span,.72,1.85);
+   if(sceneTouches.size===2)zoom=clamp(pinch.start*separation()/Math.max(1,pinch.span),.28,1.85);
    return;
   }
  }
