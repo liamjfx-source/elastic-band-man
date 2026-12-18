@@ -4,6 +4,7 @@
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
 class UWorld;
+class UStaticMeshComponent;
 
 // Physically-inspired mobile-friendly surface presets shared across preview and
 // future imported world passes (coordinate with Dot / UE-DOT-03 and BW-UE-GFX-01).
@@ -43,3 +44,6 @@ UMaterialInstanceDynamic* BlackwaterCreateSurfaceMID(UObject* Outer, EBWSurfaceK
 // Retunes existing Untitled-map lights when present (QA-02 crushed-shadow fix), otherwise
 // spawns DirectionalLight / SkyAtmosphere / SkyLight / ExponentialHeightFog / PostProcessVolume.
 void BlackwaterEnsureAtmosphereRig(UWorld* World, const FVector& Origin);
+
+// Apply physically scaled surface detail to the already installed R3 world, preserving sign/foliage atlases.
+void BlackwaterUpgradeImportedMaterials(UStaticMeshComponent* Component);

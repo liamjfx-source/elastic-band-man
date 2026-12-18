@@ -9,6 +9,8 @@
 #include "Engine/SkyLight.h"
 #include "Engine/World.h"
 #include "Engine/Texture2D.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
 #include "Misc/Paths.h"
 #include "Misc/FileHelper.h"
 #include "ImageUtils.h"
@@ -30,6 +32,7 @@
 #include "Materials/MaterialExpressionTextureObjectParameter.h"
 #include "Materials/MaterialExpressionCustom.h"
 #include "Materials/MaterialExpressionPixelNormalWS.h"
+#include "Materials/MaterialExpressionVertexColor.h"
 #endif
 
 FBWSurfaceDefaults BlackwaterSurfaceDefaults(EBWSurfaceKind Kind)
@@ -126,7 +129,7 @@ UTexture2D* SurfaceTexture(EBWSurfaceKind Kind)
     return Tex;
 }
 
-UMaterial* BuildPbrMaster(bool bTwoSided, bool bChemicalRipple)
+UMaterial* BuildPbrMaster(bool bTwoSided, bool bChemicalRipple, bool bVertexTint=false)
 {
     UMaterial* Mat = NewObject<UMaterial>(GetTransientPackage());
     Mat->TwoSided = bTwoSided;
@@ -224,7 +227,14 @@ UMaterial* BuildPbrMaster(bool bTwoSided, bool bChemicalRipple)
     Input(TEXT("Normal"),SurfaceNormal); Input(TEXT("Tile"),TileSize);
     auto* TexturedColor=AddExpr<UMaterialExpressionMultiply>(Mat);
     TexturedColor->A.Connect(0,FinalColor); TexturedColor->B.Connect(0,Projection);
-    EditorData->BaseColor.Connect(0,TexturedColor);
+    if(bVertexTint)
+    {
+        auto* Vertex=AddExpr<UMaterialExpressionVertexColor>(Mat);
+        auto* Combined=AddExpr<UMaterialExpressionMultiply>(Mat);
+        Combined->A.Connect(0,TexturedColor);Combined->B.Connect(0,Vertex);
+        EditorData->BaseColor.Connect(0,Combined);
+    }
+    else EditorData->BaseColor.Connect(0,TexturedColor);
     EditorData->Roughness.Connect(0, FinalRough);
     EditorData->Metallic.Connect(0, MetalParam);
     EditorData->Specular.Connect(0, SpecParam);
@@ -304,6 +314,39 @@ UMaterialInstanceDynamic* BlackwaterCreateSurfaceMID(UObject* Outer, EBWSurfaceK
     return Mid;
 }
 
+void BlackwaterUpgradeImportedMaterials(UStaticMeshComponent* Component)
+{
+#if WITH_EDITOR
+    if(!Component||!Component->GetStaticMesh())return;
+    static TWeakObjectPtr<UMaterial> ImportedMaster;
+    if(!ImportedMaster.IsValid())ImportedMaster=BuildPbrMaster(true,false,true);
+    const auto& Slots=Component->GetStaticMesh()->GetStaticMaterials();
+    for(int32 Index=0;Index<Slots.Num();++Index)
+    {
+        const FString Name=Slots[Index].MaterialSlotName.ToString()+TEXT(" ")+Slots[Index].ImportedMaterialSlotName.ToString();
+        const auto* Existing=Component->GetMaterial(Index);
+        const FString Current=Existing?Existing->GetName():FString();
+        if(Name.Contains(TEXT("OriginalSign"))||Name.Contains(TEXT("OriginalFoliage"))||Current.Contains(TEXT("Original_")))continue;
+        EBWSurfaceKind Kind=EBWSurfaceKind::Concrete;
+        if(Name.Contains(TEXT("Brick")))Kind=EBWSurfaceKind::MatteBrick;
+        else if(Name.Contains(TEXT("Road")))Kind=EBWSurfaceKind::WetAsphalt;
+        else if(Name.Contains(TEXT("Timber")))Kind=EBWSurfaceKind::WoodTimber;
+        else if(Name.Contains(TEXT("Earth")))Kind=EBWSurfaceKind::CaveRock;
+        else if(Name.Contains(TEXT("Water")))continue;
+        else if(!Name.Contains(TEXT("VertexTint"))&&!Current.Contains(TEXT("SourceVertexTint")))continue;
+        auto* Mid=UMaterialInstanceDynamic::Create(ImportedMaster.Get(),Component);
+        if(!Mid)continue;
+        const auto Def=BlackwaterSurfaceDefaults(Kind);
+        Mid->SetVectorParameterValue(TEXT("Color"),FLinearColor::White);
+        Mid->SetScalarParameterValue(TEXT("Roughness"),Def.Roughness);
+        Mid->SetScalarParameterValue(TEXT("Metallic"),Def.Metallic);
+        Mid->SetScalarParameterValue(TEXT("Specular"),Def.Specular);
+        if(auto* Detail=SurfaceTexture(Kind))Mid->SetTextureParameterValue(TEXT("SurfaceDetail"),Detail);
+        Mid->SetScalarParameterValue(TEXT("DetailTileCm"),Kind==EBWSurfaceKind::MatteBrick?120.f:Kind==EBWSurfaceKind::WoodTimber?85.f:90.f);
+        Component->SetMaterial(Index,Mid);
+    }
+#endif
+}
 void BlackwaterEnsureAtmosphereRig(UWorld* World, const FVector& Origin)
 {
     if (!World) return;
@@ -338,7 +381,7 @@ void BlackwaterEnsureAtmosphereRig(UWorld* World, const FVector& Origin)
     {
         if (!Comp) return;
         Comp->SetMobility(EComponentMobility::Movable);
-        Comp->SetIntensity(3.1f);
+        Comp->SetIntensity(2.35f);
         Comp->SetLightColor(FLinearColor(0.84f, 0.89f, 0.96f));
         Comp->SetAtmosphereSunLight(true);
         Comp->SetAtmosphereSunLightIndex(0);
@@ -356,7 +399,7 @@ void BlackwaterEnsureAtmosphereRig(UWorld* World, const FVector& Origin)
         // Untitled PIE maps often ship with LowerHemisphereIsBlack=true → crushed blue-black facade shadows.
         Comp->bLowerHemisphereIsBlack = false;
         Comp->LowerHemisphereColor = FLinearColor(0.16f, 0.19f, 0.24f);
-        Comp->SetIntensity(1.55f);
+        Comp->SetIntensity(1.85f);
         Comp->SetLightColor(FLinearColor(0.78f, 0.85f, 0.96f));
         Comp->RecaptureSky();
     };
@@ -365,11 +408,11 @@ void BlackwaterEnsureAtmosphereRig(UWorld* World, const FVector& Origin)
     {
         if (!Comp) return;
         Comp->SetMobility(EComponentMobility::Movable);
-        Comp->SetFogDensity(0.0085f);
+        Comp->SetFogDensity(0.014f);
         Comp->SetFogHeightFalloff(0.24f);
         Comp->SetFogInscatteringColor(FLinearColor(0.18f, 0.23f, 0.28f));
         Comp->SetFogMaxOpacity(0.70f);
-        Comp->SetStartDistance(1100.f);
+        Comp->SetStartDistance(1800.f);
     };
 
     auto ApplyPostProcess = [](FPostProcessSettings& S)

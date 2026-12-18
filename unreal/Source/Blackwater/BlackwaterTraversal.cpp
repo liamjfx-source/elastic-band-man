@@ -14,6 +14,7 @@ void ABlackwaterCharacter::Tick(float DeltaSeconds)
     if(IsGripping())TickGrip(DeltaSeconds);
     TickSurvival(DeltaSeconds);
     TickHDVisual();
+    TickElasticArms();
 }
 
 bool ABlackwaterCharacter::GripPathClear(const FVector& From,const FVector& To) const
@@ -35,7 +36,7 @@ bool ABlackwaterCharacter::FindGripTarget()
     const FVector Forward=FRotator(0,Yaw,0).Vector();
     // Provisional reach until browser form/health progression is ported.
     const float Reach=ElasticReach();
-    FCollisionQueryParams Query;Query.AddIgnoredActor(this);
+    FCollisionQueryParams Query;Query.AddIgnoredActor(this);Query.bTraceComplex=true;
     FHitResult Wall;
     bool bWall=false;
     for(float Offset:{0.f,100.f,-40.f})
@@ -68,7 +69,7 @@ bool ABlackwaterCharacter::FindGripTarget()
     FHitResult Support;
     if(!GetWorld()->LineTraceSingleByChannel(Support,Stand,Stand-FVector(0,0,Half+15.f),ECC_Visibility,Query)||
        Support.ImpactNormal.Z<.85f||FMath::Abs(Support.ImpactPoint.Z-Top)>5.f)return false;
-    GripHang=Hang;GripRise=Rise;GripStand=Stand;GripSurface=Roof.GetComponent();
+    GripAnchor=Edge;GripHang=Hang;GripRise=Rise;GripStand=Stand;GripSurface=Roof.GetComponent();
     return true;
 }
 
@@ -76,7 +77,7 @@ void ABlackwaterCharacter::ToggleGrapple()
 {
     if(IsDefeated())return;
     if(IsGripping()){ReleaseGrip();NotifySurvival(TEXT("Released ledge"));return;}
-    if(StretchStarted>=0.f)return;
+    if(StretchStarted>=0.f)StretchStarted=-1.f;
     if(!FindGripTarget()){NotifySurvival(TEXT("Aim at a reachable, clear ledge"));return;}
     auto* Movement=GetCharacterMovement();
     StopJumping();ConsumeMovementInputVector();Movement->StopMovementImmediately();

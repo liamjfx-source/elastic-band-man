@@ -17,6 +17,8 @@
 #include "Engine/SkeletalMesh.h"
 #include "Animation/AnimSequence.h"
 #include "Animation/AnimSingleNodeInstance.h"
+#include "BlackwaterVisuals.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -83,6 +85,8 @@ bool ABlackwaterCharacter::LoadHDVisual()
     GetMesh()->SetRelativeRotation(Facing);
     GetMesh()->SetRelativeScale3D(FVector(Scale));
     GetMesh()->SetRelativeLocation(FVector(-Centre.X,-Centre.Y,-GetCapsuleComponent()->GetScaledCapsuleHalfHeight()-(Bounds.Origin.Z-Bounds.BoxExtent.Z)*Scale));
+    HDBaseScale=GetMesh()->GetRelativeScale3D();
+    HDBaseLocation=GetMesh()->GetRelativeLocation();
     GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     GetMesh()->SetVisibility(true);
     GetMesh()->SetHiddenInGame(false);
@@ -121,6 +125,64 @@ void ABlackwaterCharacter::TickHDVisual()
     }
     // A small idle playback rate keeps the imported pose evaluated instead of freezing before the first skeletal update.
     GetMesh()->SetPlayRate(Desired==0?.08f:FMath::Clamp(Speed/(Desired==2?750.f:450.f),.35f,1.65f));
+    const float Charge=StretchStarted>=0.f&&GetWorld()?FMath::Clamp((GetWorld()->GetTimeSeconds()-StretchStarted)/1.25f,0.f,1.f):0.f;
+    // Keep the approved mesh, visibly compressing it for the charged elastic bounce.
+    const FVector Shape(1.f+Charge*.16f,1.f+Charge*.16f,1.f-Charge*.28f);
+    GetMesh()->SetRelativeScale3D(HDBaseScale*Shape);
+    GetMesh()->SetRelativeLocation(HDBaseLocation-FVector(0,0,95.f*Charge*.28f));
+}
+void ABlackwaterCharacter::TickElasticArms()
+{
+    const bool bGrip=IsGripping();
+    const bool bCharge=StretchStarted>=0.f;
+    const float Now=GetWorld()?GetWorld()->GetTimeSeconds():0.f;
+    const bool bRelease=Now-StretchReleasedAt<.26f;
+    if(!bGrip&&!bCharge&&!bRelease)
+    {
+        for(auto* Strand:ElasticArmStrands)if(Strand)Strand->SetVisibility(false);
+        return;
+    }
+    if(ElasticArmStrands.IsEmpty())
+    {
+        UStaticMesh* Cylinder=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
+        if(!Cylinder)return;
+        const FLinearColor Colors[]={FLinearColor(1.f,.72f,.025f),FLinearColor(.95f,.035f,.02f),FLinearColor(.035f,.18f,1.f)};
+        for(int32 I=0;I<6;++I)
+        {
+            UStaticMeshComponent* Strand=NewObject<UStaticMeshComponent>(this);
+            AddInstanceComponent(Strand);Strand->SetupAttachment(RootComponent);
+            Strand->SetMobility(EComponentMobility::Movable);
+            Strand->SetStaticMesh(Cylinder);
+            Strand->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+            Strand->SetCastShadow(false);
+            if(auto* Mat=BlackwaterCreateSurfaceMID(Strand,EBWSurfaceKind::EmissiveSign,Colors[I%3],Cylinder->GetMaterial(0)))Strand->SetMaterial(0,Mat);
+            Strand->RegisterComponent();ElasticArmStrands.Add(Strand);
+        }
+    }
+    const FVector Side=GetActorRightVector();
+    const FVector Forward=Controller?FRotator(0,Controller->GetControlRotation().Yaw,0).Vector():GetActorForwardVector();
+    const float Charge=bCharge?FMath::Clamp((Now-StretchStarted)/1.25f,0.f,1.f):0.f;
+    for(int32 Arm=0;Arm<2;++Arm)
+    {
+        const float Sign=Arm==0?-1.f:1.f;
+        FVector Start=GetActorLocation()+Side*Sign*27.f+FVector(0,0,28);
+        if(bHDVisual)
+        {
+            for(const TCHAR* Bone:Arm==0?TArray<const TCHAR*>{TEXT("hand_l"),TEXT("LeftHand"),TEXT("mixamorig:LeftHand"),TEXT("left_hand")}:TArray<const TCHAR*>{TEXT("hand_r"),TEXT("RightHand"),TEXT("mixamorig:RightHand"),TEXT("right_hand")})
+                if(GetMesh()->GetBoneIndex(FName(Bone))!=INDEX_NONE){Start=GetMesh()->GetSocketLocation(FName(Bone));break;}
+        }
+        FVector End=bGrip?GripAnchor+Side*Sign*23.f:bCharge?Start+Forward*(35.f+Charge*115.f)+Side*Sign*30.f:Start+StretchDirection*FMath::Lerp(95.f,8.f,FMath::Clamp((Now-StretchReleasedAt)/.26f,0.f,1.f));
+        for(int32 I=0;I<3;++I)
+        {
+            auto* Strand=ElasticArmStrands[Arm*3+I];if(!Strand)continue;
+            const FVector Shift=Side*(I-1)*2.2f;
+            const FVector Delta=End-Start;
+            const float Length=Delta.Size();
+            Strand->SetVisibility(Length>3.f);
+            Strand->SetWorldLocationAndRotation((Start+End)*.5f+Shift,FRotationMatrix::MakeFromZ(Delta.GetSafeNormal()).Rotator());
+            Strand->SetWorldScale3D(FVector(.038f,.038f,FMath::Max(Length/100.f,.01f)));
+        }
+    }
 }
 void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 {
@@ -179,16 +241,22 @@ void ABlackwaterCharacter::StopRun() { GetCharacterMovement()->MaxWalkSpeed = 45
 void ABlackwaterCharacter::StartStretch()
 {
     if(IsDefeated())return;
-    if(!IsGripping()&&GetCharacterMovement()->IsMovingOnGround() && GetWorld()) StretchStarted=GetWorld()->GetTimeSeconds();
+    if(!IsGripping()&&GetWorld()&&(GetCharacterMovement()->IsMovingOnGround()||FMath::Abs(GetVelocity().Z)<40.f))
+    {
+        StretchStarted=GetWorld()->GetTimeSeconds();
+        NotifySurvival(TEXT("Charging elastic bounce - release RMB"));
+    }
 }
 void ABlackwaterCharacter::ReleaseStretch()
 {
     if(StretchStarted<0.f || !GetWorld()) return;
     const float Charge=FMath::Clamp((GetWorld()->GetTimeSeconds()-StretchStarted)/1.25f,0.f,1.f);
     StretchStarted=-1.f;
-    if(!GetCharacterMovement()->IsMovingOnGround()) return;
+    if(!GetCharacterMovement()->IsMovingOnGround()&&FMath::Abs(GetVelocity().Z)>=40.f) return;
     const FRotator View=Controller?Controller->GetControlRotation():GetActorRotation();
     const FVector Forward=FRotationMatrix(FRotator(0.f,View.Yaw,0.f)).GetUnitAxis(EAxis::X);
+    StretchDirection=Forward;
+    StretchReleasedAt=GetWorld()->GetTimeSeconds();
     LaunchCharacter(Forward*FMath::Lerp(450.f,1550.f,Charge)+FVector(0,0,FMath::Lerp(520.f,1050.f,Charge)),true,true);
 }
 

@@ -60,6 +60,13 @@ private:
     uint8 HDMotion=255;
     bool LoadHDVisual();
     void TickHDVisual();
+    void TickElasticArms();
+    UPROPERTY(Transient) TArray<TObjectPtr<UStaticMeshComponent>> ElasticArmStrands;
+    FVector GripAnchor=FVector::ZeroVector;
+    float StretchReleasedAt=-100.f;
+    FVector StretchDirection=FVector::ForwardVector;
+    FVector HDBaseScale=FVector::OneVector;
+    FVector HDBaseLocation=FVector::ZeroVector;
     TMap<FName,int32> Resources,BaseStock,DismantledCounts,IndustryCounts;
     int32 IndustryIndex=0;
     void CycleIndustry();

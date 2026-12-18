@@ -7,6 +7,12 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
+#include "EngineUtils.h"
+#include "Engine/StaticMeshActor.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "PhysicsEngine/BodySetup.h"
+#include "BlackwaterVisuals.h"
 ABlackwaterGameMode::ABlackwaterGameMode()
 {
     DefaultPawnClass = ABlackwaterCharacter::StaticClass();
@@ -35,6 +41,28 @@ void ABlackwaterGameMode::StartPlay()
     if(bImportedSurface)
     {
         BlackwaterSpawnAshwickPreview(GetWorld(),FVector::ZeroVector,true);
+        // The R3 importer deliberately disabled collision on visible source
+        // geometry. Restore authored Ashwick facade/roof queries and collision
+        // from the triangle mesh (not foliage cards or hidden proxy cubes).
+        for(TActorIterator<AStaticMeshActor> It(GetWorld());It;++It)
+        {
+            auto* Comp=It->GetStaticMeshComponent();
+            auto* Mesh=Comp?Comp->GetStaticMesh():nullptr;
+            if(!Mesh)continue;
+            const FString AssetPath=Mesh->GetPathName();
+            if(!AssetPath.Contains(TEXT("/BlackwaterWorldPort/"))||!AssetPath.Contains(TEXT("/native_looks_world/Assets/")))continue;
+            BlackwaterUpgradeImportedMaterials(Comp);
+            if(AssetPath.Contains(TEXT("/ashwick/")))
+            {
+                if(auto* Body=Mesh->GetBodySetup())
+                {
+                    Body->CollisionTraceFlag=CTF_UseComplexAsSimple;
+                    Comp->SetCollisionProfileName(TEXT("BlockAll"));
+                    Comp->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+                    Comp->RecreatePhysicsState();
+                }
+            }
+        }
         if(Character)
         {
             const auto* Capsule=Character->GetCapsuleComponent();
