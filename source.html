@@ -122,6 +122,7 @@ bool bwCameraObstruction(vec3 point,vec3 lens){
  vec3 dir=ray/len,delta=point-lens;
  float along=dot(delta,dir);
  if(along<-.05||along>len+.12)return false;
+ if(point.y<uBWCameraCut.y-1.05&&along>len-1.8)return false; // keep the support beneath the player
  vec3 offset=delta-dir*along;
  float r=mix(.78,1.45,clamp(along/len,0.,1.));
  return dot(offset,offset)<r*r;
@@ -550,7 +551,7 @@ function bwUrbanCollision(x,z,y){
   if(!bwUrbanInside(r,x,z,.25))continue;
   if(y<h-.045&&y+2.1>h-.22)return true;
   if(k<spec[0]&&y<h+2.96&&y+2.1>h+.04&&(!bwUrbanInside(r,x,z,-.51)))return true;
-  if(bwUrbanFurnitureBlocked(b,k,x,z,y))return true;
+  if(y<h+1.7&&y+2.1>h&&bwUrbanFurnitureBlocked(b,k,x,z,y))return true;
  }
  return false;
 }
@@ -4772,7 +4773,7 @@ function tick(t){
  const elapsed=t-last;if(bwFast()&&elapsed<30)return;if(!playing&&elapsed<100)return;last=t;now=t/1000;if(bwFast()&&playing&&elapsed<250){bwFrameMs=.94*bwFrameMs+.06*elapsed;if(t-bwTuneAt>2200){if(bwFrameMs>44)bwScale=Math.max(.45,bwScale-.05);else if(bwFrameMs<35)bwScale=Math.min(.65,bwScale+.025);bwTuneAt=t;}}let dt=Math.min(.12,elapsed/1000);if(playing){const steps=Math.max(1,Math.ceil(dt/.04));for(let i=0;i<steps;i++)update(dt/steps);}bwNpcFrame(t,null);render();bwPrompts();
 }
 requestAnimationFrame(tick);
-if(new URLSearchParams(location.search).has('test'))window.__ebm={get assets(){return {character:meshyPlayer.ready,cabin:meshyCabin.ready,clip:meshyPlayer.clip,cabinVisible:useCabin(),cabinSections:cabinRanges().length,insideCabin:interior===cabinPlot}},blocked,enterExitCabin,cameraPose,bwValidateShell,bwParseGLB,get modular(){return {ready:bwModulesReady,error:bwModuleError,assets:[...bwModuleData.keys()]}},get meshLibrary(){return {loaded:[...bwAssets.keys()],worldHooks:[...bwWorldMapped],activeBuildings:plots.filter(bwBuildingActive).map(b=>b.name),errors:[...bwErrors]}},get state(){return {p,inv,store,xp,tool,rooms,base:base?.name,underground,structures,furniture,sites,discoveries:[...discoveries],enemyHP,worldTime,nodes,sandbox}},move(x,z){p.x=x;p.z=z;p.y=0;p.vx=p.vy=p.vz=0},gather,claim,deposit,dig,enterDungeon,upgrade,placeBuild,saveWorld,loadWorld,lash,damage,interactSite,step(dt){update(dt)},setTime(t){worldTime=t},training:{get state(){return {active:bwTraining.active,key:bwSaveKey(sandbox),entries:bwTraining.entries,guarded:bwTraining.guarded,guardError:bwTraining.guardError,corruptCount:bwTraining.corruptCount,fromTitle:bwTraining.fromTitle,titleSandbox:bwTraining.titleSandbox,activeSandbox:bwTraining.activeSandbox,resumeSandbox:bwTraining.resumeSandbox,rejected:bwTraining.rejected.map(r=>({...r})),audit:bwTraining.audit}},enter:bwEnterTraining,exit:bwExitTraining,reset:bwResetTraining}};
+if(new URLSearchParams(location.search).has('test'))window.__ebm={get assets(){return {character:meshyPlayer.ready,cabin:meshyCabin.ready,clip:meshyPlayer.clip,cabinVisible:useCabin(),cabinSections:cabinRanges().length,insideCabin:interior===cabinPlot}},blocked,enterExitCabin,cameraPose,bwCameraDistance,bwUrbanLiftNear,bwUrbanTravel,bwUrbanDeck,bwValidateShell,bwParseGLB,get modular(){return {ready:bwModulesReady,error:bwModuleError,assets:[...bwModuleData.keys()]}},get meshLibrary(){return {loaded:[...bwAssets.keys()],worldHooks:[...bwWorldMapped],activeBuildings:plots.filter(bwBuildingActive).map(b=>b.name),errors:[...bwErrors]}},get state(){return {p,inv,store,xp,tool,rooms,base:base?.name,underground,structures,furniture,sites,discoveries:[...discoveries],enemyHP,worldTime,nodes,sandbox}},move(x,z){p.x=x;p.z=z;p.y=0;p.vx=p.vy=p.vz=0},gather,claim,deposit,dig,enterDungeon,upgrade,placeBuild,saveWorld,loadWorld,lash,damage,interactSite,step(dt){update(dt)},setTime(t){worldTime=t},training:{get state(){return {active:bwTraining.active,key:bwSaveKey(sandbox),entries:bwTraining.entries,guarded:bwTraining.guarded,guardError:bwTraining.guardError,corruptCount:bwTraining.corruptCount,fromTitle:bwTraining.fromTitle,titleSandbox:bwTraining.titleSandbox,activeSandbox:bwTraining.activeSandbox,resumeSandbox:bwTraining.resumeSandbox,rejected:bwTraining.rejected.map(r=>({...r})),audit:bwTraining.audit}},enter:bwEnterTraining,exit:bwExitTraining,reset:bwResetTraining}};
 window.addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='Space')bounce();if(e.code==='KeyE')begin();if(e.code==='KeyF')grapple();if(e.code==='KeyR'&&playing&&typeof bwFacilityOn==='function'&&bwFacilityOn()){bwFacilitySpawn(bwFac.engine?bwFac.engine.checkpoint():'bay1');note('BACK TO CHECKPOINT');return}if(e.code==='KeyR'&&playing&&p.z<=14&&!underground&&!dryFooting(p.x,p.z)){unstick();return}if(e.code==='KeyR'&&playing){bwClearReleaseVisual();grip=null;flight=null;p.hp=100;p.x=base?base.x:0;p.z=base?base.z+2:30;p.y=p.vx=p.vy=p.vz=0;underground=false;checkpoint=false;bwSyncRuntimeRegion(true);saveWorld();note('RETURNED TO SAFE AREA')}});window.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyE')release()});window.addEventListener('blur',()=>{keys={};joy=[0,0];charging=false;charge=0});
 // Screen coordinates use the actual collision-adjusted camera.
 let zoom=1;
@@ -4791,7 +4792,7 @@ function centerView(){yaw=p.face;pitch=.38;zoom=1;saveCamera()}
 canvas.addEventListener('wheel',e=>{if(!playing||blueprint)return;e.preventDefault();zoom=clamp(zoom*Math.exp(-clamp(e.deltaY,-120,120)*.0025),.28,1.85);saveCamera()},{passive:false});
 $('centerView').onclick=()=>{centerView();$('closePanel').click()};
 function saveActiveSession(){
- if(playing||mapOn||$('storyDialog').open||$('inventory').open||$('panel').style.display==='flex')saveWorld();
+ if(playing||mapOn||$('storyDialog').open||$('inventory').open||$('urbanFloors')?.open||$('panel').style.display==='flex')saveWorld();
 }
 window.addEventListener('pagehide',saveActiveSession);
 document.addEventListener('visibilitychange',()=>{last=performance.now();if(document.hidden)saveActiveSession()});
