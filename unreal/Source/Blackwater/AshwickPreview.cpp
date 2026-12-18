@@ -1,5 +1,6 @@
 #include "AshwickPreview.h"
 #include "BlackwaterPreviewGameplay.h"
+#include "BlackwaterSurvivalActors.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -475,12 +476,15 @@ void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin)
     }
     for(float Z:{-41.f,-60.f,-80.f})
     {
-        // Visible hazard pools; damage and submerged traversal not ported yet.
+        // Native preview damage volume; submerged traversal remains a separate task.
         B.Box(-5.4f,Z,.024f,5.8f,7,.045f,Toxic,false);
+        if(auto* Hazard=World->SpawnActor<ABWChemicalHazard>(Origin+B.Pos(-5.4f,Z,.25f),FRotator::ZeroRotator))
+            Hazard->Configure(FVector(290,350,25),15.f);
         B.Box(-2.45f,Z,.10f,.18f,7,.2f,Rock);
     }
     B.Box(0,-95,2.5f,20,.45f,5,Rock);
     B.Text(TEXT("OZ-13 CAVE NETWORK"),0,-25.2f,3.7f,.43f,White);
+    World->SpawnActor<ABWCombatTarget>(Origin+B.Pos(2.f,-34.f,.75f),FRotator::ZeroRotator);
     // Native preview interaction markers, all using the exact world origin.
     auto MarkerAt=[&](float X,float Z,float H,EBWPreviewKind Kind,const FString& Label,FName Resource,int32 Amount,FVector Destination,bool Enter)
     {

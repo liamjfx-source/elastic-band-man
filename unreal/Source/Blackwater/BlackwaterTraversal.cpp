@@ -12,6 +12,7 @@ void ABlackwaterCharacter::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
     if(IsGripping())TickGrip(DeltaSeconds);
+    TickSurvival(DeltaSeconds);
 }
 
 bool ABlackwaterCharacter::GripPathClear(const FVector& From,const FVector& To) const
@@ -32,7 +33,7 @@ bool ABlackwaterCharacter::FindGripTarget()
     const float Yaw=Controller?Controller->GetControlRotation().Yaw:GetActorRotation().Yaw;
     const FVector Forward=FRotator(0,Yaw,0).Vector();
     // Provisional reach until browser form/health progression is ported.
-    constexpr float Reach=650.f;
+    const float Reach=ElasticReach();
     FCollisionQueryParams Query;Query.AddIgnoredActor(this);
     FHitResult Wall;
     bool bWall=false;
@@ -72,6 +73,7 @@ bool ABlackwaterCharacter::FindGripTarget()
 
 void ABlackwaterCharacter::ToggleGrapple()
 {
+    if(IsDefeated())return;
     if(IsGripping()){ReleaseGrip();NotifySurvival(TEXT("Released ledge"));return;}
     if(StretchStarted>=0.f)return;
     if(!FindGripTarget()){NotifySurvival(TEXT("Aim at a reachable, clear ledge"));return;}
@@ -85,6 +87,7 @@ void ABlackwaterCharacter::ToggleGrapple()
 
 void ABlackwaterCharacter::JumpOrMantle()
 {
+    if(IsDefeated())return;
     if(!IsGripping()){Jump();return;}
     if(GripPhase==EGripPhase::Pull){bMantleQueued=true;return;}
     if(GripPhase==EGripPhase::Hold)

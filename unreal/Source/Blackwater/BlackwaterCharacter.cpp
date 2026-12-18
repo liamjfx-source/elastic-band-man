@@ -64,6 +64,7 @@ void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindAxis("Zoom", this, &ABlackwaterCharacter::Zoom);
     Input->BindAction("Jump", IE_Pressed, this, &ABlackwaterCharacter::JumpOrMantle);
     Input->BindAction("Grapple", IE_Pressed, this, &ABlackwaterCharacter::ToggleGrapple);
+    Input->BindAction("ElasticLash", IE_Pressed, this, &ABlackwaterCharacter::ElasticLash);
     Input->BindAction("Jump", IE_Released, this, &ACharacter::StopJumping);
     Input->BindAction("Run", IE_Pressed, this, &ABlackwaterCharacter::StartRun);
     Input->BindAction("Run", IE_Released, this, &ABlackwaterCharacter::StopRun);
@@ -85,12 +86,14 @@ void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 }
 void ABlackwaterCharacter::MoveForward(float Value)
 {
+    if(IsDefeated())return;
     if(IsGripping())return;
     if (Controller && !FMath::IsNearlyZero(Value))
         AddMovementInput(FRotationMatrix(FRotator(0.f, Controller->GetControlRotation().Yaw, 0.f)).GetUnitAxis(EAxis::X), Value);
 }
 void ABlackwaterCharacter::MoveRight(float Value)
 {
+    if(IsDefeated())return;
     if(IsGripping())return;
     if (Controller && !FMath::IsNearlyZero(Value))
         AddMovementInput(FRotationMatrix(FRotator(0.f, Controller->GetControlRotation().Yaw, 0.f)).GetUnitAxis(EAxis::Y), Value);
@@ -105,6 +108,7 @@ void ABlackwaterCharacter::StopRun() { GetCharacterMovement()->MaxWalkSpeed = 45
 
 void ABlackwaterCharacter::StartStretch()
 {
+    if(IsDefeated())return;
     if(!IsGripping()&&GetCharacterMovement()->IsMovingOnGround() && GetWorld()) StretchStarted=GetWorld()->GetTimeSeconds();
 }
 void ABlackwaterCharacter::ReleaseStretch()
@@ -165,15 +169,13 @@ FString ABlackwaterCharacter::Objective() const
 }
 void ABlackwaterCharacter::Interact()
 {
+    if(IsDefeated())return;
     if(IsGripping())return;
     ABWPreviewInteractable* Item=FindInteraction();
     if(!Item){NotifySurvival(TEXT("Move closer to an interaction marker"));return;}
     if(Item->Kind==EBWPreviewKind::Resource)
     {
-        Resources.FindOrAdd(Item->Resource)+=Item->Amount;
-        ++CollectedPiles;
-        NotifySurvival(FString::Printf(TEXT("Collected %d %s"),Item->Amount,*Item->Label));
-        Item->SetConsumed(true);
+        CollectPreviewResource(Item);
         return;
     }
     if(Item->Kind==EBWPreviewKind::Claim)
@@ -208,6 +210,7 @@ void ABlackwaterCharacter::CraftPickaxe(){CraftStarter(FName(TEXT("stone_pickaxe
 void ABlackwaterCharacter::CraftShovel(){CraftStarter(FName(TEXT("shovel")));}
 void ABlackwaterCharacter::CraftStarter(FName Id)
 {
+    if(IsDefeated())return;
     if(IsGripping())return;
     if(StarterTools.Contains(Id)){NotifySurvival(TEXT("Tool already crafted"));return;}
     const FBWStarterRecipe* Recipe=nullptr;
@@ -238,18 +241,21 @@ bool ABlackwaterCharacter::IsAtBase() const
 }
 void ABlackwaterCharacter::DepositSupplies()
 {
+    if(IsDefeated())return;
     if(!IsAtBase()){NotifySurvival(TEXT("Return to your base"));return;}
     BWEconomy::Transfer(Resources,BaseStock);
     NotifySurvival(TEXT("Supplies stored"));
 }
 void ABlackwaterCharacter::WithdrawSupplies()
 {
+    if(IsDefeated())return;
     if(!IsAtBase()){NotifySurvival(TEXT("Return to your base"));return;}
     BWEconomy::Transfer(BaseStock,Resources);
     NotifySurvival(TEXT("Supplies withdrawn"));
 }
 void ABlackwaterCharacter::DismantleBuild()
 {
+    if(IsDefeated())return;
     if(IsGripping())return;
     if(!bHammer||!GetWorld()||!FollowCamera){NotifySurvival(TEXT("Craft a hammer first"));return;}
     FHitResult Hit;
@@ -287,6 +293,7 @@ void ABlackwaterCharacter::RotateBuild()
 }
 void ABlackwaterCharacter::PlaceBuild()
 {
+    if(IsDefeated())return;
     auto* Base=FindBaseMarker(ClaimedBase);
     if(!Base||!bHammer){NotifySurvival(TEXT("Claim a base and craft a hammer first"));return;}
     if(!GetCharacterMovement()->IsMovingOnGround()||BuiltPieces.Num()>=100)
@@ -325,7 +332,7 @@ void ABlackwaterCharacter::PlaceBuild()
 // Native local preview slot. Never touches browser storage.
 namespace
 {
-    const FString BWPreviewSlot(TEXT("Blackwater_Unreal_Preview_v4"));
+    const FString BWPreviewSlot(TEXT("Blackwater_Unreal_Preview_v5"));
 
     bool GatherPreviewPickups(UWorld* World,TMap<FName,ABWPreviewInteractable*>& Out)
     {
@@ -350,6 +357,7 @@ void ABlackwaterCharacter::SavePreview()
     UBWPreviewSave* Save=Cast<UBWPreviewSave>(UGameplayStatics::CreateSaveGameObject(UBWPreviewSave::StaticClass()));
     if(!Save){NotifySurvival(TEXT("Could not create save"));return;}
     Save->MapName=UGameplayStatics::GetCurrentLevelName(this,true);
+    Save->Integrity=Integrity;
     Save->Resources=Resources;
     Save->BaseStock=BaseStock;
     Save->DismantledCounts=DismantledCounts;
@@ -371,11 +379,13 @@ void ABlackwaterCharacter::LoadPreview()
     if(!GatherPreviewPickups(GetWorld(),Pickups))
     {NotifySurvival(TEXT("Preview load unavailable: world markers not ready"));return;}
     const bool bCurrent=UGameplayStatics::DoesSaveGameExist(BWPreviewSlot,0);
-    const FString Slot=bCurrent?BWPreviewSlot:FString(TEXT("Blackwater_Unreal_Preview_v3"));
+    const FString V4(TEXT("Blackwater_Unreal_Preview_v4"));
+    const bool bV4=!bCurrent&&UGameplayStatics::DoesSaveGameExist(V4,0);
+    const FString Slot=bCurrent?BWPreviewSlot:bV4?V4:FString(TEXT("Blackwater_Unreal_Preview_v3"));
     if(!UGameplayStatics::DoesSaveGameExist(Slot,0))
     {NotifySurvival(TEXT("No preview save yet"));return;}
     const UBWPreviewSave* Save=Cast<UBWPreviewSave>(UGameplayStatics::LoadGameFromSlot(Slot,0));
-    if(!Save||Save->SchemaVersion!=(bCurrent?4:3)||Save->MapName!=UGameplayStatics::GetCurrentLevelName(this,true)||
+    if(!Save||Save->SchemaVersion!=(bCurrent?5:bV4?4:3)||!FMath::IsFinite(Save->Integrity)||Save->Integrity<=0.f||Save->Integrity>100.f||Save->MapName!=UGameplayStatics::GetCurrentLevelName(this,true)||
        Save->Position.ContainsNaN()||Save->Rotation.ContainsNaN())
     {NotifySurvival(TEXT("Incompatible preview save; current progress unchanged"));return;}
     TSet<FName> Consumed;
@@ -477,6 +487,8 @@ void ABlackwaterCharacter::LoadPreview()
     BuiltPieces=MoveTemp(Staged);
     GetCharacterMovement()->StopMovementImmediately();
     StretchStarted=-1.f;
+    Integrity=Save->Integrity;
+    GetCharacterMovement()->SetMovementMode(MOVE_Falling);
     Resources=Save->Resources;
     BaseStock=Save->BaseStock;
     DismantledCounts=Save->DismantledCounts;

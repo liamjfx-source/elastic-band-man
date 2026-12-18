@@ -10,8 +10,9 @@ class BLACKWATER_API UBWPreviewSave : public USaveGame
 {
     GENERATED_BODY()
 public:
-    UPROPERTY(SaveGame) int32 SchemaVersion=4;
+    UPROPERTY(SaveGame) int32 SchemaVersion=5;
     UPROPERTY(SaveGame) FString MapName;
+    UPROPERTY(SaveGame) float Integrity=100.f;
     UPROPERTY(SaveGame) TMap<FName,int32> Resources;
     UPROPERTY(SaveGame) TMap<FName,int32> BaseStock;
     UPROPERTY(SaveGame) TMap<FName,int32> DismantledCounts;

@@ -19,6 +19,13 @@ public:
     ABlackwaterCharacter();
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
+    virtual float TakeDamage(float DamageAmount,const FDamageEvent& Event,AController* InstigatorController,AActor* Causer) override;
+    UFUNCTION(BlueprintPure, Category="Blackwater|Survival") float GetIntegrity() const {return Integrity;}
+    UFUNCTION(BlueprintPure, Category="Blackwater|Survival") bool IsDefeated() const {return Integrity<=0.f;}
+    UFUNCTION(BlueprintPure, Category="Blackwater|Survival") FString GrowthName() const;
+    UFUNCTION(BlueprintPure, Category="Blackwater|Survival") float ElasticReach() const;
+    UFUNCTION(BlueprintCallable, Category="Blackwater|Survival") void ApplyChemicalDamage(float Amount);
+    UFUNCTION(BlueprintCallable, Category="Blackwater|Combat") void ElasticLash();
     UFUNCTION(BlueprintPure, Category="Blackwater|Traversal") bool IsGripping() const;
     UFUNCTION(BlueprintCallable, Category="Blackwater|Traversal") void ToggleGrapple();
     UFUNCTION(BlueprintCallable, Category="Blackwater|Traversal") void JumpOrMantle();
@@ -73,6 +80,10 @@ private:
     void ReleaseGrip();
     bool FindGripTarget();
     bool GripPathClear(const FVector& From,const FVector& To) const;
+    float Integrity=100.f,PickupScanDelay=0.f,NextHazardNotice=0.f,NextLash=0.f;
+    int32 GrowthStage() const;
+    void TickSurvival(float DeltaSeconds);
+    void CollectPreviewResource(ABWPreviewInteractable* Item);
     float StretchStarted = -1.f;
     void StartStretch();
     void ReleaseStretch();
