@@ -6,10 +6,15 @@
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
 **Current source release:** 0.15.28 Training Finale (live)
 
+## Architecture · BW-WORLD-03A (merged 18 December 2026)
+- Region-keyed spatial index library on main via PR #34 (`4702045c9144f6f5825b7c0240285a62fb6dcabc`): `world/spatial-index.js`, `tests/world-region-isolation.test.js`, `design/BW-WORLD-03.md`.
+- 32 m chunk keys, AABB + radius queries, stable tie order, insert/update/remove, region isolation at overlapping x/z. Live `surfaceBounds` not expanded; not wired into `source.html`/`assemble.py`.
+- Tests: 41 Node isolation assertions (+ WORLD-02 43 regression). Grok Bot independent PASS on `97196a3`. Pages tip run **50260870629** success; public `Blackwater.html` byte-identical (sha256 `fe6a2796…889d4`). WORLD-03B wiring remains a separate unclaimed gate; non-blocking query-guard follow-ups deferred.
+
 ## Architecture · BW-WORLD-02 (merged 18 December 2026)
 - Modular world architecture library on main via PR #29 (`b3667a1bde4bf8a2333c332aa2e7a576fce1cf2f`): `world/manifest.js`, `world/modules.js`, `world/regions.js`, `world/map-projection.js`, `tests/world-manifest.test.js`, `design/BW-WORLD-02.md`.
 - Stable placement IDs (W1 uniqueness), frozen legacy plot/site order, region namespace contracts, plotMap projection/inverse (39 m minimap). Live `surfaceBounds` not expanded; not wired into `source.html`/`assemble.py`.
-- Tests: 43 Node contract assertions. Grok Bot independent PASS. Pages tip run 50255994068 success; public `Blackwater.html` byte-identical to prior tip (no gameplay change). WORLD-03 remains queued.
+- Tests: 43 Node contract assertions. Grok Bot independent PASS. Pages tip run 50255994068 success; public `Blackwater.html` byte-identical to prior tip (no gameplay change). WORLD-03A delivered; WORLD-03B still queued.
 
 ## 0.15.28 · Training Finale
 - Short finale after industry: bounce check, MAP / Field Guide reminder, then walk to the exit. Completion opens the Enter Blackwater sheet (saves stay isolated; resume into Blackwater).
