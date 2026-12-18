@@ -463,6 +463,12 @@ for(let i=0;i<14;i++){let x=25+rand()*12,z=64+rand()*16;if(Math.hypot(x-30,z-69)
 for(let site of sites){box(site.x,.06,site.z,4,.12,3.5,[.32,.35,.30]);for(let side of [-1,1])box(site.x+side*1.8,1.5,site.z,.45,3,.8,stone);box(site.x,2.9,site.z,4,.5,.8,metal);box(site.x,2.6,site.z+.43,1.5,.2,.06,amber);}
 for(let i=0;i<18;i++){let x=(rand()-.5)*73,z=25+rand()*53;if(Math.abs(x)<5)continue;node('metal',x,z,3+Math.floor(rand()*5));}
 const surfaceBounds={half:67,end:138};
+// WORLD-04A: release gate. Only Dot may enable after combined WORLD-03B browser gates.
+const bwAshwickEnabled=false;
+const bwAshwickLimits=Object.freeze({left:-140,right:-67,back:70,front:124});
+function bwAshwickPoint(x,z){return x>=bwAshwickLimits.left&&x<=bwAshwickLimits.right&&z>=bwAshwickLimits.back&&z<=bwAshwickLimits.front;}
+function bwSurfacePoint(x,z){return Math.abs(x)<=surfaceBounds.half&&z>=15&&z<=surfaceBounds.end||bwAshwickEnabled&&bwAshwickPoint(x,z);}
+function bwSurfaceAtlasBounds(){return [bwAshwickEnabled?bwAshwickLimits.left-1:-68,68,14,139];}
 const annexes=[
  ['FROST LAB',-59,38,false],['ECHO GROTTO',56,60,true],
  ['SALT CAVERN',-54,119,true],['RELAY LAB',51,123,false]
@@ -961,7 +967,11 @@ const buildingFinish={
  'RIVER POST':['RIVER',[.18,.365,.34],1],
  'RADIO':['RADIO',[.335,.38,.305],0],
  'LODGE':['LODGE',[.36,.205,.155],1],
- 'SUBSTATION':['GRID',[.41,.375,.29],0]
+ 'SUBSTATION':['GRID',[.41,.375,.29],0],
+ 'MARKET HALL':['DEPOT',[.36,.265,.20],0],
+ 'ASHWICK SHOP':['DEPOT',[.25,.38,.34],0],
+ 'FIRE STATION':['GRID',[.48,.18,.13],0],
+ 'ASHWICK GARAGE':['WORKS',[.37,.35,.29],0]
 };
 const stencilLines={A:'6128 35',B:'602543 4586',C:'2068',D:'6015876',E:'2068 35',F:'602 35',G:'206854',I:'02 17 68',K:'06 23 38',L:'068',M:'60428',N:'6082',O:'02860',P:'60253',R:'60253 48',S:'203586',T:'02 17',U:'0682',V:'072',W:'06482'};
 // Draw thin, slightly weathered industrial sign lettering as flat strokes.
@@ -1324,7 +1334,7 @@ for(let i=0;i<5600;i++){
  else for(let j=0;j<3;j++)tri([x,0,z],[x+.08,0,z],[x+noise()*.5-.25,.16+noise()*.42,z+noise()*.4-.2],[.25,.31,.16]);
 }
 for(let x=-71;x<=71;x+=3)fir(x,143+noise()*5,9+noise()*11,19);
-for(let z=15;z<142;z+=3)for(const side of [-1,1])fir(side*(71+noise()*5),z,8+noise()*13,19);
+for(let z=15;z<142;z+=3)for(const side of [-1,1]){const mark=mesh.length;fir(side*(71+noise()*5),z,8+noise()*13,19);if(bwAshwickEnabled&&side<0&&z>=89&&z<=105)mesh.length=mark;}
 // Red warning lights above the relay station.
 for(let j=0;j<7;j++)for(const s of [-1,1]){
  const a=2-j*.24,b=a-.24,y=j*3;
@@ -1730,6 +1740,46 @@ function undergrowth(){
 
 undergrowth();detailWilds();detailDepths();fixedPlates();
 {const kept=[];for(const a of thickets){const r=Math.max(.75,a.h*.19);if(nodes.some(n=>Math.hypot(a.x-n.x,a.z-n.z)<r+(n.type==='wood'?1.2:.65))||plots.some(b=>Math.abs(a.x-b.x)<4.45+r&&Math.abs(a.z-b.z)<4.45+r)||sites.some(b=>Math.hypot(a.x-b.x,a.z-b.z)<2.8+r)||kept.some(b=>Math.hypot(a.x-b.x,a.z-b.z)<r+Math.max(.75,b.h*.19)))continue;kept.push(a);}thickets.splice(0,thickets.length,...kept);}
+// Append after all legacy random generation, preserving every existing node/cache index.
+function bwAshwickBuild(){
+ if(!bwAshwickEnabled)return;
+ const region='surface';
+ const district=[['MARKET HALL',-119,79],['ASHWICK SHOP',-93,80],['FIRE STATION',-93,112],['ASHWICK GARAGE',-119,110]];
+ // Old terrain ends at x=-73. Extend it flush at its existing height.
+ earthBox(-107.5,-.35,97,69,.65,54,[.20,.25,.17]);
+ const lanes=[];
+ for(let i=0;i<5;i++)lanes.push([-53.5-i*3,97,3,5+(i+1)*.2]);
+ lanes.push([-100.5,97,67,6],[-134,97,5,54],[-107,89,54,4],[-107,119,54,4]);
+ for(const lane of lanes){roads.push(lane);const [x,z,w,d]=lane;roadBox(x,-.01,z,w,.06,d,[.25,.25,.23]);}
+ for(let x=-132;x<=-69;x+=5)box(x,.03,97,2,.025,.12,[.65,.61,.47]);
+ const parts=[];
+ for(const [name,x,z] of district){
+  const b={name,x,z,owned:false,region,ashwick:true};plots.push(b);
+  box(x,.04,z,8,.12,8,[.29,.27,.22]);
+  // Flush entrance path faces the local frontage street.
+  const end=z<97?89:119,start=z+4;
+  box(x,.025,(start+end)/2,2.8,.05,end-start,[.34,.32,.27]);
+  for(let i=0;i<4;i++){
+   for(const side of [-1,1])parts.push({x:x+side*4,z:z-3+i*2,w:.35,d:2,h:2.8,mat:'wood',n:3,plot:name,region});
+   parts.push({x:x-3+i*2,z:z-4,w:2,d:.35,h:2.8,mat:'stone',n:3,plot:name,region});
+   if(i===0||i===3)parts.push({x:x-3+i*2,z:z+4,w:2,d:.35,h:2.8,mat:'wood',n:3,plot:name,region});
+   parts.push({x:x-3+i*2,z,w:2,d:8,h:.22,y:3,mat:'wood',n:3,plot:name,kind:'roof',region});
+  }
+  nodes.push({type:'metal',x:x-2,z:z-2,n:6,max:6,region});
+  pickups.push({x:x-1.5,z:z+1,y:.72,taken:false,material:'metal',region,ashwickLoot:name});
+ }
+ fitRooms(parts,[]);for(const part of parts)part.region=region;
+ structures.push(...parts);initialStructures.push(...parts.map(q=>({...q})));
+ initialPickups.push(...pickups.filter(b=>b.ashwickLoot).map(b=>({...b})));
+}
+function bwAshwickMigrate(a){
+ if(!bwAshwickEnabled||a.ashwickPilot)return;
+ const names=new Set(plots.filter(b=>b.ashwick).map(b=>b.name));
+ const existing=new Set(structures.filter(q=>names.has(q.plot)).map(q=>q.plot));
+ for(const q of initialStructures)if(names.has(q.plot)&&!existing.has(q.plot))structures.push({...q});
+ for(const b of initialPickups)if(b.ashwickLoot&&!pickups.some(q=>q.ashwickLoot===b.ashwickLoot))pickups.push({...b});
+}
+bwAshwickBuild();
 initialNodes.push(...nodes.map(n=>n.n));let staticMesh=packWorld();
 // Drawing cutouts separately lets opaque surfaces use the GPU's early depth
 // rejection. The moving camera reuses the same batches for both passes.
@@ -2211,14 +2261,16 @@ blocks.push({x:0,z:15.3,w:3.5,d:.1,h:3.25});
 function limits(){
  if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&!underground)return bwFacilityLimits();
  if(underground)return [-4.54,4.54,219-rooms*6,224];
- if(p.z>14)return [-surfaceBounds.half,surfaceBounds.half,15,surfaceBounds.end];
+ if(p.z>14)return [bwAshwickEnabled?bwAshwickLimits.left:-surfaceBounds.half,surfaceBounds.half,15,surfaceBounds.end];
  const site=annex();
  if(site)return [site.to[0]-9.6,site.to[0]+9.6,-24.4,8.4];
  return [-14,14,-96,12];
 }
 function outside(x,z){
  const [left,right,back,front]=limits();
- return x<left||x>right||z<back||z>front;
+ if(x<left||x>right||z<back||z>front)return true;
+ if(bwAshwickEnabled&&!underground&&p.z>14&&!(typeof bwFacilityOn==='function'&&bwFacilityOn()))return !bwSurfacePoint(x,z);
+ return false;
 }
 // The centre of the lab bulkhead is open only below the lintel.
 const overhead=[
@@ -3198,7 +3250,7 @@ function enterDungeon(){
 function upgrade(){if($('panel').style.display==='flex')$('closePanel').click();storyOpen('craft')}
 @@TRAINING_JS@@
 @@TRAINING_FACILITY_JS@@
-function saveWorld(){try{bwSaveWrite(bwSaveKey(sandbox),JSON.stringify({expanded:true,roomsFitted:true,sandbox,inv,store,xp,tool,story,rooms,base:base?.name,nodes:nodes.map(n=>n.n),structures,furniture,worldTime,discoveries:[...discoveries],zoneEntry,enemyHP,
+function saveWorld(){try{bwSaveWrite(bwSaveKey(sandbox),JSON.stringify({expanded:true,roomsFitted:true,...(bwAshwickEnabled?{ashwickPilot:true}:{}),sandbox,inv,store,xp,tool,story,rooms,base:base?.name,nodes:nodes.map(n=>n.n),structures,furniture,worldTime,discoveries:[...discoveries],zoneEntry,enemyHP,
  enemySurface:{x:enemySurface.x,z:enemySurface.z,hp:enemySurface.hp},
  foeHealth:Object.fromEntries(hostiles.map(e=>[e.id,e.hp])),p:{x:p.x,z:p.z,y:Math.abs(p.y-walkHeight(p.x,p.z,p.y))<.04?p.y:0,hp:p.hp,bands:p.bands},underground,pickups:pickups.map(b=>({...b})),...bwTrainingTag()}))}catch(e){}}
 function loadWorld(){bwClearReleaseVisual();try{let raw=bwSaveRead(bwSaveKey(sandbox));if(!raw)return false;let a=JSON.parse(raw);if(a.sandbox!==sandbox||!bwSaveMatches(a))return false;({inv,store,xp,tool,rooms,underground}=a);bwStock();furniture=a.furniture||[];worldTime=a.worldTime||0;zoneEntry=a.zoneEntry||'lab';enemyHP=a.enemyHP??100;enemySurface=a.enemySurface||{x:30,z:75,hp:100};discoveries.clear();(a.discoveries||[]).forEach(x=>discoveries.add(x));base=plots.find(b=>b.name===a.base)||null;plots.forEach(b=>b.owned=b===base);nodes.forEach((n,i)=>n.n=a.nodes[i]??n.max);structures.splice(0,structures.length,...a.structures);if(!a.roomsFitted)fitRooms(structures,furniture);Object.assign(p,a.p);if(p.hp<=0){p.y=0;p.hp=100;p.x=base?base.x:0;p.z=base?base.z+2:30;underground=false;}if(a.pickups?.length){pickups.splice(0,pickups.length,...a.pickups.map(b=>({...b})));}
@@ -3207,12 +3259,13 @@ if(!a.expanded){
  for(const b of initialPickups)if(b.cache==null&&(b.x>100||additions.some(q=>q.x===b.x&&q.z===b.z)))pickups.push({...b});
 }
 for(const b of initialPickups)if(b.cache!=null&&!pickups.some(a=>a.cache===b.cache))pickups.push({...b});
+bwAshwickMigrate(a);
 if(!underground&&p.z>14&&blocked(p.x,p.z,p.y)){
  // Older saves can lie inside a newly solid entrance or on top of a wall.
  for(let radius=.5;radius<=20&&blocked(p.x,p.z,0);radius+=.5){
   for(let i=0;i<32;i++){
    const x=p.x+radius*Math.sin(i*Math.PI/16),z=p.z+radius*Math.cos(i*Math.PI/16);
-   if(Math.abs(x)<=surfaceBounds.half&&z>=15&&z<=surfaceBounds.end&&!blocked(x,z,0)){p.x=x;p.z=z;break}
+   if(bwSurfacePoint(x,z)&&!blocked(x,z,0)){p.x=x;p.z=z;break}
   }
  }
 }
@@ -4100,7 +4153,7 @@ function plotMap(full){
   c.width=Math.round(w*dpi);c.height=Math.round(h*dpi);
  }
  g.setTransform(dpi,0,0,dpi,0,0);
- const [left,right,top,bottom]=fac?bwFacilityLimits():underground?[-5,5,219-rooms*6,225]:surface?[-68,68,14,139]:annex()?[annex().to[0]-10,annex().to[0]+10,-25,9]:[-15,15,-100,13];
+ const [left,right,top,bottom]=fac?bwFacilityLimits():underground?[-5,5,219-rooms*6,225]:surface?bwSurfaceAtlasBounds():annex()?[annex().to[0]-10,annex().to[0]+10,-25,9]:[-15,15,-100,13];
  const scale=full?Math.min((w-36)/(right-left),(h-36)/(bottom-top)):w/(underground?21:39);
  const cx=full?(left+right)/2:p.x,cz=full?(top+bottom)/2:p.z;
  const X=x=>w/2+(x-cx)*scale,Y=z=>h/2+(z-cz)*scale;
@@ -4123,6 +4176,10 @@ function plotMap(full){
  for(let z=Math.floor(top/10)*10;z<=bottom;z+=10)rect(cx,z,w/scale,.18,'#abcdef18');
  if(fac)bwFacilityPlot(full,rect,dot,label,X,Y,g);
  else if(surface){
+  if(bwAshwickEnabled){
+   rect(-104.25,42,74.5,56,'#081513');rect(-104.25,131.5,74.5,15,'#081513');
+   if(full)label('ASHWICK',X(-104),Y(73),'#b8d6bf');
+  }
   for(const a of roads)rect(...a,"#566361");
   rect(0,49,7,68,'#566361');
   for(let z=17;z<83;z+=4)rect(0,z,.32,2,'#c7bc8e');
@@ -4214,7 +4271,7 @@ $('chart').onclick=e=>{
  const contact=area==='Blackwater'?storyMapHit(storyContacts,x=>w/2+(x-cx)*scale,z=>h/2+(z-cz)*scale,sx,sy):null;
  if(contact){pins[area]={x:contact.x,z:contact.z,npc:contact.id};plotMap(true);return}
  const x=cx+(sx-w/2)/scale,z=cz+(sy-h/2)/scale;
- if(x>=left&&x<=right&&z>=top&&z<=bottom){pins[area]={x,z};plotMap(true)}
+ if(x>=left&&x<=right&&z>=top&&z<=bottom&&(!bwAshwickEnabled||area!=='Blackwater'||x>=-68||bwAshwickPoint(x,z))){pins[area]={x,z};plotMap(true)}
 };
 window.addEventListener('resize',()=>{if(mapOn)plotMap(true);lastMini=-1});
 window.addEventListener('keydown',e=>{
