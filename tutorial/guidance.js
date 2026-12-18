@@ -47,7 +47,7 @@ function bwGuidanceInit(){if(bwGuide.ready||typeof document==='undefined'||!docu
  const menuBtn=$('menu');if(menuBtn)menuBtn.addEventListener('click',()=>{const b=$('trainingMenuBtn');if(b)b.textContent=bwTraining.active?'🚪 Training options':'🎯 Play 3D Training'});
  $('bwTutHead').addEventListener('click',()=>{const l=$('bwTutList');l.hidden=!l.hidden;$('bwTutHead').setAttribute('aria-expanded',String(!l.hidden))});
  $('bwTutHintBtn').addEventListener('click',()=>{if(bwFac.engine){bwFac.engine.requestHint();bwGuidanceRender(true)}});
- $('bwTutSkipBtn').addEventListener('click',()=>{if(!bwFac.engine)return;if(bwFac.engine.state.status!=='active'){bwGuidanceSheet('menu');return}bwTutSkipStep();bwGuidanceRender(true)});
+ $('bwTutSkipBtn').addEventListener('click',()=>{if(!bwFac.engine)return;if(bwFac.engine.state.status!=='active'){bwGuidanceSheet(bwFac.engine.state.status==='complete'||bwFac.engine.state.status==='skipped'?'complete':'menu');return}bwTutSkipStep();bwGuidanceRender(true)});
  $('bwTutMenuBtn').addEventListener('click',()=>bwGuidanceSheet('menu'));
  for(const id of ['mapToggle','mini'])if($(id))$(id).addEventListener('click',()=>bwTutEvent('map-open'));
  window.addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat)bwTutEvent('map-open')});
@@ -58,7 +58,8 @@ function bwGuidanceInit(){if(bwGuide.ready||typeof document==='undefined'||!docu
 function bwGuidanceShow(on){if(!bwGuidanceInit())return;bwGuide.shown=!!on;document.body.classList.toggle('bw-training',!!on);
  $('bwTutCard').hidden=!on;$('bwTutPulse').hidden=true;$('bwTutEdge').hidden=true;bwGuidanceSheet(null);bwGuidanceGlow(null);bwGuide.version=-1;bwGuide.hintShown=null;if(on)bwGuidanceRender(true)}
 function bwGuidanceChange(kind,info){if(!bwGuide.shown)return;bwGuidanceRender(false);
- if(kind==='phase'&&info&&info.phase==='bay1'&&info.kind==='done')bwGuidanceSheet('bay1-done')}
+ if(kind==='phase'&&info&&info.phase==='bay1'&&info.kind==='done')bwGuidanceSheet('bay1-done');
+ if(kind==='course-complete'||kind==='course-skipped')bwGuidanceSheet('complete')}
 function bwGuidanceGlow(ids){for(const e of document.querySelectorAll('.bw-tut-glow'))if(!ids||!ids.includes(e.id))e.classList.remove('bw-tut-glow');
  if(ids){const vis=ids.map(id=>$(id)).filter(e=>e&&e.offsetParent!==null);const pick=vis[0];if(pick)pick.classList.add('bw-tut-glow')}}
 function bwGuidanceRender(force){if(!bwGuide.ready||!bwGuide.shown||!bwFac.engine)return;const e=bwFac.engine;
@@ -66,8 +67,8 @@ function bwGuidanceRender(force){if(!bwGuide.ready||!bwGuide.shown||!bwFac.engin
  const pr=e.progress(),s=e.current(),ph=e.phase(),bay=BW_FAC_BAYS[(s?s.bay:6)-1];
  $('bwTutBay').textContent='BAY '+bay.bay;
  if(!s){$('bwTutTitle').textContent='Training complete!';$('bwTutStep').textContent='All '+pr.total+' steps · '+pr.done+' done';
-  $('bwTutText').textContent='Great work! Enter Blackwater or replay any bay.';$('bwTutHint').hidden=true;$('bwTutList').replaceChildren();
-  $('bwTutSkipBtn').textContent='🏁 FINISH';$('bwTutSkipBtn').setAttribute('aria-label','Finish training');bwGuidanceGlow(null);return}
+  $('bwTutText').textContent='Great work! Enter Blackwater or replay any bay. Your saves stayed safe.';$('bwTutHint').hidden=true;$('bwTutList').replaceChildren();
+  $('bwTutSkipBtn').textContent='🏁 FINISH';$('bwTutSkipBtn').setAttribute('aria-label','Finish training and Enter Blackwater');bwGuidanceGlow(null);return}
  $('bwTutSkipBtn').textContent='⏭ SKIP';$('bwTutSkipBtn').setAttribute('aria-label','Skip this step');
  $('bwTutTitle').textContent=bay.name;
  $('bwTutStep').innerHTML='';const dots=document.createElement('span');dots.id='bwTutDots';dots.textContent=pr.checklist.map(c=>c.state==='done'?'●':c.state==='skipped'?'◌':c.state==='active'?'◉':'○').join('');
@@ -101,6 +102,11 @@ function bwGuidanceSheet(kind){if(!bwGuide.ready)return;const sh=$('bwTutSheet')
   B('bwTutNextBay','▶ Continue to Bay 2 (Traversal)','bw-primary',()=>bwGuidanceSheet(null)),
   B('bwTutEnterFromBay1','🏁 Leave Training & Enter Blackwater','',()=>{bwGuidanceSheet(null);bwTutLeave({resume:true})}),
   B('bwTutReplayBay1','🔁 Replay Bay 1','',()=>{bwGuidanceSheet(null);bwTutReplayPhase('bay1')}));
+ else if(kind==='complete')box.replaceChildren(...head('🏁 Training complete — Enter Blackwater','You finished the Training Facility. Nothing was written to your Blackwater survival or sandbox saves. Use the map gold marker, mission tracker, and Field Guide out in the world. Replay training any time from the title or MENU.'),
+  B('bwTutEnterComplete','🏁 Enter Blackwater','bw-primary',()=>{bwGuidanceSheet(null);bwTutLeave({resume:true})}),
+  B('bwTutReplayFromComplete','⏮ Replay whole training','',()=>{bwGuidanceSheet(null);bwTutReplayAll()}),
+  B('bwTutReplayBayComplete','🔁 Replay this bay','',()=>{bwGuidanceSheet(null);bwTutReplayPhase()}),
+  B('bwTutStayComplete','✖ Stay in training a moment','',()=>bwGuidanceSheet(null)));
  else if(kind==='menu')box.replaceChildren(...head(done?'Training complete':'Training options','Your Blackwater saves are never changed by training.'),
   B('bwTutEnterBw',done?'🏁 Enter Blackwater':'🚪 Leave training (keep progress)','bw-primary',()=>{bwGuidanceSheet(null);bwTutLeave(done?{resume:true}:{})}),
   B('bwTutReplayBay','🔁 Replay this bay','',()=>{bwGuidanceSheet(null);bwTutReplayPhase()}),

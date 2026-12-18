@@ -116,10 +116,12 @@ const BW_TUT_COURSE=Object.freeze({id:'bw-tut-orientation-r1',version:1,phases:[
    target:{type:'spot',anchor:'b6-crush'},success:{type:'event',event:'place-crusher'},hints:[{after:8,text:'Crusher costs 6 stone · 4 steel · 2 parts.'},{after:20,text:'One generator cannot run lamp + both machines at once.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
   {id:'b6-aggregate',title:'Make aggregate',text:'Wire the crusher, run a batch, collect aggregate.',keys:'Connect crusher, Start batch with 2 stone, Collect aggregate.',
    target:{type:'spot',anchor:'b6-crush'},success:{type:'event',event:'collect-aggregate'},hints:[{after:8,text:'Connect crusher to the battery. Start batch with 2 stone.'},{after:18,text:'If it stalls, wait for the sawmill to finish or add more power.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
-  {id:'b6-console',title:'Check the lab console',text:'Walk over to the glowing blue console.',keys:'Walk over to the glowing blue console.',
-   target:{type:'spot',anchor:'b6-console'},success:{type:'reach',r:1.8},hints:[{after:10,text:'The blue console is on the right wall.'},{after:30,text:'Tap SKIP to move on.',offerSkip:true}]},
-  {id:'b6-exit',title:'Finish training',text:'Walk to the exit door to complete training!',keys:'Walk to the exit door to complete training!',
-   target:{type:'spot',anchor:'exit'},success:{type:'reach',r:2},hints:[{after:10,text:'The exit door is straight ahead at the end of Bay 6.'},{after:25,text:'You can leave training any time from MENU.'},{after:40,text:'Tap SKIP to finish.',offerSkip:true}]}
+  {id:'b6-finale-bounce',title:'Finale · Bounce',text:'Quick check — tap BOUNCE once.',keys:'Quick check — press Space to Bounce once.',
+   success:{type:'event',event:'jump'},hints:[{after:8,text:'BOUNCE is the round button at the bottom right.'},{after:22,text:'This is just a quick finale check — no score.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b6-finale-map',title:'Finale · Map',text:'Open MAP. Remember the gold marker and Field Guide.',keys:'Press M to open MAP. Remember markers and the Field Guide.',
+   target:{type:'ui',el:['mapToggle','mini']},success:{type:'event',event:'map-open'},hints:[{after:6,text:'MAP is at the top right. Gold marks your goal.'},{after:16,text:'In Blackwater, missions and the Field Guide help you explore.'},{after:35,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b6-exit',title:'Enter Blackwater',text:'Walk to the exit door to finish and Enter Blackwater!',keys:'Walk to the exit door to finish and Enter Blackwater!',
+   target:{type:'spot',anchor:'exit'},success:{type:'reach',r:2},hints:[{after:10,text:'The exit door is straight ahead. Training never changes your saves.'},{after:25,text:'You can replay training any time from the title or MENU.'},{after:40,text:'Tap SKIP to finish.',offerSkip:true}]}
  ]}
 ]});
 function bwTutAngle(a){while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a}

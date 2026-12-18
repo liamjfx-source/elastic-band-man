@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Blackwater 0.15.27 · Training Industry</title><link rel="icon" href="data:,">
+<title>Blackwater 0.15.28 · Training Finale</title><link rel="icon" href="data:,">
 <style>body{margin:0;display:grid;min-height:100svh;place-items:center;background:#080e0c;color:#efdbaf;font:16px system-ui;text-align:center}main{padding:20px}a{color:#b7e2c9}</style></head>
 <body><main><h1>BLACKWATER</h1><p>Developed by Frankie Little and his Dad</p><p id="status">Loading game and models…</p><button type="button" onclick="location.reload()">Retry loading</button></main>
-<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.15.27 Training Industry</title><style>
+<script id="game-source" type="text/plain"><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>Elastic Band Man — Blackwater · 0.15.28 Training Finale</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b0c;color:#e8e7d6;font:14px system-ui,sans-serif;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}#hud{position:absolute;top:14px;left:16px;right:16px;pointer-events:none;display:flex;justify-content:space-between;gap:12px;text-shadow:0 2px 4px black}#health{width:min(260px,48vw)}.bar{height:12px;background:#291c1b;border:1px solid #827a61;margin:5px 0}.fill{height:100%;background:#d8b36a;transition:width .15s}#zone{text-align:right;max-width:45vw}small{color:#aab1a4}#notice{position:absolute;top:20%;left:50%;transform:translateX(-50%);text-align:center;font-weight:700;letter-spacing:.1em;text-shadow:0 2px 8px #000;pointer-events:none;color:#d8eaaa}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#d1cfad;opacity:.5;pointer-events:none}#hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;text-shadow:0 2px 4px #000;pointer-events:none;color:#bfc6b6;font-size:12px}#overlay{position:absolute;inset:0;background:radial-gradient(ellipse,#0a1111d9,#030505f5);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:25px;text-align:center;z-index:4}h1{font-size:clamp(28px,7vw,68px);letter-spacing:.12em;margin:0;color:#dfd0a5;text-shadow:2px 4px #3d3325}h2{font-size:13px;letter-spacing:.3em;color:#97be62;margin:10px 0 22px}p{max-width:530px;line-height:1.5;color:#b8bdb4;margin:8px 0}button{font:inherit;color:#e9e7d4;background:#26322a;border:1px solid #788568;border-radius:7px;padding:12px 20px;font-weight:700;touch-action:none}#start{margin-top:20px;letter-spacing:.15em}#mobile{display:none;position:absolute;inset:0;pointer-events:none}#stick{position:absolute;bottom:22px;left:22px;width:110px;height:110px;border:1px solid #b9c4a555;background:#0005;border-radius:50%;pointer-events:auto;touch-action:none}#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#c5c6ad88;border:1px solid #ddd}#actions{position:absolute;bottom:20px;right:15px;display:grid;grid-template-columns:1fr 1fr;gap:8px;pointer-events:auto}#actions button{padding:14px 12px;background:#111b19bb}#hurt{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 100px 20px #9bdf00;opacity:0}#error{display:none;color:#f9b3a4} @media(pointer:coarse){#mobile{display:block}#hint{bottom:6px;font-size:10px}#cross{display:none}}@media(max-height:440px){#overlay h2{margin:4px 0 8px}#overlay p{font-size:12px;margin:3px}#start{margin-top:8px}}
 #survival{position:absolute;left:16px;top:85px;max-width:65vw;pointer-events:none;text-shadow:0 2px 5px #000;font-size:12px;color:#e5e3cd}#survivalActions{position:absolute;right:12px;top:83px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;max-width:42vw}#survivalActions button{padding:7px 9px;font-size:11px;background:#111b19dd}#panel{position:absolute;inset:0;background:#080d0ded;z-index:3;display:none;align-items:center;justify-content:center}#panel article{max-width:550px;width:92%;max-height:90%;overflow:auto;padding:15px;border:1px solid #6c7765;background:#151d1a}#panel button{padding:9px;margin:3px}#panel p{font-size:12px} @media(max-height:440px){#survival{top:61px;font-size:10px}#survivalActions{top:59px}#actions button{padding:9px}#stick{width:90px;height:90px}#knob{top:25px;left:25px}}
 @@ASSET_0@@
@@ -3950,10 +3950,12 @@ const BW_TUT_COURSE=Object.freeze({id:'bw-tut-orientation-r1',version:1,phases:[
    target:{type:'spot',anchor:'b6-crush'},success:{type:'event',event:'place-crusher'},hints:[{after:8,text:'Crusher costs 6 stone · 4 steel · 2 parts.'},{after:20,text:'One generator cannot run lamp + both machines at once.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
   {id:'b6-aggregate',title:'Make aggregate',text:'Wire the crusher, run a batch, collect aggregate.',keys:'Connect crusher, Start batch with 2 stone, Collect aggregate.',
    target:{type:'spot',anchor:'b6-crush'},success:{type:'event',event:'collect-aggregate'},hints:[{after:8,text:'Connect crusher to the battery. Start batch with 2 stone.'},{after:18,text:'If it stalls, wait for the sawmill to finish or add more power.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
-  {id:'b6-console',title:'Check the lab console',text:'Walk over to the glowing blue console.',keys:'Walk over to the glowing blue console.',
-   target:{type:'spot',anchor:'b6-console'},success:{type:'reach',r:1.8},hints:[{after:10,text:'The blue console is on the right wall.'},{after:30,text:'Tap SKIP to move on.',offerSkip:true}]},
-  {id:'b6-exit',title:'Finish training',text:'Walk to the exit door to complete training!',keys:'Walk to the exit door to complete training!',
-   target:{type:'spot',anchor:'exit'},success:{type:'reach',r:2},hints:[{after:10,text:'The exit door is straight ahead at the end of Bay 6.'},{after:25,text:'You can leave training any time from MENU.'},{after:40,text:'Tap SKIP to finish.',offerSkip:true}]}
+  {id:'b6-finale-bounce',title:'Finale · Bounce',text:'Quick check — tap BOUNCE once.',keys:'Quick check — press Space to Bounce once.',
+   success:{type:'event',event:'jump'},hints:[{after:8,text:'BOUNCE is the round button at the bottom right.'},{after:22,text:'This is just a quick finale check — no score.'},{after:40,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b6-finale-map',title:'Finale · Map',text:'Open MAP. Remember the gold marker and Field Guide.',keys:'Press M to open MAP. Remember markers and the Field Guide.',
+   target:{type:'ui',el:['mapToggle','mini']},success:{type:'event',event:'map-open'},hints:[{after:6,text:'MAP is at the top right. Gold marks your goal.'},{after:16,text:'In Blackwater, missions and the Field Guide help you explore.'},{after:35,text:'Tap SKIP to jump ahead.',offerSkip:true}]},
+  {id:'b6-exit',title:'Enter Blackwater',text:'Walk to the exit door to finish and Enter Blackwater!',keys:'Walk to the exit door to finish and Enter Blackwater!',
+   target:{type:'spot',anchor:'exit'},success:{type:'reach',r:2},hints:[{after:10,text:'The exit door is straight ahead. Training never changes your saves.'},{after:25,text:'You can replay training any time from the title or MENU.'},{after:40,text:'Tap SKIP to finish.',offerSkip:true}]}
  ]}
 ]});
 function bwTutAngle(a){while(a>Math.PI)a-=Math.PI*2;while(a<-Math.PI)a+=Math.PI*2;return a}
@@ -4606,7 +4608,7 @@ function bwGuidanceInit(){if(bwGuide.ready||typeof document==='undefined'||!docu
  const menuBtn=$('menu');if(menuBtn)menuBtn.addEventListener('click',()=>{const b=$('trainingMenuBtn');if(b)b.textContent=bwTraining.active?'🚪 Training options':'🎯 Play 3D Training'});
  $('bwTutHead').addEventListener('click',()=>{const l=$('bwTutList');l.hidden=!l.hidden;$('bwTutHead').setAttribute('aria-expanded',String(!l.hidden))});
  $('bwTutHintBtn').addEventListener('click',()=>{if(bwFac.engine){bwFac.engine.requestHint();bwGuidanceRender(true)}});
- $('bwTutSkipBtn').addEventListener('click',()=>{if(!bwFac.engine)return;if(bwFac.engine.state.status!=='active'){bwGuidanceSheet('menu');return}bwTutSkipStep();bwGuidanceRender(true)});
+ $('bwTutSkipBtn').addEventListener('click',()=>{if(!bwFac.engine)return;if(bwFac.engine.state.status!=='active'){bwGuidanceSheet(bwFac.engine.state.status==='complete'||bwFac.engine.state.status==='skipped'?'complete':'menu');return}bwTutSkipStep();bwGuidanceRender(true)});
  $('bwTutMenuBtn').addEventListener('click',()=>bwGuidanceSheet('menu'));
  for(const id of ['mapToggle','mini'])if($(id))$(id).addEventListener('click',()=>bwTutEvent('map-open'));
  window.addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat)bwTutEvent('map-open')});
@@ -4617,7 +4619,8 @@ function bwGuidanceInit(){if(bwGuide.ready||typeof document==='undefined'||!docu
 function bwGuidanceShow(on){if(!bwGuidanceInit())return;bwGuide.shown=!!on;document.body.classList.toggle('bw-training',!!on);
  $('bwTutCard').hidden=!on;$('bwTutPulse').hidden=true;$('bwTutEdge').hidden=true;bwGuidanceSheet(null);bwGuidanceGlow(null);bwGuide.version=-1;bwGuide.hintShown=null;if(on)bwGuidanceRender(true)}
 function bwGuidanceChange(kind,info){if(!bwGuide.shown)return;bwGuidanceRender(false);
- if(kind==='phase'&&info&&info.phase==='bay1'&&info.kind==='done')bwGuidanceSheet('bay1-done')}
+ if(kind==='phase'&&info&&info.phase==='bay1'&&info.kind==='done')bwGuidanceSheet('bay1-done');
+ if(kind==='course-complete'||kind==='course-skipped')bwGuidanceSheet('complete')}
 function bwGuidanceGlow(ids){for(const e of document.querySelectorAll('.bw-tut-glow'))if(!ids||!ids.includes(e.id))e.classList.remove('bw-tut-glow');
  if(ids){const vis=ids.map(id=>$(id)).filter(e=>e&&e.offsetParent!==null);const pick=vis[0];if(pick)pick.classList.add('bw-tut-glow')}}
 function bwGuidanceRender(force){if(!bwGuide.ready||!bwGuide.shown||!bwFac.engine)return;const e=bwFac.engine;
@@ -4625,8 +4628,8 @@ function bwGuidanceRender(force){if(!bwGuide.ready||!bwGuide.shown||!bwFac.engin
  const pr=e.progress(),s=e.current(),ph=e.phase(),bay=BW_FAC_BAYS[(s?s.bay:6)-1];
  $('bwTutBay').textContent='BAY '+bay.bay;
  if(!s){$('bwTutTitle').textContent='Training complete!';$('bwTutStep').textContent='All '+pr.total+' steps · '+pr.done+' done';
-  $('bwTutText').textContent='Great work! Enter Blackwater or replay any bay.';$('bwTutHint').hidden=true;$('bwTutList').replaceChildren();
-  $('bwTutSkipBtn').textContent='🏁 FINISH';$('bwTutSkipBtn').setAttribute('aria-label','Finish training');bwGuidanceGlow(null);return}
+  $('bwTutText').textContent='Great work! Enter Blackwater or replay any bay. Your saves stayed safe.';$('bwTutHint').hidden=true;$('bwTutList').replaceChildren();
+  $('bwTutSkipBtn').textContent='🏁 FINISH';$('bwTutSkipBtn').setAttribute('aria-label','Finish training and Enter Blackwater');bwGuidanceGlow(null);return}
  $('bwTutSkipBtn').textContent='⏭ SKIP';$('bwTutSkipBtn').setAttribute('aria-label','Skip this step');
  $('bwTutTitle').textContent=bay.name;
  $('bwTutStep').innerHTML='';const dots=document.createElement('span');dots.id='bwTutDots';dots.textContent=pr.checklist.map(c=>c.state==='done'?'●':c.state==='skipped'?'◌':c.state==='active'?'◉':'○').join('');
@@ -4660,6 +4663,11 @@ function bwGuidanceSheet(kind){if(!bwGuide.ready)return;const sh=$('bwTutSheet')
   B('bwTutNextBay','▶ Continue to Bay 2 (Traversal)','bw-primary',()=>bwGuidanceSheet(null)),
   B('bwTutEnterFromBay1','🏁 Leave Training & Enter Blackwater','',()=>{bwGuidanceSheet(null);bwTutLeave({resume:true})}),
   B('bwTutReplayBay1','🔁 Replay Bay 1','',()=>{bwGuidanceSheet(null);bwTutReplayPhase('bay1')}));
+ else if(kind==='complete')box.replaceChildren(...head('🏁 Training complete — Enter Blackwater','You finished the Training Facility. Nothing was written to your Blackwater survival or sandbox saves. Use the map gold marker, mission tracker, and Field Guide out in the world. Replay training any time from the title or MENU.'),
+  B('bwTutEnterComplete','🏁 Enter Blackwater','bw-primary',()=>{bwGuidanceSheet(null);bwTutLeave({resume:true})}),
+  B('bwTutReplayFromComplete','⏮ Replay whole training','',()=>{bwGuidanceSheet(null);bwTutReplayAll()}),
+  B('bwTutReplayBayComplete','🔁 Replay this bay','',()=>{bwGuidanceSheet(null);bwTutReplayPhase()}),
+  B('bwTutStayComplete','✖ Stay in training a moment','',()=>bwGuidanceSheet(null)));
  else if(kind==='menu')box.replaceChildren(...head(done?'Training complete':'Training options','Your Blackwater saves are never changed by training.'),
   B('bwTutEnterBw',done?'🏁 Enter Blackwater':'🚪 Leave training (keep progress)','bw-primary',()=>{bwGuidanceSheet(null);bwTutLeave(done?{resume:true}:{})}),
   B('bwTutReplayBay','🔁 Replay this bay','',()=>{bwGuidanceSheet(null);bwTutReplayPhase()}),
