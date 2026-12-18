@@ -37,6 +37,20 @@ const FSite Sites[] = {
  {TEXT("FIRE STATION"),-93,112,13,9,2,ELook::Fire,FColor(153,64,45),FColor(164,20,17)},
  {TEXT("ASHWICK GARAGE"),-119,110,10,8,1,ELook::Industrial,FColor(112,114,105),FColor(45,59,62)}
 };
+// Existing Blackwater surface locations, not newly invented district IDs.
+const FSite BlackwaterSites[]={
+ {TEXT("FORESTER CABIN"),-13,36,8,8,1,ELook::Home,FColor(105,74,45),FColor(52,69,41)},
+ {TEXT("PUMP STATION"),15,47,8,8,1,ELook::Industrial,FColor(103,109,96),FColor(42,78,80)},
+ {TEXT("WORKSHOP"),-17,65,8,8,1,ELook::Industrial,FColor(127,99,70),FColor(90,51,30)},
+ {TEXT("RANGER OUTPOST"),24,30,8,8,1,ELook::Home,FColor(99,84,53),FColor(54,73,45)},
+ {TEXT("BLACKWATER FARM"),10,76,8,8,1,ELook::Home,FColor(143,111,76),FColor(90,57,30)},
+ {TEXT("SAWMILL"),-50,58,8,8,1,ELook::Industrial,FColor(103,80,52),FColor(76,44,27)},
+ {TEXT("DEPOT"),52,32,8,8,1,ELook::Industrial,FColor(107,112,104),FColor(49,69,68)},
+ {TEXT("RIVER POST"),-33,90,8,8,1,ELook::Home,FColor(108,101,75),FColor(57,86,82)},
+ {TEXT("RADIO"),21,90,8,8,1,ELook::Industrial,FColor(108,113,105),FColor(68,73,52)},
+ {TEXT("LODGE"),-18,117,8,8,1,ELook::Home,FColor(117,77,48),FColor(52,76,45)},
+ {TEXT("SUBSTATION"),32,117,8,8,1,ELook::Industrial,FColor(105,105,95),FColor(113,74,30)}
+};
 const FColor Concrete(123,123,115), Asphalt(50,55,57), Glass(25,51,61), Steel(68,76,78), Wood(111,77,47), Cream(202,188,151), White(230,230,218);
 
 struct FBuilder
@@ -355,5 +369,115 @@ void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin)
     }
     B.Box(-134,100.1f,1.6f,5.3f,.18f,1.0f,FColor(26,55,59),false);
     B.Text(TEXT("ASHWICK"),-134,100.21f,1.6f,.68f,White);
-    UE_LOG(LogTemp,Display,TEXT("Ashwick preview: %d buildings, %d instanced pieces"),static_cast<int32>(UE_ARRAY_COUNT(Sites)),B.PieceCount);
+    // Seamless eastern district using the canonical 134 x 123 metre bounds.
+    const FColor Soil(72,78,53),Dirt(101,91,70),Bark(77,56,39),Needles(33,66,41),Rock(94,97,89),Toxic(57,164,55);
+    B.Box(0,76.5f,-.16f,134,123,.32f,Soil);
+    const float Roads[][4]={{0,49,7,68},{0,110,7,54},{-50,80,4,26},{52,65,4,51},{0,97,134,5},{0,125,76,4}};
+    for(const auto& Road:Roads) B.Box(Road[0],Road[1],.035f,Road[2],Road[3],.07f,Dirt);
+    for(float X=-65;X<=65;X+=5)B.Box(X,97,.079f,2,.10f,.008f,Cream,false);
+    for(const FSite& S:BlackwaterSites)B.Building(S);
+
+    // Actual cone/cylinder engine meshes for trees, batched separately from cubes.
+    auto TreeBatch=[&](const TCHAR* Asset,FColor Tint,bool Solid)->UInstancedStaticMeshComponent*
+    {
+        UStaticMesh* MeshAsset=LoadObject<UStaticMesh>(nullptr,Asset);
+        if(!MeshAsset)return nullptr;
+        UInstancedStaticMeshComponent* Batch=NewObject<UInstancedStaticMeshComponent>(Root);
+        Root->AddInstanceComponent(Batch);
+        Batch->SetupAttachment(Scene);
+        Batch->SetStaticMesh(MeshAsset);
+        Batch->SetCollisionProfileName(Solid?FName(TEXT("BlockAll")):FName(TEXT("NoCollision")));
+        if(Palette)
+        {
+            UMaterialInstanceDynamic* Mat=UMaterialInstanceDynamic::Create(Palette,Batch);
+            if(Mat){Mat->SetVectorParameterValue(TEXT("Color"),FLinearColor(Tint));Batch->SetMaterial(0,Mat);}
+        }
+        Batch->RegisterComponent();return Batch;
+    };
+    UInstancedStaticMeshComponent* Trunks=TreeBatch(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"),Bark,true);
+    UInstancedStaticMeshComponent* Crowns=TreeBatch(TEXT("/Engine/BasicShapes/Cone.Cone"),Needles,false);
+    FRandomStream Forest(18062026);
+    int32 TreeCount=0;
+    const FVector2D Entrances[]={{0,18},{30,69},{-59,38},{56,60},{-54,119},{51,123}};
+    for(int32 I=0;I<950 && TreeCount<280;++I)
+    {
+        const float X=Forest.FRandRange(-65.f,65.f),Z=Forest.FRandRange(17.f,136.f);
+        bool bClear=true;
+        for(const auto& Road:Roads)if(FMath::Abs(X-Road[0])<Road[2]*.5f+1.6f&&FMath::Abs(Z-Road[1])<Road[3]*.5f+1.6f)bClear=false;
+        for(const FSite& S:BlackwaterSites)if(FMath::Abs(X-S.X)<S.Width*.5f+3.f&&FMath::Abs(Z-S.Z)<S.Depth*.5f+4.f)bClear=false;
+        for(const FVector2D& E:Entrances)if(FVector2D::Distance(E,FVector2D(X,Z))<6.f)bClear=false;
+        if(FMath::Abs(X-30.f)<8.f&&FMath::Abs(Z-69.f)<9.f)bClear=false;
+        if(!bClear)continue;
+        const float H=Forest.FRandRange(5.f,9.f);
+        if(Trunks)Trunks->AddInstance(FTransform(FRotator::ZeroRotator,B.Pos(X,Z,H*.36f),FVector(.37f,.37f,H*.72f)));
+        if(Crowns)for(int32 Tier=0;Tier<3;++Tier)
+        {
+            const float W=(3.3f-Tier*.65f)*H/7.f;
+            Crowns->AddInstance(FTransform(FRotator::ZeroRotator,B.Pos(X,Z,H*(.46f+Tier*.19f)),FVector(W,W,H*.44f)));
+        }
+        ++TreeCount;
+    }
+
+    // Six labelled landmarks from the original surface. These are physical
+    // entrance previews; only the central bunker corridor is connected today.
+    const TCHAR* PortalNames[]={TEXT("RESEARCH BUNKER"),TEXT("QUARRY SHAFT"),TEXT("FROST LAB"),TEXT("ECHO GROTTO"),TEXT("SALT CAVERN"),TEXT("RELAY LAB")};
+    for(int32 I=0;I<6;++I)
+    {
+        const float X=Entrances[I].X,Z=Entrances[I].Y;
+        B.Box(X,Z,.06f,5.4f,4.2f,.12f,Concrete);
+        for(float Side:{-1.f,1.f})B.Box(X+Side*2.1f,Z,1.6f,.65f,.9f,3.2f,Rock);
+        B.Box(X,Z,3.1f,4.9f,1.0f,.38f,Steel);
+        B.Box(X,Z+.58f,3.0f,4.9f,.18f,.68f,FColor(48,64,52),false);
+        B.Text(PortalNames[I],X,Z+.69f,3.0f,.34f,White);
+    }
+    // Radio mast, fenced substation equipment and quarry excavation set pieces.
+    for(float Side:{-1.f,1.f})B.Box(21+Side*1.1f,87,5.3f,.2f,.2f,10.6f,Steel);
+    for(int32 I=0;I<8;++I)B.Box(21,87,1.1f+I*1.2f,2.35f,.16f,.13f,Steel,false);
+    for(float X:{29.f,32.f,35.f}){B.Box(X,111,1.2f,1.6f,1.6f,2.4f,Steel);B.Box(X,111,2.6f,1.3f,1.3f,.4f,Rock);}
+    for(int32 I=0;I<18;++I)
+    {
+        const float Angle=I*2.399963f;
+        B.Box(30+FMath::Cos(Angle)*6.5f,69+FMath::Sin(Angle)*7.2f,.5f,1.6f,1.5f,1.0f,Rock);
+    }
+
+    // Connected bunker and cave blockout south of the surface at their original
+    // coordinate ranges. Real interiors, corridor clearance and distinct lighting
+    // are the first native environment, not a port of the old mission scripts.
+    B.Box(0,-5,-.20f,17,40,.40f,Concrete);
+    for(float Side:{-1.f,1.f})B.Box(Side*8.4f,-5,2.3f,.35f,40,4.6f,Steel);
+    B.Box(0,-5,4.7f,17,40,.30f,Rock);
+    for(float Side:{-1.f,1.f})B.Box(Side*5.0f,14.5f,2.3f,6.7f,.40f,4.6f,Rock);
+    B.Box(0,14.5f,4.0f,3.3f,.4f,1.2f,Steel);
+    for(float Z:{7.f,-2.f,-11.f,-20.f})
+    {
+        for(float Side:{-1.f,1.f})
+        {
+            B.Rack(Side*6.6f,Z,1.8f,.8f,Steel);
+            B.Desk(Side*4.3f,Z-2.0f,1.8f,.8f,Concrete);
+            B.Box(Side*4.3f,Z-2.3f,1.12f,.60f,.12f,.55f,Glass,false);
+        }
+        B.Box(0,Z,4.4f,1.8f,.24f,.12f,FColor(191,226,199),false);
+    }
+    B.Text(TEXT("LABORATORY A"),0,14.76f,3.7f,.45f,White);
+    B.Box(0,-60,-.2f,20,70,.4f,Rock);
+    for(int32 I=0;I<14;++I)
+    {
+        const float Z=-28.f-I*4.8f;
+        for(float Side:{-1.f,1.f})
+        {
+            const float W=Forest.FRandRange(2.4f,4.5f);
+            B.Box(Side*9.0f,Z,2.45f,W,5.1f,4.9f,Rock);
+            B.Box(Side*7.6f,Z,4.65f,5.0f,5.1f,.55f,Rock);
+        }
+        B.Box(0,Z,5.3f,11,5.1f,.35f,Rock);
+    }
+    for(float Z:{-41.f,-60.f,-80.f})
+    {
+        // Visible hazard pools; damage and submerged traversal not ported yet.
+        B.Box(-5.4f,Z,.024f,5.8f,7,.045f,Toxic,false);
+        B.Box(-2.45f,Z,.10f,.18f,7,.2f,Rock);
+    }
+    B.Box(0,-95,2.5f,20,.45f,5,Rock);
+    B.Text(TEXT("OZ-13 CAVE NETWORK"),0,-25.2f,3.7f,.43f,White);
+    UE_LOG(LogTemp,Display,TEXT("Blackwater native preview: %d Ashwick buildings, %d Blackwater buildings, %d trees, %d pieces"),static_cast<int32>(UE_ARRAY_COUNT(Sites)),static_cast<int32>(UE_ARRAY_COUNT(BlackwaterSites)),TreeCount,B.PieceCount);
 }
