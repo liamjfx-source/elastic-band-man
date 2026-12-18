@@ -280,4 +280,10 @@ Candidate 0.15.24 Training Stations on `cursor/bw-tut-08-2509` (stacked on PR #1
 Dot claimed underground dig/enter/expand on `cursor/bw-tut-09-2509` stacked on tut-08 / #20. Base `b819cba0733302ca92e1f89413cbfe5bef1ea71b`. Continuous through BW-TUT-12. No BW-TUT-10+ yet.
 
 ## BW-TUT-09 · Underground RC · 2026-12-17 23:20 UTC
-Candidate 0.15.25 Training Underground on `cursor/bw-tut-09-2509` (stacked on PR #20). Place hatch, dig, enter, expand, climb out, then Bay 6. Dot retains Pages. No BW-TUT-10+ in this PR.
+Candidate 0.15.25 Training Underground on `cursor/bw-tut-09-2509` (stacked on PR #20). Place hatch, dig, enter, expand, climb out, then Bay 6. Dot retains Pages. No BW-TUT-10+ in this PR. PR #21.
+
+## BW-TUT-10 claimed · 2026-12-17 23:10 UTC
+Dot claimed power grid lesson on `cursor/bw-tut-10-2509` stacked on tut-09 / #21. Base `5bff5d6`. Continuous through BW-TUT-12. No BW-TUT-11+ yet.
+
+## BW-TUT-10 · Power RC · 2026-12-17 23:25 UTC
+Candidate 0.15.26 Training Power on `cursor/bw-tut-10-2509` (stacked on PR #21). Rope/cable/fuel, place gen/bat/lamp, wire, fuel & light, exit. Dot retains Pages. No BW-TUT-11+ in this PR.
