@@ -267,9 +267,10 @@ def source_slot_kind(slot, material, source):
         if name in source and (len(source)==1 or any(identifies(v,name) for v in (slot,material))):
             return name
     tint=set(TINT_SLOTS)&source
-    if tint and (not(set(ATLAS_SLOTS)&source) or
-            any(identifies(v,name) for name in tint for v in (slot,material))):
-        return 'tint'
+    for name in TINT_SLOTS:
+        if name in tint and (len(source)==1 or any(identifies(v,name) for v in (slot,material))):
+            return name
+    if tint and not(set(ATLAS_SLOTS)&source):return 'VertexTint'
     return None
 
 
@@ -277,8 +278,8 @@ def slot_is_tinted(slot, material, source):
     return source_slot_kind(slot,material,source)=='tint'
 
 
-def make_tint_material(tools, assets, dest):
-    name='M_BW_SourceVertexTint'
+def make_tint_material(tools, assets, dest, tag='VertexTint'):
+    name='M_BW_Source'+tag
     material=tools.create_asset(name,dest,unreal.Material,unreal.MaterialFactoryNew())
     if material is None:raise RuntimeError('Could not create isolated vertex tint material')
     lib=unreal.MaterialEditingLibrary
@@ -379,8 +380,7 @@ def spawn_walk_preview(spawn, mode, meshes, registry, pos, dims, cube, axis,
     a.set_actor_label('Blackwater walk test start')
     sun=spawn(unreal.DirectionalLight,pos(x,12,z),unreal.Rotator(pitch=-50,yaw=yaw-35))
     sun.set_actor_label('Blackwater preview key')
-    light=spawn(unreal.PointLight,pos(x,5,z),unreal.Rotator())
-    light.set_actor_label('Blackwater preview start fill')
+    sun.get_light_component().set_mobility(unreal.ComponentMobility.MOVABLE)
 
 
 def preview(mode, meshes, registry, probe, path_root, walk=False, native_review=False,
@@ -465,7 +465,7 @@ def run(directory, mode, walk=False, native_review=False, repair_atlases=False):
     if editor_assets.does_directory_exist(dest):raise RuntimeError(f'Refusing to overwrite {dest}')
     tools=unreal.AssetToolsHelpers.get_asset_tools()
     meshes={name:import_mesh(tools,files[name],f'{dest}/{name}') for name in sorted(files)}
-    surface_material={'tint':make_tint_material(tools,editor_assets,dest)} if native_review else None
+    surface_material={tag:make_tint_material(tools,editor_assets,dest,tag) for tag in TINT_SLOTS} if native_review else None
     if atlas_bytes:
         surface_material.update(make_atlas_materials(tools,editor_assets,dest,atlas_bytes))
     material_map={k:source_materials(p) for k,p in files.items()} if native_review else None

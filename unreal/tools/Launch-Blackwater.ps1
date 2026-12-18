@@ -10,8 +10,8 @@ $Editor = Join-Path $Engine 'Engine\Binaries\Win64\UnrealEditor.exe'
 $Build = Join-Path $Engine 'Engine\Build\BatchFiles\Build.bat'
 if (!(Test-Path $Editor) -or !(Test-Path $Build)) { throw "UE 5.9 not found at $Engine; use -Engine with its installed folder." }
 if (Get-Process UnrealEditor -ErrorAction SilentlyContinue) { throw 'Close Unreal Editor before rebuilding. Save any unsaved maps first.' }
-$MapAsset = '/Game/BlackwaterWorldPort/Source_40a5704f/Maps/NativeLooks_world'
-$MapFile = Join-Path $ProjectRoot 'Content\BlackwaterWorldPort\Source_40a5704f\Maps\NativeLooks_world.umap'
+$MapAsset = '/Game/BlackwaterWorldPort/RecoveryR4/Source_40a5704f/Maps/NativeLooks_world'
+$MapFile = Join-Path $ProjectRoot 'Content\BlackwaterWorldPort\RecoveryR4\Source_40a5704f\Maps\NativeLooks_world.umap'
 $HD = Join-Path $ProjectRoot 'Content\BlackwaterCharacterPort\Tanglewraith_HD_Review'
 $HDInstalled = (Test-Path (Join-Path $HD 'Mesh\SK_Tanglewraith.uasset')) -and (Test-Path (Join-Path $HD 'Motion\A_Tanglewraith_Walk.uasset')) -and (Test-Path (Join-Path $HD 'Motion\A_Tanglewraith_Run.uasset'))
 function Find-SourceFile([string]$Name, [string]$Title) {

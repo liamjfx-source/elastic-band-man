@@ -42,7 +42,7 @@ FBWSurfaceDefaults BlackwaterSurfaceDefaults(EBWSurfaceKind Kind)
     // Keep weathering tiny: larger values produced visible road/facade striping in real PIE.
     case EBWSurfaceKind::MatteBrick:      return { 0.86f, 0.00f, 0.34f, 0.0f, 0.035f, false, false };
     case EBWSurfaceKind::Concrete:        return { 0.82f, 0.00f, 0.38f, 0.0f, 0.030f, false, false };
-    case EBWSurfaceKind::WetAsphalt:      return { 0.32f, 0.02f, 0.55f, 0.0f, 0.020f, false, false };
+    case EBWSurfaceKind::WetAsphalt:      return { 0.70f, 0.00f, 0.35f, 0.0f, 0.020f, false, false };
     case EBWSurfaceKind::WindowGlass:     return { 0.07f, 0.12f, 0.88f, 0.0f, 0.00f, false, false };
     case EBWSurfaceKind::LitWindowGlass:  return { 0.12f, 0.06f, 0.78f, 1.85f, 0.00f, false, false };
     case EBWSurfaceKind::IndustrialMetal: return { 0.36f, 0.84f, 0.56f, 0.0f, 0.025f, false, false };
@@ -105,7 +105,7 @@ UTexture2D* SurfaceTexture(EBWSurfaceKind Kind)
                 float Value=0.85f;
                 switch(Kind)
                 {
-                case EBWSurfaceKind::WetAsphalt: Value=.78f+.14f*N+.05f*FMath::Sin(U*7+FMath::Sin(V*5));break;
+                case EBWSurfaceKind::WetAsphalt: Value=.90f+.09f*N;break;
                 case EBWSurfaceKind::Concrete: Value=.90f+.07f*N+.05f*FMath::Sin(U*3+V*2);break;
                 case EBWSurfaceKind::WoodTimber: Value=.85f+.12f*FMath::Sin(U*11+1.7f*FMath::Sin(V*2))+.035f*N;break;
                 case EBWSurfaceKind::CaveRock: Value=.78f+.08f*N+.13f*FMath::Sin(U*3+V*4+FMath::Sin(U*7));break;
@@ -319,13 +319,14 @@ void BlackwaterUpgradeImportedMaterials(UStaticMeshComponent* Component)
 #if WITH_EDITOR
     if(!Component||!Component->GetStaticMesh())return;
     static TWeakObjectPtr<UMaterial> ImportedMaster;
-    if(!ImportedMaster.IsValid())ImportedMaster=BuildPbrMaster(true,false,true);
+    if(!ImportedMaster.IsValid())ImportedMaster=BuildPbrMaster(false,false,true);
     const auto& Slots=Component->GetStaticMesh()->GetStaticMaterials();
     for(int32 Index=0;Index<Slots.Num();++Index)
     {
-        const FString Name=Slots[Index].MaterialSlotName.ToString()+TEXT(" ")+Slots[Index].ImportedMaterialSlotName.ToString();
+        FString Name=Slots[Index].MaterialSlotName.ToString()+TEXT(" ")+Slots[Index].ImportedMaterialSlotName.ToString();
         const auto* Existing=Component->GetMaterial(Index);
         const FString Current=Existing?Existing->GetName():FString();
+        Name+=TEXT(" ")+Current;
         if(Name.Contains(TEXT("OriginalSign"))||Name.Contains(TEXT("OriginalFoliage"))||Current.Contains(TEXT("Original_")))continue;
         EBWSurfaceKind Kind=EBWSurfaceKind::Concrete;
         if(Name.Contains(TEXT("Brick")))Kind=EBWSurfaceKind::MatteBrick;
