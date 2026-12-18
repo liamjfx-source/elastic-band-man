@@ -407,7 +407,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBWConstructionStorageSaveTest, "Blackwater.Gam
     EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
 bool FBWConstructionStorageSaveTest::RunTest(const FString& Parameters)
 {
-    const FString SlotName(TEXT("Blackwater_Unreal_Preview_v4"));
+    const FString SlotName(TEXT("Blackwater_Unreal_Preview_v6"));
     const bool bHadPreexistingSave = UGameplayStatics::DoesSaveGameExist(SlotName, 0);
     USaveGame* BackupSave = bHadPreexistingSave ? UGameplayStatics::LoadGameFromSlot(SlotName, 0) : nullptr;
     ON_SCOPE_EXIT
@@ -575,13 +575,13 @@ bool FBWConstructionStorageSaveTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Reclaim refunds exactly +1 wood"), Player->ResourceCount(Wood), WoodBeforeReclaim + 1);
     TestEqual(TEXT("DismantledCounts records wall reclaim"), FBWGameplayTestAccess::DismantledCounts(Player).FindRef(FName(TEXT("wall"))), 1);
 
-    // Save grounded state (P) -> v4 slot.
+    // Save grounded state (P) -> v6 slot.
     const FVector SavedLoc = Player->GetActorLocation();
     const int32 SavedBagWood = Player->ResourceCount(Wood);
     const int32 SavedBaseWood = Player->StoredResourceCount(Wood);
     const int32 SavedCollected = FBWGameplayTestAccess::CollectedPiles(Player);
     FBWGameplayTestAccess::SavePreview(Player);
-    TestTrue(TEXT("Grounded v4 SavePreview succeeded"), UGameplayStatics::DoesSaveGameExist(SlotName, 0));
+    TestTrue(TEXT("Grounded v6 SavePreview succeeded"), UGameplayStatics::DoesSaveGameExist(SlotName, 0));
 
     // Mutate state after saving: withdraw stock, collect an extra unconsumed pickup, move away.
     FBWGameplayTestAccess::WithdrawSupplies(Player);

@@ -30,6 +30,7 @@ inline constexpr FBWBuildDefinition BWBuildDefinitions[]={
     {TEXT("brick_wall"),TEXT("Brick wall"),200.0f,25.0f,280.0f,0,4,0},
     {TEXT("doorway"),TEXT("Open doorway"),200.0f,25.0f,280.0f,1,3,0},
     {TEXT("workbench"),TEXT("Workbench"),160.0f,85.0f,105.0f,4,2,0},
+    {TEXT("furnace"),TEXT("Furnace"),115.0f,115.0f,145.0f,0,6,2},
 };
 inline const FBWBuildDefinition* BWBuildDefinition(FName Kind)
 {

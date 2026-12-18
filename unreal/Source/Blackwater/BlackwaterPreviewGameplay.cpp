@@ -52,7 +52,7 @@ void ABWPreviewHUD::DrawHUD()
     const float W=Canvas->ClipX,H=Canvas->ClipY;
     const FLinearColor Gold(.96f,.80f,.42f),White(.94f,.94f,.92f),Panel(0.015f,.025f,.028f,.78f);
     DrawRect(Panel,12,12,FMath::Min(W-24.f,470.f),150.f);
-    DrawText(TEXT("BLACKWATER | UNREAL PREVIEW"),Gold,24,21,Font,.90f);
+    DrawText(FString::Printf(TEXT("BLACKWATER | HP %.0f | %s"),Player->GetIntegrity(),*Player->GrowthName()),Gold,24,21,Font,.90f);
     const FString Bag=FString::Printf(TEXT("Wood %d   Stone %d   Metal %d   Bands %d"),Player->ResourceCount(FName(TEXT("wood"))),Player->ResourceCount(FName(TEXT("stone"))),Player->ResourceCount(FName(TEXT("metal"))),Player->ResourceCount(FName(TEXT("bands"))));
     DrawText(Bag,White,24,46,Font,.82f);
     DrawText(Player->HasHammer()?TEXT("Hammer: crafted"):TEXT("C: hammer (1 wood, 1 stone)"),White,24,70,Font,.82f);
@@ -68,6 +68,9 @@ void ABWPreviewHUD::DrawHUD()
     const FString Notice=Player->SurvivalNotice();
     if(!Notice.IsEmpty())DrawText(Notice,White,W*.20f,H*.86f,Font,.9f);
     DrawText(FString(TEXT("B Select | R Rotate | V Place | X Reclaim: "))+Player->BuildSelection(),Gold,18,H-74,Font,.72f);
+    DrawText(FString::Printf(TEXT("F Grab / release | Space Climb | Q Lash | Reach %.1f m"),Player->ElasticReach()/100.f),White,18,H-96,Font,.72f);
+    DrawText(FString(TEXT("4 Select recipe | 5 Craft: "))+Player->IndustrySelection(),Gold,18,H-118,Font,.72f);
+    if(Player->IsDefeated())DrawText(TEXT("CONTAINMENT FAILED - L to reload or restart level"),Gold,W*.22f,H*.48f,Font,1.2f);
     DrawText(TEXT("WASD Move | Shift Run | Space Jump | RMB bounce | E Interact | C Craft"),White,18,H-52,Font,.72f);
     DrawText(FString::Printf(TEXT("1 Axe [%s] | 2 Pickaxe [%s] | 3 Shovel [%s] | P Save | L Load"),
         Player->HasStarterTool(FName(TEXT("stone_axe")))?TEXT("OK"):TEXT("-"),

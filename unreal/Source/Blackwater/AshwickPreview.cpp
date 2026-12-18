@@ -1,5 +1,6 @@
 #include "AshwickPreview.h"
 #include "BlackwaterPreviewGameplay.h"
+#include "BlackwaterSurvivalActors.h"
 #include "BlackwaterVisuals.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/SceneComponent.h"
@@ -505,13 +506,16 @@ void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin)
     }
     for(float Z:{-41.f,-60.f,-80.f})
     {
-        // Visible glowing OZ-13 hazard pools with animated ripples and toxic cave wall illumination.
+        // Visible glowing OZ-13 hazard pools with animated ripples, cave wall illumination, and native damage volume.
         B.Box(-5.4f,Z,.024f,5.8f,7,.045f,Toxic,false,EBWSurfaceKind::ChemicalOZ13);
         B.PointLamp(-5.4f,Z,1.4f,FLinearColor(.14f,.95f,.24f),2400.f,1100.f);
+        if(auto* Hazard=World->SpawnActor<ABWChemicalHazard>(Origin+B.Pos(-5.4f,Z,.25f),FRotator::ZeroRotator))
+            Hazard->Configure(FVector(290,350,25),15.f);
         B.Box(-2.45f,Z,.10f,.18f,7,.2f,Rock,true,EBWSurfaceKind::CaveRock);
     }
     B.Box(0,-95,2.5f,20,.45f,5,Rock,true,EBWSurfaceKind::CaveRock);
     B.Text(TEXT("OZ-13 CAVE NETWORK"),0,-25.2f,3.7f,.43f,White);
+    World->SpawnActor<ABWCombatTarget>(Origin+B.Pos(2.f,-34.f,.75f),FRotator::ZeroRotator);
     // Native preview interaction markers, all using the exact world origin.
     auto MarkerAt=[&](float X,float Z,float H,EBWPreviewKind Kind,const FString& Label,FName Resource,int32 Amount,FVector Destination,bool Enter)
     {

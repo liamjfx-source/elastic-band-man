@@ -5,9 +5,11 @@
 #include "BlackwaterStarterRecipes.h"
 #include "BlackwaterBuildPiece.h"
 #include "BlackwaterEconomy.h"
+#include "BlackwaterIndustryRecipes.h"
 #include "Kismet/GameplayStatics.h"
 #include "EngineUtils.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/PrimitiveComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -19,6 +21,7 @@
 
 ABlackwaterCharacter::ABlackwaterCharacter()
 {
+    PrimaryActorTick.bCanEverTick=true;
     bUseControllerRotationYaw = false;
     GetCharacterMovement()->bOrientRotationToMovement = true;
     GetCharacterMovement()->RotationRate = FRotator(0.f, 540.f, 0.f);
@@ -60,7 +63,9 @@ void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindAxis("Turn", this, &APawn::AddControllerYawInput);
     Input->BindAxis("LookUp", this, &APawn::AddControllerPitchInput);
     Input->BindAxis("Zoom", this, &ABlackwaterCharacter::Zoom);
-    Input->BindAction("Jump", IE_Pressed, this, &ACharacter::Jump);
+    Input->BindAction("Jump", IE_Pressed, this, &ABlackwaterCharacter::JumpOrMantle);
+    Input->BindAction("Grapple", IE_Pressed, this, &ABlackwaterCharacter::ToggleGrapple);
+    Input->BindAction("ElasticLash", IE_Pressed, this, &ABlackwaterCharacter::ElasticLash);
     Input->BindAction("Jump", IE_Released, this, &ACharacter::StopJumping);
     Input->BindAction("Run", IE_Pressed, this, &ABlackwaterCharacter::StartRun);
     Input->BindAction("Run", IE_Released, this, &ABlackwaterCharacter::StopRun);
@@ -79,14 +84,20 @@ void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindAction("DepositSupplies", IE_Pressed, this, &ABlackwaterCharacter::DepositSupplies);
     Input->BindAction("WithdrawSupplies", IE_Pressed, this, &ABlackwaterCharacter::WithdrawSupplies);
     Input->BindAction("DismantleBuild", IE_Pressed, this, &ABlackwaterCharacter::DismantleBuild);
+    Input->BindAction("CycleIndustry", IE_Pressed, this, &ABlackwaterCharacter::CycleIndustry);
+    Input->BindAction("CraftIndustry", IE_Pressed, this, &ABlackwaterCharacter::CraftSelectedIndustry);
 }
 void ABlackwaterCharacter::MoveForward(float Value)
 {
+    if(IsDefeated())return;
+    if(IsGripping())return;
     if (Controller && !FMath::IsNearlyZero(Value))
         AddMovementInput(FRotationMatrix(FRotator(0.f, Controller->GetControlRotation().Yaw, 0.f)).GetUnitAxis(EAxis::X), Value);
 }
 void ABlackwaterCharacter::MoveRight(float Value)
 {
+    if(IsDefeated())return;
+    if(IsGripping())return;
     if (Controller && !FMath::IsNearlyZero(Value))
         AddMovementInput(FRotationMatrix(FRotator(0.f, Controller->GetControlRotation().Yaw, 0.f)).GetUnitAxis(EAxis::Y), Value);
 }
@@ -100,7 +111,8 @@ void ABlackwaterCharacter::StopRun() { GetCharacterMovement()->MaxWalkSpeed = 45
 
 void ABlackwaterCharacter::StartStretch()
 {
-    if(GetCharacterMovement()->IsMovingOnGround() && GetWorld()) StretchStarted=GetWorld()->GetTimeSeconds();
+    if(IsDefeated())return;
+    if(!IsGripping()&&GetCharacterMovement()->IsMovingOnGround() && GetWorld()) StretchStarted=GetWorld()->GetTimeSeconds();
 }
 void ABlackwaterCharacter::ReleaseStretch()
 {
@@ -160,14 +172,13 @@ FString ABlackwaterCharacter::Objective() const
 }
 void ABlackwaterCharacter::Interact()
 {
+    if(IsDefeated())return;
+    if(IsGripping())return;
     ABWPreviewInteractable* Item=FindInteraction();
     if(!Item){NotifySurvival(TEXT("Move closer to an interaction marker"));return;}
     if(Item->Kind==EBWPreviewKind::Resource)
     {
-        Resources.FindOrAdd(Item->Resource)+=Item->Amount;
-        ++CollectedPiles;
-        NotifySurvival(FString::Printf(TEXT("Collected %d %s"),Item->Amount,*Item->Label));
-        Item->SetConsumed(true);
+        CollectPreviewResource(Item);
         return;
     }
     if(Item->Kind==EBWPreviewKind::Claim)
@@ -202,6 +213,8 @@ void ABlackwaterCharacter::CraftPickaxe(){CraftStarter(FName(TEXT("stone_pickaxe
 void ABlackwaterCharacter::CraftShovel(){CraftStarter(FName(TEXT("shovel")));}
 void ABlackwaterCharacter::CraftStarter(FName Id)
 {
+    if(IsDefeated())return;
+    if(IsGripping())return;
     if(StarterTools.Contains(Id)){NotifySurvival(TEXT("Tool already crafted"));return;}
     const FBWStarterRecipe* Recipe=nullptr;
     for(const auto& Row:BWStarterRecipes)if(FName(Row.Id)==Id){Recipe=&Row;break;}
@@ -231,18 +244,22 @@ bool ABlackwaterCharacter::IsAtBase() const
 }
 void ABlackwaterCharacter::DepositSupplies()
 {
+    if(IsDefeated())return;
     if(!IsAtBase()){NotifySurvival(TEXT("Return to your base"));return;}
     BWEconomy::Transfer(Resources,BaseStock);
     NotifySurvival(TEXT("Supplies stored"));
 }
 void ABlackwaterCharacter::WithdrawSupplies()
 {
+    if(IsDefeated())return;
     if(!IsAtBase()){NotifySurvival(TEXT("Return to your base"));return;}
     BWEconomy::Transfer(BaseStock,Resources);
     NotifySurvival(TEXT("Supplies withdrawn"));
 }
 void ABlackwaterCharacter::DismantleBuild()
 {
+    if(IsDefeated())return;
+    if(IsGripping())return;
     if(!bHammer||!GetWorld()||!FollowCamera){NotifySurvival(TEXT("Craft a hammer first"));return;}
     FHitResult Hit;
     FCollisionQueryParams Query;Query.AddIgnoredActor(this);
@@ -279,12 +296,15 @@ void ABlackwaterCharacter::RotateBuild()
 }
 void ABlackwaterCharacter::PlaceBuild()
 {
+    if(IsDefeated())return;
     auto* Base=FindBaseMarker(ClaimedBase);
     if(!Base||!bHammer){NotifySurvival(TEXT("Claim a base and craft a hammer first"));return;}
     if(!GetCharacterMovement()->IsMovingOnGround()||BuiltPieces.Num()>=100)
     {NotifySurvival(TEXT("Land first; maximum 100 preview pieces"));return;}
     const FVector Anchor=Base->GetActorLocation();
     const auto& D=BWBuildDefinitions[BuildIndex];
+    if(FName(D.Id)==FName(TEXT("furnace"))&&!HasStationNearby(FName(TEXT("workbench"))))
+    {NotifySurvival(TEXT("Build a workbench nearby first"));return;}
     const FName Wood(TEXT("wood")),Stone(TEXT("stone")),Metal(TEXT("metal"));
     BWEconomy::FStock Cost;Cost.Add(Wood,D.Wood);Cost.Add(Stone,D.Stone);Cost.Add(Metal,D.Metal);
     if(!BWEconomy::CanPay(Resources,BaseStock,Cost,IsAtBase()))
@@ -317,7 +337,7 @@ void ABlackwaterCharacter::PlaceBuild()
 // Native local preview slot. Never touches browser storage.
 namespace
 {
-    const FString BWPreviewSlot(TEXT("Blackwater_Unreal_Preview_v4"));
+    const FString BWPreviewSlot(TEXT("Blackwater_Unreal_Preview_v6"));
 
     bool GatherPreviewPickups(UWorld* World,TMap<FName,ABWPreviewInteractable*>& Out)
     {
@@ -342,9 +362,11 @@ void ABlackwaterCharacter::SavePreview()
     UBWPreviewSave* Save=Cast<UBWPreviewSave>(UGameplayStatics::CreateSaveGameObject(UBWPreviewSave::StaticClass()));
     if(!Save){NotifySurvival(TEXT("Could not create save"));return;}
     Save->MapName=UGameplayStatics::GetCurrentLevelName(this,true);
+    Save->Integrity=Integrity;
     Save->Resources=Resources;
     Save->BaseStock=BaseStock;
     Save->DismantledCounts=DismantledCounts;
+    Save->IndustryCounts=IndustryCounts;
     Save->ClaimedBase=ClaimedBase;
     Save->bHammer=bHammer;
     Save->StarterTools=StarterTools.Array();
@@ -358,15 +380,21 @@ void ABlackwaterCharacter::SavePreview()
 }
 void ABlackwaterCharacter::LoadPreview()
 {
+    if(IsGripping()){NotifySurvival(TEXT("Release the ledge before loading"));return;}
     TMap<FName,ABWPreviewInteractable*> Pickups;
     if(!GatherPreviewPickups(GetWorld(),Pickups))
     {NotifySurvival(TEXT("Preview load unavailable: world markers not ready"));return;}
-    const bool bCurrent=UGameplayStatics::DoesSaveGameExist(BWPreviewSlot,0);
-    const FString Slot=bCurrent?BWPreviewSlot:FString(TEXT("Blackwater_Unreal_Preview_v3"));
-    if(!UGameplayStatics::DoesSaveGameExist(Slot,0))
+    FString Slot=BWPreviewSlot;
+    int32 Version=6;
+    for(;Version>=3;--Version)
+    {
+        Slot=FString::Printf(TEXT("Blackwater_Unreal_Preview_v%d"),Version);
+        if(UGameplayStatics::DoesSaveGameExist(Slot,0))break;
+    }
+    if(Version<3||!UGameplayStatics::DoesSaveGameExist(Slot,0))
     {NotifySurvival(TEXT("No preview save yet"));return;}
     const UBWPreviewSave* Save=Cast<UBWPreviewSave>(UGameplayStatics::LoadGameFromSlot(Slot,0));
-    if(!Save||Save->SchemaVersion!=(bCurrent?4:3)||Save->MapName!=UGameplayStatics::GetCurrentLevelName(this,true)||
+    if(!Save||Save->SchemaVersion!=Version||!FMath::IsFinite(Save->Integrity)||Save->Integrity<=0.f||Save->Integrity>100.f||Save->MapName!=UGameplayStatics::GetCurrentLevelName(this,true)||
        Save->Position.ContainsNaN()||Save->Rotation.ContainsNaN())
     {NotifySurvival(TEXT("Incompatible preview save; current progress unchanged"));return;}
     TSet<FName> Consumed;
@@ -394,6 +422,10 @@ void ABlackwaterCharacter::LoadPreview()
         ExpectedResources.FindOrAdd(FName(TEXT("stone")))-=D->Stone*Pair.Value;
         ExpectedResources.FindOrAdd(Metal)-=D->Metal*Pair.Value;
     }
+    if(!Save->IndustryCounts.IsEmpty()&&(Save->ClaimedBase.IsEmpty()||!Save->bHammer))
+    {NotifySurvival(TEXT("Industry history without base or hammer"));return;}
+    if(!BWIndustryBalance(ExpectedResources,Save->IndustryCounts))
+    {NotifySurvival(TEXT("Invalid industry history"));return;}
     // Validate the entire provisional economy before changing either player or world state.
     TSet<FName> RestoredTools;
     const FName Wood(TEXT("wood")),Stone(TEXT("stone"));
@@ -401,7 +433,7 @@ void ABlackwaterCharacter::LoadPreview()
     {
         const FBWStarterRecipe* Recipe=nullptr;
         for(const auto& Row:BWStarterRecipes)if(FName(Row.Id)==Id){Recipe=&Row;break;}
-        if(!Recipe||RestoredTools.Contains(Id)||ExpectedResources.FindRef(Wood)<Recipe->Wood||ExpectedResources.FindRef(Stone)<Recipe->Stone)
+        if(!Recipe||RestoredTools.Contains(Id))
         {NotifySurvival(TEXT("Invalid saved crafting progress"));return;}
         ExpectedResources.FindOrAdd(Wood)-=Recipe->Wood;
         ExpectedResources.FindOrAdd(Stone)-=Recipe->Stone;
@@ -417,8 +449,7 @@ void ABlackwaterCharacter::LoadPreview()
         const auto* D=BWBuildDefinition(Record.Kind);
         if(!D||Record.Ground.ContainsNaN()||Record.QuarterTurn<0||Record.QuarterTurn>3||
            FVector::Dist2D(Record.Ground,SavedBase->GetActorLocation())>1500.f||
-           FMath::Abs(Record.Ground.Z-SavedBase->GetActorLocation().Z)>400.f||
-           ExpectedResources.FindRef(Wood)<D->Wood||ExpectedResources.FindRef(Stone)<D->Stone||ExpectedResources.FindRef(Metal)<D->Metal)
+           FMath::Abs(Record.Ground.Z-SavedBase->GetActorLocation().Z)>400.f)
         {NotifySurvival(TEXT("Invalid saved build record"));return;}
         if(D->Wood)ExpectedResources.FindOrAdd(Wood)-=D->Wood;
         if(D->Stone)ExpectedResources.FindOrAdd(Stone)-=D->Stone;
@@ -468,9 +499,12 @@ void ABlackwaterCharacter::LoadPreview()
     BuiltPieces=MoveTemp(Staged);
     GetCharacterMovement()->StopMovementImmediately();
     StretchStarted=-1.f;
+    Integrity=Save->Integrity;
+    GetCharacterMovement()->SetMovementMode(MOVE_Falling);
     Resources=Save->Resources;
     BaseStock=Save->BaseStock;
     DismantledCounts=Save->DismantledCounts;
+    IndustryCounts=Save->IndustryCounts;
     ClaimedBase=Save->ClaimedBase;
     StarterTools=MoveTemp(RestoredTools);
     bHammer=Save->bHammer;

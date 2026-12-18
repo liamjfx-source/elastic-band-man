@@ -1,4 +1,5 @@
 #include "BlackwaterEconomy.h"
+#include "BlackwaterIndustryRecipes.h"
 #if WITH_DEV_AUTOMATION_TESTS
 #include "Misc/AutomationTest.h"
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBWStockTest,"Blackwater.Gameplay.StorageAndPayment",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
@@ -21,6 +22,22 @@ bool FBWStockTest::RunTest(const FString& Parameters)
     TestEqual(TEXT("Deposit idempotent"),Base.FindRef(Wood),3);
     TestEqual(TEXT("Bands stay carried"),Bag.FindRef(Bands),5);
     TestEqual(TEXT("No bands in stock"),Base.FindRef(Bands),0);
+    return true;
+}
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FBWIndustryTest,"Blackwater.Gameplay.IndustryBalance",EAutomationTestFlags::EditorContext|EAutomationTestFlags::EngineFilter)
+bool FBWIndustryTest::RunTest(const FString& Parameters)
+{
+    const FName Wood(TEXT("wood")),Metal(TEXT("metal")),Steel(TEXT("steel")),Rope(TEXT("rope")),Cable(TEXT("cable"));
+    BWEconomy::FStock Balance,Counts;
+    Balance.Add(Wood,10);Balance.Add(Metal,10);
+    Counts.Add(Steel,2);Counts.Add(FName(TEXT("steel_axe")),1);Counts.Add(Rope,1);Counts.Add(Cable,1);
+    TestTrue(TEXT("Known original recipe history"),BWIndustryBalance(Balance,Counts));
+    TestEqual(TEXT("Steel output and tool cost"),Balance.FindRef(Steel),2);
+    TestEqual(TEXT("Cable output"),Balance.FindRef(Cable),2);
+    TestEqual(TEXT("Metal cost"),Balance.FindRef(Metal),5);
+    TestEqual(TEXT("Wood cost"),Balance.FindRef(Wood),6);
+    Counts.Add(FName(TEXT("steel_axe")),2);
+    TestFalse(TEXT("Unique steel tool cannot be crafted twice"),BWIndustryBalance(Balance,Counts));
     return true;
 }
 #endif
