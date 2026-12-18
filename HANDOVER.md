@@ -299,3 +299,20 @@ Dot claimed finale on `cursor/bw-tut-12-2509` stacked on tut-11 / #23. Base `fb3
 
 ## BW-TUT-12 · Finale RC · 2026-12-17 23:20 UTC
 Candidate 0.15.28 Training Finale on `cursor/bw-tut-12-2509` (stacked on PR #23). Bounce + map/Field Guide reminder, exit, Enter Blackwater complete sheet. 53-step course. Dot retains Pages. Tutorial stack BW-TUT-04–12 complete pending merges.
+
+## BW-TUT-04…12 · DEPLOYED 0.15.28 · 2026-12-18 00:06 UTC
+Owner (Liam) green-lit sequential stack merge. Dot merged stacked PRs #14→#16→#18→#19→#20→#21→#22→#23→#24 via GitHub async merge on #24 (atomic stack). **Did not merge PR #10.**
+
+| PR | Merge commit |
+|----|--------------|
+| #14 Traversal | `7942987410d4d50d480f05c2441ecaa4cdfa7335` |
+| #16 Hazards | `2ad45dc9b90114093d06335a7428750d615cd46f` |
+| #18 Workshop | `0b55243234b69fb755e04ab8a9b5448e6642b898` |
+| #19 Construction | `a18988eb7c6496efab5376bdeecf58c679a22020` |
+| #20 Stations | `2a36b4aaf4880fc73bc4a0be0825687b68c50571` |
+| #21 Underground | `07408f344f4e8d778e2030cfbbb89fbac84beae5` |
+| #22 Power | `ad79d1c41ab6ff38bf57e0d49b59e74d7fd1da0a` |
+| #23 Industry | `323a496b5aeb47636eb4f70db04dc6ba2e705932` |
+| #24 Finale (main tip) | `84c1c9458aceaea564fedfb25a103c802d9ae031` |
+
+Live version: **0.15.28 Training Finale**. Pages run [50189158359](https://github.com/liamjfx-source/elastic-band-man/actions/runs/50189158359) succeeded. Public `Blackwater.html` matched tip sha256 `fe6a27967fc07fba948c03516c434c3e72641d5d9b66a98b55489a23abe889d4`. Physical devices untested. Next: BW-54 falling pose after WIP reconcile; BW-50/51/52 still held.

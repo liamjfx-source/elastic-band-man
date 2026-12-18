@@ -1,14 +1,15 @@
 # BLACKWATER — Changelog & Codex continuation brief
-**Updated:** 17 December 2026 (UK)  
+**Updated:** 18 December 2026 (UK)  
 **Owner:** Liam; game created by Frankie Little and his Dad  
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.15.28 Training Finale (candidate on cursor/bw-tut-12-2509; live Pages remains 0.15.19 until stacked tut PRs merge)
+**Current source release:** 0.15.28 Training Finale (live)
 
 ## 0.15.28 · Training Finale
 - Short finale after industry: bounce check, MAP / Field Guide reminder, then walk to the exit. Completion opens the Enter Blackwater sheet (saves stay isolated; resume into Blackwater).
 - Course is now 53 playable steps through all six bays. Bay 1–6 lessons and save isolation are unchanged.
+- Deployed: stack merge tip `84c1c9458aceaea564fedfb25a103c802d9ae031` (PRs #14→#16→#18→#19→#20→#21→#22→#23→#24; PR #10 not merged). Pages run 50189158359; public `Blackwater.html` matched tip byte-for-byte (sha256 `fe6a27967fc07fba948c03516c434c3e72641d5d9b66a98b55489a23abe889d4`).
 
 ## 0.15.27 · Training Industry
 - Bay 6 industry lesson: place Sawmill and Crusher, wire them, run batches, collect planks and aggregate, then finish at the exit.
