@@ -1,8 +1,10 @@
 ﻿#include "BlackwaterCharacter.h"
+#include "ElasticBandVisual.h"
 #include "Camera/CameraComponent.h"
 #include "Components/InputComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/World.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "UObject/ConstructorHelpers.h"
@@ -18,7 +20,7 @@ ABlackwaterCharacter::ABlackwaterCharacter()
 
     CameraArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraArm"));
     CameraArm->SetupAttachment(RootComponent);
-    CameraArm->TargetArmLength = 420.f;
+    CameraArm->TargetArmLength = 620.f;
     CameraArm->SocketOffset = FVector(0.f, 0.f, 65.f);
     CameraArm->bUsePawnControlRotation = true;
     CameraArm->bDoCollisionTest = true;
@@ -34,6 +36,13 @@ ABlackwaterCharacter::ABlackwaterCharacter()
     PrototypeVisual->SetRelativeScale3D(FVector(0.65f, 0.65f, 1.5f));
     static ConstructorHelpers::FObjectFinder<UStaticMesh> SphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
     if (SphereMesh.Succeeded()) PrototypeVisual->SetStaticMesh(SphereMesh.Object);
+    ElasticVisual = CreateDefaultSubobject<UElasticBandVisual>(TEXT("ElasticBandVisual"));
+    ElasticVisual->SetupAttachment(RootComponent);
+}
+void ABlackwaterCharacter::BeginPlay()
+{
+    Super::BeginPlay();
+    if(ElasticVisual->LoadOriginal()) PrototypeVisual->SetVisibility(false);
 }
 void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
 {
@@ -47,6 +56,8 @@ void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindAction("Jump", IE_Released, this, &ACharacter::StopJumping);
     Input->BindAction("Run", IE_Pressed, this, &ABlackwaterCharacter::StartRun);
     Input->BindAction("Run", IE_Released, this, &ABlackwaterCharacter::StopRun);
+    Input->BindAction("Stretch", IE_Pressed, this, &ABlackwaterCharacter::StartStretch);
+    Input->BindAction("Stretch", IE_Released, this, &ABlackwaterCharacter::ReleaseStretch);
 }
 void ABlackwaterCharacter::MoveForward(float Value)
 {
@@ -60,8 +71,23 @@ void ABlackwaterCharacter::MoveRight(float Value)
 }
 void ABlackwaterCharacter::Zoom(float Value)
 {
-    CameraArm->TargetArmLength = FMath::Clamp(CameraArm->TargetArmLength - Value * 85.f, 180.f, 1600.f);
+    CameraArm->TargetArmLength = FMath::Clamp(CameraArm->TargetArmLength - Value * 85.f, 180.f, 2800.f);
 }
 void ABlackwaterCharacter::StartRun() { GetCharacterMovement()->MaxWalkSpeed = 750.f; }
 void ABlackwaterCharacter::StopRun() { GetCharacterMovement()->MaxWalkSpeed = 450.f; }
 
+
+void ABlackwaterCharacter::StartStretch()
+{
+    if(GetCharacterMovement()->IsMovingOnGround() && GetWorld()) StretchStarted=GetWorld()->GetTimeSeconds();
+}
+void ABlackwaterCharacter::ReleaseStretch()
+{
+    if(StretchStarted<0.f || !GetWorld()) return;
+    const float Charge=FMath::Clamp((GetWorld()->GetTimeSeconds()-StretchStarted)/1.25f,0.f,1.f);
+    StretchStarted=-1.f;
+    if(!GetCharacterMovement()->IsMovingOnGround()) return;
+    const FRotator View=Controller?Controller->GetControlRotation():GetActorRotation();
+    const FVector Forward=FRotationMatrix(FRotator(0.f,View.Yaw,0.f)).GetUnitAxis(EAxis::X);
+    LaunchCharacter(Forward*FMath::Lerp(450.f,1550.f,Charge)+FVector(0,0,FMath::Lerp(520.f,1050.f,Charge)),true,true);
+}
