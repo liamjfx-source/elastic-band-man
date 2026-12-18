@@ -292,16 +292,39 @@ function bwTutTarget(){const e=bwFac.engine;if(!e)return null;const s=e.current(
  if(s.target.type==='spot'){const a=BW_FAC_ANCHORS[s.target.anchor];return a?{kind:'spot',anchor:s.target.anchor,x:a.x,z:a.z,label:a.label,id:s.id}:null}
  return {kind:'ui',el:s.target.el,id:s.id}}
 function bwFacilityKey(){if(!bwFacilityOn())return '';const e=bwFac.engine,s=e&&e.current();return 'fac:'+(s?s.id:'-')+':'+(e?e.state.status:'')+(bwFac.bandsCollected?':bc':'')}
+// Camera-only cutaways. The first 14 solids are the 4 perimeter walls and 10 divider halves.
+const BW_FAC_WALL_COUNT=4+2*BW_FAC_GATES.length;
+const BW_FAC_GATE_FRAME=Object.freeze(BW_FAC_GATES.flatMap((gx,k)=>{
+ const z=BW_FAC.z1-(k+1)*BW_FAC.bayDepth,half=BW_FAC.gateW/2;
+ return [-1,1].map(side=>({x:gx+side*half,y:1.6,z,w:.24,h:3.2,d:.64,jamb:true}))
+  .concat({x:gx,y:3.3,z,w:BW_FAC.gateW+.4,h:.25,d:.64});
+}));
+function bwFacilityCutawayMask(eye,target){
+ if(!bwFacilityOn()||underground)return 0;
+ let mask=0;
+ // Use the normal camera-to-player sightline, or the build camera's focus when placing objects.
+ for(let i=0;i<BW_FAC_WALL_COUNT;i++){
+  const b=BW_FAC_SOLIDS[i];
+  if(obscures(eye,target,b.x,b.h*.5,b.z,b.w+.06,b.h,b.d+.06))mask|=1<<i;
+ }
+ for(let i=0;i<BW_FAC_GATE_FRAME.length;i++){
+  const b=BW_FAC_GATE_FRAME[i];
+  if(obscures(eye,target,b.x,b.y,b.z,b.w,b.h,b.d))mask|=1<<(BW_FAC_WALL_COUNT+i);
+ }
+ return mask;
+}
 // Scenery batch (rebuilt only when the scenery key changes): industrial shell, bay identity props, gates,
 // highlighted equipment, interactive Bay 1 elastic bands, world highlight on target, and floor chevrons.
-function bwRenderFacility(){
+function bwRenderFacility(cameraCut=0){
  const {x0,x1,z0,z1,wallH}=BW_FAC,cx=(x0+x1)/2,cz=(z0+z1)/2;
  const floor=[.15,.17,.17],wall=[.29,.31,.30],trim=[.20,.22,.22],steel=[.42,.44,.45],dark=[.08,.09,.09],gold=[2.4,1.9,.45],cyan=[.4,2.2,1.6];
  const t=bwTutTarget();
  box(cx,-.3,cz,x1-x0+1,.6,z1-z0+1,floor);
  for(let z=z0+2;z<z1;z+=4)box(cx,.005,z,x1-x0,.01,.06,[.11,.12,.12]);
  for(let x=x0+3;x<x1;x+=3)box(x,.005,cz,.06,.01,z1-z0,[.11,.12,.12]);
- for(const b of BW_FAC_SOLIDS){
+ for(let i=0;i<BW_FAC_SOLIDS.length;i++){
+  const b=BW_FAC_SOLIDS[i];
+  if(i<BW_FAC_WALL_COUNT&&(cameraCut&(1<<i)))continue;
   if(b.kind==='wall'||b.kind==='divider'){box(b.x,b.h/2,b.z,b.w,b.h,b.d,wall);box(b.x,.35,b.z,b.w+.04,.7,b.d+.04,trim);box(b.x,b.h-.15,b.z,b.w+.06,.3,b.d+.06,steel);continue}
   const bay=BW_FAC_BAYS[bwFacilityBayAt(b.x,b.z)-1]||BW_FAC_BAYS[0];
   const isHi=t&&t.kind==='spot'&&((t.anchor==='b1-console'&&b.kind==='console'&&b.z>450)||(t.anchor==='b4-bench'&&b.kind==='bench')||(t.anchor==='b6-console'&&b.kind==='console'&&b.z<395));
@@ -317,11 +340,13 @@ function bwRenderFacility(){
  box(5.5,3.45,400.75,3.7,.15,3.85,[1.1,.85,.2]);
  for(let z=z0+7;z<z1;z+=14)box(cx,wallH-.4,z,x1-x0,.3,.3,dark);
  // Door frames with hazard stripes (colour + shape: always a striped frame).
- BW_FAC_GATES.forEach((gx,k)=>{const z=z1-(k+1)*BW_FAC.bayDepth,half=BW_FAC.gateW/2;
-  for(const s of [-1,1]){box(gx+s*half,1.6,z,.22,3.2,.62,[.10,.10,.09]);for(let y=.3;y<3.2;y+=.6)box(gx+s*half,y,z,.24,.28,.64,[1.6,1.25,.2])}
-  box(gx,3.3,z,BW_FAC.gateW+.4,.25,.64,[1.6,1.25,.2])});
+ BW_FAC_GATE_FRAME.forEach((b,i)=>{
+  if(cameraCut&(1<<(BW_FAC_WALL_COUNT+i)))return;
+  if(b.jamb){box(b.x,b.y,b.z,.22,b.h,.62,[.10,.10,.09]);for(let y=.3;y<3.2;y+=.6)box(b.x,y,b.z,b.w,.28,b.d,[1.6,1.25,.2])}
+  else box(b.x,b.y,b.z,b.w,b.h,b.d,[1.6,1.25,.2]);
+ });
  // Bay identity accent strips on the side walls and painted bay numbers (bars = bay number).
- for(const bay of BW_FAC_BAYS){const z=(bay.zMin+bay.zMax)/2;for(const s of [-1,1])box(s*(x1-.02),2.4,z,.04,.12,bay.zMax-bay.zMin-2,bay.accent);
+ for(const bay of BW_FAC_BAYS){const z=(bay.zMin+bay.zMax)/2;for(const s of [-1,1])if(!(cameraCut&(s<0?1:2)))box(s*(x1-.02),2.4,z,.04,.12,bay.zMax-bay.zMin-2,bay.accent);
   for(let i=0;i<bay.bay;i++)box(-1.5+i*.6- (bay.bay-1)*.3+1.5,.012,bay.zMax-1.2,.32,.012,.9,[1.3,1.3,1.1])}
  // Bay 1 interactive elastic band cluster (visible during b1-bands before pickup).
  if(!bwFac.bandsCollected&&t&&t.anchor==='b1-bands'){const ba=BW_FAC_ANCHORS['b1-bands'];

@@ -30,13 +30,13 @@ ok(/\['objectives\.js','facility\.js','guidance\.js'\]/.test(asm)&&asm.includes(
  ["if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnDig==='function')bwFacilityOnDig(rooms);",'dig'],
  ["if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&typeof bwFacilityOnDungeon==='function')bwFacilityOnDungeon(exit?'exit':'enter');",'enterDungeon'],
  ["function region(){return underground?'Dungeon':typeof bwFacilityOn=='function'&&bwFacilityOn()?'Training Facility':",'region'],
- ["function renderSurvival(hiddenTrees=[]){if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&!underground){bwRenderFacility();return}if(underground){",'renderSurvival'],
- ["let key=[typeof bwFacilityKey=='function'?bwFacilityKey():'',!!blueprint,",'scenery key'],
+ ["function renderSurvival(hiddenTrees=[],facilityCut=0){if(typeof bwFacilityOn=='function'&&bwFacilityOn()&&!underground){bwRenderFacility(facilityCut);return}if(underground){",'renderSurvival'],
+ ["let key=[typeof bwFacilityKey=='function'?bwFacilityKey():'',facilityCut,!!blueprint,",'scenery key'],
  ["function update(dt){if(!playing)return;if(typeof bwTrainingTick=='function')bwTrainingTick(dt);if(!playing)return;",'update tick'],
  ["const [left,right,top,bottom]=fac?bwFacilityLimits():underground?",'plotMap bounds'],
  ["if(fac)bwFacilityPlot(full,rect,dot,label,X,Y,g);\n else if(surface){",'plotMap draw']];
 for(const [h,name] of hooks)ok(src.split(h).length===2,'source hook present once and typeof-guarded: '+name);
-ok((src.match(/bwFacility|bwTrainingTick|bwRenderFacility/g)||[]).length===55,'PH');
+ok((src.match(/bwFacility|bwTrainingTick|bwRenderFacility/g)||[]).length===57,'PH');
 
 ok(rd('progression/story.js').includes("bwFacilityKnownRecipe"),'storyKnown allows starter recipes while training');
 ok(rd('progression/story.js').includes('bwFacilityOnCraft'),'storyCraft emits training craft events');
