@@ -73,6 +73,10 @@ def run(path):
     names=set(m['assets']); expected={'blackwater','ashwick','lab_caves','lab_caves_transition','tutorial',
         'annex0','annex1','annex2','annex3','structures','vegetation','dungeon_1_bays','dungeon_4_bays','dungeon_12_bays'}
     expected.update(f'placard_{i:02}' for i in range(1,7))
+    if 'ashwick_frontage_plots' in m:
+        expected.add('ashwick_frontage')
+        assert m['ashwick_frontage_plots']==[p['name'] for p in r['plots'] if p.get('ashwick')]
+        assert m['assets']['ashwick_frontage']['triangles']>1000
     assert names==expected,names
     assert set(m['atlas_sha256'])=={'signs','bough'}
     all_ids=[]
