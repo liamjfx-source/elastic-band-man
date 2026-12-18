@@ -227,7 +227,7 @@ def export(root, chromium, out):
         import shutil
         materialized=temp/'checkout';materialized.mkdir()
         files=['source.html','assemble.py','world','construction','progression','tutorial','docs']
-        git=subprocess.Popen(['git','archive',SOURCE_PIN,*files],cwd=root,stdout=subprocess.PIPE)
+        git=subprocess.Popen(['git','-c','core.autocrlf=false','archive',SOURCE_PIN,*files],cwd=root,stdout=subprocess.PIPE)
         subprocess.run(['tar','-x','-C',str(materialized)],stdin=git.stdout,check=True)
         git.stdout.close()
         if git.wait():raise RuntimeError('Cannot export pinned browser checkout')
