@@ -5,6 +5,7 @@
  * Opt-in host install is available; this PR does not wire source.html / assemble
  * and does not change live combat damage numbers.
  */
+(function (root) {
 'use strict';
 
 const TASK = 'BW-BOSS-01';
@@ -614,4 +615,6 @@ const BWBoss = {
   install
 };
 
-if (typeof module !== 'undefined' && module.exports) module.exports = BWBoss;
+  if (typeof module !== 'undefined' && module.exports) module.exports = BWBoss;
+  else root.BWBoss = BWBoss;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

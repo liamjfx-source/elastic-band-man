@@ -156,4 +156,20 @@ for (const enc of boss.DISTRICT_ENCOUNTERS) {
   ok(threw, 'rejects storyGate reward');
 }
 
+// Concatenation with another library that also uses a top-level TASK must parse.
+{
+  const fs = require('node:fs');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'gameplay', 'boss.js'), 'utf8');
+  const peer =
+    "'use strict';\nconst TASK = 'BW-PEER';\nglobalThis.BWPeer = { TASK };\n";
+  let parsed = true;
+  try {
+    new Function(peer + src);
+  } catch (err) {
+    parsed = false;
+    assert.fail('concat parse failed: ' + err.message);
+  }
+  ok(parsed, 'boss IIFE concatenates beside peer TASK');
+}
+
 console.log('BW-BOSS-01 boss.test.js PASS ' + n);
