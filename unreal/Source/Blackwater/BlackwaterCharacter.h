@@ -104,7 +104,9 @@ private:
     bool bMantleQueued=false;
     void TickGrip(float DeltaSeconds);
     void ReleaseGrip();
-    bool FindGripTarget();
+    bool FindGripTarget(bool bCameraAim=false);
+    void ClickGrapple();
+    void BeginGrapple(bool bCameraAim);
     bool GripPathClear(const FVector& From,const FVector& To) const;
     float Integrity=100.f,PickupScanDelay=0.f,NextHazardNotice=0.f,NextLash=0.f;
     int32 GrowthStage() const;

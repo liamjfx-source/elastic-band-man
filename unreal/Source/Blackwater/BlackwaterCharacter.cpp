@@ -139,7 +139,7 @@ void ABlackwaterCharacter::TickElasticArms()
     const bool bRelease=Now-StretchReleasedAt<.26f;
     if(!bGrip&&!bCharge&&!bRelease)
     {
-        for(auto* Strand:ElasticArmStrands)if(Strand)Strand->SetVisibility(false);
+        for(const auto& Strand:ElasticArmStrands)if(Strand)Strand->SetVisibility(false);
         return;
     }
     if(ElasticArmStrands.IsEmpty())
@@ -174,7 +174,7 @@ void ABlackwaterCharacter::TickElasticArms()
         FVector End=bGrip?GripAnchor+Side*Sign*23.f:bCharge?Start+Forward*(35.f+Charge*115.f)+Side*Sign*30.f:Start+StretchDirection*FMath::Lerp(95.f,8.f,FMath::Clamp((Now-StretchReleasedAt)/.26f,0.f,1.f));
         for(int32 I=0;I<3;++I)
         {
-            auto* Strand=ElasticArmStrands[Arm*3+I];if(!Strand)continue;
+            auto* Strand=ElasticArmStrands[Arm*3+I].Get();if(!Strand)continue;
             const FVector Shift=Side*(I-1)*2.2f;
             const FVector Delta=End-Start;
             const float Length=Delta.Size();
@@ -194,6 +194,7 @@ void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindAxis("Zoom", this, &ABlackwaterCharacter::Zoom);
     Input->BindAction("Jump", IE_Pressed, this, &ABlackwaterCharacter::JumpOrMantle);
     Input->BindAction("Grapple", IE_Pressed, this, &ABlackwaterCharacter::ToggleGrapple);
+    Input->BindAction("ClickGrapple", IE_Pressed, this, &ABlackwaterCharacter::ClickGrapple);
     Input->BindAction("ElasticLash", IE_Pressed, this, &ABlackwaterCharacter::ElasticLash);
     Input->BindAction("Jump", IE_Released, this, &ACharacter::StopJumping);
     Input->BindAction("Run", IE_Pressed, this, &ABlackwaterCharacter::StartRun);

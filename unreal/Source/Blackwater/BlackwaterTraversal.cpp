@@ -2,6 +2,8 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Engine/World.h"
+#include "Camera/CameraComponent.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 // Native collision-based preview of source.html grapple / holdGrip / mantle.
@@ -26,7 +28,7 @@ bool ABlackwaterCharacter::GripPathClear(const FVector& From,const FVector& To) 
     return !GetWorld()->SweepTestByChannel(From,To,FQuat::Identity,ECC_Pawn,Shape,Query);
 }
 
-bool ABlackwaterCharacter::FindGripTarget()
+bool ABlackwaterCharacter::FindGripTarget(bool bCameraAim)
 {
     if(!GetWorld())return false;
     const auto* Capsule=GetCapsuleComponent();
@@ -39,24 +41,71 @@ bool ABlackwaterCharacter::FindGripTarget()
     FCollisionQueryParams Query;Query.AddIgnoredActor(this);Query.bTraceComplex=true;
     FHitResult Wall;
     bool bWall=false;
-    for(float Offset:{0.f,100.f,-40.f})
+    float ClickedRoofZ=0.f;
+    bool bClickedRoof=false;
+    if(bCameraAim)
     {
-        const FVector Eye=Start+FVector(0,0,Offset);
-        if(GetWorld()->LineTraceSingleByChannel(Wall,Eye,Eye+Forward*Reach,ECC_Visibility,Query)&&
-           FMath::Abs(Wall.ImpactNormal.Z)<.3f)
-        {bWall=true;break;}
+        if(!FollowCamera)return false;
+        FVector RayStart=FollowCamera->GetComponentLocation();
+        FVector RayDir=FollowCamera->GetForwardVector();
+        if(auto* PC=Cast<APlayerController>(Controller))
+        {
+            // Captured third-person camera uses the HUD crosshair. If the
+            // game exposes a mouse cursor, use its actual screen position.
+            if(PC->bShowMouseCursor)
+            {
+                FVector Origin,Direction;
+                if(PC->DeprojectMousePositionToWorld(Origin,Direction))
+                {RayStart=Origin;RayDir=Direction;}
+            }
+        }
+        FHitResult Aim;
+        const float TraceLength=FVector::Dist(RayStart,Start)+Reach+100.f;
+        if(!GetWorld()->LineTraceSingleByChannel(Aim,RayStart,RayStart+RayDir*TraceLength,ECC_Visibility,Query))return false;
+        const FVector Feet=Start-FVector(0,0,Half);
+        if(FVector::Dist(Feet,Aim.ImpactPoint)>Reach+Radius+35.f)return false;
+        if(FMath::Abs(Aim.ImpactNormal.Z)<.35f)
+        {Wall=Aim;bWall=true;}
+        else if(Aim.ImpactNormal.Z>.75f)
+        {
+            // A click on the top of a ledge resolves the nearby vertical
+            // face toward the player rather than using a chest-height ray.
+            FVector Toward=Start-Aim.ImpactPoint;Toward.Z=0.f;
+            Toward=Toward.GetSafeNormal();
+            if(Toward.IsNearlyZero())return false;
+            for(float Down:{15.f,40.f,80.f})
+            {
+                const FVector Top=Aim.ImpactPoint-FVector(0,0,Down);
+                if(GetWorld()->LineTraceSingleByChannel(Wall,Top+Toward*220.f,Top-Toward*45.f,ECC_Visibility,Query)&&
+                   FMath::Abs(Wall.ImpactNormal.Z)<.35f)
+                {bWall=true;bClickedRoof=true;ClickedRoofZ=Aim.ImpactPoint.Z;break;}
+            }
+        }
+        if(!bWall)return false;
+    }
+    else
+    {
+        for(float Offset:{0.f,100.f,-40.f})
+        {
+            const FVector Eye=Start+FVector(0,0,Offset);
+            if(GetWorld()->LineTraceSingleByChannel(Wall,Eye,Eye+Forward*Reach,ECC_Visibility,Query)&&
+               FMath::Abs(Wall.ImpactNormal.Z)<.3f)
+            {bWall=true;break;}
+        }
     }
     if(!bWall||!Wall.GetComponent())return false;
     const FVector Outward=FVector(Wall.ImpactNormal.X,Wall.ImpactNormal.Y,0).GetSafeNormal();
-    if(Outward.IsNearlyZero()||FVector::DotProduct(Outward,Forward)>-.35f)return false;
+    FVector Approach=bCameraAim?Wall.ImpactPoint-Start:Forward;Approach.Z=0.f;Approach=Approach.GetSafeNormal();
+    if(Outward.IsNearlyZero()||FVector::DotProduct(Outward,Approach)>-.2f)return false;
     const FVector Inward=-Outward;
     // Probe just inside the ledge, downward from the maximum reachable height.
     FVector Probe=Wall.ImpactPoint+Inward*(Radius+35.f);
-    Probe.Z=Start.Z-Half+Reach+5.f;
+    Probe.Z=bClickedRoof?ClickedRoofZ+20.f:Start.Z-Half+Reach+5.f;
     FHitResult Roof;
     if(!GetWorld()->LineTraceSingleByChannel(Roof,Probe,Probe-FVector(0,0,Reach+Half),ECC_Visibility,Query)||
        Roof.ImpactNormal.Z<.85f||!Roof.GetComponent())return false;
     const float Top=Roof.ImpactPoint.Z;
+    if(bClickedRoof&&FMath::Abs(Top-ClickedRoofZ)>35.f)return false;
     const FVector Edge(Wall.ImpactPoint.X,Wall.ImpactPoint.Y,Top);
     const FVector Feet=Start-FVector(0,0,Half);
     if(Top-Feet.Z<45.f||FVector::Dist(Feet,Edge)>Reach)return false;
@@ -73,18 +122,20 @@ bool ABlackwaterCharacter::FindGripTarget()
     return true;
 }
 
-void ABlackwaterCharacter::ToggleGrapple()
+void ABlackwaterCharacter::ToggleGrapple(){BeginGrapple(false);}
+void ABlackwaterCharacter::ClickGrapple(){BeginGrapple(true);}
+void ABlackwaterCharacter::BeginGrapple(bool bCameraAim)
 {
     if(IsDefeated())return;
     if(IsGripping()){ReleaseGrip();NotifySurvival(TEXT("Released ledge"));return;}
     if(StretchStarted>=0.f)StretchStarted=-1.f;
-    if(!FindGripTarget()){NotifySurvival(TEXT("Aim at a reachable, clear ledge"));return;}
+    if(!FindGripTarget(bCameraAim)){NotifySurvival(TEXT("Aim at a reachable, clear ledge"));return;}
     auto* Movement=GetCharacterMovement();
     StopJumping();ConsumeMovementInputVector();Movement->StopMovementImmediately();
     // Disable physics movement while traversing with explicit capsule sweeps.
     Movement->DisableMovement();
     GripPhase=EGripPhase::Pull;bMantleQueued=false;
-    NotifySurvival(TEXT("Grabbing ledge - Space climbs, F releases"));
+    NotifySurvival(TEXT("Grabbing ledge - Space climbs, LMB/F releases"));
 }
 
 void ABlackwaterCharacter::JumpOrMantle()
@@ -123,7 +174,7 @@ void ABlackwaterCharacter::TickGrip(float DeltaSeconds)
     if(bPull)
     {
         GripPhase=EGripPhase::Hold;
-        NotifySurvival(TEXT("Holding - Space climbs, F releases"));
+        NotifySurvival(TEXT("Holding - Space climbs, LMB/F releases"));
         if(bMantleQueued)JumpOrMantle();
     }
     else if(GripPhase==EGripPhase::Rise)GripPhase=EGripPhase::Cross;
