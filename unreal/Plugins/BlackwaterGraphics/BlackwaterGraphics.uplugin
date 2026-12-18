@@ -1,0 +1,30 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "FriendlyName": "Blackwater Graphics",
+  "Description": "BW-UE-GFX-01: PBR materials, OZ-13 chemical FX, atmosphere/post-process and desktop/mobile scalability for the Unreal migration. Owned by Grok Build; does not replace Dot world/UI assets or ChatGPT gameplay.",
+  "Category": "Rendering",
+  "CreatedBy": "Grok Build",
+  "CreatedByURL": "https://github.com/liamjfx-source/elastic-band-man",
+  "DocsURL": "https://github.com/liamjfx-source/elastic-band-man/blob/cursor/bw-ue-gfx-01-8987/unreal/BW-UE-GFX-01.md",
+  "MarketplaceURL": "",
+  "SupportURL": "",
+  "CanContainContent": true,
+  "IsBetaVersion": true,
+  "IsExperimentalVersion": false,
+  "Installed": false,
+  "Modules": [
+    {
+      "Name": "BlackwaterGraphics",
+      "Type": "Runtime",
+      "LoadingPhase": "PostConfigInit"
+    }
+  ],
+  "Plugins": [
+    {
+      "Name": "Niagara",
+      "Enabled": true
+    }
+  ]
+}

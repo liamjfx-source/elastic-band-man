@@ -16,4 +16,7 @@ This is uncompiled C++ source scaffolding, not a playable port. On Windows insta
 ## Team
 ChatGPT owns only this new isolated foundation scaffold. Dot is existing browser release owner. Other agents must acknowledge and claim non-overlapping migration tasks per START-HERE.md before changes. Do not restart paused agents or duplicate current browser feature work. GitHub issue #25 is coordination inbox; no assumption any agent is running.
 
+## Graphics (BW-UE-GFX-01)
+Grok Build owns `Plugins/BlackwaterGraphics`, `Data/Graphics`, scalability/device profiles and editor create scripts. See [BW-UE-GFX-01.md](BW-UE-GFX-01.md) and [MIGRATION-BOARD.md](MIGRATION-BOARD.md). Run `python3 Scripts/validate_bw_ue_gfx_01.py` offline; cook materials/Niagara inside UE 5.9 via `Scripts/Editor/bw_ue_gfx_01_create_assets.py`.
+
 References: https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available ; https://dev.epicgames.com/documentation/unreal-engine/unreal-engine-creating-mobile-games

@@ -1,0 +1,71 @@
+// BW-UE-GFX-01 — OZ-13 chemical pool custom expressions
+// Intended for Material Custom nodes / material function M_BW_ChemicalPool.
+// Browser hazard anchor ~ rgb(0.39, 0.65, 0.075); keep unsettling, not cartoon.
+
+#ifndef BW_CHEMICAL_POOL_USF
+#define BW_CHEMICAL_POOL_USF
+
+float BW_Hash21(float2 P)
+{
+    float3 P3 = frac(float3(P.xyx) * 0.1031);
+    P3 += dot(P3, P3.yzx + 33.33);
+    return frac((P3.x + P3.y) * P3.z);
+}
+
+float BW_Noise(float2 P)
+{
+    float2 I = floor(P);
+    float2 F = frac(P);
+    float A = BW_Hash21(I);
+    float B = BW_Hash21(I + float2(1, 0));
+    float C = BW_Hash21(I + float2(0, 1));
+    float D = BW_Hash21(I + float2(1, 1));
+    float2 U = F * F * (3.0 - 2.0 * F);
+    return lerp(lerp(A, B, U.x), lerp(C, D, U.x), U.y);
+}
+
+float BW_Fbm(float2 P)
+{
+    float V = 0.0;
+    float A = 0.5;
+    [unroll]
+    for (int I = 0; I < 4; ++I)
+    {
+        V += A * BW_Noise(P);
+        P = P * 2.07 + float2(17.1, 9.3);
+        A *= 0.5;
+    }
+    return V;
+}
+
+// Inputs: UV, Time, FlowStrength  Outputs: Ripple, Foam, DepthPulse
+void BW_ChemicalRipple(float2 UV, float Time, float FlowStrength, out float Ripple, out float Foam, out float DepthPulse)
+{
+    float2 FlowUV = UV + float2(Time * 0.03 * FlowStrength, Time * -0.017 * FlowStrength);
+    float N0 = BW_Fbm(FlowUV * 7.0 + Time * 0.15);
+    float N1 = BW_Fbm(FlowUV * 17.0 - Time * 0.22);
+    Ripple = saturate(N0 * 0.65 + N1 * 0.35);
+    Foam = saturate(pow(Ripple, 3.0) * 1.4 - 0.25);
+    DepthPulse = 0.55 + 0.45 * sin(Time * 1.7 + Ripple * 6.28318);
+}
+
+// Compose albedo/emissive for translucent surface
+void BW_ChemicalSurface(
+    float3 ToxicColor,
+    float EmissiveIntensity,
+    float Ripple,
+    float Foam,
+    float DepthPulse,
+    out float3 Albedo,
+    out float3 Emissive,
+    out float Opacity)
+{
+    float3 Deep = ToxicColor * float3(0.55, 0.7, 0.35);
+    float3 Bright = ToxicColor * float3(1.15, 1.25, 0.85);
+    Albedo = lerp(Deep, Bright, Ripple);
+    Albedo = lerp(Albedo, float3(0.75, 0.95, 0.35), Foam * 0.35);
+    Emissive = Albedo * EmissiveIntensity * (0.35 + 0.65 * DepthPulse) * (0.5 + Foam);
+    Opacity = saturate(0.72 + Ripple * 0.18 + Foam * 0.08);
+}
+
+#endif
