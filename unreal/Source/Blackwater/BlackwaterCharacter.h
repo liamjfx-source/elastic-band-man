@@ -91,6 +91,10 @@ private:
     ABWPreviewInteractable* FindBaseMarker(const FString& Name) const;
     ABWPreviewInteractable* FindInteraction() const;
     void Interact();
+    FString UrbanLiftPrompt() const;
+    void TravelUrbanFloor(int32 Direction);
+    void UrbanFloorUp();
+    void UrbanFloorDown();
     void CraftHammer();
     // Nonempty only in an automation fixture; never fall back to user saves.
     FString PreviewTestSlot;

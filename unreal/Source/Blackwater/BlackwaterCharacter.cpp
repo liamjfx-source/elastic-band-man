@@ -62,7 +62,7 @@ void ABlackwaterCharacter::BeginPlay()
     // Keep independent native saves for the imported world; no fallback to the
     // prototype slot. Automation can still override this per character.
     if(GetWorld()&&GetWorld()->GetMapName().Contains(TEXT("NativeLooks_world")))
-        PreviewTestSlot=TEXT("Blackwater_Unreal_ImportedWorld_v6");
+        PreviewTestSlot=GetWorld()->GetMapName().Contains(TEXT("NativeLooks_world_Dressed"))?TEXT("Blackwater_Unreal_DressedWorld_v6"):TEXT("Blackwater_Unreal_ImportedWorld_v6");
     if(!LoadHDVisual()&&ElasticVisual->LoadOriginal()) PrototypeVisual->SetVisibility(false);
 }
 bool ABlackwaterCharacter::LoadHDVisual()
@@ -202,6 +202,8 @@ void ABlackwaterCharacter::SetupPlayerInputComponent(UInputComponent* Input)
     Input->BindAction("Stretch", IE_Pressed, this, &ABlackwaterCharacter::StartStretch);
     Input->BindAction("Stretch", IE_Released, this, &ABlackwaterCharacter::ReleaseStretch);
     Input->BindAction("Interact", IE_Pressed, this, &ABlackwaterCharacter::Interact);
+    Input->BindAction("UrbanFloorUp", IE_Pressed, this, &ABlackwaterCharacter::UrbanFloorUp);
+    Input->BindAction("UrbanFloorDown", IE_Pressed, this, &ABlackwaterCharacter::UrbanFloorDown);
     Input->BindAction("CraftHammer", IE_Pressed, this, &ABlackwaterCharacter::CraftHammer);
     Input->BindAction("CraftAxe", IE_Pressed, this, &ABlackwaterCharacter::CraftAxe);
     Input->BindAction("CraftPickaxe", IE_Pressed, this, &ABlackwaterCharacter::CraftPickaxe);
@@ -292,6 +294,8 @@ ABWPreviewInteractable* ABlackwaterCharacter::FindInteraction() const
 }
 FString ABlackwaterCharacter::InteractionPrompt() const
 {
+    const FString Lift=UrbanLiftPrompt();
+    if(!Lift.IsEmpty())return Lift;
     const ABWPreviewInteractable* Item=FindInteraction();
     if(!Item)return FString();
     if(Item->Kind==EBWPreviewKind::Resource)return FString::Printf(TEXT("E  Collect %s (+%d)"),*Item->Label,Item->Amount);

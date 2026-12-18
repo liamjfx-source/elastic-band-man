@@ -5,3 +5,6 @@ Next lanes: Dot authored interiors/large signage and original sceneDecor placeme
 
 ## R4.1 original scenery
 Reconstructs a separate Dressed map from installed repaired meshes and same layout, preserving R4 baseline. Reads verified pinned sceneDecor placements and original props from local R2 archive, imports each referenced model once, scales to browser maximum dimension and aligns pivot to ground. Preserves source materials; visual-only props do not introduce blocked paths. Reports missing/unsupported assets in log. Orientation conversion and Interchange multi-mesh handling need real editor confirmation. No native compile/import run for R4.1 by ChatGPT. Source frontage/interior work remains Dot's lane. Cursor PR63 merged first.
+
+## R4.2 building access
+Merged PR64 town shadows (Cursor reported native build at PR head; combined build not independently verified). Restore pinned source lift locations and floor counts for 22 sites with PageUp/PageDown, retaining roof and basement targets and requiring actual collision support and capsule clearance. Existing original upper-floor furniture is in imported geometry; access remains conditional on native collision. Dressed map saves use a separate slot to avoid overwriting pre-dressing progress. Frontage dressing remains Dot's separate lane. No additional assets or automated tests initiated.
