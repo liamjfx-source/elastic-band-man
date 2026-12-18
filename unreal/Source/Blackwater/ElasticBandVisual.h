@@ -10,7 +10,7 @@ class BLACKWATER_API UElasticBandVisual : public UProceduralMeshComponent
 {
     GENERATED_BODY()
 public:
-    UElasticBandVisual();
+    UElasticBandVisual(const FObjectInitializer& ObjectInitializer);
     bool LoadOriginal();
 protected:
     virtual void TickComponent(float DeltaTime,ELevelTick TickType,FActorComponentTickFunction* ThisTickFunction) override;
