@@ -13,6 +13,7 @@ import math
 from pathlib import Path
 import struct
 import subprocess
+import sys
 import tempfile
 import threading
 
@@ -38,6 +39,9 @@ CAPTURE = """
     for (const q of structures)
       if (q.n > 0) facade(q,q.h*q.n/3);
   });
+  const placards={};
+  for(let i=0;i<protestSigns.length;i++)
+    placards['placard_'+String(i+1).padStart(2,'0')]=take(()=>drawProtestPlacard(i,0,0,0,1.05,.6,.055));
   const forest = take(() => {
     for (const a of thickets) fir(a.x,a.z,a.h,19);
   });
@@ -47,12 +51,14 @@ CAPTURE = """
     tutorial:{bounds:BW_FAC,bays:BW_FAC_BAYS,gates:BW_FAC_GATES,anchors:BW_FAC_ANCHORS,
       solids:BW_FAC_SOLIDS,decks:BW_FAC_DECKS,nodes:BW_FAC_NODES,site:BW_FAC_PLOT,
       pools:BW_FAC_POOLS,safe:BW_FAC_SAFE},
+    sceneDecor:bwPlanDecor(),
     surfaceBounds, ashwickBounds:bwAshwickLimits
   };
   window.__bwWorldExport = {
-    buffers:{static:window.__bwPinnedStatic,tutorial:tut,structures:district,vegetation:forest,...dungeon},
+    buffers:{static:window.__bwPinnedStatic,tutorial:tut,structures:district,vegetation:forest,...dungeon,...placards},
     batches:batches.map(({first,count,zone,region,sky})=>({first,count,zone,region,sky})),
     registry,
+    atlases:window.__bwWorldAtlases,
     assetNames:[...bwFiles.keys()].sort(),
     flags:{ashwick:bwAshwickEnabled,urban:bwAshwickUrbanEnabled}
   };
@@ -64,7 +70,7 @@ def read_data(browser_root: Path, chromium: str, scratch: Path):
     # Instrument only a temporary file. The canonical build and browser saves are never modified.
     import shutil
     from playwright.sync_api import sync_playwright
-    compose = subprocess.run(['python3', 'assemble.py', '--standalone', str(scratch/'release.html')],
+    compose = subprocess.run([sys.executable, 'assemble.py', '--standalone', str(scratch/'release.html')],
                              cwd=browser_root, capture_output=True, text=True)
     if compose.returncode:
         raise RuntimeError(compose.stderr)
@@ -74,6 +80,10 @@ def read_data(browser_root: Path, chromium: str, scratch: Path):
     if html.count(anchor) != 1 or html.count('</script>') != 1:
         raise ValueError('Pinned source capture anchors changed')
     html = html.replace(anchor, anchor + 'window.__bwPinnedStatic=staticMesh;')
+    atlas_anchor=" paint(tile.getContext('2d'));"
+    if html.count(atlas_anchor)!=1:raise ValueError('Pinned atlas capture anchor changed')
+    html=html.replace(atlas_anchor,atlas_anchor+
+      "if(id==='signs'||id==='bough'){window.__bwWorldAtlases??={};window.__bwWorldAtlases[id]=tile.toDataURL('image/png');}")
     html = html.replace('</script>', CAPTURE + '\n</script>')
     f.write_text(html, encoding='utf-8')
     if (browser_root/'docs/assets').is_dir():
@@ -140,11 +150,28 @@ class Glb:
         colors=[tri[i+3:i+6] for i in (0,12,6)]
         for xyz,col in zip(p,colors):
             c=[col[0],col[1],col[2]-8*style if 1<=style<=5 else col[2]-56 if style==7 else col[2]]
-            self.primitives[style].append((xyz,n,tuple(int(min(1,max(0,v))*255+.5) for v in c)+(255,)))
+            uv=None
+            if style in (6,7):
+                uv=(col[0],col[1])
+                c=[1,1,1] if style==6 else [(.84,.95,.89)[i]*(col[2]-56)*.78 for i in range(3)]
+                if not all(0<=v<=1 for v in uv):raise ValueError('Source atlas coordinates out of range')
+            self.primitives[style].append((xyz,n,tuple(int(min(1,max(0,v))*255+.5) for v in c)+(255,),uv))
         return True
 
-    def save(self, path):
+    def save(self, path, atlases=None):
         data=bytearray(); views=[]; acc=[]; primitives=[]; materials=[]
+        images=[];textures=[];atlas_ids={}
+        def texture(style):
+            if style in atlas_ids:return atlas_ids[style]
+            name='signs' if style==6 else 'bough'
+            raw=atlases[name]
+            while len(data)%4:data.append(0)
+            offset=len(data);data.extend(raw)
+            views.append(dict(buffer=0,byteOffset=offset,byteLength=len(raw)))
+            images.append(dict(name=name,bufferView=len(views)-1,mimeType='image/png'))
+            textures.append(dict(source=len(images)-1))
+            atlas_ids[style]=len(textures)-1
+            return len(textures)-1
         def put(b,ct,count,typ,target,normalized=False,mins=None,maxs=None):
             while len(data)%4: data.append(0)
             offset=len(data);data.extend(b)
@@ -153,26 +180,35 @@ class Glb:
             if normalized:a['normalized']=True
             if mins is not None:a.update(min=mins,max=maxs)
             acc.append(a);return len(acc)-1
-        names={0:'VertexTint',1:'Timber',2:'Brick',3:'Road',4:'Earth',5:'Water',7:'FoliageCard'}
+        names={0:'VertexTint',1:'Timber',2:'Brick',3:'Road',4:'Earth',5:'Water',6:'OriginalSignAtlas',7:'OriginalFoliageCutout'}
         for style, vertices in sorted(self.primitives.items()):
             keys={}; unique=[]; ids=[]
             for v in vertices:
                 if v not in keys:keys[v]=len(unique);unique.append(v)
                 ids.append(keys[v])
             indices=put(struct.pack(f'<{len(ids)}I',*ids),5125,len(ids),'SCALAR',34963)
-            pos,norm,col=zip(*unique)
+            pos,norm,col,uv=zip(*unique)
             p=put(b''.join(struct.pack('<3f',*v) for v in pos),5126,len(pos),'VEC3',34962,
                   mins=[min(a) for a in zip(*pos)],maxs=[max(a) for a in zip(*pos)])
             n=put(b''.join(struct.pack('<3f',*v) for v in norm),5126,len(norm),'VEC3',34962)
             c=put(b''.join(bytes(v) for v in col),5121,len(col),'VEC4',34962,True)
-            materials.append(dict(name=names.get(style,'Tagged'),doubleSided=style==7,
-                pbrMetallicRoughness=dict(baseColorFactor=[1,1,1,1],metallicFactor=0,roughnessFactor=.9)))
-            primitives.append(dict(attributes=dict(POSITION=p,NORMAL=n,COLOR_0=c),indices=indices,material=len(materials)-1))
+            mat=dict(name=names.get(style,'Tagged'),doubleSided=style in (6,7),
+                pbrMetallicRoughness=dict(baseColorFactor=[1,1,1,1],metallicFactor=0,roughnessFactor=.9))
+            attrs=dict(POSITION=p,NORMAL=n,COLOR_0=c)
+            if style in (6,7):
+                mat['pbrMetallicRoughness']['baseColorTexture']=dict(index=texture(style))
+                attrs['TEXCOORD_0']=put(b''.join(struct.pack('<2f',*v) for v in uv),5126,len(uv),'VEC2',34962)
+                if style==7:mat.update(alphaMode='MASK',alphaCutoff=.27)
+                else:mat['extensions']={'KHR_materials_unlit':{}}
+            materials.append(mat)
+            primitives.append(dict(attributes=attrs,indices=indices,material=len(materials)-1))
         while len(data)%4:data.append(0)
         j=dict(asset=dict(version='2.0',generator='Blackwater browser world exporter'),
             scene=0,scenes=[dict(nodes=[0])],nodes=[dict(mesh=0,name=path.stem)],
             meshes=[dict(primitives=primitives)],materials=materials,buffers=[dict(byteLength=len(data))],
             bufferViews=views,accessors=acc)
+        if images:j.update(images=images,textures=textures)
+        if 6 in self.primitives:j['extensionsUsed']=['KHR_materials_unlit']
         head=json.dumps(j,separators=(',',':')).encode()
         head+=b' '*((-len(head))%4)
         path.write_bytes(struct.pack('<4sII',b'glTF',2,28+len(head)+len(data))+
@@ -197,8 +233,15 @@ def export(root, chromium, out):
         if git.wait():raise RuntimeError('Cannot export pinned browser checkout')
         meta=read_data(materialized,chromium,temp)
         if not all(meta['flags'].values()):raise ValueError('Pinned districts unexpectedly disabled')
+        atlases={}
+        for k in ('signs','bough'):
+            uri=meta['atlases'][k]
+            if not uri.startswith('data:image/png;base64,'):raise ValueError('Expected canvas PNG atlas')
+            attrib=base64.b64decode(uri.split(',',1)[1],validate=True)
+            if not attrib.startswith(bytes.fromhex('89504e470d0a1a0a')):raise ValueError('Invalid canvas PNG header')
+            atlases[k]=attrib
         registry=meta['registry']
-        for kind in ('plots','sites','blocks','overhead','safe','platforms','pools','structures','resourceNodes','pickups','vegetation'):
+        for kind in ('plots','sites','blocks','overhead','safe','platforms','pools','structures','resourceNodes','pickups','vegetation','sceneDecor'):
             for i,row in enumerate(registry[kind]):
                 row['sourceId']=f'{kind}:{i}'
         registry['roads']=[dict(sourceId=f'roads:{i}',x=x,z=z,w=w,d=d) for i,(x,z,w,d) in enumerate(registry['roads'])]
@@ -220,9 +263,7 @@ def export(root, chromium, out):
                     if not all(math.isfinite(x) for x in tri):raise ValueError('Invalid packed vertex')
                     if batch.get('sky') or tri[3]<0:
                         skipped['browser_sky']+=1;continue
-                    if 48<=tri[5]<56:
-                        skipped['browser_sign_or_decal_atlas']+=1;continue
-                    style=7 if 56<=tri[5]<64 else max(0,min(5,int(tri[5]//8)))
+                    style=7 if 56<=tri[5]<64 else 6 if 48<=tri[5]<56 else max(0,min(5,int(tri[5]//8)))
                     region=category(tri,batch,registry['ashwickBounds'])
                     if groups[region].add(tri,style):counts[region]+=1
                     else:skipped['zero_area']+=1
@@ -239,16 +280,30 @@ def export(root, chromium, out):
         for name, glb in sorted(groups.items()):
             if not counts[name]:continue
             file=out/(name+'.glb')
-            glb.save(file)
+            glb.save(file,atlases)
             assets[name]=dict(file=file.name,triangles=counts[name],sha256=sha256(file.read_bytes()).hexdigest())
+        bundled_line=next(line.strip() for line in (materialized/'docs'/'Blackwater-v0.12.7.html').read_text().splitlines()
+                          if line.lstrip().startswith('const bundled={'))
+        prop_src=json.loads(bundled_line[len('const bundled='):].removesuffix(';'))
+        if not set(meta['assetNames']).issubset(prop_src):raise ValueError('Active static asset registry changed')
+        (out/'props').mkdir()
+        props={}
+        for name in meta['assetNames']:
+            if not all(c.isascii() and (c.isalnum() or c=='-') for c in name):raise ValueError('Invalid prop name')
+            data=base64.b64decode(prop_src[name],validate=True)
+            if struct.unpack_from('<4sII',data)!=(b'glTF',2,len(data)):raise ValueError('Invalid source GLB '+name)
+            file=out/'props'/(name+'.glb');file.write_bytes(data)
+            props[name]=dict(file=file.name,sha256=sha256(data).hexdigest(),bytes=len(data))
         summary=dict(schema=1,browser_commit=commit,
             axes=dict(browser='(x,elevation,z) metres',glTF='(x,elevation,-z) metres',
                       planned_unreal_cm='(100*z,100*x,100*elevation) before optional level offset'),
             registry_counts={k:len(v) for k,v in registry.items() if isinstance(v,list)},
             registry_sha256=sha256((out/'world-registry.json').read_bytes()).hexdigest(),
-            assets=assets, axis_probe=dict(file='axis_probe.glb',sha256=sha256((out/'axis_probe.glb').read_bytes()).hexdigest(),
+            assets=assets, prop_assets=props,
+            unavailable_prop_references=sorted({q['n'] for q in registry['sceneDecor']}-set(props)), axis_probe=dict(file='axis_probe.glb',sha256=sha256((out/'axis_probe.glb').read_bytes()).hexdigest(),
                 source_center=[2,4,7],source_half_extent=[1,2,3]),excluded_triangles=skipped, browser_assetIndex_names=meta['assetNames'],
-            missing=['Browser shader/atlas and foliage alpha parity','Imported object/rig assets',
+            atlas_sha256={name:sha256(data).hexdigest() for name,data in atlases.items()},
+            missing=['Browser shader lighting and dirt materials; Unreal atlas/alpha import not yet verified','Original prop normalization and placement in Unreal, imported character rig',
                      'Native collision/interaction parity','Editable structure state','Dungeon builder',
                      'Native levels, actor placement, UE compile/PIE and physical devices'])
         (out/'world-export.json').write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n',encoding='utf-8')
