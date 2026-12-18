@@ -1,0 +1,13 @@
+{
+  "FileVersion": 3,
+  "EngineAssociation": "5.9",
+  "Category": "Games",
+  "Description": "Blackwater mobile-first Unreal migration",
+  "Modules": [
+    {
+      "Name": "Blackwater",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
