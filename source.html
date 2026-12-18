@@ -1907,7 +1907,7 @@ function bwAshwickUrbanBuild(){
    if(i===0||i===3)parts.push({x:x-3+i*2,z:z+4,w:2,d:.35,h:2.8,mat:'stone',n:3,plot:name,region});
    parts.push({x:x-3+i*2,z,w:2,d:8,h:.22,y:3,mat:'wood',n:3,plot:name,kind:'roof',region});
   }
-  nodes.push({type:style==='house'?'wood':style==='civic'?'stone':'metal',x:x-2,z:z-2,n:6,max:6,region});
+  nodes.push({type:'metal',x:x-2,z:z-2,n:6,max:6,region}); // indoor scrap, never forest trees
   pickups.push({x:x-1.5,z:z+1,y:.72,taken:false,material:style==='house'?'wood':'metal',region,ashwickLoot:name});
   // Parking and crosswalk markings, outside the actual wall footprints.
   if(style==='shop'||style==='garage'||style==='fire')for(let j=-1;j<=1;j++)box(x+2.8+j*.52,.041,z+4.8,.065,.009,1.2,line);
