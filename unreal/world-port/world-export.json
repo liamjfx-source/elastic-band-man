@@ -1,0 +1,143 @@
+{
+  "assets": {
+    "annex0": {
+      "file": "annex0.glb",
+      "sha256": "a833e35bb395cd1f975c38b4f8ce7b3999715304e09ab0a734dd1419329a7d02",
+      "triangles": 3988
+    },
+    "annex1": {
+      "file": "annex1.glb",
+      "sha256": "843fc370d8313f3b7c1868dcf2d5e4ac4cf970aa314ad814537d9a70e10647a9",
+      "triangles": 3714
+    },
+    "annex2": {
+      "file": "annex2.glb",
+      "sha256": "b65751e1b696ddc4c1a9760786742aa3e73f1546378cfd5c48a54283092e63f5",
+      "triangles": 4314
+    },
+    "annex3": {
+      "file": "annex3.glb",
+      "sha256": "1e7f40921dd5610aabd9901077eefd6393d98370de3c2111489ac840e8a42f4d",
+      "triangles": 3988
+    },
+    "ashwick": {
+      "file": "ashwick.glb",
+      "sha256": "bfbae1b3ce542d0ba872c2cb2081b37161c70a58e6ced935334119c2ec1c51b6",
+      "triangles": 31421
+    },
+    "blackwater": {
+      "file": "blackwater.glb",
+      "sha256": "185682581bd5e6b71ed76d4f5851f676579541166dd4f395acaaae546399ff45",
+      "triangles": 68281
+    },
+    "dungeon_12_bays": {
+      "file": "dungeon_12_bays.glb",
+      "sha256": "c85a9ed619c5593d5c8f55fe25ac3586ce274c6e8c157f926a9017ec79ba75db",
+      "triangles": 6840
+    },
+    "dungeon_1_bays": {
+      "file": "dungeon_1_bays.glb",
+      "sha256": "3ffdd127067acb5e717ce1697abc8742d7a23c49a8e6ecbd3a5ce932816e71f7",
+      "triangles": 1692
+    },
+    "dungeon_4_bays": {
+      "file": "dungeon_4_bays.glb",
+      "sha256": "a8af6b1ffac072d7e9db4d857c1865139adf1888dfef10a3433db2b81ac5f87f",
+      "triangles": 3096
+    },
+    "lab_caves": {
+      "file": "lab_caves.glb",
+      "sha256": "3ad82b293a5a54c0801aeff380cf3510f5d76127edc291a952cd1ba80bf02816",
+      "triangles": 18336
+    },
+    "lab_caves_transition": {
+      "file": "lab_caves_transition.glb",
+      "sha256": "e25c594e817bfc40502ccfb7a94da3ff590967188b5cc0e8f9087855554b987c",
+      "triangles": 13049
+    },
+    "structures": {
+      "file": "structures.glb",
+      "sha256": "2168c770fcd953763fc1b2533ea7319a1da5ccd18280cdebf342cc15f12d069d",
+      "triangles": 13164
+    },
+    "tutorial": {
+      "file": "tutorial.glb",
+      "sha256": "9888293db0a37f3d8771b644875dbf13f9bef6e073eeb42f15730ad4a6df0a1c",
+      "triangles": 3252
+    },
+    "vegetation": {
+      "file": "vegetation.glb",
+      "sha256": "0cb0208d6f1263c168af2053aa8c8f423903afe6ba51b520d9bbc6d1438adb2f",
+      "triangles": 11232
+    }
+  },
+  "axes": {
+    "browser": "(x,elevation,z) metres",
+    "glTF": "(x,elevation,-z) metres",
+    "planned_unreal_cm": "(100*z,100*x,100*elevation) before optional level offset"
+  },
+  "axis_probe": {
+    "file": "axis_probe.glb",
+    "sha256": "d5462bb11430de350af057a2563b7a294beba4d977ef0a630cbc4a335170bdda",
+    "source_center": [
+      2,
+      4,
+      7
+    ],
+    "source_half_extent": [
+      1,
+      2,
+      3
+    ]
+  },
+  "browser_assetIndex_names": [
+    "biohazard-sign",
+    "brambles",
+    "broken-fence",
+    "bush-cluster",
+    "cable-reel",
+    "crate-stack",
+    "dead-tree",
+    "fallen-log",
+    "hazard-cones",
+    "mushrooms",
+    "pallet-stack",
+    "pine-tree",
+    "road-barrier",
+    "rock-cluster",
+    "roots",
+    "rusted-barrel",
+    "tree-stump",
+    "utility-pole",
+    "warning-sign"
+  ],
+  "browser_commit": "40a5704f87b0580be3f73e978b5c2a1d4aa1cf13",
+  "excluded_triangles": {
+    "browser_sign_or_decal_atlas": 32,
+    "browser_sky": 12
+  },
+  "missing": [
+    "Browser shader/atlas and foliage alpha parity",
+    "Imported object/rig assets",
+    "Native collision/interaction parity",
+    "Editable structure state",
+    "Dungeon builder",
+    "Native levels, actor placement, UE compile/PIE and physical devices"
+  ],
+  "registry_counts": {
+    "blocks": 276,
+    "overhead": 13,
+    "pickups": 153,
+    "platforms": 20,
+    "plots": 33,
+    "pools": 23,
+    "resourceNodes": 185,
+    "roads": 23,
+    "safe": 23,
+    "sites": 6,
+    "structures": 693,
+    "vegetation": 216
+  },
+  "registry_sha256": "0468f59ed74245eb21293a566a20a9a3076dac3b1029321fa1612af7fcf1da4c",
+  "schema": 1
+}
