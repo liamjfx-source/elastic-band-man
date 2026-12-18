@@ -93,7 +93,8 @@ struct FBuilder
             Batch->SetStaticMesh(Cube);
             Batch->SetCollisionProfileName(Solid?FName(TEXT("BlockAll")):FName(TEXT("NoCollision")));
             // Physically-inspired surface differentiation instead of flat plastic default material.
-            if(UMaterialInstanceDynamic* Mat=BlackwaterCreateSurfaceMID(Batch,Surface,FLinearColor(Color),PaletteMaterial?PaletteMaterial:Cube->GetMaterial(0)))
+            // FromSRGBColor keeps authored brick/wood/asphalt hues; FLinearColor(FColor) was washing facades pale in PIE.
+            if(UMaterialInstanceDynamic* Mat=BlackwaterCreateSurfaceMID(Batch,Surface,FLinearColor::FromSRGBColor(Color),PaletteMaterial?PaletteMaterial:Cube->GetMaterial(0)))
             {
                 Batch->SetMaterial(0,Mat);
             }
@@ -415,7 +416,7 @@ void BlackwaterSpawnAshwickPreview(UWorld* World,const FVector& Origin)
         Batch->SetMobility(EComponentMobility::Movable);
         Batch->SetStaticMesh(MeshAsset);
         Batch->SetCollisionProfileName(Solid?FName(TEXT("BlockAll")):FName(TEXT("NoCollision")));
-        if(UMaterialInstanceDynamic* Mat=BlackwaterCreateSurfaceMID(Batch,Surface,FLinearColor(Tint),Palette))
+        if(UMaterialInstanceDynamic* Mat=BlackwaterCreateSurfaceMID(Batch,Surface,FLinearColor::FromSRGBColor(Tint),Palette))
         {
             Batch->SetMaterial(0,Mat);
         }

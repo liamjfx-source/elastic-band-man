@@ -40,6 +40,6 @@ FBWSurfaceDefaults BlackwaterSurfaceDefaults(EBWSurfaceKind Kind);
 // surface kind and sRGB/linear base tint. Mobile-Forward safe (no heavy 3D noise).
 UMaterialInstanceDynamic* BlackwaterCreateSurfaceMID(UObject* Outer, EBWSurfaceKind Kind, const FLinearColor& Tint, UMaterialInterface* Fallback = nullptr);
 
-// Spawns Blackwater's dusk/overcast survival-horror lighting rig (DirectionalLight,
-// SkyAtmosphere, SkyLight, ExponentialHeightFog, unbound PostProcessVolume) if absent.
+// Retunes existing Untitled-map lights when present (QA-02 crushed-shadow fix), otherwise
+// spawns DirectionalLight / SkyAtmosphere / SkyLight / ExponentialHeightFog / PostProcessVolume.
 void BlackwaterEnsureAtmosphereRig(UWorld* World, const FVector& Origin);

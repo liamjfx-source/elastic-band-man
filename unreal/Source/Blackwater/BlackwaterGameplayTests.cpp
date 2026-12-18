@@ -9,6 +9,7 @@
 #include "ElasticBandVisual.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
+#include "Components/DirectionalLightComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SceneCaptureComponent2D.h"
 #include "Components/SkyAtmosphereComponent.h"
@@ -667,14 +668,51 @@ bool FBWCaptureGPUTest::RunTest(const FString& Parameters)
     TestNotNull(TEXT("GPU test world created"), Env.World);
     if (!Env.World) return false;
 
+    FActorSpawnParameters Spawn;
+    Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
     const FVector Origin(0.f, 0.f, 0.f);
+
+    // Simulate Liam's Untitled PIE outliner: preexisting lights with crushed lower-hemisphere fill.
+    // Ashwick's atmosphere retune must fix these in place (not skip).
+    if (ADirectionalLight* PreSun = Env.World->SpawnActor<ADirectionalLight>(Origin + FVector(0, 0, 2500.f), FRotator(-50.f, 10.f, 0.f), Spawn))
+    {
+        if (UDirectionalLightComponent* Comp = Cast<UDirectionalLightComponent>(PreSun->GetLightComponent()))
+        {
+            Comp->SetIntensity(1.0f);
+        }
+    }
+    if (ASkyLight* PreSky = Env.World->SpawnActor<ASkyLight>(Origin + FVector(0, 0, 1800.f), FRotator::ZeroRotator, Spawn))
+    {
+        if (USkyLightComponent* Comp = PreSky->GetLightComponent())
+        {
+            Comp->bLowerHemisphereIsBlack = true;
+            Comp->SetIntensity(0.35f);
+        }
+    }
+    Env.World->SpawnActor<ASkyAtmosphere>(Origin, FRotator::ZeroRotator, Spawn);
+    Env.World->SpawnActor<AExponentialHeightFog>(Origin + FVector(0, 0, 200.f), FRotator::ZeroRotator, Spawn);
+    if (APostProcessVolume* PrePP = Env.World->SpawnActor<APostProcessVolume>(Origin, FRotator::ZeroRotator, Spawn))
+    {
+        PrePP->bUnbound = true;
+    }
+
     BlackwaterSpawnAshwickPreview(Env.World, Origin);
+
+    // Confirm retune lifted crushed skylight fill.
+    bool bSkyFillOk = false;
+    for (TActorIterator<ASkyLight> It(Env.World); It; ++It)
+    {
+        if (USkyLightComponent* Comp = It->GetLightComponent())
+        {
+            bSkyFillOk = !Comp->bLowerHemisphereIsBlack && Comp->Intensity >= 1.0f;
+            break;
+        }
+    }
+    TestTrue(TEXT("Atmosphere retuned preexisting SkyLight (lower hemisphere fill)"), bSkyFillOk);
 
     auto Pos = [&](float X, float Z, float H) { return Origin + FVector((Z - 97.f) * 100.f, (X + 134.f) * 100.f, H * 100.f); };
 
     // Spawn Elastic Band Man on the Ashwick high street facing the camera at a 3/4 sunlit angle.
-    FActorSpawnParameters Spawn;
-    Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
     ABlackwaterCharacter* Player = Env.World->SpawnActor<ABlackwaterCharacter>(Pos(-148.f, 68.f, 0.98f), FRotator(0.f, 25.f, 0.f), Spawn);
     TestNotNull(TEXT("Character spawned for GPU render"), Player);
 
@@ -710,10 +748,13 @@ bool FBWCaptureGPUTest::RunTest(const FString& Parameters)
 
     struct FShot { const TCHAR* File; FVector Eye; FVector Target; };
     const FShot Shots[] = {
-        { TEXT("01_ashwick_street.png"),    Pos(-135.f, 68.f, 3.2f),    Pos(-162.f, 58.f, 3.6f) },
-        { TEXT("02_elastic_band_man.png"),  Pos(-146.2f, 69.5f, 1.38f), Pos(-148.f, 68.f, 1.05f) },
-        { TEXT("03_blackwater_forest.png"), Pos(-12.f, 48.f, 3.4f),     Pos(-13.f, 36.f, 2.2f) },
-        { TEXT("04_oz13_cave_lab.png"),     Pos(1.5f, -33.f, 2.2f),     Pos(-4.5f, -54.f, 0.8f) },
+        { TEXT("01_ashwick_street.png"),       Pos(-135.f, 68.f, 3.2f),     Pos(-162.f, 58.f, 3.6f) },
+        { TEXT("02_elastic_band_man.png"),     Pos(-146.2f, 69.5f, 1.38f),  Pos(-148.f, 68.f, 1.05f) },
+        { TEXT("03_blackwater_forest.png"),    Pos(-12.f, 48.f, 3.4f),      Pos(-13.f, 36.f, 2.2f) },
+        { TEXT("04_oz13_cave_lab.png"),        Pos(1.5f, -33.f, 2.2f),      Pos(-4.5f, -54.f, 0.8f) },
+        // Stationary vs moving street frames for QA-02 smear check (same target, shifted eye).
+        { TEXT("05_qa02_street_stationary.png"), Pos(-138.f, 70.f, 2.8f),   Pos(-155.f, 60.f, 2.4f) },
+        { TEXT("06_qa02_street_moving.png"),     Pos(-132.f, 74.f, 2.9f),   Pos(-155.f, 60.f, 2.4f) },
     };
 
     for (const FShot& S : Shots)
