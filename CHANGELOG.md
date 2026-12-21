@@ -1,10 +1,14 @@
 # BLACKWATER — Changelog & Codex continuation brief
-**Updated:** 18 December 2026 (UK)  
+**Updated:** 21 December 2026 (UK)
 **Owner:** Liam; game created by Frankie Little and his Dad  
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.16.4 Ashwick Vertical
+**Current source release:** 0.16.5 Ashwick Afterglow
+
+## 0.16.5 · Ashwick Afterglow
+- Graphics-only pass: road aggregate, broad damp patches, stretched streetlight reflections, warm/cool light spill from existing Ashwick lamps and cooler skyline haze. Original character shader, geometry, collision, controls, and save data are unchanged.
+- Stock graphics remain available as a runtime shader fallback.
 
 ## 0.16.4 · Rooftop traversal and interior variation (beta)
 - All 22 main roofs and eight wings now participate in roof aiming, stretch landing and grapple/mantle with actual heights and collision-checked routes; covered legacy ground roofs no longer act as exterior landing targets.

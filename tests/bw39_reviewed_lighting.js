@@ -1,7 +1,7 @@
 // Node regression of the actual BW-39R source helpers; no save or browser access.
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'..','source.html'),'utf8');
-const a=src.indexOf('// BW-39: world-only lighting pilot.'),z=src.indexOf('const fsWorld=bwTryWorldLighting(fs);',a);
+const a=src.indexOf('// BW-39: world-only lighting pilot.'),z=src.indexOf('// World-only finish.',a);
 assert(a>=0&&z>a);
 const warnings=[];
 const {bwTryWorldLighting,bwShadowEnabled}=new Function('console',src.slice(a,z)+';return {bwTryWorldLighting,bwShadowEnabled};')({warn:(...args)=>warnings.push(args)});
@@ -13,5 +13,5 @@ assert.equal(bwTryWorldLighting(stub+stub),stub+stub);assert.equal(warnings.leng
 const v=(p={},underground=false,interior=false,blueprint=false,grip=false,bodyVisible=true,supportedHeight=0)=>bwShadowEnabled({z:30,y:0,...p},underground,interior,blueprint,grip,bodyVisible,supportedHeight);
 assert(v());assert(v({y:2}));assert(!v({y:4},false,false,false,false,true,4));assert(!v({y:4.05},false,false,false,false,true,4));
 assert(!v({},true));assert(!v({},false,true));assert(!v({},false,false,true));assert(!v({},false,false,false,true));assert(!v({},false,false,false,false,false));assert(!v({z:14}));assert(!v({y:-2.45}));
-assert(src.includes('const originalFragment=fs;'));
+assert(src.includes('const originalFragment=bwCameraCutUniform===null?bwNoCameraCut(fs):fs;'));
 console.log('BW-39R fallback and surface shadow eligibility passed');
