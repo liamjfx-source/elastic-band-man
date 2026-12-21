@@ -1672,21 +1672,21 @@ function bwShadowEnabled(player,underground,interior,blueprint,grip,bodyVisible,
 // World-only finish. The stock shader remains the fallback and still draws the original rig.
 function bwTownFinishFragment(fragment){
  const once=(s,a,b)=>{if(s.split(a).length!==2)throw Error('Ashwick finish anchor changed: '+a);return s.replace(a,b);};
- let s=once(fragment,'float fog=1.-exp(-d*d*mix(.00136,.00067,day)*(.73+cloud*.53));',\`// Keep the near street crisp; carry a cooler haze behind the town skyline.
+ let s=once(fragment,'float fog=1.-exp(-d*d*mix(.00136,.00067,day)*(.73+cloud*.53));',`// Keep the near street crisp; carry a cooler haze behind the town skyline.
  float town=uSurface*smoothstep(-210.,-196.,P.x)*(1.-smoothstep(-74.,-64.,P.x))
            *smoothstep(12.,24.,P.z)*(1.-smoothstep(133.,145.,P.z));
  float fog=1.-exp(-d*d*mix(.00136,.00067,day)*(.73+cloud*.53)*(1.-.24*town));
- mist=mix(mist,mist*vec3(.83,.97,1.11),town*smoothstep(10.,72.,d)*.70);\`);
- s=once(s,\`float track=1.-smoothstep(.06,.49,abs(abs(P.x)-1.9));
+ mist=mix(mist,mist*vec3(.83,.97,1.11),town*smoothstep(10.,72.,d)*.70);`);
+ s=once(s,`float track=1.-smoothstep(.06,.49,abs(abs(P.x)-1.9));
     wet=smoothstep(.43,.63,.58*runoff+.42*tex.r+track*.14);
-    albedo*=mix(vec3(.96,.99,1.03),vec3(.54,.56,.58),wet)*(.88+tex.b*.28);\`,\`// Wider damp patches and finer aggregate, not symmetric tyre stripes.
+    albedo*=mix(vec3(.96,.99,1.03),vec3(.54,.56,.58),wet)*(.88+tex.b*.28);`,`// Wider damp patches and finer aggregate, not symmetric tyre stripes.
     float coarse=field(P.xz*vec2(.057,.077));
     wet=smoothstep(.44,.65,.55*runoff+.34*coarse+.11*tex.r);
     float aggregate=mix(.91+.22*tex.b,1.,smoothstep(12.,37.,d));
-    albedo*=mix(vec3(.95,.98,1.01),vec3(.69,.73,.80),wet)*aggregate;\`);
- s=once(s,'shine+=vec3(1.,.53,.17)*street*wet*1.16/(1.+dot(delta,delta)*1.54);',\`delta*=vec2(1.36,.65);
-    shine+=vec3(1.,.58,.28)*street*wet*1.32/(1.+dot(delta,delta)*1.54);\`);
- s=once(s,'vec3 c=albedo*light*grainy;',\`// Ashwick's existing lamp geometry has heads at x=-137.72/-166.72 and z=30,54,74,104,126.
+    albedo*=mix(vec3(.95,.98,1.01),vec3(.69,.73,.80),wet)*aggregate;`);
+ s=once(s,'shine+=vec3(1.,.53,.17)*street*wet*1.16/(1.+dot(delta,delta)*1.54);',`delta*=vec2(1.36,.65);
+    shine+=vec3(1.,.58,.28)*street*wet*1.32/(1.+dot(delta,delta)*1.54);`);
+ s=once(s,'vec3 c=albedo*light*grainy;',`// Ashwick's existing lamp geometry has heads at x=-137.72/-166.72 and z=30,54,74,104,126.
  // Two nearest analytic light pools; no extra draw calls, light textures, or shadow passes.
  if(town>.001&&!rubber&&!fluid){
   float lightRow=P.z<42.?30.:P.z<64.?54.:P.z<89.?74.:P.z<115.?104.:126.;
@@ -1705,7 +1705,7 @@ function bwTownFinishFragment(fragment){
    shine+=reflection*(vec3(1.,.63,.34)*1.12/(1.+dot(qA,qA))+vec3(.64,.83,1.)*.95/(1.+dot(qB,qB)));
   }
  }
- vec3 c=albedo*light*grainy;\`);
+ vec3 c=albedo*light*grainy;`);
  return s;
 }
 function bwTryTownFinish(fragment){
