@@ -333,3 +333,9 @@ PR #29 merged as `b3667a1bde4bf8a2333c332aa2e7a576fce1cf2f`. Independent Grok Bo
 
 ## BW-WORLD-03A MERGED (18 December 2026 08:53 UTC)
 PR #34 merged as `4702045c9144f6f5825b7c0240285a62fb6dcabc` (reviewed head `97196a3a5a5024ced4c314b621b5459589aea60e`). Grok Bot independent PASS (105 external checks; 41 + 43 Node; all `tests/*.js`). Pages tip run **50260870629** success on merge SHA. Public `Blackwater.html` unchanged (sha256 `fe6a2796…889d4`) — library not wired into source/assemble. Non-blocking follow-ups deferred; WORLD-03B not claimed/started. No Meshy spend; no Codex CRAFT/BASE/INTERACT/BOSS takeover.
+
+## BW-INTERACT-01-REGISTRY — Build/Cursor (2026-12-18 08:30:03 UTC)
+- Claimed from main `7c2d17df86ac1d8d068989ec1972b5b5c9b1b829` on `ai/codex/bw-interact-01`.
+- Deliverable: `gameplay/interact.js` registry + design audit + Node/Python tests. Runtime unwired.
+- PR #37 tip `e4b935046d67f655eb791f8c1c9fb7d4e3220e3b` — Grok Bot PASS with limitations; loot amount validation + IIFE scoping.
+- Merged main through WORLD-03A Pages record (`6c98acd`) for CLEAN mergeability; kept WORLD-03A QA/MERGED and OWNERSHIP-01 board lines.
