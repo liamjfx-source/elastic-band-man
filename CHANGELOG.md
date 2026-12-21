@@ -4,7 +4,10 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.16.5 Ashwick Afterglow
+**Current source release:** 0.16.6 Clearer Nights
+
+## 0.16.6 · Clearer Nights
+- Brighter night streets and more readable lab and cave shadows. Broad ambient fill and a shadow curve reveal road, wall and ground materials without changing daytime balance, HUD, gameplay or saves. Keeps the earlier graphics profiles as fallbacks.
 
 ## 0.16.5 · Ashwick Afterglow
 - Graphics-only pass: road aggregate, broad damp patches, stretched streetlight reflections, warm/cool light spill from existing Ashwick lamps and cooler skyline haze. Original character shader, geometry, collision, controls, and save data are unchanged.
