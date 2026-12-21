@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.16.6 Clearer Nights
+**Current source release:** 0.16.7 Smoother Mobile
+
+## 0.16.7 · Smoother Mobile
+- Mobile adaptive starts at 54% render scale and reacts sooner to slow frames; Performance uses a fixed 50% canvas. Distant road sheen is cheaper in both modes, with lighting and nearby reflections retained. The HUD stays full resolution.
+- Scan door fronts once per frame instead of searching all structures per building; skip outdoor shadow-map work indoors. No game-rule, control or save change.
 
 ## 0.16.6 · Clearer Nights
 - Brighter night streets and more readable lab and cave shadows. Broad ambient fill and a shadow curve reveal road, wall and ground materials without changing daytime balance, HUD, gameplay or saves. Keeps the earlier graphics profiles as fallbacks.
