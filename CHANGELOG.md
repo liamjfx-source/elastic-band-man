@@ -4,7 +4,11 @@
 **Repository:** liamjfx-source/elastic-band-man  
 **Canonical branch:** main  
 **Live game:** https://liamjfx-source.github.io/elastic-band-man/Blackwater.html  
-**Current source release:** 0.16.7 Smoother Mobile
+**Current source release:** 0.16.8 Standard Graphics
+
+## 0.16.8 · Standard Graphics
+- One standard setup with no graphics selector. The stable mobile render target is 85% of the CSS viewport, sharper than the old mobile default. Lighting, materials, character and HUD stay unchanged.
+- Skip off-camera sections of both the static world and the cached scenery buffer, then combine adjacent draw ranges without changing draw order. Gameplay, controls and save data are unchanged.
 
 ## 0.16.7 · Smoother Mobile
 - Mobile adaptive starts at 54% render scale and reacts sooner to slow frames; Performance uses a fixed 50% canvas. Distant road sheen is cheaper in both modes, with lighting and nearby reflections retained. The HUD stays full resolution.

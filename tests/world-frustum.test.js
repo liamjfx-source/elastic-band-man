@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const src=fs.readFileSync(require('node:path').join(__dirname,'..','source.html'),'utf8');
+const start=src.indexOf('function bwFillViewPlanes'),end=src.indexOf('function drawWorld(',start);
+const {bwBatchOnScreen,bwFillViewPlanes}=new Function(src.slice(start,end)+';return {bwBatchOnScreen,bwFillViewPlanes};')();
+const I=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],p=bwFillViewPlanes(I,new Float32Array(24));
+assert(bwBatchOnScreen([-.25,-.25,-.25,.25,.25,.25],p));
+assert(bwBatchOnScreen([.99,-.25,-.25,4,.25,.25],p));
+assert(bwBatchOnScreen([1.05,-.25,-.25,4,.25,.25],p));
+for(const b of [[1.1,0,0,2,1,1],[-2,0,0,-1.1,1,1],[0,1.1,0,1,2,1],[0,-2,0,1,-1.1,1],[0,0,1.1,1,1,2],[0,0,-2,1,1,-1.1]])assert(!bwBatchOnScreen(b,p));
+const moved=[...I];moved[12]=-5;
+const q=bwFillViewPlanes(moved,new Float32Array(24));
+assert(bwBatchOnScreen([4.9,-.1,-.2,5.1,.1,.2],q));
+assert(!bwBatchOnScreen([-.2,-.1,-.1,.2,.1,.1],q));
+console.log('Static visibility conservatively handles all six camera planes');
