@@ -3574,14 +3574,14 @@ function bwLinkCanopy(v,f){const program=gl.createProgram();let vertex,pixel;try
 let canopy;try{canopy=bwLinkCanopy(bwCanopyVertex,bwCanopyFragment)}catch(e){console.warn('Foliage cutaway fallback:',e.message);canopy=bwLinkCanopy(bwCanopyVertex,bwNoCameraCut(bwCanopyFragment));}
 const canopyVP=gl.getUniformLocation(canopy,'vp'),canopyEye=gl.getUniformLocation(canopy,'eye'),canopyDay=gl.getUniformLocation(canopy,'day'),canopyCut=gl.getUniformLocation(canopy,'uBWCameraCut');
 gl.useProgram(canopy);gl.uniform1i(gl.getUniformLocation(canopy,'pine'),4);gl.useProgram(pr);
-let sprayStart=0;
+let sprayStart=0,bwSceneryOpaque=[],bwSceneryCards=[];
 function drawCanopy(eye){
  if(underground||p.z<=14)return;
  gl.useProgram(canopy);gl.uniformMatrix4fv(canopyVP,false,cameraMatrix);
  gl.uniform3fv(canopyEye,eye);gl.uniform4fv(canopyCut,bwCameraCutData);gl.uniform1f(canopyDay,(daylight()-.18)/.82);
  if(sceneryCount>sprayStart){
   draw(scenery,0);
-  gl.drawArrays(gl.TRIANGLES,sprayStart/6,(sceneryCount-sprayStart)/6);
+  bwDrawVisibleSceneryRanges(bwSceneryCards);
  }
  draw(sb,0);
  for(const b of visibleCanopy)gl.drawArrays(gl.TRIANGLES,b.first,b.count);
@@ -3598,7 +3598,31 @@ function packScenery(){
   if(!card)first+=18;
  }
  sprayStart=first;
+ // Keep original triangle order and contiguous ranges so depth ties and alpha cutouts stay intact.
+ bwSceneryOpaque=bwSceneryRangeBounds(data,0,sprayStart);
+ bwSceneryCards=bwSceneryRangeBounds(data,sprayStart,data.length);
  return data;
+}
+function bwSceneryRangeBounds(data,start,end){
+ const ranges=[],limit=18*96;
+ for(let left=start;left<end;left+=limit){
+  const right=Math.min(end,left+limit),lx=[Infinity,Infinity,Infinity],hx=[-Infinity,-Infinity,-Infinity];
+  for(let i=left;i<right;i+=6){
+   for(let k=0;k<3;k++){const v=data[i+k];lx[k]=Math.min(lx[k],v);hx[k]=Math.max(hx[k],v);}
+  }
+  ranges.push({first:left/6,count:(right-left)/6,bounds:[...lx,...hx]});
+ }
+ return ranges;
+}
+function bwDrawVisibleSceneryRanges(ranges){
+ let first=0,count=0;
+ for(const r of ranges){
+  if(!bwBatchOnScreen(r.bounds,bwViewPlanes))continue;
+  if(count&&r.first===first+count){count+=r.count;continue;}
+  if(count)gl.drawArrays(gl.TRIANGLES,first,count);
+  first=r.first;count=r.count;
+ }
+ if(count)gl.drawArrays(gl.TRIANGLES,first,count);
 }
 // Clip-space planes from the exact camera transform, including zoom and pitch.
  // Conservative AABB support points never remove a partly visible batch.
@@ -3622,7 +3646,7 @@ function packScenery(){
 function drawWorld(eye,aspect){
  draw(sb,0);
  let sin=Math.sin(yaw),cos=Math.cos(yaw);
- const visible=[],planes=bwFillViewPlanes(cameraMatrix,bwViewPlanes);visibleCanopy.length=0;
+ const visible=[],planes=bwViewPlanes;visibleCanopy.length=0;
  const currentAnnex=annex(),zone=underground?4:p.z>14?1:currentAnnex?3:2;
  for(let b of batches){
   if(!bwStaticBatchAllows(b,zone,currentAnnex?.kind)||!b.sky&&!bwBatchOnScreen(b.bounds,planes))continue;
@@ -5049,7 +5073,8 @@ drawEncounters();drawStoryWorld();drawGrid();
 if(frameData.length<mesh.length)frameData=new Float32Array(2**Math.ceil(Math.log2(mesh.length)));
  frameData.set(mesh);
  const dynamic=frameData.subarray(0,mesh.length);gl.bindBuffer(gl.ARRAY_BUFFER,db);gl.bufferData(gl.ARRAY_BUFFER,dynamic,gl.DYNAMIC_DRAW);draw(db,dynamic.length);
- draw(scenery,sprayStart);
+ bwFillViewPlanes(cameraMatrix,bwViewPlanes);
+ draw(scenery,0);bwDrawVisibleSceneryRanges(bwSceneryOpaque);
  drawWorld(eye,w/h/Math.min(1,Math.max(.72,zoom)));
  drawCanopy(eye);
  if(useCabin())meshyCabin.draw(cameraMatrix,eye,[cabinPlot.x,.12,cabinPlot.z],Math.PI,now,0,1,0,0,daylight(),1,1,cabinRanges());
